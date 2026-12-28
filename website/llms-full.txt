@@ -4,7 +4,7 @@
 
 Website: https://casberi.app · Docs: https://casberi.app/docs.html · App Store: https://apps.apple.com/us/app/casberi/id6788637831 · Privacy: https://casberi.app/privacy.html
 
-Last updated: December 22, 2026 · Describes Casberi 5.0.1. The App Store may be a version behind.
+Last updated: December 28, 2026 · Describes Casberi 5.0.8. The App Store may be a version behind.
 
 ## What Casberi does
 
@@ -12,21 +12,21 @@ Three things: see all your money, move it, and keep it yours.
 
 ### See
 
-- Home — Your balance, public, private and linked, what you hold, and what needs you.
-- What's new — Your month, transactions, the wallets you follow, linked accounts, risks, round-ups and your watchlist.
+- Home — Your balance, what you hold in public and in private, five keys to move it, and what needs you.
+- Home's list — Transactions, your month, what your money earned, the wallets you follow, your watchlist and risks.
 - Linked accounts — Banks, cards, exchanges and what you earn, counted in your balance and only read.
 
 ### Move
 
 - Your account — A public account (Safe) on Base, Ethereum and Robinhood, a private balance (Privacy Pools and Railgun) on Ethereum, and a private account (Aztec) on Aztec. Only your keys move them.
-- Move — Buy, earn, receive, send and swap, in public or privately. You hold to approve, and Face ID signs.
+- Move — Buy, earn, receive, send, swap and make private, all from Home. You hold to approve, and Face ID signs.
 - Private money — Privacy Pools, Railgun, Aztec and Tacit, on one Home.
 
 ### Yours
 
 - Subscriptions — What renews and when, found on its own. What it costs, in your month's statement.
 - Privacy — No sign-up, no server, no analytics. Every wallet read goes through Tor on iPhone and iPad.
-- Settings — Your accounts, security, privacy, contacts, notifications and where your data lives.
+- Settings — You, security, privacy, your data and the app.
 
 ## How to use — the whole app
 
@@ -34,36 +34,38 @@ Four steps to start. Then one short page for each part of the app.
 
 ### Start here
 
-1. Open it. There's nothing to sign up for. The first time, Casberi makes your account by itself, with its recovery key, and lands you on Home at $0.
-2. Get money in. Tap Move, the circle at the bottom: under Receive, every place you can be paid has its address to copy.
-3. Add what you have elsewhere. Add, on Home, links a bank or an exchange, follows a wallet, watches a token or adds your Tacit account.
+1. Open it. There's nothing to sign up for. The first time, Casberi makes your account by itself, with its recovery key.
+2. Get money in. Press Receive on Home: the cards turn into your addresses, each with Copy. Or press Buy and pay by card.
+3. Add what you have elsewhere. Add something, at the end of Home's list, links a bank or an exchange, follows a wallet, watches a token or adds your Tacit account.
 4. Come back to Home. Your balance, and what needs you.
 
-Casberi is one page. Home starts with your money: your balance and what you hold, then Needs you, then a bubble for each thing that's new, each a door to its page. Move, the circle at the bottom, is what you do with your money, and the only thing on the bar. A page's title says where you are: its grey words go back, and so does a swipe to the right. On iPad, it is the same, larger.
+Casberi is one page. Home starts with your money: your balance, what you hold as cards, and five keys to move it. Then what needs you, then a list of everything else. A row opens where it stands or opens its page; a swipe to the right goes back, and so does the button at a page's foot. On iPad, it is the same, larger.
 
 ### Home
 
-Home is all your money on one card, and what's new under it.
+Home is all your money, and the keys that move it.
 
-- See what you have. The balance is every dollar you have, counted once. Under it, All shows your biggest tokens and Linked; Private shows Tacit, Privacy Pools, Railgun and Aztec; Public shows Base, Robinhood and Ethereum. A place opens where it stands, and a token opens its own sheet. 7 more opens the rest, with positions, NFTs and your savings goal. Drag the line to see what you had that day, and tap the balance to hide it.
-- See what needs you. A signature that waits, a transfer that's stuck, a price that rose or a loan near its line leads the page.
-- Keep notes. The mark beside the chips opens your notes, and the gear opens Settings.
+- See what you have. The balance is every dollar you have, counted once. Three keys pick what stands under it. All shows your biggest tokens and Linked, what your banks and exchanges hold, a card each, then one card for the rest, with positions, NFTs and your savings goal. Private shows Tacit, Privacy Pools, Railgun and Aztec. Public shows Base, Robinhood and Ethereum. A place opens where it stands, and a token opens its own sheet. Drag the line to see what you had that day, and tap the balance to hide it.
+- Move it. Buy, Earn, Receive, Send and Swap stand under the cards. Open a card and the keys take its color and start there. Press and hold any row for the same choices. See Move.
+- See what needs you. A signature that waits, a transfer that's stuck, a price that rose or a loan near its line stands as a bubble, with a button that fixes it and Not now. No bubble means nothing needs you.
 
 If you use DeFi: your holdings also carry Aave and Morpho health, Uniswap positions in or out of range, Hyperliquid liquidation distance, Aerodrome locks and their weekly vote deadline, staked ETH and HYPE, exchange balances and validators.
 
 A Safe reads as a Safe: owners, threshold, signature queue. If this device is an owner, Sign sends that one signature to Safe's own service after Face ID; it can never execute a transaction on its own. MetaMask Card, ether.fi and Plasma One card spends, Peer onramp fills, 0xBow deposits clearing and Railgun shields show as ordinary rows.
 
-### What's new
+### Home's list
 
-Under your money, each bubble says its newest thing and opens its page.
+Under your money, each row is a name and its figure. Tap one and it opens in place; tap it again and it shuts.
 
-- Your month. The month's line opens its statement: what you spent and what came in, then places, subscriptions and fees. Money you moved between your own accounts is not spending.
-- Transactions. Every move by day, named for the other side: a person, a shop or an app. Anything still under way leads. A row opens its receipt and your history with them.
+- Transactions. What today came to, and every move by day on its page, named for the other side: a person, a shop or an app. Anything still under way leads. A row opens its receipt and your history with them, and takes a note.
+- Your month. What you spent and what came in, then places, subscriptions and fees. Money you moved between your own accounts is not spending.
+- Rounded up. What your round-ups set aside, and how far they are from turning private. Change Round-ups sets the step or turns them off.
+- Earned. What your money made this month in interest, rewards and fees, place by place. Never what a price did.
 - Following. Wallets you watch, up to five, by address, ENS, .sol or basename: what each holds and what it did since you last looked. Their money is never counted in yours, and following can never move it.
 - Watchlist. The price and day of any token, whether you hold it or not.
-- Risks. Address poisoning, fake tokens and fake transfers, who can spend from you, each approval one tap from a cancellation, and changes to contracts holding your money. Three scans run only when you tap: a privacy scan of your account, Walletbeat for your wallets and ETHBEAT for where your money sits.
+- Risks. Address poisoning, fake tokens and fake transfers, who can spend from you, each approval one tap from a cancellation, known risks in the services your money depends on, and changes to contracts holding your money. Three scans run only when you tap: a privacy scan of your account, Walletbeat for your wallets and ETHBEAT for where your money sits.
 
-A bubble stands only once it has something to say. Add lists what you haven't set up, and leaves once everything is.
+A row stands only once it has something to say. Under the list are Contacts, Notes, Settings and Add something, which offers what you haven't set up. Once only two are left, they stand there by name: Link an account and Follow a wallet.
 
 ### Your account
 
@@ -71,12 +73,12 @@ An account of your own lets you move money from Casberi, with no phrase to write
 
 You have one public account (a Safe, on Base, Ethereum and Robinhood) and three private ones: Privacy Pools, Railgun and Aztec. Anyone can see what your public account holds and sends; the private ones keep that hidden, each in its own way. See Private money.
 
-All of it is made for you the first time you open Casberi, with a recovery key in iCloud Keychain, so your account opens on another device if you lose this one. Round-ups are on at $1 (see Move); turn them off under Round-ups in Settings.
+All of it is made for you the first time you open Casberi, with a recovery key in iCloud Keychain, so your account opens on another device if you lose this one. Round-ups are on at $1 (see Move); turn them off under Rounded up on Home.
 
-- See your accounts. Your accounts, in Settings, lists each one with a button to copy its address, and How your accounts work says what each can receive, send and earn.
-- Add a co-signer. Under Security, add one from another wallet you hold. Turn it On and every send and swap needs that wallet's approval too.
+- See your accounts. Private and Public, on Home, show each one and what it holds. Press Receive and each card shows its address, with Copy.
+- Add a co-signer. Under Security, add one from another wallet you hold. Turn it On and every send and swap needs that wallet's approval too. One page shows what is being signed and the two who sign it.
 - Check your recovery key. Once a month, Needs you asks you to: Face ID and a test signature, no fee, nothing sent.
-- Take it elsewhere. Export, under Security, asks which account. For your Safe it makes a new private key, adds it as an owner on every network, Robinhood included, and shows it once, so the account opens in another wallet without Casberi. For Aztec it shows the account's own keys once. Your co-signer approves either.
+- Take it elsewhere. Export keys, under Security, has a line for each account. For your Safe it makes a new private key, adds it as an owner on every network, Robinhood included, and shows it once, so the account opens in another wallet without Casberi. Railgun gives its 24 words, which another Railgun wallet imports, and Aztec its three keys. Privacy Pools' keys work in Casberi only, so its way out is a send, and Tacit opens with your co-signer.
 - Use your own node. Nodes, under Privacy in Settings, reads your account from a node you run, Aztec included, each address checked against its network first.
 - Checked against Ethereum. Your account's Ethereum balance, nonce and Safe settings are proven against the beacon chain by a light client on your phone before they are used; the hosts it asks go through Tor unless they are your own nodes. A read that cannot be proven says Not verified under Ethereum in Nodes. Base and Robinhood are not checked this way.
 
@@ -84,58 +86,71 @@ Good to know: when you require your co-signer, getting your account back on a ne
 
 ### Move
 
-Move is where you do something with your money. Tap Move and five verbs rise over the page: Buy, Earn, Receive, Send and Swap. Each is one page with a line for each thing it asks, its answer in a chip. Tap a chip to choose; for a person or a token, type in it to search. The amount goes on Casberi's own keys. When it's ready, the page reads as a receipt: hold the act, Hold to send or Hold to swap, and Face ID signs.
+Five keys on Home move your money: Buy, Earn, Receive, Send and Swap. Send and Swap open on From, with the same cards you see on Home, private ones first. Nothing is picked for you. Type the amount on Casberi's own keys, or tap 25%, 50% or Max. When it's ready, the page reads as a receipt: hold the act, Hold to send or Hold to swap, and Face ID signs.
 
 #### Pay someone
 
-- Send money. Pick who it's to, the token and the amount; a token comes with its network. To takes a name, an ENS name or a pasted address, and lists payment apps first, then who you paid last, your private places and your contacts. Once To names someone, Send pays from your private money if it can, from the place holding the most; tap From to pay publicly instead. An address or a name can carry its network, as alice.eth@base or alice.eth:base: Send takes that network and pays publicly on it. An address that looks like one of your contacts says so, in amber. Add another puts a second send or swap in the same transaction.
-- Pay a Venmo or Cash App. Type a handle, or pick the app in To: Cash App, PayPal, Revolut, Venmo, Wise or Zelle. You send USDC on Base and they get dollars in that app. Peer, the service it goes through, finds a buyer who pays them, so it can take from under an hour to a day; the receipt says which. Transactions shows it waiting, then paid. If Cash App can't find a name, its owner needs Web Profile on in Cash App's privacy settings.
+- Send money. Pick what it's from, who it's to and the amount; a token comes with its network. To takes a name, an ENS name or a pasted address, and lists your own places first, then payment apps, the wallets you follow, who you paid last and your contacts. Pick a private card in From to pay privately. An address or a name can carry its network, as alice.eth@base or alice.eth:base: Send takes that network and pays publicly on it. An address that looks like one you know shows both in full, with the differing characters marked. Add another puts a second send or swap in the same transaction.
+- Pay anyone, with a link. No address needed: pick Anyone, with a link in To. Your private ETH or USDC, $5 at least, waits behind a link you copy, share or print. They claim it on casberi.app, with no app. Until they do, it stands under Private on Home with Take it back. Anyone who has the link can claim it, so send it only to them.
+- Pay a Venmo or Cash App. Type a handle, or pick the app in To: Cash App, PayPal, Revolut, Venmo, Wise or Zelle. You send USDC on Base and they get dollars in that app. Peer, the service it goes through, finds a buyer who pays them, so it can take from under an hour to a day; the receipt says which. Transactions shows it waiting, then paid, and Cancel send takes it back until a buyer pays. If Cash App can't find a name, its owner needs Web Profile on in Cash App's privacy settings.
 - Pay a name. Type a zk.money tag in To and Send sets the payment up. Any token on Ethereum is swapped into USDC in the same transaction; from another network, Across carries the dollar there. Each payment goes to a fresh address. From your private balance, a tag is paid in USDC. Save a tag and it's a contact with Pay. A .wei name that published a Tacit address can be paid there, privately.
-- Pay a contact. A contact with a wallet has Send on their page in Contacts. Move opens with their name filled in.
+- Pay a contact. A contact with a wallet has Send on their page in Contacts, with their name filled in.
 
 #### Get money in
 
-- Receive. One page lists every place money can land, each with its address to copy, what it takes and how soon it's ready. Your public account takes any token on Base, Ethereum and Robinhood. From another network takes USDC or that network's own token from most other networks. Then your private places (see Private money).
+- Receive. Press it on Home and the cards turn into where each can be paid, with Copy. Every card says who can pay it, what it takes and how soon it's ready. Your public account takes any token on Base, Ethereum and Robinhood. For the private ones, see Private money.
 - Buy. Buy is tokens or gift cards. Tokens are paid by card on Stripe's own page, never by Casberi, and arrive in your account. A gift card comes from Bitrefill, paid from your account, and its code shows once it's bought.
 
 #### Change what you hold
 
-- Swap. Your phone asks Uniswap and Aerodrome directly for the best price and writes the swap itself, with no aggregator in between. Move names the exchange and its pool fee, which is in the price.
+- Swap. Your phone asks Uniswap and Aerodrome directly for the best price and writes the swap itself, with no aggregator in between. The receipt names the exchange and its pool fee, which is in the price.
 - Swap later. When sets a price; the order waits on CoW Swap and fills when the price is reached.
 - Swap to another network. Pick a token on another network as what you get, and Across carries it: ETH arrives as ETH, USDC as USDC. Transactions shows it arriving.
-- Clear out dust. Sweep, in Swap, swaps every token worth under $1, or $5, on one network for ETH, in one transaction. A token it won't touch stays listed with the reason — most dust is sent by strangers.
+- Clear out dust. Sweep small tokens, the first row of Swap's From, swaps every token worth under $1, or $5, on one network for ETH, in one transaction. A token it won't touch stays listed with the reason — most dust is sent by strangers.
 
 #### Spend it, or put it to work
 
-- Earn. Pick the place, then the token. Aave takes USDC and ETH; Olla stakes AZTEC, and giving it back takes about a day. A connected Tacit account adds its own. Each shows its rate, and Withdraw takes it back. What's earning has its own rows on Home.
-- Round up. Every buy, send and swap rounds up to the next $1 or $5, your pick. The change is set aside on Aave on Base, where it earns, and once it reaches $10 the next send moves it into your private balance. What it saved is on the Round-ups page.
+- Earn. What's earning, then each place as a card with its rate. Deposit puts money to work and Withdraw takes it back. In public, Aave takes USDC and ETH, and Olla stakes AZTEC, which takes about a day to give back. In private, Privacy Pools earns on Aave and a connected Tacit account adds its own pools. A rate moves, and a pool can fall if its token does. What it all made is Earned, on Home.
+- Round up. Every buy, send and swap rounds up to the next $1 or $5, your pick. The change is set aside on Aave on Base, where it earns, and at about $10 it moves into your private balance, right after the payment that reached it. How it's going is Rounded up, on Home.
 
 #### Keep it private
 
-- Go private. In Send, pick Privacy Pools, Railgun or Aztec in To. To pay privately, pick a token under one of them. See Private money.
+- Make private. Press Receive on Home and Make private stands under the keys; a public token's page has it too. Pick a token, and Casberi lists the places it can go with what each hides, when it's ready, what it costs and what it earns. See Private money.
 
 #### Before you approve
 
 - The fee. When it's ready, the receipt's Fee says the most it can be.
 - Pay the fee without ETH. On Base, a send short of ETH for its fee pays it from your USDC, up to $5 at a time. Face ID asks once to allow that, then once for the send.
 - What you sign. The receipt says whether this exact move was run on the network first and lands as written. Details holds what it was checked against and the transaction itself, which is what Face ID signs.
-- A warning. It stands on the receipt: the move would fail, the address is sanctioned or reported, it looks like an address you've paid, it's a new contract, or it's your first send there. Read it before you hold.
+- A warning. It stands on the receipt: the move would fail, the address is sanctioned or reported, it looks like an address you've paid, it's a new contract, the price is far under the market, or it's your first send there. Read it before you hold.
 - Over what you have. The amount turns amber and says how much more you need.
 - Your co-signer. When you require it, every send and swap needs it too.
-- After you sign. The page closes and a small card shows each step, then where it landed. If it fails, the card says why and offers Try again.
+- After you sign. The page closes and a small card shows each step, then where it landed. Make private stays open instead, until the place counts your money as private. If a move fails, it says why, whether any money moved, and offers Try again.
 
 ### Private money
 
-Three private accounts come with yours. Privacy Pools takes ETH, USDC and USDT and earns on Aave. Railgun takes any token on Ethereum and can swap. Aztec is a network of its own, private by default. All show under Private on Home.
+Three private accounts come with yours. Privacy Pools takes ETH, USDC and USDT and earns on Aave. Railgun takes any token on Ethereum and can swap. Aztec is a network of its own, private by default. A fourth, Tacit, is yours to add. All show under Private on Home.
 
-- Add money. In Send, pick Privacy Pools, Railgun or Aztec in To. Privacy Pools has a minimum, about $10; Railgun and Aztec take any amount.
-- Pay someone privately. In Send, pick a token under Privacy Pools, Railgun or Aztec. Your public account appears nowhere on the payment. Privacy Pools pays anyone on Ethereum, Base or Robinhood; Railgun and Aztec pay anyone on Ethereum, or someone with the same kind of account. From Aztec, one transaction can pay up to five people.
-- Swap privately. In Swap, pick a token under Railgun: it swaps for any token Uniswap lists on Ethereum without leaving Railgun.
+- Add money. Press Receive, then Make private, and pick a token. The places it can go stand side by side: Hides says whether the sender is hidden, or both sender and receiver, then Ready, Cost and Earns. Pick one, type the amount and hold. Privacy Pools has a minimum, about $10; Railgun and Aztec take any amount. In Send, the same places stand in To.
+- What others see. A deposit is public at every one of these places. Once it's sent, hold its card to see what everyone else sees: the amount, who sent it and where it went. Your balance there, and what you do next, stay hidden.
+- Pay someone privately. In Send, pick Privacy Pools, Railgun or Aztec in From. Your public account appears nowhere on the payment. Privacy Pools pays anyone on Ethereum, Base or Robinhood; Railgun and Aztec pay anyone on Ethereum, or someone with the same kind of account. One transaction can pay up to three people on Railgun, or five on Aztec. A payment out of Aztec to an Ethereum address needs private ETH to stay unlinked; without it, Send says before it goes that your public account will show.
+- How hidden it is. From Privacy Pools, Send says how many other deposits yours hides among, and warns when an amount would give you away, with one that wouldn't.
+- Swap privately. In Swap, pick a token under Railgun: it swaps for any token Uniswap lists on Ethereum without leaving Railgun. Under Privacy Pools, ETH, USDC and USDT swap for each other; what you get waits for approval again, as a new deposit does.
 - Send to someone's Railgun or Aztec. Paste their 0zk address, or their Aztec address, in To. It stays private, start to finish. Save it and it comes back by name.
-- Base and Robinhood. ETH and dollars sent to your private balance on Base or Robinhood move to Ethereum to earn, and your private balance can pay an address there; Across carries it.
+- From Base or Robinhood. ETH, or the network's dollar, goes into Privacy Pools with one signature where it is. Across carries it to Ethereum and takes its fee out of the amount, shown before you hold. If it can't land, it comes back to the network it left. The first move of a new account starts on Ethereum.
 - Get paid privately. In Receive, Privacy Pools gives each payment a fresh address of its own, for ETH, USDC and USDG. Railgun is your 0zk address, paid from Railgun. Aztec is your Aztec address, paid from Aztec; you're told when money arrives.
-- See it, and take it back. Private, on Home, lists each private place with its tokens. Money just moved into Railgun says when it turns private: "Private by 4:12 PM". To take it back, send it to your public account.
-- Tacit. Tap Add on Home, choose your Tacit account and tap Connect: your co-signer opens the Tacit account you already have, and Casberi reads it. Its money stands with the rest of yours: under Private on Home, private TAC on the Tacit chain and private ETH on Ethereum and Robinhood. Everything else is in Move. Make private is Send with TAC, To Tacit: Casberi proves the deposit on your iPhone and it lands in about a minute. Back to public is Send, From Tacit: the withdrawal is proved on your iPhone, and once Tacit's chain takes it your Casberi account collects the TAC with Face ID. Send privately is a Tacit address in To: TAC moves from your Tacit account to theirs without leaving the Tacit chain. Receive names each Tacit address by what it takes and who can pay it. Casberi keeps the last reading and says how old it is; tap that line, or Read again on Tacit's page, and your co-signer opens a fresh one.
+- See it, and take it back. Private, on Home, lists each private place with its tokens. Money just moved into Railgun says when it turns private: "Private by 4:12 PM". To take it back, send it to your public account. A deposit still being checked, or turned down, has Take it back.
+- Tacit. Pick Tacit in Add something. It needs a co-signer, because Tacit makes your keys from your co-signer's signature. Tap Connect to open the account you have. If you have none, Make it here opens Tacit's site inside Casberi, or send the link to your computer. Its money then stands under Private on Home and moves from Home's keys like the rest.
+
+More about Tacit: one place on Home, two chains underneath. The first holds TAC and ETH. Starfish, the second, holds ETH, TAC, DAI and wstETH, and what sits there earns. Tap Read Starfish, at the end of Tacit's list, and your co-signer signs once to open it.
+
+- Move in. Tacit takes TAC and ETH. Starfish takes ETH, TAC and DAI, and other dollars go in as DAI. Your iPhone proves each deposit. A full pool offers to tell you when there's room.
+- Pay and take out. Send, From Tacit, pays another Tacit account without leaving Tacit, or any Ethereum address. Starfish also makes a link anyone can claim on Tacit's site.
+- Get paid. Receive shows one Tacit ID, which anyone on Tacit can pay. Starfish also gives an address any wallet or exchange can pay; you hold once to finish, and Tacit's relay takes its fee out of it.
+- Swap. ETH, DAI and wstETH swap for each other inside Starfish. It takes two holds, one to start and one to finish.
+- Earn. Deposit offers Tacit's farms and the Tide Pool, a private pool of TAC and ETH or SPX and ETH, paid with your ETH. It can fall if the pair's token does.
+- If something stops. A deposit nobody took, or a move that's stuck, shows under Needs you with its way out: Get it back, or Send through Ethereum, which works without Tacit's server and shows your account sent it.
+- On Bitcoin. If the same key holds tokens on Bitcoin, they stand under Following. Casberi reads them and never moves them.
 
 Where it sits, and who carries it:
 
@@ -144,15 +159,16 @@ Where it sits, and who carries it:
 | Privacy Pools | ETH, USDC and USDT. Earns on Aave. $10 at least. | From Privacy Pools to anyone on Ethereum, Base or Robinhood. | Someone on Ethereum, Base or Robinhood pays your one-time address: it lands in Privacy Pools. |
 | Railgun | Any token on Ethereum. Any amount. | From Railgun to anyone on Ethereum or anyone with Railgun. | Someone with Railgun pays your 0zk address: it lands in Railgun. |
 | Your Aztec account | ETH and USDC. Its own account on Aztec, filled through Shield. | From your Aztec account to anyone on Ethereum or anyone on Aztec. | Someone on Aztec sends you ETH or USDC: it lands in your Aztec account. |
+| Tacit | ETH, TAC, DAI and wstETH. Yours to add, with a co-signer. | From Tacit to anyone on Ethereum or anyone with Tacit. | Someone with Tacit pays your Tacit ID, or any wallet pays a Starfish address: it lands in Tacit. |
 
-All three show together under Private on Home. You send from whichever one holds the money. Who sends to you, and with what, decides where it lands.
+All of them show together under Private on Home. You send from whichever one holds the money. Who sends to you, and with what, decides where it lands.
 
-- Into your private balance. For ETH, USDC and USDT you pick: 0xBow's Privacy Pools, which approves each deposit before it can be spent and earns on Aave; or Railgun, which earns nothing. Any other token goes into Railgun and is private in about an hour; Railgun takes 0.25% in and 0.25% out. Move names which one.
+- Into your private balance. For ETH, USDC and USDT you pick: 0xBow's Privacy Pools, which approves each deposit before it can be spent and earns on Aave; or Railgun, which earns nothing. Any other token goes into Railgun and is private in about an hour; Railgun takes 0.25% in and 0.25% out.
 - Into your private account. USDC or ETH moves into your Aztec account through Shield. Up to $100 a day, this iPhone signs it with a key made only for Shield; past that, your co-signer signs, with a Human Passport score of 20. The first time, a little of what you move becomes private gas.
 - Who posts a payment. From Privacy Pools, 0xBow's relayer. From Railgun, a Railgun broadcaster, which takes its fee inside Railgun, shown before Face ID; if none answers, a fresh address of yours posts it, its gas paid from your private ETH. From your Aztec account, a payment to an Aztec address stays private on Aztec; to an Ethereum address it leaves through Shield, signed by this iPhone up to $100 a day and by your co-signer past that, and Needs you offers Finish about an hour later.
 - What arrives at a fresh address. It moves in by the table above, its gas paid from your private ETH.
 
-Round-ups, on from the start: every buy, send and swap rounds up to the next $1 or $5; the change earns on Aave on Base, in the open; at $10, it goes private into Privacy Pools, still earning.
+Round-ups, on from the start: every buy, send and swap rounds up to the next $1 or $5; the change earns on Aave on Base, in the open; at about $10, it goes private into Privacy Pools, still earning.
 
 Good to know: what goes in and what comes out is public on its network, as on every network; what stays hidden is which deposit paid which payment. See Privacy and Security.
 
@@ -160,35 +176,37 @@ Good to know: what goes in and what comes out is public on its network, as on ev
 
 Linked is money Casberi reads and never moves: banks, cards, exchanges and what you earn. It counts in your balance, and acting on it happens in its own app.
 
-Link one from Add on Home or from Linked accounts in Settings. Connecting works three ways:
+Link one from Add something on Home, or from Link an account where that stands instead. Connecting works three ways:
 
 - One tap for Apple Wallet.
 - A sign-in or a pasted key for services: Coinbase, Kraken, Stripe, Wise and more.
 - Nothing at all for wallets: type an address.
 
-A bank or card that isn't listed connects through SimpleFIN, a paid service you subscribe to yourself. Pick SimpleFIN in Add, connect your bank on SimpleFIN's site, then paste the Setup Token it gives you. Casberi reads your accounts, balances and posted transactions, at most once an hour, straight from SimpleFIN to your device. To stop, turn the connection off at SimpleFIN.
+A bank or card that isn't listed connects through SimpleFIN, a paid service you subscribe to yourself. Pick SimpleFIN in the list, connect your bank on SimpleFIN's site, then paste the Setup Token it gives you. Casberi reads your accounts, balances and posted transactions, at most once an hour, straight from SimpleFIN to your device. To stop, turn the connection off at SimpleFIN.
 
-Contacts is everyone you deal with, one row a person: the cards on your phone, the people you follow and the names in your wallet. A contact with a wallet has Send, and one with a zk.money tag has Pay. When a transfer names an address you don't know, Save asks who it is. Every transfer with them then reads the name.
+Contacts, a row on Home, is everyone you deal with, one line a person: the cards on your phone, the people you follow and the names in your wallet. A contact with a wallet has Send, and one with a zk.money tag has Pay. When a transfer names an address you don't know, Save asks who it is. Every transfer with them then reads the name.
 
 ### Subscriptions
 
 Casberi finds what you pay for again and again, so nothing renews without you seeing it.
 
-Open Subscriptions from your month's statement: every one, the day it renews and what they cost a month, on a calendar. Casberi finds a charge that repeats at one price, from your cards, Apple Wallet or Rocket Money. Add any it missed with Track a subscription.
+Open Subscriptions from your month, on Home: every one, the day it renews and what they cost a month, on a calendar. Casberi finds a charge that repeats at one price, from your cards, Apple Wallet or Rocket Money. A charge made twice at one price is asked about under Needs you. Add any it missed with Track a subscription.
 
 ### Notes
 
 Notes keeps everything you write in one place, on your device.
 
-Open them with the mark beside the chips on Home: All, Folders and Voice. Check off a list, record a voice note, attach a picture or a sketch, file into folders, or lock one.
+Open them from Notes on Home: Text, Voice and Folders. Check off a list, record a voice note, attach a picture or a sketch, file into folders, or lock one.
+
+A transaction, a contact and an app each take one note too, written on its own page. It stays on this device and is never sent with a payment. Notes keeps them together under On things, and search finds a payment by what you wrote on it.
 
 ### Search
 
-One field finds apps, accounts, people, notes and subscriptions, and what you've saved, by what it says. It heads the list of apps you can link. Spotlight finds your things too.
+One field finds apps, accounts, people, notes and subscriptions, and what you've saved, by what it says. It heads the list of accounts you can link. Spotlight finds your things too.
 
 To save something, share it from any app, or write a note. Voice notes are transcribed. Typing alone never saves.
 
-Four widgets put Casberi on your Home Screen: Notes shows your two newest notes, Wallet your balance, its day, and Public and Private, Feed each app's newest thing today, and Watchlist your first four tokens and their day.
+Four widgets put Casberi on your Home Screen: Notes shows your two newest notes, Wallet your balance and what you hold most of, Transactions your money in and out today, and Watchlist the tokens you watch and their day.
 
 ### Privacy
 
@@ -201,28 +219,30 @@ Casberi has no server and no analytics. Your things are kept in a database on yo
 - Your private balance. Money going into it and coming out of it is public on Ethereum; what stays hidden is which deposit paid which payment. 0xBow approves each deposit before it can be spent privately, and its relayer sends what you pay out, so it sees where the money goes and how much, never who asked. Receiving to your private balance on Ethereum gives each payment its own fresh address.
 - Your Railgun balance. The same is true of Railgun: going in and coming out are public on Ethereum, and what stays hidden is which deposit paid which payment. A payment to someone else is posted by a Railgun broadcaster, reached over Tor on iPhone and iPad, so neither it nor Ethereum sees your account; if no broadcaster answers, a fresh address of yours posts it instead, its gas paid from your private ETH. Railgun's screening lists each deposit before it can be spent, about an hour.
 - Your private account. On Aztec, everything is private by default: your balance, who you pay and how much. Your iPhone makes the proof for every transaction itself, so what you do never leaves it unencrypted. Casberi reads Aztec through Tor from a public node, or from your own. Shield, the bridge in and out, sees the address that signs and the amount when you move money, and asks for a Human Passport score past $100 a day in, and to move money out.
+- Your Tacit account. Going in and coming out are public, and what happens inside isn't. Your iPhone makes the proofs. Tacit's servers can read the private TAC on its first chain, which Risks tells you.
 - Models. Nothing you type goes to a model.
 - Copying. What you copy expires after ten minutes. An address, a code or a key you copy stays on this device and expires after two.
 - Notifications. Made on your device. There's no server to send them.
 
 Good to know: a few services refuse Tor and are read directly — among them Bitrefill, so a gift card says "not through Tor".
 
-Who sees what, under Privacy in Settings, lists every service Casberi can reach and what it actually reached, including how much went through Tor and which services refuse it.
+Who sees what, under Privacy in Settings, groups every service Casberi can reach by what it sees: the ones that refuse Tor, the ones that see your IP address, the ones reached through Tor, and your apps. Each says what it learns and what it was asked this week.
 
 ### Security
 
 Casberi holds none of your keys, and runs no server that could. Every key is made on your device and kept in its Secure Enclave or its Keychain. The ones that must survive a lost device sync through iCloud Keychain, which is end-to-end encrypted, so your Apple account is what protects them.
 
 - This device's key. Made in the Secure Enclave, it never leaves it and signs only after Face ID. Every send moves your account to a fresh one. Re-enrolling Face ID destroys it; your recovery key brings your account back.
-- Your recovery key. In iCloud Keychain, so every device signed in to your Apple account holds it. It never signs a payment: it only moves your account to a new device, after Face ID, Touch ID or your passcode. Once a month, Needs you asks you to check it.
+- Your recovery key. In iCloud Keychain, so every device signed in to your Apple account holds it. It never signs a payment: it only moves your account to a new device, after Face ID or Touch ID, or your passcode on a device with neither. Once a month, Needs you asks you to check it.
 - Your co-signer, if you add one: a key in another wallet you hold. Required, it approves every send and swap too, and every transaction from your private account on Aztec. Your Safe enforces it on its networks; on Aztec, Casberi does.
 - Your Ethereum secret, for private money on Ethereum, is in iCloud Keychain. The keys for Privacy Pools, Railgun and your fresh addresses are all worked out from it on your device, and spending asks for Face ID first. Privacy Pools' are kept only in memory; Railgun's wallet is also kept on this device, encrypted.
 - Your Aztec secret, for private money on Aztec, is in iCloud Keychain too, readable only by Casberi. The keys that sign and read your Aztec account are worked out from it on your device and kept only in memory, and every transaction asks for Face ID. A new iPhone signed in to your Apple account gets your Aztec account back.
 - Your Tacit key. Opening Tacit asks your co-signer to sign Tacit's own message, the one every Tacit app asks for, and that signature is your Tacit key: whoever holds it controls your Tacit money. Casberi asks only when you tap Connect or Read again, or when a Move needs the account open, checks the signature came from your co-signer, and never asks for any other message. The key is rebuilt from it each time and kept only in memory while Tacit is open; closing Tacit or the app drops it. What Casberi found on the Tacit chain is kept in the Keychain on this device only, never synced: it shows what you hold and can't spend it, and removing Tacit deletes it.
-- An exported key. Export makes a new private key for your Safe, adds it as an owner and shows it once; Casberi keeps only its address. For Aztec, it shows the account's own keys once.
-- Your apps' keys. A key you paste syncs through iCloud Keychain to your other devices. Sign-ins and tokens that refresh stay on this device and out of backups. Delete access removes them all.
+- An exported key. Export keys makes a new private key for your Safe, adds it as an owner and shows it once; Casberi keeps only its address. For Railgun it shows its 24 words, and for Aztec the account's own keys. Every key stays blurred until you hold it.
+- Your apps' keys. A key you paste syncs through iCloud Keychain to your other devices. Sign-ins and tokens that refresh stay on this device and out of backups. Deleting Access, under Data in Settings, removes them all.
 - A locked note's key is in iCloud Keychain, so the note opens on your other devices.
 - Keys that sign for others. When Casberi co-signs a Safe you share, its key stays on this device behind Face ID and can't move money on its own.
+- A 48-hour wait. When the faces enrolled on this device change, or Face ID is taken away, private money, key reveals and your recovery key wait 48 hours. Moving your account back onto a device that already held it waits the same; a new device moves at once. So someone who learned your passcode can't add their own face and move your money at once.
 
 Who can move your money. This device, after Face ID. Whoever holds your Apple account and the passcode of one of your devices holds your recovery key, your Ethereum secret and your Aztec secret: without a co-signer, that's enough to move your account to another device, and the two secrets spend your private money on their own. With your co-signer required, moving your account to another device needs your co-signer too, and Casberi asks it before any Aztec transaction; a copy of Casberi someone has altered could skip that, which is why your Apple account and your passcode are what protect your private money.
 
@@ -245,46 +265,45 @@ Good to know: the co-signer is a second look at every send and swap, not a lock 
 
 ### Settings
 
-The gear on Home. It opens on you, then a bubble for each thing you set up, each saying how it stands.
+A row at the foot of Home's list. It asks what you want to change, and each answer opens under it.
 
-- Your accounts. Your public and private accounts, linked accounts and watched tokens.
-- Security. Whether you're backed up, your co-signer and Export.
-- Privacy. Tor, your own nodes, hiding balances and Who sees what.
-- Round-ups and Contacts.
+- You. Your name and photo.
+- Security. Whether you're backed up, your co-signer and Export keys.
+- Privacy. Tor, Hide previews, your own nodes and Who sees what. To hide balances, tap the balance on Home.
 - Data. All on your device. Export, import or delete it anytime, and turn iCloud sync on if you want it.
-- Notifications. One switch. Only what is addressed to you or needs you, made on your device.
-- App. Theme, language, support and licenses.
+- App. Language, theme, support, licenses and one switch for notifications: only what is addressed to you or needs you, made on your device.
 
 ### If something's missing
 
 - I linked an app and nothing showed up — Pull down on Home to refresh. If it's an Apple app, check iOS Settings → Casberi and make sure you said yes. Each app's page says what it reads.
 - An account shows no balance — Give the first read a moment, then pull to refresh. If it's an account you follow, its balance is on its own page, under Following; check the address there.
 - Tor can't connect, or my wallets aren't refreshing — Privacy, in Settings, shows Tor as On, Connecting or Can't connect. Some networks block Tor: try another Wi-Fi, or cellular. Casberi starts Tor's connections again when your network changes. Until it connects, each wallet shows its last reading, with its time.
-- A swap was refused before Face ID — Before you sign, the network runs this exact swap. If it would pay less than the least you accept — the price moved since the quote — or would fail, Casberi won't sign it, and Move says why. Nothing was sent or paid. Try again for a fresh price, or a smaller amount.
+- A swap was refused before Face ID — Before you sign, the network runs this exact swap. If it would pay less than the least you accept — the price moved since the quote — or would fail, Casberi won't sign it, and the receipt says why. Nothing was sent or paid. Try again for a fresh price, or a smaller amount.
 - A swap to another network is still on its way — Transactions shows it arriving until a relayer fills it on the other network. If none fills it in time, Across's contract refunds it on the network it left. ETH comes back as WETH, which Swap turns back into ETH one for one.
 - A subscription is missing — Casberi counts a charge once it has repeated at the same price, about a month apart. Connect the card or Apple Wallet it's paid from, or add it yourself with Track a subscription.
 
 
 ## Every app
 
-Over a hundred apps, in eight catalog categories: Wallet, Work, Agents, Day, Notes, Life, Social and Media. The full list, each with one line, is on https://casberi.app/docs.html#every-app.
+More than 40 apps, all about money: wallets, cards, banks, exchanges, what you earn and what keeps your money safe, counting the protocols the wallet reads and moves through. The full list, each with one line, is on https://casberi.app/docs.html#every-app.
 
 ## Questions, answered
 
 - Do I need an account? — No. There's nothing to sign up for — Casberi works the moment it's installed.
-- Where do my things live? — In a database on your device. No Casberi server holds them, and iCloud sync stays off until you turn it on. Deleting is two clear choices: Delete things wipes your data (this device and iCloud), Delete access removes every token and key Casberi holds.
+- Where do my things live? — In a database on your device. No Casberi server holds them, and iCloud sync stays off until you turn it on. Deleting is two clear choices: Things wipes your data (this device and iCloud), Access removes every token and key Casberi holds.
 - What does it cost? — It's free on the App Store.
 - What do I need to run it? — An iPhone or iPad. Nothing is billed, and no question goes to a model. Connected apps do reach their own services to fetch your things; that traffic goes from your device to them, never through a Casberi server.
 - Does Casberi hold my money? — No. Your account is a Safe that only your keys can move: this device's key, a recovery key in your iCloud Keychain, and a co-signer in another wallet if you add one. Export a private key and the account opens in another wallet without Casberi.
 - Is there a seed phrase? — No. This device's key lives in its Secure Enclave, never leaves it and signs only with Face ID, and each send moves your account to a fresh one. Your recovery key is in your iCloud Keychain. Casberi can also co-sign a Safe you share with others: it adds a signature and can never move money on its own.
-- Can it act without asking? — No. Typed text never saves silently, and any write that leaves the app waits for a tap. Following an account is read-only — it can never trade or move funds. Your account moves money only when you hold the act in Move and Face ID signs; if you require your co-signer, it approves every send and swap too, and a round-up buys only inside a move you approved. A Safe signature leaves only when you tap Sign and pass Face ID, and can never execute a transaction on its own.
+- Can it act without asking? — No. Typed text never saves silently, and any write that leaves the app waits for a tap. Following an account is read-only — it can never trade or move funds. Your account moves money only when you hold to approve and Face ID signs; if you require your co-signer, it approves every send and swap too, and a round-up moves only with a payment you approved. A Safe signature leaves only when you tap Sign and pass Face ID, and can never execute a transaction on its own.
 - What if I lose my phone? — Your account's recovery key is in your iCloud Keychain, so the account opens on a new device signed in to the same Apple account. If you require your co-signer, getting it back needs it too: its wallet shows a code to approve, and Casberi shows the same code to match. Your things come back only if you turned iCloud sync on; apps you connected can be connected again.
-- What does a swap cost? — The network's fee, and the exchange pool's fee, which is in the price. A swap to another network adds Across's fee, and a private swap inside Railgun pays Railgun 0.5% and its broadcaster. Casberi takes nothing. Move shows each before Face ID.
+- What does a swap cost? — The network's fee, and the exchange pool's fee, which is in the price. A swap to another network adds Across's fee, and a private swap inside Railgun pays Railgun 0.5% and its broadcaster. A private swap in Privacy Pools pays its relayer. Casberi takes nothing. The receipt shows each before Face ID.
 - Is it audited? — Casberi's own code has not been independently audited. It deploys no contract of its own: your account is built from Safe's audited contracts, and swaps call Uniswap, Aerodrome and Across contracts directly. Every move is run on the network before Face ID, and the source is public under the GPLv3.
-- How do round-ups work? — They're on from the start: every buy, send and swap rounds up to the next $1, or $5 if you pick it. Turn them off under Round-ups in Settings. The change is set aside on Aave on Base, where it earns in the open. Once it reaches $10, the next send moves it into your private balance in Privacy Pools, where it keeps earning: one Face ID for both. What it saved is on the Round-ups page, and stays out of your spending total.
-- How does my private balance work? — It's money only you can see, on Ethereum, in 0xBow's Privacy Pools or Railgun. For ETH, USDC and USDT you pick: Privacy Pools reviews each deposit before it can be spent, and your balance earns interest on Aave; Railgun is private in about an hour and earns nothing. Any other token goes into Railgun. In Send, pick Privacy Pools or Railgun in To; Privacy Pools takes $10 at least, Railgun any amount. To pay from it, pick a private token in Send's token list: a relayer or a Railgun broadcaster posts the payment for a fee shown before Face ID, so it doesn't come from your account's address. Send it to your public account at any time to take it back. Your account owns it; Casberi never does.
-- How does my private account on Aztec work? — It's an account of its own on Aztec, where your balance and payments are private. It's made the first time you use it, from a key in your iCloud Keychain, and every transaction is proved on your iPhone. In Send, pick Aztec in To to move USDC or ETH in through Shield, any amount you type. Up to $100 a day, this iPhone signs it; past that, your co-signer signs, with a Human Passport score of 20. The first time, a little of it becomes gas. To pay from it, pick its token under Private in Send's token list: privately to any Aztec account, or out to any Ethereum address. Casberi doesn't connect to Aztec apps. If you connected one before, what you let it do is in Risks, with Revoke.
-- What if Casberi goes away? — Your money stays where it is. Export a private key under Security in Settings: it's added as an owner of your account and shown once, and the account opens in another wallet without Casberi.
+- How do round-ups work? — They're on from the start: every buy, send and swap rounds up to the next $1, or $5 if you pick it. Turn them off under Rounded up, on Home. The change is set aside on Aave on Base, where it earns in the open. At about $10 it moves into your private balance in Privacy Pools, right after the payment that reached it, and keeps earning: one Face ID for both. The first time, Needs you asks for one more. What it saved is under Rounded up, and stays out of your spending total.
+- How does my private balance work? — It's money only you can see, on Ethereum, in 0xBow's Privacy Pools or Railgun. For ETH, USDC and USDT you pick: Privacy Pools reviews each deposit before it can be spent, and your balance earns interest on Aave; Railgun is private in about an hour and earns nothing. Any other token goes into Railgun. To move money in, press Receive, then Make private; Privacy Pools takes $10 at least, Railgun any amount. To pay from it, pick Privacy Pools or Railgun in Send's From: a relayer or a Railgun broadcaster posts the payment for a fee shown before Face ID, so it doesn't come from your account's address. Send it to your public account at any time to take it back. Your account owns it; Casberi never does.
+- How does my private account on Aztec work? — It's an account of its own on Aztec, where your balance and payments are private. It's made the first time you use it, from a key in your iCloud Keychain, and every transaction is proved on your iPhone. Make private, or Send with Aztec in To, moves USDC or ETH in through Shield, any amount you type. Up to $100 a day, this iPhone signs it; past that, your co-signer signs, with a Human Passport score of 20. The first time, a little of it becomes gas. To pay from it, pick Aztec in Send's From: privately to any Aztec account, or out to any Ethereum address. Casberi doesn't connect to Aztec apps. If you connected one before, what you let it do is in Risks, with Revoke.
+- Can Casberi make me a Tacit account? — It opens the one you have, through your co-signer, and it opens Tacit's site for you to make one. Pick Tacit in Add something on Home, then Make it here. On that page, choose Connect a wallet, then Casberi: an account made there with a passkey can't be read here.
+- What if Casberi goes away? — Your money stays where it is. Your Safe's private key comes from Export keys, under Security in Settings: it's added as an owner of your account and shown once, and the account opens in another wallet without Casberi. Railgun's 24 words and Aztec's keys export too. Privacy Pools' keys work in Casberi only, so send that money to your public account first.
 - Which networks? — Your account is on Base, Ethereum and Robinhood Chain. The accounts you follow are read on Ethereum, Base, Arbitrum, Optimism, Polygon, HyperEVM, Monad, World Chain, Arc, Tempo, Plasma, Robinhood Chain and Solana, plus Bitcoin wallets and the exchanges you connect.
 - Why Tor? — So no service you ask about a wallet learns where you are, or that the wallets you look at belong to one person. It's always on for wallet reads on iPhone and iPad, and your other apps never go through it.
 
@@ -297,7 +316,7 @@ The source is public under the GPLv3. Every claim on this page has a file behind
 - Your keys stay yours. Where each key lives, what it can sign, and what unlocks it. Architecture and threat model (https://github.com/alexanderchopan/casberi/blob/main/docs/architecture.md).
 - Check it yourself. One command per claim, with the output to expect. Verify it yourself (https://github.com/alexanderchopan/casberi/blob/main/docs/verify-it-yourself.md).
 - What it runs on. Every dependency, with its version, source and licence. Dependencies (https://github.com/alexanderchopan/casberi/blob/main/docs/dependencies.md).
-- Your transaction flow. Casberi takes no fee and sells no transaction flow. A send or swap from your account goes to a public ERC-4337 bundler, with no key or account; a swap is priced straight from Uniswap or Aerodrome; a swap later is a CoW Swap order tagged Casberi, with no partner fee; a swap to another network goes through Across's relayers. A private transaction is posted by 0xBow's relayer or a Railgun broadcaster. Each is in the hosts list (https://github.com/alexanderchopan/casberi/blob/main/docs/hosts.md).
+- Your transaction flow. Casberi takes no fee and sells no transaction flow. A send or swap from your account goes to a public ERC-4337 bundler, with no key or account; a swap is priced straight from Uniswap or Aerodrome; a swap later is a CoW Swap order tagged Casberi, with no partner fee; a swap to another network goes through Across's relayers. A private transaction is posted by 0xBow's relayer, a Railgun broadcaster or Tacit's relay. Each is in the hosts list (https://github.com/alexanderchopan/casberi/blob/main/docs/hosts.md).
 - How it ships. Casberi is built in the open: every change lands on the public repository. Before every build, one script (https://github.com/alexanderchopan/casberi/blob/main/scripts/verify.sh) builds the app, runs its tests, audits and self-tests, and walks every screen; a build that fails it does not ship. Each build goes to TestFlight testers before Apple reviews it for the App Store, and every build (https://github.com/alexanderchopan/casberi/blob/main/docs/builds.md) is listed.
 - Not audited yet. Casberi's own code has had no independent audit. The threat model says what to read first.
 - Found a problem? Report it privately. Security policy (https://github.com/alexanderchopan/casberi/blob/main/SECURITY.md).
