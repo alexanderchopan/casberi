@@ -239,8 +239,8 @@ struct MoveRun {
         let leavingFeeUSD = feeUSD
         let sweeping = verb == .sweep
         // The balance follows the move, not the next pass (2026-12-08).
-        if case .landed = sent.outcome, !YourAccountDemo.isDemo(account) {
-            WalletIngest.readAgainAfterOwnMove(account: account)
+        if case .landed(let tx, _) = sent.outcome, !YourAccountDemo.isDemo(account) {
+            WalletIngest.readAgainAfterOwnMove(account: account, tx: tx)
             // A swap or a sweep leaves only its fee (spec G, 2026-12-09).
             OwnSendPendingStore.shared.sent(usd: leavingUSD + leavingFeeUSD, feeOnly: leavingUSD <= 0, before: homeAtTap)
             // Said only if you left while it was on its way.

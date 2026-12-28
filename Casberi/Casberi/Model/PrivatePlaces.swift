@@ -41,19 +41,20 @@ enum PrivatePlaces {
 
     /// What you can ask once the places have answered what they earn.
     enum Question: String, CaseIterable, Sendable, Identifiable {
-        case soon, cost, limits, pays
+        case hides, soon, cost
         var id: String { rawValue }
 
-        /// The question, as your bubble says it.
-        /// Its word as a choice beside Earns.
+        /// Its word, the same over Make private's matrix and on Send's
+        /// choices, in the order both stand: Hides, Ready, Cost, then Earns.
         var words: String {
             switch self {
-            case .soon: String(localized: "How soon")
+            case .hides: String(localized: "Hides")
+            case .soon: String(localized: "Ready")
             case .cost: String(localized: "Cost")
-            case .limits: String(localized: "Limits")
-            case .pays: String(localized: "Who you can pay")
             }
         }
+        /// The last word, whose question is nil.
+        static var earns: String { String(localized: "Earns") }
     }
 
     /// Which places this phone can move into today.
@@ -79,8 +80,6 @@ enum PrivatePlaces {
         var poolsRate: Double?
         /// Privacy Pools' vetting fee on a deposit, basis points.
         var poolsVettingBps: Int?
-        /// "$11 or 0.005 ETH".
-        var poolsLeast: String?
         /// What private TAC earned, a fraction a year.
         var tacitRate: Double?
         /// Starfish's rate on this token, measured from its share's worth
@@ -143,8 +142,8 @@ enum PrivatePlaces {
     /// one place among `places` that is strictly best on the question, and
     /// the word its card wears ("Earns most", "Fastest", "Cheapest"); nil
     /// when any of them is unread or quoted later (a stamp over an unknown
-    /// would be a guess), when two tie, when nobody earns, and for Limits and
-    /// Who you can pay, which have no better. A fact about the choice you
+    /// would be a guess), when two tie, when nobody earns, and for Hides,
+    /// which has no better. A fact about the choice you
     /// tapped, never a pick: the cards stay A–Z and nothing is chosen.
     static func best(_ q: Question?, among places: [Place], symbol: String, read: Read) -> (place: Place, word: String)? {
         guard places.count >= 2 else { return nil }
@@ -166,8 +165,8 @@ enum PrivatePlaces {
         return (places[i], word)
     }
 
-    /// The number `best` compares: a rate a year for Earns, minutes for How
-    /// soon (a range's middle), a fraction of the amount for Cost.
+    /// The number `best` compares: a rate a year for Earns, minutes for Ready
+    /// (a range's middle), a fraction of the amount for Cost.
     static func figure(_ q: Question?, _ place: Place, symbol: String, read: Read) -> Double? {
         let eth = symbol.uppercased() == "ETH"
         switch q {
@@ -203,6 +202,10 @@ enum PrivatePlaces {
     /// One place's answer to one question; nil unread.
     static func answer(_ q: Question, _ place: Place, symbol: String, read: Read) -> String? {
         switch (q, place) {
+        // A whole line under a place's name: a bare "Both" there asks both what.
+        case (.hides, .aztec), (.hides, .railgun), (.hides, .starfish): return String(localized: "Hides sender and receiver")
+        case (.hides, .pools), (.hides, .tacit): return String(localized: "Hides the sender")
+
         case (.soon, .aztec): return String(localized: "5 to 15 minutes")
         case (.soon, .pools): return String(localized: "15 minutes to a few hours")
         case (.soon, .railgun): return String(localized: "About an hour")
@@ -222,18 +225,6 @@ enum PrivatePlaces {
         // ETH into Tacit is a send to its pool's address: its network fee.
         case (.cost, .tacit) where symbol.uppercased() == "ETH": return String(localized: "Just the network fee")
         case (.cost, .starfish), (.cost, .tacit): return String(localized: "Shown before you send")
-
-        case (.limits, .aztec): return String(localized: "$100 a day, more with a co-signer")
-        case (.limits, .pools): return read.poolsLeast.map { String(localized: "At least \($0)") }
-        case (.limits, .railgun): return String(localized: "No limit")
-        case (.limits, .starfish): return String(localized: "Only when there's room")
-        case (.limits, .tacit): return String(localized: "No limit")
-
-        case (.pays, .aztec): return String(localized: "Aztec accounts, or any Ethereum address")
-        case (.pays, .pools): return String(localized: "Anyone")
-        case (.pays, .railgun): return String(localized: "Anyone on Ethereum")
-        case (.pays, .starfish): return String(localized: "Starfish accounts, or yourself")
-        case (.pays, .tacit): return String(localized: "Tacit accounts, or any Ethereum address")
         }
     }
 

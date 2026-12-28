@@ -287,7 +287,8 @@ Make private and Bridge live inside those pages.
   then a receipt that says both sides large. Hold to send; Face ID is asked at
   the hold. From always leads To. Send and Swap open on From before anything
   is read, so Home and Send hold the same cards in the same place: one
-  wallet, whichever page you are on. So no page of Move has a big name over it:
+  wallet, whichever page you are on. A token open on Home is in From already,
+  on the reading Home drew it from, dated until the network answers. So no page of Move has a big name over it:
   the key you pressed named it and the hold says it, and the receipt carries it
   small. A side with one answer (Tacit's TAC) is not
   drawn as a choice. From is a pick, never a search: what you hold, Private's
@@ -330,8 +331,9 @@ Make private and Bridge live inside those pages.
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, and Send's Privacy Pools row says "Earns
   2.0% in Aave" once a token is picked. With a token picked, Send's Private
-  rows carry choices (Earns, How soon, Cost, Limits, Who you can pay) that
-  change their lines, from the same facts as the matrix; Earn's private Aave row reads the same rate. A token sent
+  rows carry choices that change their lines: the matrix's four words in its
+  order (Hides, Ready, Cost, Earns), from the same facts, so one comparison
+  reads the same on both pages; Earn's private Aave row reads the same rate. A token sent
   across to Ethereum is offered Make private once it arrives there, never
   when the swap lands on Base. **Tacit is offered when it is yours
   (2026-12-18, owner: "it's not offering Tacit"):** Tacit (V1) takes TAC and
@@ -726,7 +728,9 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
 - **Transactions (2026-12-07, was Activity: the page takes its door's
   word):** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
-  a move and stays on its card. A stranger's arrival under ten cents folds into one grey row at the end of its day ("3 tiny arrivals"), which opens them in place; a marked lookalike stays its own row (2026-12-09). A move still running
+  a move and stays on its card. A stranger's arrival under ten cents folds into one grey row at the end of its day ("3 tiny arrivals"), which opens them in place; a marked lookalike stays its own row (2026-12-09). A move of your own
+  lands as its row within a few minutes with the app open, with no pull: only a
+  whole wallet pass landed it before. A move still running
   behind its sheet leads Under way, its step, the steps done and its seconds,
   until it lands as the row it became (never on Home's head).
   A send to a payment app waits in Under way until a buyer pays; no buyer
@@ -1146,7 +1150,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   the differing characters marked, with "Send to …49a2 instead". Ready, the receipt stands on the foot, its torn edge just over the act. Every act that moves money is a
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
-  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its receipt, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
+  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". Public nodes that turn a read away for their load are asked once more, then it says "Ethereum's public nodes are busy", never the node's own words, which name its plans and its website. A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its receipt, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood come from Zerion and Alchemy, said nowhere (2026-12-10, out of Risks: a wrong figure cannot spend what is not there); only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a

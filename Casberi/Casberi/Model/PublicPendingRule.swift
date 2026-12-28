@@ -34,9 +34,28 @@ enum PublicPendingRule {
         raw.range(of: #"AA(2[0-4]|3\d)"#, options: .regularExpression) != nil
     }
 
+    /// A host turning this phone away for its own load, never an answer about
+    /// what was asked: the next host, or the same one a moment later, may
+    /// take it. A token can revert with "rate limit" in its reason, and that
+    /// is the chain's answer.
+    static func isBusy(_ error: String) -> Bool {
+        let low = error.lowercased()
+        guard !low.contains("revert") else { return false }
+        return ["http 429", "rate limit", "rate-limit", "ratelimit", "too many requests", "request limit", "quota exceeded"]
+            .contains { low.contains($0) }
+    }
+
+    /// A host's own words about its load name its plans and its website, so
+    /// they are never the reason a move gives.
+    static func busy(network: String) -> String {
+        String(localized: "\(network)'s public nodes are busy")
+    }
+
     /// A bundler's refusal in the app's words. They carry no code, so
     /// `isFinal` and `mayBeQueued` are never asked of them.
     static func worded(_ error: String, network: String) -> String {
+        if isBusy(error) { return busy(network: network) }
+        if error.hasPrefix("HTTP ") { return String(localized: "No bundler answered on \(network)") }
         let lower = error.lowercased()
         if lower.contains("max gas") || lower.contains("gas limits exceed") || lower.contains("gas limit too high") {
             return String(localized: "Too much for one transaction on \(network): send less at once")
