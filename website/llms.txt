@@ -20,7 +20,9 @@ Key facts:
 
 - [Docs](https://casberi.app/docs.html): the index of every page below
 - [Set up](https://casberi.app/guide/set-up.html): Get the app, get money in, link your accounts.
-- [Home](https://casberi.app/guide/home.html): Your balance, this month, what needs you, watchlist, risks and notes.
+- [Home](https://casberi.app/guide/home.html): Your balance, your cards, what needs you, watchlist, risks and notes.
+- [Statement](https://casberi.app/guide/statement.html): What you spent this month, subscriptions, fees and every transaction.
+- [Round-ups](https://casberi.app/guide/round-ups.html): Save the change from every buy, send and swap.
 - [Your accounts](https://casberi.app/guide/accounts.html): Your public account and your private ones.
 - [Link an account](https://casberi.app/guide/link.html): Add a bank, card or exchange.
 - [Buy](https://casberi.app/guide/buy.html): Get ETH or USDC with a card, or a gift card with USDC.

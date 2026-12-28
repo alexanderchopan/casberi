@@ -12,9 +12,10 @@ WHAT THIS CHECKS
   1. `llms-full.txt` is what the pages say, tables and all, in the index's order.
   2. Every page is in the index, every indexed page exists, and every page
      carries the index as its menu.
-  3. Every link between the site's own docs pages lands, its #anchor too.
-  4. The questions' structured data is the questions.
-  5. No retired word stands on the website (`RETIRED`, each with why), in any
+  3. Every page ends with links to the one before it and the one after, in the index's order.
+  4. Every link between the site's own docs pages lands, its #anchor too.
+  5. The questions' structured data is the questions.
+  6. No retired word stands on the website (`RETIRED`, each with why), in any
      page or text file.
 
 WHAT IT DOES NOT CHECK: that the docs are TRUE. Only a person reading the
@@ -23,7 +24,7 @@ rulings can say that. The version in "Describes Casberi x.y.z" is written by
 cannot fail a ship.
 
   website-docs-audit.py              check (exit 1 on drift)
-  website-docs-audit.py --write      rebuild the menus, llms-full.txt, the structured data and the version
+  website-docs-audit.py --write      rebuild the menus, next and back, llms-full.txt, the structured data and the version
   website-docs-audit.py --self-test  prove the check catches what it claims to
 """
 import html, json, re, sys
@@ -65,6 +66,23 @@ def menu_for(docs, path):
                         for p, t in pages)
         rows.append(f"<div><b>{group}</b>{links}</div>\n")
     return '<nav class="menu" aria-label="Docs">\n' + "".join(rows) + "</nav>\n"
+
+
+NEXT = re.compile(r"(<!-- next:[^>]*-->\n)(.*?)(<!-- /next -->)", re.S)
+
+
+def next_for(docs, path):
+    """Back and Next, in the index's order. The first page goes back to the index."""
+    order = [("docs.html", "All docs")] + [page for _, group in index_of(docs) for page in group]
+    at = [p for p, _ in order].index(path) if path in dict(order) else None
+    if at is None:
+        return ""
+
+    def link(cls, word, page):
+        href = "../docs.html" if page[0] == "docs.html" else page[0].split("/")[1]
+        return f'<a class="{cls}" href="{href}"><span>{word}</span>{html.escape(page[1]).replace("&#x27;", "’")}</a>'
+    links = [link("back", "Back", order[at - 1])] + ([link("next", "Next", order[at + 1])] if at + 1 < len(order) else [])
+    return '<nav class="turn" aria-label="Next and back">' + "".join(links) + "</nav>\n"
 
 
 TOKEN = re.compile(
@@ -126,6 +144,7 @@ def written(docs, pages):
     out = {}
     for name, page in pages.items():
         page = MENU.sub(lambda m: m.group(1) + menu_for(docs, name) + m.group(3), page)
+        page = NEXT.sub(lambda m: m.group(1) + next_for(docs, name) + m.group(3), page)
         out[name] = LD.sub(lambda m: m.group(1) + ld_for(page) + m.group(3), page)
     return out
 
@@ -158,8 +177,8 @@ def problems(docs, pages, text, others=()):
     out += [f"{p} is in the index and isn't there" for p in listed if p not in pages]
     out += [f"docs.html does not list {p}" for p in pages if p not in listed]
     should = written(docs, pages)
-    out += [f"{p}'s menu or structured data is out of date — run scripts/website-docs-audit.py --write"
-            for p in pages if pages[p] != should[p] or not MENU.search(pages[p])]
+    out += [f"{p}'s menu, next and back, or structured data is out of date — run scripts/website-docs-audit.py --write"
+            for p in pages if pages[p] != should[p] or not MENU.search(pages[p]) or not NEXT.search(pages[p])]
     if text != text_for(docs, pages):
         out.append("llms-full.txt is not what the docs say — run scripts/website-docs-audit.py --write")
     if not re.search(r"<p class=\"updated\">Last updated ", docs):
@@ -189,10 +208,11 @@ def self_test():
             '<h2>Help</h2>\n<table class="index"><tr><th><a href="guide/questions.html">Questions</a></th><td>Answers.</td></tr></table>'
             '<p class="updated">Last updated May 1, 2026 · Describes Casberi 9.9.9.</p></main>')
     slot = "<!-- menu: made -->\n<!-- /menu -->"
+    turn = "<!-- next: made -->\n<!-- /next -->"
     pages = written(docs, {
         "guide/send.html": '<main><h1>Send</h1><ol><li>Press <b>Send</b>.</li></ol><h2 id="fees">Fees</h2><table class="wide"><thead><tr><th>From</th><th>Fee</th></tr></thead>'
-                           '<tbody><tr><th>Public</th><td>Network fee</td></tr></tbody></table><p class="src">Source: x</p></main>' + slot,
-        "guide/questions.html": '<main><h1>Questions</h1><h2 class="q">Is it free?</h2>\n<p>It’s free. <a href="send.html#fees">Fees</a></p></main>' + slot
+                           '<tbody><tr><th>Public</th><td>Network fee</td></tr></tbody></table><p class="src">Source: x</p>' + turn + '</main>' + slot,
+        "guide/questions.html": '<main><h1>Questions</h1><h2 class="q">Is it free?</h2>\n<p>It’s free. <a href="send.html#fees">Fees</a></p>' + turn + '</main>' + slot
                                 + '<script type="application/ld+json"></script>'})
     text = text_for(docs, pages)
     ok = True
@@ -214,12 +234,18 @@ def self_test():
         expect(f"the text says: {want!r}", want in text)
     expect("a source line stays out of the text", "Source: x" not in text)
     expect("the menu marks the page you're on", 'class="now" href="send.html"' in pages["guide/send.html"])
+    expect("a page links the next one", 'class="next" href="questions.html"' in pages["guide/send.html"])
+    expect("the first page goes back to the index", 'class="back" href="../docs.html"' in pages["guide/send.html"])
+    expect("the last page has no next", 'class="next"' not in pages["guide/questions.html"])
+    expect("next and back stay out of the text", "All docs" not in text)
     # mutations: each must be caught
     expect("a fee changed on a page only is caught", caught("llms-full.txt is not", p=edit("guide/send.html", "Network fee", "Nothing")))
     expect("a sentence changed in the text only is caught", caught("llms-full.txt is not", t=text.replace("Press Send", "Tap Send")))
     expect("an answer changed without its structured data is caught", caught("structured data is out", p=edit("guide/questions.html", "<p>It’s free.", "<p>It costs $1.")))
-    expect("a stale menu is caught", caught("menu or structured", p=edit("guide/send.html", ">Questions</a>", ">Help</a>")))
-    expect("a page with no menu is caught", caught("menu or structured", p={**pages, "guide/send.html": MENU.sub("", pages["guide/send.html"])}))
+    expect("a stale menu is caught", caught("menu, next", p=edit("guide/send.html", ">Questions</a>", ">Help</a>")))
+    expect("a next link to the wrong page is caught", caught("next and back", p=edit("guide/send.html", 'class="next" href="questions.html"', 'class="next" href="send.html"')))
+    expect("a page with no next and back is caught", caught("next and back", p={**pages, "guide/send.html": NEXT.sub("", pages["guide/send.html"])}))
+    expect("a page with no menu is caught", caught("menu, next", p={**pages, "guide/send.html": MENU.sub("", pages["guide/send.html"])}))
     expect("a page the index leaves out is caught", caught("does not list guide/new.html", p={**pages, "guide/new.html": pages["guide/send.html"]}))
     expect("an indexed page that isn't there is caught", caught("is in the index and isn't", p={k: v for k, v in pages.items() if "send" not in k}))
     expect("a link to a missing page is caught", caught("which isn't there", p=edit("guide/questions.html", "send.html#fees", "sent.html")))

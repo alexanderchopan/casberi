@@ -16,7 +16,9 @@ Casberi is a wallet. It shows all your money in one place. Use it to buy, earn, 
 
 |  |  |
 | --- | --- |
-| Home | Your balance, this month, what needs you, watchlist, risks and notes. |
+| Home | Your balance, your cards, what needs you, watchlist, risks and notes. |
+| Statement | What you spent this month, subscriptions, fees and every transaction. |
+| Round-ups | Save the change from every buy, send and swap. |
 | Your accounts | Your public account and your private ones. |
 | Link an account | Add a bank, card or exchange. |
 
@@ -83,7 +85,7 @@ You need an iPhone or iPad. No sign-up.
 |  |  |
 | --- | --- |
 | Your Apple account protects your money | Keep two-factor sign-in on. Keep a passcode on every device. See Security |
-| Round-ups are on | Every buy, send and swap rounds up to the next dollar and saves the change. Turn it off under Rounded up |
+| Round-ups are on | Every buy, send and swap rounds up to the next dollar and saves the change. See Round-ups to change or stop it |
 | You can't undo a send | Check the address before you hold |
 
 
@@ -120,21 +122,11 @@ Something to sign, a stuck transfer, a price that rose, a loan close to liquidat
 
 ### This month
 
-The row has the month's name, like December. It shows what you spent. Tap it for the rest.
-
-|  |  |
-| --- | --- |
-| Transactions | Every one, by day. Tap one for its receipt and your history with them |
-| Subscriptions | What renews, when, and the monthly total |
-| Also there | Places, fees, what came in |
-| Earlier months | Tap a bar |
-| Not counted as spending | Money you moved between your own accounts |
-
-Casberi finds a subscription when a charge repeats at one price, about a month apart. It reads your cards, Apple Wallet and Rocket Money. If it misses one, press Track a subscription.
+The row has the month's name, like December, and what you spent. Press it for your statement: where it went, subscriptions, fees and every transaction.
 
 ### Rounded up
 
-What your round-ups saved. Change the step or turn them off here.
+The change you've saved from buys, sends and swaps. See Round-ups.
 
 ### Earned
 
@@ -185,6 +177,133 @@ Your holdings also show:
 | Transactions | Money in and out today |
 | Watchlist | Your tokens and their day |
 | Notes | Your two newest notes |
+
+
+## Statement
+
+What you spent this month, and where it went.
+
+1. On Home, press the row named for the month, like December.
+2. Tap Places, Subscriptions or Fees to see what's in it.
+3. Tap a bar to see another month.
+4. Scroll down for every transaction. Tap one for its receipt.
+
+### What each line means
+
+| Line | What it is |
+| --- | --- |
+| Bars | What you spent each month, up to six months |
+| Places | Shops and people you paid. See where the most money went, where you paid most often, and every charge |
+| Subscriptions | What you pay for again and again |
+| Fees | Network fees, by network, and what one send cost on average |
+| Came in | Money from outside: pay, or someone paying your wallet |
+| Transactions | Every one, by day |
+| Older transactions | Anything before the month you're looking at |
+
+Spent is places, subscriptions and fees added up. Came in is separate.
+
+### What counts as spent
+
+| Transaction | Counts? |
+| --- | --- |
+| Card and bank payments to a shop | Yes |
+| A send to someone else | Yes |
+| Network fees | Yes, on every transaction your wallets send |
+| A refund | Comes off what you spent there |
+| Money between your own accounts | No. Its network fee does |
+| Swaps, and deposits to earn | No. Their network fees do |
+| Round-ups | No. You kept that money |
+| A card payment still pending | Not until it settles |
+| Wallets you follow | No |
+
+### Subscriptions
+
+|  |  |
+| --- | --- |
+| Found when | The same charge comes three times, about a month or more apart, at a steady price |
+| Read from | Apple Wallet, Privacy.com and Rocket Money |
+| Missing one? | Press Track a subscription |
+| Shows | The monthly total, and a calendar of what renews when |
+| Not in the total | Anything with no price, or no known schedule |
+| Crypto cards | Not read. The network doesn't say which shop you paid |
+
+### Something missing?
+
+The statement knows only the accounts Casberi can read. Link the bank or card that paid.
+
+
+## Round-ups
+
+Every buy, send and swap rounds up to the next dollar. You keep the change, and it earns interest.
+
+Round-ups are on when Casberi makes your account.
+
+1. To see what you've saved, press Rounded up on Home.
+2. To change or stop it, press Change Round-ups.
+3. Pick To the next $1, To the next $5 or Turn off.
+
+### You send $3.40
+
+| Round up to | You save |
+| --- | --- |
+| $1 | 60¢ |
+| $5 | $1.60 |
+
+A whole amount, like $5, saves nothing.
+
+### Where the change goes
+
+1. Your payment sends the change to Aave on Base, as USDC. It earns interest there.
+2. At about $10, it moves to Privacy Pools. It's private now, and still earns.
+3. The count starts again.
+
+The first time, press Finish moving Round-ups in Needs you and use Face ID. This sets up your Privacy Pools account on Ethereum. It takes a little over $10, to cover the fees.
+
+### What rounds up
+
+| You do this | What happens to the change |
+| --- | --- |
+| Send or swap USDC on Base | Saved with the payment |
+| Send or swap USDC on Ethereum, or USDG on Robinhood Chain | Crosses to Base through Across once it reaches $0.51 |
+| Send or swap ETH or another token | Counted at its dollar price. Saved with your next USDC or USDG payment |
+| Buy a gift card | Saved with your next USDC or USDG payment |
+| Swap ETH and WETH, or a token with no price | No round-up |
+| Set a swap to wait for a price | No round-up |
+
+### Fees
+
+| Step | Fee | Paid to |
+| --- | --- | --- |
+| Into Aave from Base | Network fee | The network |
+| From Ethereum or Robinhood Chain to Base | Across's fee, from the change | Across |
+| Into Privacy Pools | Across's fee. Above 10%, the move waits | Across |
+| First move into Privacy Pools | Ethereum's network fee too. Above 15%, the move waits | The network |
+| While it's in Privacy Pools | A share of the interest, read live | 0xBow |
+
+Casberi takes nothing.
+
+### What others see
+
+| Where the change is | Your account | The amount |
+| --- | --- | --- |
+| Aave | Public | Public |
+| Moving to Privacy Pools | Public | Public |
+| In Privacy Pools | Hidden | Hidden |
+
+### Take it out
+
+| Where it is | Do this |
+| --- | --- |
+| Aave | Turn round-ups off. Then press Earn and Withdraw |
+| Privacy Pools | Send or swap it from your private balance |
+
+### If something goes wrong
+
+| You see | What it means |
+| --- | --- |
+| Rounded up, to Round-ups with your next send | The change couldn't go with this payment. Your payment did |
+| Round-ups did not move | The receipt says why. Casberi tries again with your next payment. The money stays in Aave and keeps earning |
+| Round-ups moves with your next send on Base | You require a co-signer on Base, so the move goes with a payment they approve |
 
 
 ## Your accounts
@@ -392,6 +511,8 @@ Put your tokens to work. Take them back when you want.
 
 Rates are live and change. Railgun and Aztec earn nothing. Tacit needs a co-signer.
 
+The change from your payments earns too. See Round-ups.
+
 ### What can go wrong
 
 | Place | Risk |
@@ -409,7 +530,6 @@ Rates are live and change. Railgun and Aztec earn nothing. Tacit needs a co-sign
 | Olla | 10% of rewards, and a network fee for each step | Olla, the network |
 | Privacy Pools | A share of the interest, read live | 0xBow |
 | Tacit | Shown before you hold | Tacit's relay |
-| Round-ups | Across's fee to go private. Refused above 10% | Across |
 
 Casberi takes nothing. Olla's governance can raise its fee to 50%.
 
@@ -420,19 +540,6 @@ Casberi takes nothing. Olla's governance can raise its fee to 50%.
 | Aave, Olla | Public | Public |
 | Privacy Pools | Public going in, then hidden | Public going in |
 | Tacit, paid with ETH | Public going in | Public going in |
-| Round-ups | Public until they reach Privacy Pools | Public until then |
-
-### Round-ups
-
-Every buy, send and swap rounds up to the next dollar. The change earns interest. This is on from the start. To change or stop it, open Rounded up on Home.
-
-|  |  |
-| --- | --- |
-| Round up to | $1, or $5 |
-| The change goes to | Aave on Base, as USDC |
-| From Ethereum or Robinhood | Crosses to Base through Across at $0.51. Smaller change waits |
-| At $10 | Moves to Privacy Pools and keeps earning. Later if Privacy Pools' minimum is higher |
-| If it fails | Your payment still goes. The change waits for the next one |
 
 ### What you sign
 
