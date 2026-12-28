@@ -152,7 +152,9 @@ One scroll and the only root.
   - All: your biggest tokens, a card each in its token's colour, then "8 more",
     one dark grey card, shut or open, that opens into rows. Linked leads (by the app's own name
     when one app holds it all) while it is one of the biggest; smaller, "8 more"
-    counts it. The rows add up to the balance.
+    counts it. The rows add up to the balance. A private token with no price
+    is left out of it and named ("Not counted: TAC in Railgun"); the rest of
+    its place still counts.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
     Base, Robinhood, Ethereum). A place opens where it stands, its tokens under
     it; opening another closes the first. Private ends in "Add your Tacit

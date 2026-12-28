@@ -415,7 +415,7 @@ final class RailgunMove {
             await pricesRead
             found = store.spendableShown.map {
                 Holding(contract: $0.contract, symbol: $0.symbol, decimals: $0.decimals,
-                        units: $0.spendable, price: store.prices[$0.symbol.uppercased()])
+                        units: $0.spendable, price: store.price($0))
             }
         }
         holdings = found

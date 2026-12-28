@@ -79,6 +79,13 @@ check(HoldingsAssets.foldIndex([324, 10, 9.99, 1]) == 2, "$10 stands, $9.99 fold
 // door only where something waits behind it.
 func shut(_ n: Int, _ linked: Bool, _ extras: Bool) -> [Int] { let s = HoldingsAssets.shut(n, linked: linked, extras: extras); return [s.shown, s.lines] }
 check(shut(10, true, true) == [2, 4], "two tokens, N more, Linked")
+let some = HoldingsAssets.counted([("DAI", 3.6), ("TAC", nil), ("TAC", nil)])
+check(some.usd == 3.6 && some.unpriced == ["TAC"], "the priced tokens count and the other is named once")
+let none = HoldingsAssets.counted([("TAC", nil)])
+check(none.usd == nil && none.unpriced == ["TAC"], "nothing priced is no figure, never $0")
+let all = HoldingsAssets.counted([("DAI", 3.0), ("ETH", 1.0)])
+check(all.usd == 4 && all.unpriced.isEmpty, "every token priced is their sum")
+check(HoldingsAssets.counted([]).usd == 0, "an empty place is $0")
 check(shut(10, false, true) == [3, 4], "a third token where nothing is linked")
 check(shut(3, true, false) == [3, 4], "a list that fits draws whole, with no door to one row")
 check(shut(4, false, false) == [4, 4], "and four tokens alone are four rows")
@@ -181,6 +188,32 @@ mutate "a long list of places squeezed" \
 mutate "Private leading the switch" \
   'case all, privately = "private"' \
   'case privately = "private", all'
+mutate "one unpriced token takes its place out of the balance" \
+  'unpriced.isEmpty || usd >= 0.01 ? usd : nil' \
+  'unpriced.isEmpty ? usd : nil'
+mutate "a place with nothing priced said as nothing held" \
+  'unpriced.isEmpty || usd >= 0.01 ? usd : nil' \
+  'usd'
+mutate "a token left out and not named" \
+  '{ unpriced.append(h.symbol) }' \
+  '{ }'
+
+# Home's private places count what the cards count, and name the rest; TAC in
+# Railgun is priced by its contract.
+HEAD="Casberi/Casberi/Screens/FeedScreen+HomeHead.swift"
+RAIL="Casberi/Casberi/Model/RailgunHoldings.swift"
+summed() {  # <head> <railgun>
+  [[ $(grep -c 'HoldingsAssets.counted(' "$1") -eq 3 ]] \
+    && [[ $(grep -cE 'unpriced: (pools|railgun|aztec)USD.unpriced' "$1") -eq 3 ]] \
+    && grep -qF 'place.usd == nil ? [place.name] : place.unpriced.map' "$1" \
+    && grep -qF 'prices[h.id] ?? prices[h.symbol.uppercased()]' "$2" \
+    && grep -qF 'upper[Self.tac] = tac ?? prices[Self.tac]' "$2"
+}
+summed "$HEAD" "$RAIL" || { echo "✗ a private place's cards come to more than the balance counts, or TAC in Railgun has no price"; exit 1; }
+for cut in 'let railgunUSD = ' 'unpriced: aztecUSD' 'place.unpriced.map' 'prices[h.id]' 'upper[Self.tac]'; do
+  grep -vF -- "$cut" "$HEAD" > "$TMP/head"; grep -vF -- "$cut" "$RAIL" > "$TMP/rail"
+  summed "$TMP/head" "$TMP/rail" && { echo "✗ losing '$cut' was not caught"; exit 1; }
+done
 
 # A last-known reading keeps each token's network, and Public's figure counts
 # what its list shows: with neither, tokens on Base stood under "Other", $14

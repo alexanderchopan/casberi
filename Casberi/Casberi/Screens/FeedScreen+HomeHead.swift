@@ -576,10 +576,13 @@ extension FeedScreen {
 
     /// **NEVER A SMALLER TOTAL WITH NO WORD (spec 2026-12-10 item 4).** A
     /// private place with no figure yet (a price not read, Tacit past its
-    /// three days) adds nothing to the balance; this line names it.
+    /// three days) adds nothing to the balance; this line names it. Where
+    /// only some of its tokens have no price, it names those.
     @ViewBuilder
     var homeUncountedLine: some View {
-        let names = homeShownPrivatePlaces.filter { $0.usd == nil }.map(\.name)
+        let names = homeShownPrivatePlaces.flatMap { place in
+            place.usd == nil ? [place.name] : place.unpriced.map { String(localized: "\($0) in \(place.name)") }
+        }
         if !names.isEmpty {
             homeBalanceNote(Text("Not counted: \(names.formatted(.list(type: .and)))"), ink: DS.textSecondary, opens: .privately)
         }
@@ -842,8 +845,10 @@ extension FeedScreen {
     struct HomePlace: Identifiable {
         let id: String
         let name: String
-        /// Nil while something there has no price yet.
+        /// What is priced there; nil while none of it is.
         let usd: Double?
+        /// The tokens there `usd` leaves out for want of a price.
+        var unpriced: [String] = []
         var ink: Color = DS.textPrimary
         /// When its figure was read, for a place that stands on a saved
         /// reading (Railgun, Aztec, Tacit); nil for one read live or kept
@@ -996,32 +1001,30 @@ extension FeedScreen {
         // Holdings' sums (`walletPrivateUSD`), place by place.
         let pools = PrivateMoneyStore.shared
         let held = pools.rows.filter { $0.kind == .held }
-        let poolsUSD = held.compactMap { PrivateMoney.rowUSD($0, prices: pools.shownPrices) }
+        let poolsUSD = HoldingsAssets.counted(held.map { ($0.symbol, PrivateMoney.rowUSD($0, prices: pools.shownPrices)) })
         let railgun = RailgunHoldings.shared
-        let railgunUSD = railgun.shown.map { railgun.usd($0, units: $0.amount) }
+        let railgunUSD = HoldingsAssets.counted(railgun.shown.map { ($0.symbol, railgun.usd($0, units: $0.amount)) })
         let aztecStore = AztecAccountStore.shared
-        let aztecUSD = aztecStore.privateHeld.map { aztecStore.usd($0, units: $0.privateUnits) }
-        /// The sum, or nil while a holding there has no price yet.
-        func sum(_ values: [Double?]) -> Double? {
-            values.contains { $0 == nil } ? nil : values.compactMap { $0 }.reduce(0, +)
-        }
+        let aztecUSD = HoldingsAssets.counted(aztecStore.privateHeld.map { ($0.name, aztecStore.usd($0, units: $0.privateUnits)) })
         var out: [HomePlace] = []
         if PrivateMove.available {
             // The place alone (retiring the
             // network beside it): Home is sums, and every private row on
             // Holdings names its network.
             out.append(HomePlace(id: Self.homePoolsPlace, name: "Privacy Pools",
-                                 usd: poolsUSD.count == held.count ? poolsUSD.reduce(0, +) : nil))
+                                 usd: poolsUSD.usd, unpriced: poolsUSD.unpriced))
         }
         if RailgunPocket.available {
-            out.append(HomePlace(id: Self.homeRailgunPlace, name: "Railgun", usd: sum(railgunUSD)))
+            out.append(HomePlace(id: Self.homeRailgunPlace, name: "Railgun", usd: railgunUSD.usd,
+                                 unpriced: railgunUSD.unpriced))
         }
         // Grey like every place: colour is a move or a warning, never a
         // place (retiring the ink here).
         // Wherever its rows stand (`walletShowsAztec`), so money held there
         // is never left out for want of a prover on this device.
         if aztecStore.isShown {
-            out.append(HomePlace(id: Self.homeAztecPlace, name: "Aztec", usd: sum(aztecUSD)))
+            out.append(HomePlace(id: Self.homeAztecPlace, name: "Aztec", usd: aztecUSD.usd,
+                                 unpriced: aztecUSD.unpriced))
         }
         // Your Tacit account, once your co-signer has opened it: its last
         // reading counts, open or closed, as a wallet that could not be

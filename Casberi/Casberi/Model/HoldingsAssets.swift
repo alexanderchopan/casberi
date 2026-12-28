@@ -87,6 +87,18 @@ enum HoldingsAssets {
         }
     }
 
+    /// **WHAT A PRIVATE PLACE COUNTS, AND WHAT IT CAN'T.** One token with no
+    /// price took its whole place out of the balance while the cards still
+    /// counted that place's other tokens, so they came to more than the
+    /// balance over them. The priced tokens count, and the rest are named.
+    /// `usd` is nil where nothing priced is held beside an unpriced token.
+    static func counted(_ held: [(symbol: String, usd: Double?)]) -> (usd: Double?, unpriced: [String]) {
+        let usd = held.compactMap(\.usd).reduce(0, +)
+        var unpriced: [String] = []
+        for h in held where h.usd == nil && !unpriced.contains(h.symbol) { unpriced.append(h.symbol) }
+        return (unpriced.isEmpty || usd >= 0.01 ? usd : nil, unpriced)
+    }
+
     /// How many places a row names before "+N".
     static let placesNamed = 2
 

@@ -66,8 +66,8 @@ final class RailgunHoldings {
     /// The last reading's shields; nil before an engine that reads them.
     private(set) var shieldsRead: [Shield]?
     private(set) var readAt: Date?
-    /// Dollars for one whole token, by symbol (upper case). A launch starts
-    /// on the last read's (`LastPrices`).
+    /// Dollars for one whole token, by symbol (upper case), and TAC's by its
+    /// contract. A launch starts on the last read's (`LastPrices`).
     private(set) var prices: [String: Double] = LastPrices.read(RailgunHoldings.pricesKey)
     private static let pricesKey = "railgun.prices.v1"
     private(set) var syncing = false
@@ -184,8 +184,14 @@ final class RailgunHoldings {
     /// The part still in Railgun's screening.
     var pendingShown: [Held] { shown.filter { $0.pending != "0" } }
 
+    /// TAC is on no list of `MainnetPrices`: it is priced as Tacit prices it,
+    /// by its contract, so another token wearing its symbol is not.
+    private static let tac = TacitPocket.tacToken.lowercased()
+
+    func price(_ h: Held) -> Double? { prices[h.id] ?? prices[h.symbol.uppercased()] }
+
     func usd(_ h: Held, units: String) -> Double? {
-        guard let price = prices[h.symbol.uppercased()] else { return nil }
+        guard let price = price(h) else { return nil }
         return YourAccountOp.dollars(units, decimals: h.decimals, price: price)
     }
 
@@ -320,13 +326,26 @@ final class RailgunHoldings {
     func readPrices() async {
         let symbols = Set(shown.map { $0.symbol.lowercased() })
         guard !symbols.isEmpty else { return }
+        let holdsTac = shown.contains { $0.id == Self.tac }
+        async let tacAsked = holdsTac ? await Self.readTacPrice() : nil
         let found = await MainnetPrices.prices(for: Array(symbols))
-        let upper = LastPrices.settled(Dictionary(uniqueKeysWithValues: found.map { ($0.key.uppercased(), $0.value) }),
+        let tac = await tacAsked
+        var upper = LastPrices.settled(Dictionary(uniqueKeysWithValues: found.map { ($0.key.uppercased(), $0.value) }),
                                        over: prices)
+        // A read of TAC's that did not answer leaves its last price.
+        upper[Self.tac] = tac ?? prices[Self.tac]
         if upper != prices {
             prices = upper
             LastPrices.keep(upper, key: Self.pricesKey)
         }
+    }
+
+    /// TAC's price at DeFiLlama, and only one it stands behind.
+    private static func readTacPrice() async -> Double? {
+        let mint = (network: "eth-mainnet", contract: TacitPocket.tacToken)
+        guard let read = await DefiLlamaPrices.prices(for: [mint])["\(mint.network)|\(mint.contract)"],
+              read.confidence >= DefiLlamaPrices.confidenceFloor else { return nil }
+        return read.price
     }
 
     /// The Wallet's number counts it once, as private money (item 1:
