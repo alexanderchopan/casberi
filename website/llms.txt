@@ -18,13 +18,23 @@ Key facts:
 
 ## Docs
 
-- [Docs](https://casberi.app/docs.html): what Casberi does, and how to use each part of it
-- [Buy](https://casberi.app/move/buy.html): tokens with a card, or a gift card from your account
-- [Earn](https://casberi.app/move/earn.html): Aave, Olla, Privacy Pools and Tacit, and Round-ups
-- [Receive](https://casberi.app/move/receive.html): which address to give out, and when the money is ready
-- [Send](https://casberi.app/move/send.html): recipients, claim links, payment apps and private sends
-- [Swap](https://casberi.app/move/swap.html): now or at a price, across networks, or privately
-- [Make private](https://casberi.app/move/make-private.html): the five places, side by side
+- [Docs](https://casberi.app/docs.html): the index of every page below
+- [Set up](https://casberi.app/guide/set-up.html): Get the app, get money in, link your accounts.
+- [Home](https://casberi.app/guide/home.html): Your balance, this month, what needs you, watchlist, risks and notes.
+- [Your accounts](https://casberi.app/guide/accounts.html): Your public account and your private ones.
+- [Link an account](https://casberi.app/guide/link.html): Add a bank, card or exchange.
+- [Buy](https://casberi.app/guide/buy.html): Get ETH or USDC with a card, or a gift card with USDC.
+- [Earn](https://casberi.app/guide/earn.html): Make interest and rewards. Take it out when you want.
+- [Receive](https://casberi.app/guide/receive.html): Get an address to be paid at.
+- [Send](https://casberi.app/guide/send.html): Pay an address, a name, a link, Venmo or Cash App.
+- [Swap](https://casberi.app/guide/swap.html): Trade one token for another.
+- [Make private](https://casberi.app/guide/make-private.html): Hide what you hold and who you pay.
+- [All settings](https://casberi.app/guide/settings.html): Name, language, notifications, your data.
+- [Security](https://casberi.app/guide/security.html): Your keys, a lost phone, a co-signer.
+- [Privacy](https://casberi.app/guide/privacy.html): Who sees what.
+- [Fix a problem](https://casberi.app/guide/fix.html): What to do when something goes wrong.
+- [Questions](https://casberi.app/guide/questions.html): Short answers.
+- [How it’s built](https://casberi.app/guide/how-its-built.html): Source code, and how to check every claim.
 - [Privacy](https://casberi.app/privacy.html): what is stored, where, and what Casberi never does
 
 ## How it's built

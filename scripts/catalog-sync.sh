@@ -42,7 +42,7 @@ cd "$(dirname "$0")/.."
 CATALOG="Casberi/Casberi/Model/BridgeCatalog.swift"
 ONBOARD="Casberi/Casberi/Screens/IntroCover.swift"
 INDEX="website/index.html"
-DOCS="website/docs.html"
+DOCS="website/guide/link.html"
 # Overridable so the check can be proven against fixtures without mutating a
 # tracked file (a peer session's `git add -A` would commit the mutation).
 if [ -n "${CATALOG_SYNC_COPYDOCS:-}" ]; then
@@ -79,7 +79,7 @@ awk '/id="catalog"/{f=1} f' "$INDEX" \
   | sed -E 's|<span>([^<]+)</span>|\1|' | sort > "$tmp/web_shelf_raw"
 sort -u "$tmp/web_shelf_raw" > "$tmp/web_shelf"
 
-# --- 2b. The website DOCS list (docs.html #every-app), which nothing checked
+# --- 2b. The website DOCS list (guide/link.html #every-app), which nothing checked
 #         until 2026-09-15. It is a second hand-kept copy of the same catalog,
 #         grouped by a website taxonomy of its own, and it had silently drifted
 #         one app away from the shelf. The "97 apps" line above it was wrong by
@@ -145,10 +145,10 @@ if [ -n "$docs_dupes" ]; then
   done <<< "$docs_dupes"
 fi
 if [ -n "$docs_missing" ]; then
-  while IFS= read -r a; do bad "connectable but MISSING from docs.html #every-app: $a"; done <<< "$docs_missing"
+  while IFS= read -r a; do bad "connectable but MISSING from guide/link.html #every-app: $a"; done <<< "$docs_missing"
 fi
 if [ -n "$docs_extra" ]; then
-  while IFS= read -r a; do bad "in docs.html #every-app but NOT a connectable offer: $a"; done <<< "$docs_extra"
+  while IFS= read -r a; do bad "in guide/link.html #every-app but NOT a connectable offer: $a"; done <<< "$docs_extra"
 fi
 [ -z "$docs_missing$docs_extra" ] && say "  ✓ in sync"
 

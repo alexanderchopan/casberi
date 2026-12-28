@@ -1,0 +1,56 @@
+/* The docs' one sheet: docs.html and guide/. Bump ?v= in every page when it changes. */
+:root { --ink: #f4f6f9; --body: rgba(244,246,249,.82); --muted: #9aa3b2; --faint: #7d8696; --link: #5a9ff5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0a0c10; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; align-items: center; justify-content: space-between; padding-top: 22px; padding-bottom: 22px; }
+.wm { height: 36px; width: auto; display: block; }
+.nav-links { display: flex; gap: 22px; font-size: 15px; } .nav-links a { color: var(--muted); } .nav-links a.on { color: var(--ink); font-weight: 650; }
+
+.page { max-width: 748px; padding-bottom: 80px; }
+h1, h2, h3, .menu { font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", sans-serif; }
+h1 { font-size: clamp(34px, 6vw, 46px); line-height: 1.08; font-weight: 800; margin: 40px 0 10px; }
+h2 { font-size: 24px; line-height: 1.2; font-weight: 750; margin: 52px 0 10px; scroll-margin-top: 24px; }
+h2.q { font-size: 18px; margin: 30px 0 4px; }
+h3 { font-size: 18px; font-weight: 700; margin: 30px 0 8px; }
+.page p, .page li { font-size: 16.5px; line-height: 1.55; color: var(--body); margin: 12px 0; }
+.page p.lead { font-size: 19px; line-height: 1.45; color: var(--muted); margin: 0 0 26px; }
+.page p.src, .page p.updated { font-size: 14px; color: var(--faint); }
+.page p.updated { margin-top: 48px; }
+.page p.src a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+b { color: var(--ink); font-weight: 650; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; color: var(--ink); overflow-wrap: anywhere; }
+ol { padding-left: 24px; margin: 0 0 18px; } .page ol li { margin: 5px 0; padding-left: 4px; }
+
+table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; }
+th, td { text-align: left; vertical-align: top; font-size: 15.5px; line-height: 1.45; padding: 7px 20px 7px 0; }
+th { color: var(--ink); font-weight: 650; } td { color: var(--body); }
+thead th { color: var(--faint); font-size: 14px; font-weight: 600; }
+th:last-child, td:last-child { padding-right: 0; }
+.spec th { width: 180px; }
+.index th { width: 180px; font-size: 16.5px; } .index td { font-size: 16.5px; color: var(--muted); }
+.scroll { overflow-x: auto; }
+.apps { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 32px; }
+.page .apps li { font-size: 15.5px; margin: 0 0 9px; break-inside: avoid; } .apps span { color: var(--muted); }
+
+.menu b { display: block; font-size: 14px; color: var(--muted); margin: 0 0 3px; }
+.menu div { padding-bottom: 14px; break-inside: avoid; }
+.menu a { display: block; font-size: 14px; line-height: 1.35; color: var(--faint); padding: 4px 0; }
+.menu a:hover { color: var(--ink); text-decoration: none; }
+.menu a.now { color: var(--ink); font-weight: 650; }
+@media (min-width: 1180px) {
+  .menu { position: fixed; top: 96px; bottom: 0; left: calc(50% - 590px); width: 170px; padding-bottom: 24px; overflow-y: auto; scrollbar-width: none; }
+}
+@media (max-width: 1179px) {
+  .menu { max-width: 748px; margin: 0 auto; padding: 0 24px 72px; columns: 2; }
+  .menu div { padding-bottom: 22px; }
+  .menu a { font-size: 16px; padding: 6px 0; } .menu b { font-size: 15px; }
+}
+@media (max-width: 640px) {
+  th, td { font-size: 14.5px; padding-right: 14px; }
+  .spec th { width: 116px; } .index th { width: 116px; } .index th, .index td { font-size: 16px; }
+  .wide th, .wide td { font-size: 14px; padding-right: 12px; }
+  .scroll .wide { min-width: 640px; }
+  .apps { columns: 1; }
+}
