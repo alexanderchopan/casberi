@@ -117,13 +117,25 @@ Reproduce: `/opt/homebrew/opt/openssl@3/bin/openssl s_client -connect <host>:443
    type, so the key would be a 32-byte seed in the Keychain, signed in app memory.
    Revisit when the audit lands.
    **Settled as the protocol's scheme, parameters moved (Ethlabs note, read
-   2026-12-20).** LeanSPHINCS is now settled as Ethereum's post-quantum signature;
-   it targets 160-bit security (was 143) with signatures of about 6.7 KB (was
-   5,646 B), so the 12-07 gas figures above are stale: the calldata floor rises
-   with the signature. SLH-DSA and ML-DSA verifiers are still discussed; their
-   priority is undecided. The Enclave ML-DSA path is no longer the likely one, so
-   a LeanSPHINCS key would live outside the Enclave. Still unaudited, and how an
-   existing account adopts it is still open: keep waiting.
+   2026-12-20).** LeanSPHINCS is now settled as Ethereum's post-quantum signature.
+   SLH-DSA and ML-DSA verifiers are still discussed; their priority is undecided.
+   The Enclave ML-DSA path is no longer the likely one, so a LeanSPHINCS key would
+   live outside the Enclave.
+   **Current parameters (read 2026-12-28, repo now `ethereum/lean-sphincs-specs`,
+   pre-releases v0.1 to v0.3, still under audit); the 12-07 figures above are
+   stale.** 159-bit security; 40 B public key, 32 B secret seed; 6,772 B
+   signature; ~81K gas to run, and a 469,912 gas calldata floor after Glamsterdam.
+   At most 130,687 signing requests per key for an ordinary user, counting
+   repeated and failed requests, and **the app must enforce that count itself**:
+   a restored backup or a second device signing with the same seed has to share
+   one counter.
+   **Safe's path (read 2026-12-28).** The unreleased Safe 1.6.0 adds a LeanSPHINCS
+   owner that a Safe 1.3.0 or later can add, so Casberi's 1.4.1 accounts could
+   keep their address (PR safe-fndn/safe-smart-account#1195, open, no audit). A
+   first draft of the canonical PQ account (kassandraoftroy/lean-account, by the
+   EF, Ethlabs and wallet teams, "NOT SECURE") is a new account type, so a new
+   address. Ethlabs: standards settle around January; don't ship PQ accounts
+   before. Keep waiting.
    **Moving keys is per network, unless there is an onchain keystore (2026-12-04).**
    The account is a separate Safe on each network, so a new owner has to be swapped
    in on each one; on a missed network the P-256 key still controls the money. The
