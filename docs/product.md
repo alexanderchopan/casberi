@@ -134,9 +134,9 @@ and a new rule lands with its check in the same commit.
 
 ### Home
 One scroll and the only root.
-- **The order:** your money, a move under way, what your money did, the "Make
-  private" ask, Needs you. At rest it is one screen and that is all of it; the +
-  opens the rest in the same chat. The + floats alone at its foot, on the right.
+- **The order:** your money, a move under way, the "Make private" ask, Needs you,
+  then your list. All of it is one scroll, and Home floats no button: a + used to
+  hold the list, and what is one tap away is looked at less than what is there.
 - **Your money leads, with no plate round it:** All, Private and Public as three
   keys, the balance in whole dollars, then what you hold as cards. A pick changes
   the balance and the cards where they stand. When the balance is not live, "as
@@ -180,26 +180,25 @@ One scroll and the only root.
   stays until you put it off, swipe it away, or that token goes private or is
   spent, across launches (2026-12-23: it was lost at the next launch, and by a
   tap that only looked).
-- **What your money did** comes first under the cards, "You spent $143 today",
-  and opens Transactions. On a day none moved it is not there, so Home with
-  nothing under the cards means nothing needs you; Transactions leads the +'s
-  list instead. It used to fall back to an older day, which was not news.
-- **The + opens a list in Home's chat.** Home slides up, the two messages lead and
-  the rows stand under them: the month, Rounded up, Earned, Following, Watchlist
-  and Risks, each a name and its figure; then a plate with Contacts, Notes,
-  Settings and Add something. A row opens where it stands, one at a time, and
-  holds what its page held, so you never leave your money to read about it.
+- **The list** stands under the keys: Transactions, the month, Rounded up,
+  Earned, Following, Watchlist and Risks, each a name and its figure; then a
+  plate with Contacts, Notes, Settings and Add something. What needs you is a
+  bubble over it, the only one there, so a Home with no bubble needs nothing.
+  Transactions says what today came to, "$143 today", and on a day no money
+  moved it has no figure: an older day is not news. A row opens where it
+  stands, one at a time, and holds what its page held, so you never leave your
+  money to read about it; tapped again it shuts.
   Subscriptions, Places and Fees are inside the month. Transactions, a followed
   wallet, a linked account and the whole of Risks keep their pages: they are
-  looked through, not read. The ✕ in the +'s place goes back to the cards.
+  looked through, not read. Back from one lands on the row you left.
   Nothing here needs a model; every answer is worked out on the phone.
   They were bubbles on Home for a day: eleven things in one voice were hard to
-  scan, and they competed with the cards, which are what Home is for.
-  Rounded up stands while Round-ups are on, Earned once your money
-  has made a cent this month, Following while
+  scan, so they are rows. Rounded up stands while Round-ups are on, Earned once
+  your money has made a cent this month, Following while
   you follow a wallet, Watchlist while you watch a token, Linked only when
   something is linked and no card shows it. None stands empty to nudge. What Add
-  something makes lands in the same chat.
+  something makes lands under the list. Coming back to the app shuts what you
+  had open.
 - Empty, Home draws the start: set up your wallet. Once the account has been
   made at first open and its walk is not yet taken, the start says "Your
   account is ready" and offers Add money, as the first page did: it never
@@ -230,17 +229,17 @@ detail small under it.
   then asks which to change.
 - **Each is the app's own page, in the chat** (owner, 2026-12-21: "we have
   contacts today … that should be embedded here"), never questions made up for
-  the +: Contacts whole, with New contact its own tray; Follow; the Linked list;
+  it: Contacts whole, with New contact its own tray; Follow; the Linked list;
   Track a subscription with its form; Watch; Savings goal; Round-ups.
 - **Contacts** is a row of faces, whoever you last dealt with, then New
   contact as your reply (2026-12-24; it was the row's first disc), then
   everyone A–Z in one bubble, on one line each, the address's tail at the end, and Search at the foot beside the way
   out. No letter heads, and no wallet badge on every row. Wallets nobody has
   named stay a group of their own, each with Name.
-- **Follow a wallet is one page in two frames** (2026-12-21): the + and the
+- **Follow a wallet is one page in two frames** (2026-12-21): Add and the
   end of Following. Who you deal with most, then your other names, one line
   each with Contacts' own faces; a typed name finds your own people before it
-  is looked up. The whole row follows. In the + that is your answer and the
+  is looked up. The whole row follows. In Add that is your answer and the
   chat ends on it, a bubble that opens the wallet's page; from Following it stays open and each + turns to a tick.
   One you follow already opens its page, where Stop following is (2026-12-23).
   Under them, the Safes you sign for and Sign for another Safe.
@@ -453,7 +452,7 @@ Make private and Bridge live inside those pages.
   in the tray (From, To, Amount, 25% · 50% · Max). A farm with no ETH side
   still opens Tacit's site.
 - **Tacit accounts:** Casberi opens the Tacit account you have, through your
-  co-signer's wallet. One is made on Tacit's site, and the +'s Tacit thread has both ways there (2026-12-21):
+  co-signer's wallet. One is made on Tacit's site, and Add's Tacit thread has both ways there (2026-12-21):
   "Make it here" opens tacit.finance in the app's browser, and "Send the link
   to your computer" shares it. In that browser the site only ever gets your
   co-signer, never your account, and cannot send: Tacit makes its keys out of
@@ -663,7 +662,7 @@ Make private and Bridge live inside those pages.
   at $10. You have $6.20, $3.80 to go."); set aside and still owed are one
   figure, and Aave is not in it (owner, 2026-12-22: "it needs to be eli5"). Turned off, what is set aside reads as lent, so Earn's
   Withdraw offers it; on again, it is Round-ups (2026-12-15).
-  Its words (2026-12-23): the switch, the + thread and the tray all say "every
+  Its words (2026-12-23): the switch, the Add thread and the tray all say "every
   buy, send and swap"; the pot is singular ("Round-ups is on", "Round-ups
   moves"); a pick's row reads "$3.40 saves 60¢"; and the tray and the keys walk
   say one sentence, what the change earns and when it turns private, with the
@@ -749,7 +748,7 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   Savings", whole dollars, biggest first), and a line opens that app's
   transactions.
   One account: the row goes straight there. Setting accounts up is the
-  catalogue's (the +'s Linked accounts), which shows no balances.
+  catalogue's (Add's Linked accounts), which shows no balances.
 - **Earned:** what your money made this month: interest, rewards and fees, in
   dollars at the price when each was read, never what a price did (a gain or
   an average cost would be a guess). It is a row of Home's list and nowhere else: the month,
@@ -949,7 +948,7 @@ What left it (owner, 2026-12-23: "as minimal as possible"): Your accounts, since
 Move lists every account and copies its address; "How your accounts work", now one
 line at the head of each open card in Move (what stays private inside, and that
 a payout shows its address and amount, not who sent it); Following and the Safes you sign for,
-now under the +'s Wallets; Linked accounts, the +'s Linked; Hide balances, which a
+now under Add's Wallets; Linked accounts, Add's Linked; Hide balances, which a
 tap on the balance does. "Privacy and data" was tried as one line and split:
 it "sounds like we can't decide".
 
@@ -1163,7 +1162,7 @@ a check and the rest with a +. No balances or map; Home's figure carries the
 money. Its search field also finds accounts, people, notes and things. A contact
 with an app's name gets no second chip there: the app's stands, and the contact
 keeps its row. Reached
-from the +'s Linked. Tapping an app
+from Add's Linked. Tapping an app
 you have opens its page; one you don't opens its connect page. Every app's page
 says in one line what it reads; a card app (MetaMask Card, Plasma One, ether.fi)
 has no page of its own, so its Connect opens the Wallet's, saying it follows the
@@ -1237,7 +1236,7 @@ spacing together, to fill the screen less a 20pt margin a side (at most
 pane, no card grid; Move is the one circle, pages push. Every phone rule
 holds.
 
-The + and a note over it are the same scaled column (2026-12-23): a cover
+The Add thread and a note over it are the same scaled column (2026-12-23): a cover
 raised past the shell scales itself.
 What a page calls "this iPhone" is "this iPad" there, in every language (the
 string catalog's own device variants).

@@ -1,11 +1,10 @@
 import SwiftData
 import UIKit
 
-/// **WHAT YOU ASKED HOME, THIS VISIT.** The + opens a list under Home's
-/// messages, and a row's answer opens under it as a module, so a page's
-/// contents are read where you stand. One row is open at a time. Nothing is
-/// kept: coming back to the app starts it over, and Home at rest is your money,
-/// what it did and what needs you.
+/// **WHAT YOU ASKED HOME, THIS VISIT.** A list stands under your cards, and a
+/// row's answer opens under it as a module, so a page's contents are read where
+/// you stand. One row is open at a time. Nothing is kept: coming back to the
+/// app shuts it.
 @MainActor
 @Observable
 final class HomeChat {
@@ -16,7 +15,7 @@ final class HomeChat {
     enum Ask: Equatable {
         case statement(Date), places(Date), fees(Date), earned(Date), subscriptions
         case roundUps, following, watchlist, risks
-        /// Something the + made, landing here as it is put away.
+        /// Something you added, landing here as its thread is put away.
         case added(HomeAddPast)
 
         var month: Date? {
@@ -40,9 +39,10 @@ final class HomeChat {
         }
     }
 
-    /// Home's list, in its order: your money's figures, then what may need a look.
+    /// Home's list, in its order: your money's figures, then what may need a
+    /// look. Transactions is read by scrolling, so it opens its page.
     enum Row: String, CaseIterable, Identifiable {
-        case month, roundUps, earned, following, watchlist, risks
+        case transactions, month, roundUps, earned, following, watchlist, risks
         var id: String { "homeRow." + rawValue }
     }
 
@@ -53,17 +53,9 @@ final class HomeChat {
         var month: SpendingReading.Statement?
     }
 
-    /// The + is an ✕, and Home has slid up to its messages.
-    private(set) var listOpen = false
-    /// The rows stay until Home is back over them, so closing never drops the
-    /// page from under your eye (`HomeChatFollows`).
-    private(set) var listStands = false
-    /// When it opened: its rows are dealt from here.
-    private(set) var openedAt: Date?
-
     /// The open row's answer, then what you asked inside it.
     private(set) var trail: [Turn] = []
-    /// What the + made, after the list.
+    /// What you added, after the list.
     private(set) var landings: [Turn] = []
     var turns: [Turn] { trail + landings }
     var openRow: Row? { trail.first?.ask.row }
@@ -77,12 +69,12 @@ final class HomeChat {
     struct Landing: Equatable {
         let id: UUID
         let target: String
-        /// What stands under an open row, for a row opened in place.
-        let after: String?
-        init(target: String, after: String? = nil) {
+        /// A row opened where it was tapped; else what leads the page.
+        let inPlace: Bool
+        init(target: String, inPlace: Bool = false) {
             id = UUID()
             self.target = target
-            self.after = after
+            self.inPlace = inPlace
         }
     }
     private(set) var latest: Landing?
@@ -91,16 +83,12 @@ final class HomeChat {
     var rows: [Row] = []
     static let keptID = "homeKept"
 
-    /// How tall Home's messages stand, so the list can fill the rest of the
-    /// screen and the cards have somewhere to go.
-    var messagesTall: CGFloat = 0
-    /// The page's height between its bars.
-    var screenTall: CGFloat = 0
-    var needsTall: CGFloat = 0
+    /// Counts each time Home goes back to its cards.
+    private(set) var tops = 0
 
-    /// The answer a page was opened from: back returns to it, since Home is
-    /// drawn afresh and would stand at its top.
-    @ObservationIgnored private(set) var left: UUID?
+    /// The answer or the row a page was opened from (`HomeTurnPlace`): back
+    /// returns to it, since Home is drawn afresh and would stand at its top.
+    @ObservationIgnored private(set) var left: String?
     /// How far down the screen it stood, to stand there again.
     @ObservationIgnored private(set) var leftAt: CGFloat?
     /// Home is being put back where you left it, and is not to be seen yet.
@@ -146,12 +134,23 @@ final class HomeChat {
     }
 
     func leaving(_ ask: Ask) {
-        left = turns.last { $0.ask == ask }?.id
-        leftAt = left.flatMap { HomeTurnPlace.stands($0.uuidString) }
+        leave(turns.last { $0.ask == ask }?.id.uuidString)
+    }
+
+    /// A row that opens a page, not a module.
+    func leaving(row: Row) { leave(row.id) }
+
+    private func leave(_ place: String?) {
+        left = place
+        leftAt = place.flatMap { HomeTurnPlace.stands($0) }
     }
 
     /// The answer to stand on again, while it is still there.
-    var returning: String? { left.flatMap { id in turns.first { $0.id == id }.map(target) } }
+    var returning: String? {
+        left.flatMap { place in
+            rows.first { $0.id == place }?.id ?? turns.first { $0.id.uuidString == place }.map(target)
+        }
+    }
 
     /// Where Home lands for an answer: a row's own stands under the row.
     private func target(_ turn: Turn) -> String {
@@ -171,29 +170,6 @@ final class HomeChat {
     func has(_ ask: Ask) -> Bool { turns.contains { $0.ask == ask } }
 
     // MARK: The list
-
-    func toggleList() { listOpen ? closeList() : openList() }
-
-    func openList() {
-        guard !listOpen else { return }
-        openedAt = .now
-        listStands = true
-        listOpen = true
-    }
-
-    func closeList() {
-        listOpen = false
-        returned()
-    }
-
-    /// Home is back over the list: nothing of it is kept.
-    func cleared() {
-        guard !listOpen else { return }
-        listStands = false
-        trail = []
-        landings = []
-        latest = nil
-    }
 
     /// A row tapped opens in place, and the one that was open shuts; tapped
     /// again it shuts itself.
@@ -225,11 +201,10 @@ final class HomeChat {
 
     private func land() {
         guard let row = openRow, trail.count == 1 else { latest = trail.last.map { Landing(target: target($0)) }; return }
-        let after = rows.firstIndex(of: row).flatMap { $0 + 1 < rows.count ? rows[$0 + 1].id : nil }
-        latest = Landing(target: row.id, after: after ?? Self.keptID)
+        latest = Landing(target: row.id, inPlace: true)
     }
 
-    /// What the + thread did, once it is put away. Nothing scrolls where
+    /// What the Add thread did, once it is put away. Nothing scrolls where
     /// `quietly`: you are on your way to the thing's own page.
     func landed(_ adds: [HomeAddPast], quietly: Bool) {
         guard !adds.isEmpty else { return }
@@ -242,10 +217,15 @@ final class HomeChat {
         landings.removeAll { $0.id == id }
     }
 
+    /// Everything opened is shut. Home goes back to its cards only if something
+    /// was: a page that shortens under your eye would leave you anywhere.
     func end() {
-        guard listStands || !turns.isEmpty else { return }
-        closeList()
-        cleared()
+        returned()
+        guard !turns.isEmpty else { return }
+        trail = []
+        landings = []
+        latest = nil
+        tops += 1
     }
 
     /// A charge landed, or the account changed: every answer says it.

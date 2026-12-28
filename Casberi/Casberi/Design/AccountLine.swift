@@ -178,7 +178,7 @@ struct AccountSubhead: View {
     var body: some View {
         Text(verbatim: text)
             // The section rung, as every group's name: it stood a step under
-            // the ones beside it in the + thread.
+            // the ones beside it in the Add thread.
             .dsText(.heading24)
             .foregroundStyle(DS.headInk)
             .frame(minHeight: 32, alignment: .bottomLeading)

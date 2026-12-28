@@ -39,7 +39,7 @@ private enum DSGlassMetrics {
     ///
     /// **A DOOR SAYS ITS SIDE (2026-12-24).** The seat is 56pt folding to 48
     /// (`DSDock.agentSize`), and at this fixed 23 it drew a rounded square
-    /// beside the + thread's round discs. `dsGlassDoor(_:side:)` halves the
+    /// beside the Add thread's round discs. `dsGlassDoor(_:side:)` halves the
     /// side it is given, so the door is a circle at every fold.
     static let doorRadius: CGFloat = 23
 

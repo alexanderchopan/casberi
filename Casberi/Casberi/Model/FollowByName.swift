@@ -10,7 +10,7 @@ import Foundation
 /// catalogue (`BridgeCatalog.category(of:)`), and its row opens the app's own
 /// page, where it follows.
 enum FollowByName {
-    /// One app the + lists, and what it follows.
+    /// One app Add lists, and what it follows.
     struct Door: Equatable, Sendable {
         let app: String
         let what: String

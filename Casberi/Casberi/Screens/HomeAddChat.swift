@@ -9,7 +9,7 @@ import SwiftData
 /// **THE + AND SETTINGS ARE ONE THING (owner, 2026-12-23: "in the same way we
 /// learned the move and home card are 'one thing', in reality so are settings
 /// and the plus menu").** Your face left the card's corner, where it was a
-/// second door beside the balance; Settings is the +'s last row, and opens in
+/// second door beside the balance; Settings is the list's last row, and opens in
 /// the chat as every other row does. The goal and Round-ups are one row,
 /// Round-ups: "Savings" read as a savings account. The names are plural: what
 /// the row opens lists what you have.
@@ -109,7 +109,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
     }
 }
 
-/// What Home hands the + as it opens (`ShellChrome.homeAdding`): the choices,
+/// What Home hands Add as it opens (`ShellChrome.homeAdding`): the choices,
 /// what your account holds, and the two doors out of the thread.
 struct HomeAdding {
     let items: [HomeAddItem]
@@ -193,7 +193,7 @@ struct HomeAddCover<Page: View>: ViewModifier {
 /// can do it all there not navigate to some far corner of the app").** Casberi
 /// asks, your answer is a bubble on your side, and the next question comes
 /// under it, to the thing itself: "Netflix renews on Friday, $15". What you
-/// type goes in the field beside the ✕, where the + stood, as Messages' field
+/// type goes in the field beside the ✕, as Messages' field
 /// stands beside its own +. A tap on an answer goes back to its question.
 struct HomeAddChat: View {
     let adding: HomeAdding
@@ -337,20 +337,20 @@ struct HomeAddChat: View {
         stage == .menu && !showsEarlier
     }
     /// In a thread the ✕ stands where every page's way out does, on the left,
-    /// at the height of the +. Over the list it stands on the + (`plusEdge`).
+    /// at its height. Over the list it stands across from there (`footEdge`).
     private var seat: DSFindSeat {
-        let plus = chrome.homePlusFrame
-        let side = HomePlusGlyph.side
-        guard box.maxY > 0, plus.width > 0 else { return DSFindSeat(leading: DS.Space.s4, side: side, lift: DS.Space.s2, back: stage != .menu) }
+        let foot = chrome.footSeat
+        let side = FootDisc.side
+        guard box.maxY > 0, foot.width > 0 else { return DSFindSeat(leading: DS.Space.s4, side: side, lift: DS.Space.s2, back: stage != .menu) }
         return DSFindSeat(leading: DS.Space.s4, side: side,
-                          lift: max(DS.Space.s2, (box.maxY - plus.maxY) / scale), back: stage != .menu)
+                          lift: max(DS.Space.s2, (box.maxY - foot.maxY) / scale), back: stage != .menu)
     }
 
-    /// The +'s own distance from the trailing edge.
-    private var plusEdge: CGFloat {
-        let plus = chrome.homePlusFrame
-        guard box.maxX > 0, plus.width > 0 else { return DS.Space.s4 }
-        return max(0, (box.maxX - plus.maxX) / scale)
+    /// That seat's distance from the trailing edge.
+    private var footEdge: CGFloat {
+        let foot = chrome.footSeat
+        guard box.maxX > 0, foot.width > 0 else { return DS.Space.s4 }
+        return max(0, (box.maxX - foot.maxX) / scale)
     }
 
     var body: some View {
@@ -467,8 +467,7 @@ struct HomeAddChat: View {
     }
 
     /// It goes the way it came: what it says sinks and is gone, then Home
-    /// comes back, so the two are never read through each other. It shrank
-    /// into the +, which it no longer opens from. `then` runs on Home.
+    /// comes back, so the two are never read through each other. `then` runs on Home.
     private func close(then: (@MainActor () -> Void)? = nil) {
         // Once: a second tap while it sinks would open the next page twice.
         guard !leaving else { return }
@@ -502,14 +501,12 @@ struct HomeAddChat: View {
 
     private var foot: some View {
         HStack(spacing: DS.Space.s2) {
-            // The list came out of the +, so its ✕ is on it: on the left, the
-            // + showed dimmed across from it.
+            // The list's ✕ is under the thumb.
             if stage == .menu { Spacer(minLength: 0) }
             Button {
-                // **A SECOND TAP ON THE + IS NOT A CLOSE (owner, 2026-12-22:
-                // "the plus button not always firing").** The ✕ stands where
-                // the + stood: tapped again while the page was slow to rise,
-                // it shut the page as it came, as if the + had done nothing.
+                // **A SECOND TAP IS NOT A CLOSE.** The ✕ can come up under the
+                // finger that opened it: tapped again while the page was slow
+                // to rise, it shut the page as it came.
                 guard Date.now.timeIntervalSince(rose) > 0.7 else { return }
                 DSHaptic.selection()
                 close()
@@ -536,7 +533,7 @@ struct HomeAddChat: View {
             if stage != .menu { Spacer(minLength: 0) }
         }
         .padding(.leading, seat.leading)
-        .padding(.trailing, stage == .menu ? plusEdge : DS.Space.s4)
+        .padding(.trailing, stage == .menu ? footEdge : DS.Space.s4)
         .padding(.bottom, seat.lift)
         .opacity(up ? 1 : 0)
     }
@@ -621,12 +618,12 @@ struct HomeAddChat: View {
         .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : Self.listWide, alignment: .leading)
         .dsGlass(cornerRadius: DSFindSeat.height / 2, tint: PlaceTabBar.lens)
         // **OUT OF THE + (owner, 2026-12-22: "why aren't ours smoother").**
-        // The list grows from the + at the right foot; closing, it goes back.
+        // The list grows from the right foot; closing, it goes back.
         .scaleEffect(up || reduceMotion ? 1 : 0.3, anchor: .bottomTrailing)
         .animation(reduceMotion ? nil : up ? DS.Motion.folder : DS.Motion.glide.speed(1.6), value: up)
         .frame(maxWidth: .infinity, alignment: .trailing)
         // Its edge is the ✕'s, under it.
-        .padding(.trailing, plusEdge - DS.Space.s4)
+        .padding(.trailing, footEdge - DS.Space.s4)
     }
     /// The list's width: its longest line and air, short of the far side.
     private static let listWide: CGFloat = 300
@@ -773,7 +770,7 @@ struct HomeAddChat: View {
             case .coSigner:
                 // **SECURITY'S OWN FIELD, HERE (owner, 2026-12-22: "why can't
                 // it just embed same thing that account has").** One piece
-                // of code adds a key; the + only stands it under its question.
+                // of code adds a key; Add only stands it under its question.
                 HomeAddCoSigner(head: said) { owner in
                     let who = AddressTail.short(owner)
                     answer(who)
@@ -1576,7 +1573,7 @@ struct HomeAddChat: View {
 
     /// Your last few as slips in the pocket Notes keeps them in
     /// (`NotePocket`, owner, 2026-12-23), each a tap from opening, and the
-    /// pocket's foot opens them all: the + is where notes live. They were
+    /// pocket's foot opens them all: Add is where notes live. They were
     /// plain rows, and All notes stood only after you had kept one.
     @ViewBuilder private var recent: some View {
         if !notes.isEmpty {
@@ -1887,12 +1884,14 @@ private struct HomeAddCoSigner: View {
     }
 }
 
-/// **ONE DISC AT EVERY FOOT.** The + thread's close and back, and back on
+/// **ONE DISC AT EVERY FOOT.** The Add thread's close and back, and back on
 /// Move's forms, which drew a bare arrow where every other page has a button.
 struct FootDisc: View {
     static let back = "chevron.backward"
     let glyph: String
-    var side: CGFloat = HomePlusGlyph.side
+    /// One size for every disc at a foot.
+    static let side: CGFloat = DSDock.agentSize(minimized: false)
+    var side: CGFloat = Self.side
     var ink: Color = DS.textPrimary
 
     var body: some View {

@@ -13,7 +13,7 @@ import SwiftUI
 /// Sign and Revoke are not drawn until they work.
 struct MoveSecurity: View {
     /// What of your keys this draws: Security and Export keys, two steps of
-    /// Settings in the + thread (owner, 2026-12-23), and `coSigner`, the
+    /// Settings in the Add thread (owner, 2026-12-23), and `coSigner`, the
     /// co-signer's field alone (owner, 2026-12-22: "embed same thing that
     /// account has"). The account's reads run whichever it is, and Security
     /// and Export keys are one view, so the second keeps what the first read.
@@ -22,7 +22,7 @@ struct MoveSecurity: View {
     let account: String
     /// Export keys, asked for from Security's row.
     var openExport: (() -> Void)? = nil
-    /// The co-signer added on every network asked: the + thread ends on it.
+    /// The co-signer added on every network asked: the Add thread ends on it.
     var added: ((String) -> Void)? = nil
     @Environment(ShellChrome.self) private var chrome
 
@@ -59,7 +59,7 @@ struct MoveSecurity: View {
     /// The outside key's field, open after Add.
     @State private var addingOutside = false
     @State private var ownOutsideText = ""
-    /// The + thread's field at the foot, when it holds the address
+    /// The Add thread's field at the foot, when it holds the address
     /// (`HomeAddCoSigner`).
     var typed: Binding<String>? = nil
     private var outsideText: String {

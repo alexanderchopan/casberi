@@ -1976,7 +1976,7 @@ struct RootShell: View {
             // The rooms tray that stood here is deleted
             // because Search is Library's field.
 
-            // A verb's key grows over everything on Home, the + with it.
+            // A verb's key grows over everything on Home.
             MoveGrowOver().zIndex(3)
             // The floating cluster (whisper + bar) renders as one
             // coordinated glass system (2026-07-23) — the container gives
@@ -2275,7 +2275,7 @@ struct RootShell: View {
         let answered: Set<String> = ["home", "feed", "account", "apps", "settings", "room", "note",
                                      "everything", "person", "thing", "pair", "transactions"]
         guard let host = url.host(), answered.contains(host) else { return }
-        // The + covers the screen: where a link leads would open behind it.
+        // The Add thread covers the screen: where a link leads would open behind it.
         chrome.homeAdding = nil
         sceneState.route.path = []
         switch url.host() {

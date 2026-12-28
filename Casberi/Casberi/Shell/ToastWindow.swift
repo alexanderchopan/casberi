@@ -87,13 +87,11 @@ struct ToastLayer: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
                         onInteractive?(chrome.toastAction == nil ? nil : rect)
                     }
-                    // On Home the + opens into it, leftward, and it runs
-                    // from margin to margin (`FootBar`).
-                    .frame(maxWidth: chrome.toastFromPlus ? .infinity : nil, alignment: .trailing)
+                    // Margin to margin on Home, where the foot is empty.
                     .padding(.leading, PhoneHome.isOn ? DS.Space.s4 : 0)
-                    .padding(.trailing, !PhoneHome.isOn ? 0 : chrome.toastFromPlus ? DS.Space.s4 : ToastPill.moveClearance)
+                    .padding(.trailing, !PhoneHome.isOn ? 0 : chrome.toastOnHome ? DS.Space.s4 : ToastPill.moveClearance)
                     .modifier(FootBarSeat(other: 140))
-                    .transition(FootBarArrival(fromPlus: chrome.toastFromPlus, reduceMotion: reduceMotion))
+                    .transition(FootBarArrival(reduceMotion: reduceMotion))
                     // A plain outcome pill lets taps fall through to what is
                     // under it; only a toast carrying an action stays
                     // interactive (perf/hit-test pass 2026-07-13).
@@ -170,8 +168,7 @@ struct ToastPill: View {
             .id([text, detail].compactMap { $0 }.joined(separator: "\n"))
             .transition(.opacity)
         }
-        // **GLASS (owner, 2026-12-21: "Make it glass"), and the + opened
-        // since 2026-12-23 (`FootBar`).** It was the slip's paper with a
+        // **GLASS (`FootBar`).** It was the slip's paper with a
         // torn end (2026-12-06, 12-07), which could not be told from Home's
         // bubbles under it.
         .modifier(FootBar())

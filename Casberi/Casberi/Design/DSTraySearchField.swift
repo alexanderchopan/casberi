@@ -80,7 +80,7 @@ extension View {
 }
 
 /// **ROWS END BEFORE THE ✕ (owner, 2026-12-22).** Beside a seated button
-/// (`dsFindSeat`, the + thread) the field does not span the foot, so a row
+/// (`dsFindSeat`, the Add thread) the field does not span the foot, so a row
 /// passing under it read on through the gap, beside the ✕ and over it. The
 /// page's own colour rises from the foot and thins out above the bar.
 private struct DSFindFade: View {

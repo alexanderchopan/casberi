@@ -11,7 +11,7 @@ import Contacts
 ///
 /// Import the address book leads it until it is yours. Then the faces, New
 /// first, then everyone A–Z, and the field at the foot, across from the way
-/// out: one page, the same in Settings and in the + (owner, 2026-12-21).
+/// out: one page, the same in Settings and in Add (owner, 2026-12-21).
 struct ContactsPage: View {
     @Environment(HomeRoute.self) private var route
     @Environment(BridgeStore.self) private var bridges

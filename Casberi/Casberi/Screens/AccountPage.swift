@@ -366,7 +366,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(900))
                 guard onScreen, landed else { return }
-                // Linked from the +: the thread under this page says so.
+                // Linked from Add: the thread under this page says so.
                 if chrome.homeAdding != nil {
                     sheet = nil
                     route.closeConnectForm()

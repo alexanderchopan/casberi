@@ -1327,11 +1327,12 @@ extension FeedScreen {
         // A jump goes to the whole page, never into a narrowed one.
         homeCategory = nil
         HomeChipsPlace.shared.settle()
-        // The page's top: a page left for Home lands there (`topJump`).
-        if category == Self.topJump {
-            // Unless the page was opened from an answer in Home's chat: then
-            // that is where back goes (`HomeChatFollows`).
-            guard !HomeChat.shared.listOpen else { return }
+        // The page's top: a page left for Home lands there (`topJump`), and so
+        // does a finished move, whose money is in the cards.
+        if category == Self.topJump || (homeHeadShown && category == Self.homeWalletName) {
+            // Unless the page was opened from a row of Home's list or an answer
+            // in it: then that is where back goes (`HomeChatFollows`).
+            guard HomeChat.shared.left == nil else { return }
             Task { @MainActor in
                 var instant = Transaction()
                 instant.disablesAnimations = true
@@ -1361,7 +1362,9 @@ extension FeedScreen {
                 // category's id (Home's chips jump to them too).
                 let target = category == WalletSection.needsYou.label || category == Self.homeWalletName
                     ? Self.scrollAnchor(category) : Self.sectionID(category)
-                withTransaction(instant) { proxy.scrollTo(target, anchor: .top) }
+                // What needs you stands under the cards on Home: only as far as
+                // shows it, so they stay.
+                withTransaction(instant) { proxy.scrollTo(target, anchor: homeHeadShown && category == WalletSection.needsYou.label ? nil : .top) }
             }
             // LANDING: the section you arrived at brightens once,
             // so the eye finds where it landed.

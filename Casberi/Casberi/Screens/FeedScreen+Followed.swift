@@ -56,8 +56,8 @@ extension FeedScreen {
     /// Follow a wallet: your reply under the head (`DSReplyActs`).
     @ViewBuilder
     var walletFollowAdd: some View {
-        // The +'s own step (2026-12-24): this reply raised an older tray for
-        // the act the + does in its thread. One act, one design.
+        // Add's own step (2026-12-24): this reply raised an older tray for
+        // the act Add does in its thread. One act, one design.
         walletReplies([.init(String(localized: "Follow a wallet")) { chrome.homeAdding = homeAdding(at: .follow) }])
         // The read and the rename ride the verb, the one row always drawn.
         .task { FollowedNews.shared.refresh(modelContext) }

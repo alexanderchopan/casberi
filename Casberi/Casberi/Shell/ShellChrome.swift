@@ -240,7 +240,7 @@ final class ShellChrome {
         didSet {
             guard moveTray, !oldValue else { return }
             moveRaisedAt = Date()
-            // One black screen at a time: Move never opens behind the +.
+            // One black screen at a time: Move never opens behind Add.
             homeAdding = nil
         }
     }
@@ -343,14 +343,13 @@ final class ShellChrome {
     /// The small line under the toast's word ("New address each time" under
     /// "Copied"): `flash(_:detail:)`, never a sentence broken by its width.
     var toastDetail: String?
-    /// The + stands at the foot: on Home, with nothing over it that hides it.
-    /// It opens Home's list in the chat (`HomeChat.toggleList`).
-    var plusStands: Bool { homePlus && homeStanding && bandTitle == nil }
+    /// Home is in front, with no page or title over it.
+    var homeInFront: Bool { homeShown && homeStanding && bandTitle == nil }
     /// **EVERY PAGE OFF HOME HAS THE SAME WAY BACK (owner, 2026-12-24: "i want
     /// consistency in the app").** A pushed page had the back disc at the
     /// foot and a Wallet page had only its title's grey word and the swipe.
-    /// The disc stands in the +'s seat on a Wallet page, where the + is not,
-    /// and on a room of its own (Notes).
+    /// The disc stands at the foot of a Wallet page and of a room of its own
+    /// (Notes); Home is the root and has none.
     var backStands: Bool {
         guard !homeStanding, bandTitle == nil else { return false }
         if roomStanding { return true }
@@ -365,15 +364,15 @@ final class ShellChrome {
         if pageBackWord != nil { swipeBack &+= 1; return }
         openWallet()
     }
-    /// The toast opens out of the +, and closes into it. Read as it is raised
-    /// and again as it goes: under a sheet there is no + to open from.
-    private(set) var toastFromPlus = false
-    /// A landed move's bar has the +'s place (`MoveStepCapsule`).
-    var slipHasPlus = false
-    /// The + is the bar just now.
-    var plusTaken: Bool { slipHasPlus || (toast != nil && PhoneHome.isOn) }
+    /// The toast stands over Home itself, where the foot is empty and it runs
+    /// from margin to margin. Read as it is raised: a sheet's foot is not.
+    private(set) var toastOnHome = false
+    /// A landed move's bar has the foot (`MoveStepCapsule`).
+    var slipHasFoot = false
+    /// A bar stands where the back disc does.
+    var footTaken: Bool { slipHasFoot || (toast != nil && PhoneHome.isOn) }
 
-    /// Whether a sheet covers the shell, and the + with it.
+    /// Whether a sheet covers the shell.
     private static var sheetUp: Bool {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .filter { $0.activationState == .foregroundActive }
@@ -527,7 +526,7 @@ final class ShellChrome {
             return
         case .yourAccount:
             walletScope = nil
-            // The +'s Wallets, which lists the Safes you sign for, where you
+            // Add's Wallets, which lists the Safes you sign for, where you
             // have an account; else the Wallet's Home, whose Needs you holds
             // a watched Safe's queue.
             if YourAccountDemo.shownAddress == nil { landWallet(on: .home) } else { openWallets() }
@@ -563,31 +562,15 @@ final class ShellChrome {
     /// from whatever room was showing; the Wallet raises its tray
     /// once it stands, and clears this.
     var walletFollowPending = false
-    /// Home is in front: the + stands across from Move
-    /// (`HomePlusButton`). `homeAddTaps` counts its taps, which Home answers.
-    /// **A COUNT, NOT A FLAG (owner, 2026-12-22: "the plus button not always
-    /// firing").** A flag Home was not in front to answer stayed up, and
-    /// every later tap set it to what it already was.
-    var homePlus = false
-    /// Home itself is the room in front, not a page opened from it: the +
-    /// stands on Home only (owner, 2026-12-22), and Home's own flag stays up
-    /// while a Wallet page covers it.
+    /// Home's page is the one shown, as Home says it.
+    var homeShown = false
+    /// Home itself is the room in front, not a page opened from it: Home's own
+    /// flag stays up while a Wallet page covers it.
     var homeStanding = true
     /// A room that is neither Home nor the Wallet is in front: Notes.
     var roomStanding = false
-    private(set) var homeAddTaps = 0
     /// Add something is open: what Home handed it (`HomeAddChat`).
     var homeAdding: HomeAdding?
-    /// The +'s tap. It can only be tapped with nothing over it, so a page
-    /// still marked open never rose: that is put down first.
-    func askHomeAdd() {
-        guard homeAdding != nil else { homeAddTaps &+= 1; return }
-        homeAdding = nil
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(50))
-            homeAddTaps &+= 1
-        }
-    }
     /// Where the thread opens when a door lands on `.yourAccount`.
     @ObservationIgnored private var addDoor: HomeAddDoor = .settings(nil)
     /// Taken once: the next door says its own.
@@ -596,7 +579,7 @@ final class ShellChrome {
         return addDoor
     }
 
-    /// The +'s Wallets, from a door that used to open Your accounts.
+    /// Add's Wallets, from a door that used to open Your accounts.
     func openWallets() { openAdding(.wallets) }
 
     private func openAdding(_ door: HomeAddDoor) {
@@ -612,7 +595,7 @@ final class ShellChrome {
     /// way back): the thread rises over the room, and Home stands under it.
     ///
     /// A cover asked for while a sheet is still leaving is dropped by the
-    /// system, and the + would then hold a thread nobody sees: with a sheet
+    /// system, and Home would then hold a thread nobody sees: with a sheet
     /// up (Move, a browser over it) it waits for the screen to be clear.
     func raiseSettings(_ adding: HomeAdding) {
         // The thread's own cover is no sheet to wait for.
@@ -632,10 +615,11 @@ final class ShellChrome {
         }
     }
 
-    /// What was typed in the +'s note and not sent. Never observed.
+    /// What was typed in Add's note and not sent. Never observed.
     @ObservationIgnored var homeNoteDraft = ""
-    /// Where the + stands, for the ✕ that takes its place. Never observed.
-    @ObservationIgnored var homePlusFrame: CGRect = .zero
+    /// The foot's right-hand seat, where a thread over Home puts its ✕
+    /// (`ShellFoot`). Never observed.
+    @ObservationIgnored var footSeat: CGRect = .zero
     /// A row that scrolls sideways inside the Add thread, in global space:
     /// the thread's swipe back leaves a drag that starts there alone.
     @ObservationIgnored var sidewaysFrame: CGRect = .zero
@@ -1395,7 +1379,7 @@ final class ShellChrome {
     var tokenPending: String?
     /// **SETTINGS IS IN THE + THREAD (owner, 2026-12-23).** The doors that
     /// name it (`casberi://settings`, the search's hit, `-openSettings`) land on the Wallet's `.yourAccount`, which
-    /// draws nothing and raises the thread (`homePlusHooks`).
+    /// draws nothing and raises the thread (`homeShellHooks`).
     func openSettings() {
         // The Mac carries no wallet: Settings are a page.
         guard WalletHere.isOn else { settingsRequest &+= 1; return }
@@ -1640,7 +1624,7 @@ final class ShellChrome {
         case .success: DSHaptic.success()
         case .failure: DSHaptic.failure()
         }
-        if toast == nil { toastFromPlus = plusStands && !Self.sheetUp }
+        if toast == nil { toastOnHome = homeInFront && !Self.sheetUp }
         // Replacing an in-flight toast crossfades its words in the same bar.
         withAnimation(DS.Motion.standard) {
             toast = text
@@ -1659,13 +1643,6 @@ final class ShellChrome {
         Task {
             try? await Task.sleep(for: .seconds(seconds))
             guard toast == text, toastDetail == detail else { return }
-            // Where it goes back to is where the + stands now, drawn once
-            // before it leaves.
-            let plus = plusStands && !Self.sheetUp
-            if toastFromPlus != plus {
-                toastFromPlus = plus
-                try? await Task.sleep(for: .milliseconds(50))
-            }
             withAnimation(DS.Motion.standard) {
                 if toast == text, toastDetail == detail {
                     toast = nil

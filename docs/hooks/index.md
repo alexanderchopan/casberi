@@ -207,10 +207,10 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-ownSendSample <dollars>` — Home's figure less that send and its grey "After your send of … · checking" line, for 150 s (`OwnSendPending`, `own-send-pending-selftest.sh`)
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line on a simulator; `-holdingsUncheckedSample <SYMBOL>` draws its grey "Not checked against Ethereum"; `-privateEarnedSample unavailable` — on the demo, Privacy Pools answers "unavailable" for earned, so its rows show the rate alone (`PrivateEarned`)
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>`
-- `-homeListOpen YES` — Home's + is tapped 6s after launch: the list opens in the chat (`FeedScreen+HomeChat.swift`); with `-homeListClose YES` the ✕ is tapped 3s later, onto its receipt (`HomeListSlip.swift`)
-- `-homeQuietDay YES` — Home on a day no money moved: no message, and Transactions leads the list; with `-homeAtRest YES`, only the balance and the cards
+- `-homeFoot YES` — Home scrolls to its foot 6s after launch: the end of its list and the plate (`FeedScreen+HomeChat.swift`)
+- `-homeQuietDay YES` — Home on a day no money moved: Transactions has no figure; with `-homeAtRest YES`, nothing asks either
 - `-homeAddOpen YES` — Add something opens on its own, once a launch; `-homeAddLinkSample Coinbase` with `-homeAddPick link` links that app under its page, to see the thread say so
-- `-homeChat "month,last,places,fees,earned,subscriptions,roundUps,following,watchlist,risks"` — open Home's list and ask it for these in order, 8s after launch: a row opens its module, anything else is asked inside it (`FeedScreen+HomeChat.swift`)
+- `-homeChat "month,last,places,fees,earned,subscriptions,roundUps,following,watchlist,risks"` — ask Home's list for these in order, 8s after launch: a row opens its module, anything else is asked inside it (`FeedScreen+HomeChat.swift`)
 - `-homeAddPastSample YES` — Home's + opens over three earlier adds, to see the thread it keeps (`Model/HomeAddPast.swift`; NSLogs `homeAddPastSample:`)
 - `-homeAddPick contact|follow|link|subscription|watch|savings|goal|roundUps|coSigner|tacit|note|settings` — Home's + opens with that reply given (`Screens/HomeAddChat.swift`); `tacit` stands even where a sample has added it
 - `-homeAddSetting you|name|security|exportKeys|privacy|nodes|node|data|export|delete|wipe|app|language` — with `-homeAddOpen YES -homeAddPick settings`, that step of Settings (`Screens/HomeAddSettings.swift`)

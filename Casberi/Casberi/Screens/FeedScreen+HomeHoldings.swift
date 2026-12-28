@@ -1070,8 +1070,9 @@ struct HomeHoldingLine<Mark: View>: View {
     var spoken: String? = nil
     /// Open or shut, for a row that opens in place.
     var state: Bool? = nil
-    /// A row of Home's list, printed on the receipt it closes into.
-    var slip: HomeChat.Row? = nil
+    /// The figure as a sentence, for VoiceOver ("You spent $143 today"). A row
+    /// with one has its figure circled as it changes (`HomeFigureCircle`).
+    var figureSaid: String? = nil
     let act: (() -> Void)?
     let mark: Mark
 
@@ -1079,12 +1080,12 @@ struct HomeHoldingLine<Mark: View>: View {
 
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
          figure: String? = nil, figureInk: Color = DS.textPrimary, quiet: Bool = false,
-         pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, slip: HomeChat.Row? = nil,
+         pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, figureSaid: String? = nil,
          act: (() -> Void)?,
          @ViewBuilder mark: () -> Mark) {
         self.name = name; self.nameInk = nameInk; self.fact = fact; self.factInk = factInk
         self.figure = figure; self.figureInk = figureInk; self.quiet = quiet
-        self.tall = tall; self.spoken = spoken; self.state = state; self.slip = slip; self.act = act; self.mark = mark()
+        self.tall = tall; self.spoken = spoken; self.state = state; self.figureSaid = figureSaid; self.act = act; self.mark = mark()
     }
 
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
@@ -1109,7 +1110,7 @@ struct HomeHoldingLine<Mark: View>: View {
     }
 
     private var words: Text {
-        Text(verbatim: [name, fact, spoken, figure].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
+        Text(verbatim: [name, fact, spoken, figureSaid ?? figure].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
     }
 
     private var line: some View {
@@ -1149,7 +1150,6 @@ struct HomeHoldingLine<Mark: View>: View {
         }
         .frame(minHeight: pitch * max(tall, roomy))
         .contentShape(Rectangle())
-        .modifier(HomeSlipReads(row: slip, name: name, figure: figure, ink: figureInk))
     }
 
     /// The name (and an open row's chevron), what stands beside it, and the money.
@@ -1177,6 +1177,10 @@ struct HomeHoldingLine<Mark: View>: View {
     }
 
     @ViewBuilder private var money: some View {
+        if let figureSaid { sum.homeFigureCircle(figureSaid, air: 0) } else { sum }
+    }
+
+    @ViewBuilder private var sum: some View {
         if let figure {
             Text(verbatim: figure).dsText(quiet ? .body20 : .price20)
                 .fontWeight(quiet ? .regular : .medium)
@@ -1251,67 +1255,5 @@ struct HomeMarkCluster: View {
 
     @ViewBuilder private func mark(_ name: String, _ size: CGFloat) -> some View {
         if tokens { AssetMark(name: name, size: size) } else { BridgeIcon(name: name, size: size) }
-    }
-}
-
-/// **THE + TELLS A NEW ACCOUNT WHERE TO ADD (owner, 2026-12-20: "using the
-/// plus as an onboarding device"; money itself comes in through Move's $).**
-/// Armed when the account's "ready" page is shown, so an existing install
-/// never sees it. It breathes in the new ink three times on each of the
-/// first two Home openings, and rests. Reduce Motion skips it.
-struct HomePlusGlyph: View {
-    static let armedKey = "home.plusHint.armed"
-    /// **MOVE'S SIZE (owner, 2026-12-21: "yes match it but keep move pink").**
-    /// It stood a step under Move's disc, which read as a mistake. Move's
-    /// colour says which is the act.
-    static let side: CGFloat = DSDock.agentSize(minimized: false)
-    @AppStorage(Self.armedKey) private var armed = false
-    @AppStorage("home.plusHint.shown") private var shown = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hinting = false
-    @State private var big = false
-
-    var body: some View {
-        HomePlusFace(ink: hinting ? DS.newInk : DS.textPrimary)
-            .scaleEffect(big ? (ProfileStore.shared.avatar == nil ? 1.3 : 1.08) : 1)
-            .contentShape(Rectangle())
-            .task {
-                guard armed, shown < 2, !reduceMotion else { return }
-                shown += 1
-                try? await Task.sleep(for: .seconds(1.4))
-                withAnimation(DS.Motion.standard) { hinting = true }
-                for _ in 0..<3 {
-                    withAnimation(DS.Motion.pulse) { big = true }
-                    try? await Task.sleep(for: .seconds(0.5))
-                    withAnimation(DS.Motion.pulse) { big = false }
-                    try? await Task.sleep(for: .seconds(0.7))
-                }
-                withAnimation(DS.Motion.standard) { hinting = false }
-            }
-    }
-}
-
-/// **YOUR PHOTO, ONCE YOU HAVE ONE (owner, 2026-12-23: "'add' is basically 'my
-/// stuff' and move is 'my money'").** What the + opens is yours: people,
-/// wallets, notes and Settings. With no photo it is the +, never a stand-in.
-///
-/// **THE DISC IS MOVE'S, THE PHOTO SITS IN IT (owner, 2026-12-23: "the avatar
-/// needs to be the same size as the move button not larger").** Filled to the
-/// edge it measured the same and read larger, a bright circle beside a dark
-/// one; the glass's rim round it makes the two one size.
-struct HomePlusFace: View {
-    static let rim: CGFloat = DS.Space.s1
-    var ink: Color = DS.textPrimary
-
-    var body: some View {
-        if ProfileStore.shared.avatar != nil {
-            YouFace(size: HomePlusGlyph.side - Self.rim * 2)
-                .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
-        } else {
-            Image(systemName: "plus")
-                .dsGlyph(.body)
-                .foregroundStyle(ink)
-                .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
-        }
     }
 }

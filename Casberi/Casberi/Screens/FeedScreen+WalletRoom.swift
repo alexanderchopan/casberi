@@ -430,7 +430,7 @@ extension FeedScreen {
         } else if let action = warning.action, let url = URL(string: action.url) {
             openExternal(url)
         } else {
-            // The +'s Wallets, where your Safes and who signs them stand.
+            // Add's Wallets, where your Safes and who signs them stand.
             chrome.openWallets()
         }
     }

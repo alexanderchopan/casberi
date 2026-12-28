@@ -1,76 +1,20 @@
 import SwiftUI
 
-/// **THE + OPENS INTO THE BAR (owner, 2026-12-23, of the canvas "Casberi
-/// toasts": "ya do c").** A toast and a landed move are one glass bar at the
-/// foot. Between the + and Move it had 222 points, and with a mark and a
-/// chevron about 120 were left for words, so "SOL → ETH" broke in two and
-/// read as an error. On Home the +'s own disc stretches into the bar while
-/// it speaks and closes back when it is done; everywhere else the bar comes
-/// up from the edge. The + is on the right, so the bar opens leftward.
+/// **ONE GLASS BAR AT THE FOOT,** for a toast and for a landed move. It comes up
+/// from the edge on every page, as wide as the page lets it be: with less room
+/// "SOL → ETH" broke in two and read as an error.
 struct FootBar: ViewModifier {
-    @Environment(\.footBarOpen) private var open
-
     func body(content: Content) -> some View {
-        FootBarLayout(open: open) {
-            content
-                .padding(.horizontal, DS.Space.s4)
-                .padding(.vertical, DS.Space.s2)
-                .frame(maxWidth: .infinity, minHeight: HomePlusGlyph.side, alignment: .leading)
-                .modifier(FootBarShows(open: open, from: 0.45, to: 1))
-        }
-        .overlay(alignment: .bottomTrailing) {
-            // The + it opened from, still there under the first of it.
-            HomePlusFace()
-                .modifier(FootBarShows(open: open, from: 0.35, to: 0))
-                .accessibilityHidden(true)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: HomePlusGlyph.side / 2, style: .continuous))
-        .dsGlass(cornerRadius: HomePlusGlyph.side / 2, tint: PlaceTabBar.lens)
+        content
+            .padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, DS.Space.s2)
+            .frame(maxWidth: .infinity, minHeight: FootDisc.side, alignment: .leading)
+            .clipShape(RoundedRectangle(cornerRadius: FootDisc.side / 2, style: .continuous))
+            .dsGlass(cornerRadius: FootDisc.side / 2, tint: PlaceTabBar.lens)
     }
 }
 
-/// The words are laid out once, at the bar's full width, and the glass grows
-/// over them: sized to the growing glass they would rewrap at every frame.
-private struct FootBarLayout: Layout {
-    var open: Double
-
-    var animatableData: Double {
-        get { open }
-        set { open = newValue }
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard let words = subviews.first else { return .zero }
-        let full = words.sizeThatFits(proposal)
-        let side = HomePlusGlyph.side
-        return CGSize(width: max(side, side + (full.width - side) * open),
-                      height: max(side, side + (full.height - side) * open))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: CGPoint(x: bounds.maxX, y: bounds.maxY), anchor: .bottomTrailing, proposal: proposal)
-    }
-}
-
-/// The + is gone before the words come, so the two are never read at once.
-/// Animatable, because a curve asked for at the two ends alone is a straight
-/// line between them.
-private struct FootBarShows: ViewModifier, Animatable {
-    var open: Double
-    let from: Double
-    let to: Double
-
-    var animatableData: Double {
-        get { open }
-        set { open = newValue }
-    }
-
-    func body(content: Content) -> some View {
-        content.opacity(min(1, max(0, (open - from) / (to - from))))
-    }
-}
-
-/// The bar's foot is the +'s own, so the two are one disc when it is closed.
+/// The bar's foot is the back disc's.
 /// `other` is its lift on the iPad and the Mac.
 struct FootBarSeat: ViewModifier {
     let other: CGFloat
@@ -86,19 +30,15 @@ struct FootBarSeat: ViewModifier {
     }
 }
 
-/// How the bar arrives and leaves: out of the + and back into it where the +
-/// stands, up from the edge where it does not, a fade under Reduce Motion.
+/// How the bar arrives and leaves: up from the edge, or a fade under Reduce
+/// Motion.
 struct FootBarArrival: Transition {
-    let fromPlus: Bool
     let reduceMotion: Bool
 
     func body(content: Content, phase: TransitionPhase) -> some View {
-        let here = phase.isIdentity
         content
-            .environment(\.footBarOpen, here || !fromPlus || reduceMotion ? 1 : 0)
-            .offset(y: here || fromPlus || reduceMotion ? 0 : 140)
-            // From the + the glass never fades: it is the +'s own.
-            .opacity(here ? 1 : fromPlus && !reduceMotion ? 0.99 : 0)
+            .offset(y: phase.isIdentity || reduceMotion ? 0 : 140)
+            .opacity(phase.isIdentity ? 1 : 0)
     }
 }
 
@@ -147,17 +87,5 @@ struct FootBarWords<Trailing: View>: View {
 extension FootBarWords where Trailing == EmptyView {
     init(word: String, detail: String?, done: Bool = false, ink: Color = DS.textPrimary) {
         self.init(word: word, detail: detail, done: done, ink: ink) { EmptyView() }
-    }
-}
-
-private struct FootBarOpenKey: EnvironmentKey {
-    static let defaultValue: Double = 1
-}
-
-extension EnvironmentValues {
-    /// How far the bar has opened out of the +: 0 the disc, 1 the bar.
-    var footBarOpen: Double {
-        get { self[FootBarOpenKey.self] }
-        set { self[FootBarOpenKey.self] = newValue }
     }
 }

@@ -130,10 +130,6 @@ struct MoveKeysWalk: View {
             NSLog("keysWalk: step %d", step.rawValue)
             #endif
         }
-        // Home's + hints once, for an account made now (`HomePlusGlyph`).
-        .onChange(of: step) { _, now in
-            if now == .created, !inert { UserDefaults.standard.set(true, forKey: HomePlusGlyph.armedKey) }
-        }
     }
 
     // MARK: - The steps

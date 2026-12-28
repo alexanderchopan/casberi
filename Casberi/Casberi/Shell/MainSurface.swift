@@ -683,7 +683,7 @@ struct MainSurface: View {
         case .reach:
             NetworkReachScreen()
         case .settingsPage:
-            // A setting is a step in the + chat; the pane page that drew
+            // A setting is a step in the Add chat; the pane page that drew
             // one was the Mac's.
             SettingsHome()
         case .bridge(let dest):

@@ -843,7 +843,7 @@ extension FeedScreen {
             }
         }
         // Where an account is linked (money only, 2026-12-19; the Apps door
-        // left Home): your reply, as Follow a wallet is. The +'s Linked step
+        // left Home): your reply, as Follow a wallet is. Add's Linked step
         // since 2026-12-24. It leads the list, as Track a subscription does
         // (2026-12-24): under twenty rows it was a scroll away.
         walletReplies([.init(String(localized: "Link an account")) { chrome.homeAdding = homeAdding(at: .link) }])

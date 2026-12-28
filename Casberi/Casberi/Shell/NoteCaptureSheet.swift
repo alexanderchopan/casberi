@@ -584,7 +584,7 @@ struct NoteCaptureSheet: View {
                 DSHaptic.tap()
                 keepAndClose()
                 chrome.sourceRequest = Pinboard.room
-                // Read from the +: its thread goes with the page.
+                // Read from Add: its thread goes with the page.
                 chrome.homeAdding = nil
             } label: {
                 Text("All notes")
@@ -709,7 +709,7 @@ struct NoteCaptureSheet: View {
         DSHaptic.tap()
         chrome.flash(String(localized: "Note deleted"),
                      detail: String(localized: "Recoverable for \(NoteTrashRules.keepDays) days"))
-        // Written from the +: its thread still says "Kept in Notes".
+        // Written from Add: its thread still says "Kept in Notes".
         chrome.homeAdding = nil
         onClose()
     }
@@ -1218,7 +1218,7 @@ extension NoteCaptureSheet {
 }
 
 extension NoteCaptureSheet {
-    /// A note typed somewhere else (the + on Home), kept as this page keeps
+    /// A note typed somewhere else (Add, on Home), kept as this page keeps
     /// one. Nil when there is nothing to keep.
     static func keep(_ words: String, in context: ModelContext) -> Thing? {
         let body = NoteChecklist.stored(words).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1352,7 +1352,7 @@ enum NoteHost {
     @MainActor
     static func sheetStands(chrome: ShellChrome, route: HomeRoute) -> Bool {
         if case .node = route.sheet { return true }
-        // The + raises a note over its own thread.
+        // Add raises a note over its own thread.
         if chrome.homeAdding != nil { return true }
         return false
     }

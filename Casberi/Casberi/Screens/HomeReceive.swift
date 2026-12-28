@@ -175,17 +175,17 @@ struct HomeMoveKeys: View {
             }
         }
         .background { HomeTurnPlace(id: Self.place) }
-        // An open card pushes the keys it has just coloured down to the +,
-        // which stood on Swap: Home slides up as far as clears them.
+        // An open card pushes the keys it has just coloured down off the
+        // screen: Home slides up as far as shows them and what stands under.
         .onChange(of: HoldingsFold.shared.openToken ?? HoldingsFold.shared.openPlace) { _, open in
             Task { @MainActor in
                 // Once the card has its height.
                 try? await Task.sleep(for: .milliseconds(420))
                 guard (HoldingsFold.shared.openToken ?? HoldingsFold.shared.openPlace) == open else { return }
                 guard open != nil else { HomeTurnPlace.unslide(Self.place); return }
-                let plus = chrome.homePlusFrame
-                guard plus.height > 0 else { return }
-                HomeTurnPlace.clear(Self.place, above: plus.minY - DS.Space.s3, most: HoldingsFold.shared.more ? Self.slideInList : Self.slide)
+                let seat = chrome.footSeat
+                guard seat.height > 0 else { return }
+                HomeTurnPlace.clear(Self.place, above: seat.minY - DS.Space.s3, most: HoldingsFold.shared.more ? Self.slideInList : Self.slide)
             }
         }
     }
@@ -240,7 +240,6 @@ struct HomeMakePrivate: View {
         }
         // The verb stands under the cards' marks.
         .padding(.horizontal, HomeThread.lead)
-        // Clear of the + once Home has slid up to it.
         .padding(.bottom, DS.Space.s3)
         // It comes with the cards: at once, it was read through what was leaving.
         .opacity(HomeReceive.shared.drawn ? 1 : 0)

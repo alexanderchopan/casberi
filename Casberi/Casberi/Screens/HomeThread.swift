@@ -113,81 +113,13 @@ enum HomeThread {
     }
 }
 
-/// What your money did, the first thing Home says: "You spent $143 today",
-/// said by the last three it was with. It opens Transactions.
-struct HomeDayBubble: View {
-    let day: HomeDay
-    let open: () -> Void
-    @State private var spot = CardGrowSpot()
-
-    var body: some View {
-        Button {
-            DSHaptic.selection()
-            spot.leave()
-            open()
-        } label: {
-            HStack(alignment: .bottom, spacing: HomeThread.faceGap) {
-                face.frame(width: DS.Mark.row, height: DS.Mark.row).accessibilityHidden(true)
-                sentence
-                    .padding(.horizontal, DSThreadBubble.padH)
-                    .padding(.vertical, DSThreadBubble.padV)
-                    .background(DSBubble.quiet, in: DSBubble.says())
-                    .cardGrowSource(spot)
-            }
-            .contentShape(Rectangle().inset(by: -HomeThread.close / 2))
-        }
-        .buttonStyle(PressSpring())
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        // The faces reach past the figure's day, so they are not read with it.
-        .accessibilityLabel(Text(verbatim: [WalletSection.activity.label, day.said].joined(separator: ", ")))
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var sentence: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                said(day.before)
-                figure(day)
-                said(day.after)
-            }
-            .fixedSize()
-            // Large text wraps as a sentence does.
-            Text("\(Text(verbatim: day.before))\(HomeThread.figure(day.money))\(Text(verbatim: day.after))")
-                .dsText(.body20).monospacedDigit().foregroundStyle(DS.newsInk)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func said(_ words: String) -> some View {
-        Text(verbatim: words).dsText(.body20).foregroundStyle(DS.newsInk)
-    }
-
-    private func figure(_ day: HomeDay) -> some View {
-        Text(verbatim: day.money).dsText(.body20).fontWeight(.semibold).monospacedDigit().foregroundStyle(DS.textPrimary)
-            .contentTransition(.numericText())
-            // It rolls whoever changed it: a figure never jumps.
-            .animation(DS.Motion.standard, value: day.money)
-            .homeFigureCircle(day.said, air: 0)
-    }
-
-    @ViewBuilder private var face: some View {
-        if !day.faces.isEmpty { HomeDayFaces(faces: day.faces) }
-        else { DSGlyphLead(glyph: WalletSection.activity.glyph) }
-    }
-}
-
 /// What today came to (`FeedScreen.homeDayNet`).
 struct HomeDay: Equatable {
-    /// "$143", no sign: the words say which way.
-    let money: String
-    /// "You spent $143 today": the figure stands where the language puts it.
+    /// "$143 today"; money in wears its plus.
+    let figure: String
+    /// "You spent $143 today".
     let said: String
     let faces: [HomeDayFace]
-    private var halves: [String] { said.components(separatedBy: money) }
-    var before: String { halves.first ?? "" }
-    var after: String { halves.dropFirst().joined(separator: money) }
 }
 
 /// An ask, your reply to it, and beside the reply the small word that puts it
@@ -211,9 +143,6 @@ struct HomeAskThread<Told: View, Reply: View>: View {
                 HStack(spacing: 0) { beside; reply }
                 VStack(alignment: .trailing, spacing: 0) { reply; beside }
             }
-            // Clear of the +, which floats at this side's foot: it stood on
-            // "Not now".
-            .padding(.trailing, HomePlusGlyph.side + DS.Space.s2)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -287,44 +216,43 @@ struct HomeSlipFace: View {
     }
 }
 
-// MARK: - The +
+// MARK: - The foot
 
-/// **THE + STANDS AT THE FOOT, ON THE RIGHT,** under the thumb: it is the one
-/// button Home floats. The way back keeps the left on every other page. It is on
-/// the shell, so it stays while Home scrolls; there only while Home is in front. It opens Home's list
-/// in the chat and is the list's ✕ while that stands.
-struct HomePlusButton: View {
+/// **HOME FLOATS NO BUTTON; EVERY PAGE OFF IT HAS THE WAY BACK,** at the left of
+/// the foot. The other side is where Home's threads put their ✕.
+struct ShellFoot: View {
     @Environment(ShellChrome.self) private var chrome
-    /// It is the toast's bar just now (`FootBar`): gone as the bar opens,
-    /// back once it has closed. Taken out, never faded: glass keeps drawing
-    /// at no opacity, and the + showed through the bar.
+    /// The toast's bar has the disc's place just now. Taken out, never faded:
+    /// glass keeps drawing at no opacity, and it showed through the bar.
     @State private var isBar = false
 
     var body: some View {
         ZStack {
-            if chrome.plusStands, !isBar {
-                button
-                    // The capture flight lands on the one thing here.
-                    .background { FeedTabFrame() }
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .transition(.opacity)
-            } else if chrome.backStands, !isBar {
+            Color.clear
+                .frame(width: FootDisc.side, height: FootDisc.side)
+                // The capture flight lands here.
+                .background { FeedTabFrame() }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.footSeat = $0 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            if chrome.backStands, !isBar {
                 back
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity)
             }
         }
-        .onChange(of: chrome.plusTaken, initial: true) { _, taken in
+        .onChange(of: chrome.footTaken, initial: true) { _, taken in
             guard !taken else { swap(true); return }
             guard isBar else { return }
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(400))
-                if !chrome.plusTaken { swap(false) }
+                if !chrome.footTaken { swap(false) }
             }
         }
     }
 
-    /// At once, never a fade: the bar closed on this same disc.
+    /// At once, never a fade.
     private func swap(_ on: Bool) {
         var at = Transaction()
         at.disablesAnimations = true
@@ -347,65 +275,18 @@ struct HomePlusButton: View {
         .buttonStyle(PressSpring())
         .accessibilityLabel(Text("Back"))
     }
-
-    private var button: some View {
-        Button {
-            DSHaptic.selection()
-            chrome.askHomeAdd()
-        } label: {
-            ZStack {
-                if HomeChat.shared.listOpen {
-                    Image(systemName: "xmark").dsGlyph(.body, weight: .bold).foregroundStyle(DS.textPrimary)
-                        .transition(.homeTurns(-45))
-                } else {
-                    HomePlusGlyph().transition(ProfileStore.shared.avatar == nil ? .homeTurns(45)
-                                               : .opacity.combined(with: .scale(scale: 0.6)))
-                }
-            }
-            .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
-            .dsGlass(cornerRadius: HomePlusGlyph.side / 2, tint: PlaceTabBar.lens)
-            .dsTapTarget(Circle())
-        }
-        .buttonStyle(PressSpring())
-        .accessibilityLabel(HomeChat.shared.listOpen ? Text("Close") : Text("More"))
-        .accessibilityHint(HomeChat.shared.listOpen ? Text(verbatim: "") : Text("This month, what you follow, contacts, notes and settings"))
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.homePlusFrame = $0 }
-    }
-}
-
-/// The + turns into the ✕ and back: one mark, an eighth of a turn apart.
-private struct HomeTurns: ViewModifier {
-    let by: Double
-    func body(content: Content) -> some View { content.rotationEffect(.degrees(by)).opacity(by == 0 ? 1 : 0) }
-}
-
-private extension AnyTransition {
-    @MainActor static func homeTurns(_ by: Double) -> AnyTransition {
-        UIAccessibility.isReduceMotionEnabled ? .opacity : .modifier(active: HomeTurns(by: by), identity: HomeTurns(by: 0))
-    }
 }
 
 extension View {
-    /// The shell's + follows Home, and its tap opens Home's list. It stands
-    /// before there is an account too: Settings has no other door.
+    /// The shell knows when Home is in front, and a door that names Settings
+    /// raises it.
     @MainActor
-    func homePlusHooks(_ screen: FeedScreen) -> some View {
+    func homeShellHooks(_ screen: FeedScreen) -> some View {
         self
             .onChange(of: screen.isActive && screen.homeHeadShown, initial: true) { was, on in
                 // Only Home writes it, so a room arriving never clears it.
-                guard screen.source == "All", on != screen.chrome.homePlus else { return }
-                withAnimation(DS.Motion.standard) { screen.chrome.homePlus = on }
-            }
-            .onChange(of: screen.chrome.homeAddTaps) {
-                guard screen.isActive, screen.homeHeadShown else { return }
-                // The list is read off your money: the cards turn back to it.
-                HomeReceive.shared.set(false, reduceMotion: screen.reduceMotion)
-                if HomeChat.shared.listOpen { HomeListSlip.shared.tear() } else { HomeListSlip.shared.gone() }
-                withAnimation(DS.Motion.standard) {
-                    // Every ask open would stand between you and the list.
-                    if HoldingsFold.shared.asksOpen, !HomeChat.shared.listOpen { HoldingsFold.shared.toggleAsks() }
-                    HomeChat.shared.toggleList()
-                }
+                guard screen.source == "All", on != screen.chrome.homeShown else { return }
+                screen.chrome.homeShown = on
             }
             // Settings has no page of its own: a door that names it raises
             // the thread at it.
@@ -421,7 +302,7 @@ extension View {
             }
             #if DEBUG
             // `-homeAddOpen YES`: Add something opens on its own, for a screenshot.
-            .onChange(of: screen.chrome.homePlus, initial: true) { _, shown in
+            .onChange(of: screen.chrome.homeShown, initial: true) { _, shown in
                 guard shown, screen.source == "All", !HomeAdding.sampled,
                       UserDefaults.standard.bool(forKey: "homeAddOpen") else { return }
                 HomeAdding.sampled = true

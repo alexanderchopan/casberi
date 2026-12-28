@@ -145,9 +145,6 @@ struct FeedScreen: View {
     @State var folderShare: FolderShareCard.Input?
     /// The days whose tiny arrivals are open in Transactions (`WalletDust`).
     @State var walletDustOpen: Set<String> = []
-    /// Whether Home's cards run past the screen on their own (2026-12-19).
-    @State var homeOverflows = false
-    @State private var homeOverReading = false
     /// Home's scroll area has reached the list's height (`listFrame`).
     /// Only a launch is busy enough to need it: back on Home it is simply there.
     @State private var homeSeated = FeedScreen.homeDealt
@@ -1571,42 +1568,13 @@ struct FeedScreen: View {
                 .id(Self.roomTopAnchor)
             roomBody(rows)
 
-            // Room for the floating bar. Home takes it only when its cards
-            // run past the screen: kept always, a Home that fit still
-            // scrolled into empty space (owner, 2026-12-19).
-            if homeFloored {
-                Color.clear.frame(height: ShellMetrics.floor)
-                    .id(Self.homeFloorAnchor)
-                    .listRowInsets(.init())
-                    .feedRowBackground()
-                    .listRowSeparator(.hidden)
-            }
-        }
-        .onScrollGeometryChange(for: Bool.self) { geo in
-            // Less the floor wherever it is drawn. It was taken off only while
-            // Home overflowed, so a page that fits without the floor and not
-            // with it (Settings as three lists, 2026-12-21) flipped this every
-            // frame and hung the app.
-            let cards = geo.contentSize.height - (homeFloored ? ShellMetrics.floor : 0)
-            return cards > geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom + 1
-        } action: { _, over in
-            homeOverReading = over
-        }
-        // **ONLY A SETTLED ANSWER COUNTS.** The flag draws the floor one pass
-        // before the list reports its new height, so for that pass the page
-        // reads short again: on a Home that just fits (a module opened in a new
-        // account's thread) the two answers chased each other inside one layout
-        // and hung the app. The second reading cancels the first here.
-        .task(id: homeOverReading) {
-            try? await Task.sleep(for: .milliseconds(120))
-            guard !Task.isCancelled, homeOverflows != homeOverReading else { return }
-            homeOverflows = homeOverReading
-        }
-        // How far Home's list has to reach for the cards to go off the top.
-        .onScrollGeometryChange(for: CGFloat.self) { geo in
-            geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom
-        } action: { _, tall in
-            if source == "All" { HomeChat.shared.screenTall = tall }
+            // Room for the floating bar; on Home, which floats none, the air
+            // under its last row.
+            Color.clear.frame(height: homeHeadShown ? DS.Space.s6 : ShellMetrics.floor)
+                .id(Self.homeFloorAnchor)
+                .listRowInsets(.init())
+                .feedRowBackground()
+                .listRowSeparator(.hidden)
         }
         // THE DEMO'S BAND IS THE LIST'S TOP MARGIN: at rest the
         // page stands where the title row's inset put it, and a jump to a
@@ -1683,7 +1651,7 @@ struct FeedScreen: View {
         .overlay(alignment: .top) { feedSectionPill(proxy) }
         // The title rides the bar once it scrolls away.
         .bandTitleHooks(self, proxy)
-        .homePlusHooks(self)
+        .homeShellHooks(self)
         // Home has no title to ride: its chips hold the top instead.
         .overlay { homeChipsVeil }
         .overlay(alignment: .top) { homePinnedChips }

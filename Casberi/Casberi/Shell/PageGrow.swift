@@ -17,7 +17,7 @@ final class PageGrow {
 
     /// The page up, and the row it came from.
     private struct Trip { let row: String; let section: WalletSection?; let scope: String? }
-    /// The + thread, a cover of its own: which one, and its row.
+    /// The Add thread, a cover of its own: which one, and its row.
     private var thread: (id: UUID, row: String)?
     private var trip: Trip?
     private var held: Picture?
@@ -135,7 +135,7 @@ final class PageGrow {
     /// screen was black meanwhile. The page is held over it until then.
     func holdForList(_ chrome: ShellChrome) {
         let chat = HomeChat.shared
-        guard on, held == nil, chat.listOpen, let left = chat.left?.uuidString, let picture = hold() else { return }
+        guard on, held == nil, let left = chat.left, let picture = hold() else { return }
         trip = nil
         Task { @MainActor in
             for n in 0..<40 {

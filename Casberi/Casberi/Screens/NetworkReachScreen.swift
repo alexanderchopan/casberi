@@ -16,7 +16,7 @@ import SwiftUI
 /// for it. A receipts page that looks complete while missing whole classes of
 /// request is worse than none.
 struct NetworkReachScreen: View {
-    /// Raised over the + thread from About: pulled down, it is back there,
+    /// Raised over the Add thread from About: pulled down, it is back there,
     /// so nothing here pushes or goes back on the page underneath.
     var overThread = false
     @Environment(BridgeStore.self) private var store

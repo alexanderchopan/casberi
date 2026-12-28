@@ -62,9 +62,7 @@ struct MoveSlip: View {
             }
         }
         // **GLASS, THE TOAST'S OWN BAR (owner, 2026-12-22: "we could make
-        // them look like the search bar on imessage").** Under way it stands
-        // beside the +, which stays yours to tap; landed, the + opens into
-        // it (`FootBar`).
+        // them look like the search bar on imessage").**
         .modifier(FootBar())
         // The word lands: the bar gives under it, once.
         .keyframeAnimator(initialValue: CGFloat(0), trigger: stamp != nil) { view, dip in

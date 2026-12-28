@@ -272,7 +272,7 @@ struct SettingsHome: View {
 
     // MARK: - Apps
 
-    /// The one list, the +'s too (`LinkList`).
+    /// The one list, Add's too (`LinkList`).
     private var appList: some View { LinkList(names: allApps) { openFromFolder($0) } }
 
     /// The page's list: every app, A–Z.

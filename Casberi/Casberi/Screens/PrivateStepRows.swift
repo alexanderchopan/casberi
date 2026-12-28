@@ -245,14 +245,14 @@ struct MoveStepCapsule: View {
     /// stamp, the hold, the tear and the fall. A toast after it waits this.
     static let lands: TimeInterval = 0.45 + 0.12 + 0.6 + holds + 0.45
     /// Clear of the iPad's and the Mac's bar (62 pt and its gap). On the
-    /// phone the bar's foot is the +'s own (`FootBarSeat`).
+    /// phone the bar's foot is the back disc's (`FootBarSeat`).
     static let overBand: CGFloat = 84
     /// The Move button's column on the phone: its disc and the gap before it.
     static let moveColumn: CGFloat = 86
     /// What the stamped slip feeds up, so its last line clears the edge.
     static let stampedLift: CGFloat = 28
 
-    /// Landed: the bar has the +'s place, and is it, opened (`FootBar`).
+    /// Landed: the bar has the foot, and the back disc is out of its way.
     private var opened: Bool {
         guard PhoneHome.isOn, !chrome.moveTray, let run = steps.away else { return false }
         return run.ok == true && !rowSaysIt(run)
@@ -264,19 +264,17 @@ struct MoveStepCapsule: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     slip(run, now: context.date)
                 }
-                .frame(maxWidth: PhoneHome.isOn ? .infinity : 400, alignment: !PhoneHome.isOn ? .center : chrome.plusStands && opened ? .trailing : .leading)
-                // The toast's own slot. Under way it stands beside the +,
-                // which stays yours to tap; landed, it takes its place.
+                .frame(maxWidth: PhoneHome.isOn ? .infinity : 400, alignment: PhoneHome.isOn ? .leading : .center)
+                // The toast's own slot, margin to margin on Home.
                 .padding(.leading, PhoneHome.isOn ? DS.Space.s4 : DSRoomChassis.leadInset)
                 .padding(.trailing, !PhoneHome.isOn ? DSRoomChassis.leadInset
-                    : !chrome.plusStands ? ToastPill.moveClearance
-                    : opened ? DS.Space.s4 : DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2)
+                    : chrome.homeInFront ? DS.Space.s4 : ToastPill.moveClearance)
                 // It comes up out of the edge it prints from.
-                .transition(FootBarArrival(fromPlus: chrome.plusStands && opened, reduceMotion: reduceMotion))
+                .transition(FootBarArrival(reduceMotion: reduceMotion))
             }
         }
         .animation(DS.Motion.standard, value: opened)
-        .onChange(of: opened, initial: true) { _, on in chrome.slipHasPlus = on }
+        .onChange(of: opened, initial: true) { _, on in chrome.slipHasFoot = on }
         .animation(DS.Motion.standard, value: steps.away.map { !rowSaysIt($0) } ?? false)
         // **LANDED (amending the toast):** the stamp, the
         // hold, the tear. Under Move's sheet the slip is covered, so the
@@ -355,8 +353,7 @@ struct MoveStepCapsule: View {
             }
             try? await Task.sleep(for: .seconds(PhoneHome.isOn && overHome ? Self.homeHolds : Self.holds))
             guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; torn = nil; return }
-            // On Home it closes into the +; elsewhere it falls away.
-            if !reduceMotion, !chrome.plusStands {
+            if !reduceMotion {
                 withAnimation(DS.Motion.stamp) { dropped = started }
                 try? await Task.sleep(for: .milliseconds(450))
             }

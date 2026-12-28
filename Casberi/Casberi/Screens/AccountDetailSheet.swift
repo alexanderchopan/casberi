@@ -17,7 +17,7 @@ enum AccountDetail: String, Identifiable {
 
 struct AccountDetailSheet: View {
     let detail: AccountDetail
-    /// Over the + thread a library opens in this sheet, never on the page
+    /// Over the Add thread a library opens in this sheet, never on the page
     /// under it.
     var openLibrary: ((String) -> Void)? = nil
     @Environment(\.modelContext) private var modelContext
@@ -937,7 +937,7 @@ struct AccountDetailSheet: View {
         store.bridges.filter { credentialBacked.contains($0.id) && $0.status == .connected }.count
     }
 
-    /// iCloud sync flipped, here or in the + thread. The address book rides
+    /// iCloud sync flipped, here or in the Add thread. The address book rides
     /// this same consent (it mirrors through the key-value store, not the
     /// model container, so nothing else starts it): turned on, it exchanges
     /// at once rather than at the next edit. On also retires the guard's

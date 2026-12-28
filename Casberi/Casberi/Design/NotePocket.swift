@@ -8,7 +8,7 @@ import SwiftUI
 /// one another (`WalletCardFace`'s strips), the picked one in front, and each
 /// note is a slip in it at Home's row height, one line, the slip over it
 /// showing in its corners as a place's card does (`HomePlaceBand`). The foot
-/// is the card's own grey and holds the page's act. The + shows the newest
+/// is the card's own grey and holds the page's act. Home shows the newest
 /// three in the same pocket, and its foot opens them all.
 enum NotePocket {
     /// A slip's height: its title's one line and Home's air round it.

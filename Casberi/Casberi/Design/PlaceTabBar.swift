@@ -147,10 +147,9 @@ struct PlaceTabBar: View {
                 BandTitleView(title: title, height: size)
                     .transition(.opacity)
             }
-            // **THE + ALONE.** Move's button stood at the trailing edge; its
-            // verbs are keys on Home now (`HomeMoveKeys`), and every page
-            // swipes right or steps back to them.
-            HomePlusButton()
+            // The way back, off Home. Home floats nothing: its verbs are keys
+            // under the cards (`HomeMoveKeys`) and the rest is its own list.
+            ShellFoot()
                 // As far from its edge as the way back is from the other.
                 .padding(.trailing, DSDock.clusterInset - DS.Space.s4)
             if chrome.bandTitle != nil { Spacer(minLength: 0) }

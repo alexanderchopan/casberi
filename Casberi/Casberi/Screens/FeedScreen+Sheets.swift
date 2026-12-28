@@ -401,7 +401,7 @@ extension FeedScreen {
 }
 
 extension FeedScreen {
-    /// What the + opens on: its choices, what you hold, and the way to an app's page.
+    /// What Add opens on: its choices, what you hold, and the way to an app's page.
     var homeAdding: HomeAdding { homeAdding(at: nil) }
 
     /// `at`: the row it opens on, its question asked, and `asks` the step of

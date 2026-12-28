@@ -12,7 +12,7 @@ import SwiftData
 /// field uses (`WalletFollow`), with its lookalike and checksum warnings. A
 /// follow is private — nothing is written anywhere.
 ///
-/// One page in two frames: in the + the row you tap is your answer and the
+/// One page in two frames: in Add the row you tap is your answer and the
 /// thread ends on it; from the Wallet the tray stays open, each row's + a tick
 /// once followed.
 ///

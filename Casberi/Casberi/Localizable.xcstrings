@@ -340056,6 +340056,62 @@
           }
         }
       }
+    },
+    "Fee too low for gas. Nothing sent. Check the new fee." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comisión no cubre el gas. No se envió nada. Revisa la comisión nueva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手数料がガス代に足りません。送っていません。新しい手数料を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수수료가 가스비보다 적습니다. 보내지 않았습니다. 새 수수료를 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手续费不足以支付 Gas。未发送。请核对新的手续费。"
+          }
+        }
+      }
+    },
+    "Your Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたのStarfish"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Starfish"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **WHAT NEEDS YOU IS SAID TO YOU, AND YOU ANSWER (owner, 2026-12-21, over the
-/// card of 2026-12-16).** The ask is a bubble under what your money did, the
+/// card of 2026-12-16).** The ask is a bubble under the keys, the
 /// button that ends it stands under it on your side, and beside that how many
 /// more wait, or the small "Not now" that puts it off (`HomeAskLater`). With nothing waiting there is nothing here.
 struct HomeAsk: Identifiable {
@@ -57,7 +57,6 @@ extension FeedScreen {
                     .buttonStyle(RowPress())
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height + HomeThread.gap } action: { HomeChat.shared.needsTall = $0 }
             .id(Self.scrollAnchor(WalletSection.needsYou.label))
             .listRowInsets(.init(top: 0, leading: HomeThread.edge, bottom: HomeThread.gap,
                                  trailing: HomeThread.edge))

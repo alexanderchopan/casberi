@@ -2,7 +2,7 @@ import XCTest
 @testable import Casberi
 
 /// Home's list: one row open at a time, what is asked inside it answered under
-/// it, and nothing left once Home is back over it.
+/// it, and all of it shut once you come back to the app.
 @MainActor
 final class HomeChatTests: XCTestCase {
     private let chat = HomeChat.shared
@@ -12,7 +12,6 @@ final class HomeChatTests: XCTestCase {
     override func tearDown() async throws { await MainActor.run { chat.end() } }
 
     func testOneRowIsOpenAtATime() {
-        chat.openList()
         chat.open(.watchlist)
         chat.open(.risks)
         XCTAssertEqual(chat.openRow, .risks)
@@ -22,7 +21,6 @@ final class HomeChatTests: XCTestCase {
     }
 
     func testWhatIsAskedInsideStandsUnderIt() {
-        chat.openList()
         chat.open(.statement(month))
         chat.ask(.places(month))
         chat.ask(.subscriptions)
@@ -35,14 +33,12 @@ final class HomeChatTests: XCTestCase {
 
     /// What has no row of its own opens none.
     func testAnAnswerInsideIsNoRow() {
-        chat.openList()
         chat.open(.statement(month))
         chat.ask(.fees(month))
         XCTAssertEqual(chat.openRow, .month)
     }
 
     func testTheRowOpenedTwiceLandsTwice() {
-        chat.openList()
         chat.open(.risks)
         let first = chat.latest
         chat.open(.risks)
@@ -51,36 +47,25 @@ final class HomeChatTests: XCTestCase {
         XCTAssertEqual(chat.latest?.target, HomeChat.Row.risks.id)
     }
 
-    /// A row opened stays put: Home shows down to the next row, or the plate.
-    func testAnOpenRowShowsDownToWhatFollowsIt() {
-        chat.openList()
-        chat.rows = [.month, .watchlist, .risks]
+    /// A row opened stays put; what is asked inside it leads the page.
+    func testAnOpenRowStaysWhereItWasTapped() {
         chat.open(.statement(month))
-        XCTAssertEqual(chat.latest?.after, HomeChat.Row.watchlist.id)
-        chat.open(.risks)
-        XCTAssertEqual(chat.latest?.after, HomeChat.keptID)
+        XCTAssertEqual(chat.latest?.inPlace, true)
         chat.ask(.subscriptions)
-        XCTAssertNil(chat.latest?.after, "what is asked inside leads the page")
+        XCTAssertEqual(chat.latest?.inPlace, false)
     }
 
-    func testClosingKeepsTheRowsUntilHomeIsOverThem() {
-        chat.openList()
+    func testComingBackToTheAppShutsWhatWasOpen() {
+        let tops = chat.tops
+        chat.end()
+        XCTAssertEqual(chat.tops, tops, "nothing open, so Home stays where you left it")
         chat.open(.risks)
-        chat.closeList()
-        XCTAssertTrue(chat.listStands)
-        chat.cleared()
-        XCTAssertFalse(chat.listStands)
+        chat.end()
         XCTAssertTrue(chat.turns.isEmpty)
-        // Opened again before the slide ended: the late clearing leaves it.
-        chat.openList()
-        chat.closeList()
-        chat.openList()
-        chat.cleared()
-        XCTAssertTrue(chat.listStands)
+        XCTAssertEqual(chat.tops, tops + 1)
     }
 
     func testBackReturnsToTheRowAPageWasOpenedFrom() {
-        chat.openList()
         chat.open(.watchlist)
         chat.leaving(.watchlist)
         XCTAssertEqual(chat.returning, HomeChat.Row.watchlist.id)
@@ -88,9 +73,12 @@ final class HomeChatTests: XCTestCase {
         XCTAssertNil(chat.returning)
     }
 
-    func testTheDaysFigureStandsInItsSentence() {
-        let day = HomeDay(money: "$143", said: "You spent $143 today", faces: [])
-        XCTAssertEqual(day.before, "You spent ")
-        XCTAssertEqual(day.after, " today")
+    /// Transactions opens its page and no module: back still finds its row.
+    func testBackReturnsToTheRowThatOpenedAPage() {
+        chat.rows = [.transactions, .month]
+        chat.leaving(row: .transactions)
+        XCTAssertEqual(chat.returning, HomeChat.Row.transactions.id)
+        chat.returned()
+        XCTAssertNil(chat.returning)
     }
 }

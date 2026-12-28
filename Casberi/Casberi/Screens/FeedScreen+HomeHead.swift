@@ -35,11 +35,12 @@ extension FeedScreen {
         chrome.openWalletPage(section, fromActivity: nil, keepingScope: true)
     }
 
-    /// The only wallet you follow, from Home: its page, which goes back to Home.
-    func homeOpenFollowed(_ address: String) {
+    /// A wallet you follow, from Home: its page, out of `row` where that is not
+    /// its own, and back to Home.
+    func homeOpenFollowed(_ address: String, from row: String? = nil) {
         DSHaptic.selection()
         ActivitySeen.shared.leavingForPage()
-        PageGrow.shared.open(address, chrome) {
+        PageGrow.shared.open(row ?? address, chrome) {
             chrome.walletScope = address
             chrome.openWalletPage(.followedWallet, fromActivity: nil, keepingScope: true)
         }
@@ -128,9 +129,7 @@ extension FeedScreen {
         .environment(\.rowPressGlows, true)
     }
 
-    /// **UNDER THE CARDS: WHAT YOUR MONEY DID, THEN WHAT NEEDS YOU,** and the
-    /// list the + opens. Nothing else stands on Home at rest, so nothing there
-    /// competes with the cards.
+    /// **UNDER THE CARDS: WHAT NEEDS YOU, THEN THE LIST** (`homeList`).
     @ViewBuilder
     func homeWidgetsSection(_ visible: [Thing]) -> some View {
         // Before the account is set up, and while it is empty, the start says
@@ -144,25 +143,29 @@ extension FeedScreen {
             if HomeReceive.shared.on {
                 HomeMakePrivate()
             } else {
-            homeMessages(day)
+            homeListReads()
             if !homeBare {
                 homeAddStepRow(visible)
                 homeAskPrivateRow
             }
             homeNeedsCard(asks)
-            homeList(adding: adding, asks: !asks.isEmpty, quiet: day == nil && !adding ? moves : nil)
+            homeList(adding: adding, moves: moves, day: day)
             }
         }
         .environment(\.rowPressGlows, true)
     }
 
-    /// What the + made, said by its own face and opening its page.
+    /// What you added, said by its own face and opening its page.
     @ViewBuilder
     func homeAddedLine(_ one: HomeAddPast) -> some View {
         if let page = one.page {
             HomeTold(words: Text(verbatim: one.ended).foregroundStyle(DS.textPrimary), said: one.ended,
                      open: {
-                         HomeChat.shared.leaving(.added(one))
+                         // Those two rise over Home, which stays where it is.
+                         switch page {
+                         case .contact, .note: break
+                         default: HomeChat.shared.leaving(.added(one))
+                         }
                          homeOpenAdded(page)
                      }) { homeAddedFace(one.face) }
         } else {
@@ -454,7 +457,7 @@ extension FeedScreen {
     /// privately first); no day beside it, since nothing has moved.
     /// **NOTHING STANDS BESIDE THE BALANCE (owner, 2026-12-23: "it competes
     /// with the balances").** Your face was here and opened Settings, a
-    /// second door on a card that is one figure; Settings is the +'s.
+    /// second door on a card that is one figure; Settings is the list's.
     func homeZeroBalance(mask: String?) -> some View {
         let hidden = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
         return Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
@@ -1063,9 +1066,9 @@ extension FeedScreen {
 
     // MARK: - The lines
 
-    /// "You spent $143 today", or nil on a day no money has moved: an empty Home
-    /// says nothing needs you, so it never falls back to an older day. Whole
-    /// dollars, as every figure on Home; masked under Hide balances.
+    /// What today came to, for Transactions' row, or nil on a day no money has
+    /// moved: it never falls back to an older day. Whole dollars, as every
+    /// figure on Home; masked under Hide balances.
     static func homeDayNet(_ moves: [Thing], now: Date = .now, calendar: Calendar = .current) -> HomeDay? {
         #if DEBUG
         // `-homeQuietDay YES`: a day no money moved.
@@ -1075,7 +1078,8 @@ extension FeedScreen {
         let today = entries.filter { calendar.isDate($0.at, inSameDayAs: now) }
         guard let net = WalletActivityMoney.dayNet(today), abs(net) >= 0.5 else { return nil }
         let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : WalletValue.exactMoney(abs(net))
-        return HomeDay(money: money,
+        let signed = net > 0 ? "+" + money : money
+        return HomeDay(figure: String(localized: "\(signed) today"),
                        said: net > 0 ? String(localized: "You got \(money) today") : String(localized: "You spent \(money) today"),
                        faces: homeFaces(days, entries))
     }
@@ -1173,7 +1177,7 @@ extension FeedScreen {
     private var homeDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
-        // Settings is the +'s: only the verbs stand here.
+        // Settings is the list's: only the verbs stand here.
         if !homeBare, yours == nil || pending {
             Button {
                 DSHaptic.selection()

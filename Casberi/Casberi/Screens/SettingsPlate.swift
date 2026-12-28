@@ -111,7 +111,7 @@ struct ThreadPlate: ViewModifier {
 /// change?", one plain word each: You, Security, Privacy, Data, App. "Privacy
 /// and data" was one line for an hour ("sounds like we can't decide"). Your
 /// accounts left it: Move lists them, and copies and explains each; Following
-/// and the Safes you sign for are the +'s Wallets, linked apps its Linked.
+/// and the Safes you sign for are Add's Wallets, linked apps its Linked.
 struct SettingsPlate: View {
     /// The step a line opens, and the bubble you say it with.
     let go: (SettingsAsk, String) -> Void
