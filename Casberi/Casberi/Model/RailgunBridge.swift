@@ -94,7 +94,8 @@ enum RailgunBridge {
     /// stood second here and refuses every Tor exit, so whenever MEV Blocker
     /// failed the read went direct from your IP, naming the wallet. Gone: a
     /// pass MEV Blocker does not answer keeps its cursor and is read next time.
-    private static let rpcs = ["https://rpc.mevblocker.io"]
+    /// Your own node alone where you gave one for Ethereum.
+    private static var rpcs: [String] { OwnNodeStore.nodes(for: 1, else: ["https://rpc.mevblocker.io"]) }
 
     /// Blocks per `eth_getLogs` call.
     ///
@@ -679,7 +680,8 @@ enum RailgunBridge {
         let body: [String: Any] = ["id": 1, "jsonrpc": "2.0",
                                    "method": method, "params": params]
         for rpc in rpcs {
-            if let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any],
+            if let root = await IngestSupport.postJSON(rpc, body: body, service: OwnNodeStore.service(for: rpc, else: nil))
+                as? [String: Any],
                let result = root["result"], !(result is NSNull) {
                 return result
             }

@@ -75,4 +75,23 @@ awk '/if let own = OwnNodeStore/,/^        }$/' "$TMP/rpc.swift" | grep -qE 'thr
 grep -q 'as: OwnNodeStore.service' "$TMP/rpc.swift" || { echo "✗ requests to your node no longer name their service to the ledger"; exit 1; }
 grep -q 'if case .answers = verdict, let url {' "$PAGE" || { echo "✗ an address is saved without answering its check"; exit 1; }
 grep -q 'service: "Your own node"' "$REACH" || { echo "✗ NetworkReach no longer declares your own node's family"; exit 1; }
+
+# Every other read on a network you gave a node goes to it too: ENS and the
+# approvals, Privacy Pools and Railgun, the holdings proof, Base's Peer reads.
+M="Casberi/Casberi/Model"
+routes() { grep -q "$2" "$M/$1" || { echo "✗ $1 no longer reads your own node: $3"; exit 1; }; }
+routes WalletApprovals.swift 'var rpcs: \[String\] { OwnNodeStore.nodes(for: chainId, else: publicRpcs) }' "ENS and approvals go to the public nodes"
+routes WalletApprovals.swift 'if OwnNodeStore.settings.address(for: chain.chainId) != nil { return await ask(first) }' "ENS still asks a second provider beside your node"
+routes PrivacyEngineWire.swift 'return OwnNodeStore.nodes(for: 1, else: \[publicEthereumNode\])\[0\]' "Privacy Pools reads MEV Blocker"
+routes PrivacyEngineWire.swift 'guard chainId == 1, OwnNodeStore.settings.address(for: chainId) == nil else { return nil }' "Privacy Pools' standby node stands beside yours"
+routes PrivacyEngine.swift '+ OwnNodeStore.hosts }' "the Privacy Pools page may not reach your node"
+routes RailgunEngine.swift '+ OwnNodeStore.hosts' "the Railgun page may not reach your node"
+routes RailgunBridge.swift 'OwnNodeStore.nodes(for: 1, else:' "Railgun's history reads MEV Blocker"
+routes PrivacyPoolsBridge.swift 'OwnNodeStore.nodes(for: 1, else:' "Privacy Pools' history reads MEV Blocker"
+routes PrivacyEngine.swift 'rpcUrl: OwnNodeStore.nodes(for: HoldingsCheck.chainId, else: \[HoldingsCheck.rpcUrl\])\[0\]' "the holdings proof reads MEV Blocker"
+routes PeerBridge.swift 'OwnNodeStore.nodes(for: 8453, else:' "Peer's history reads Base's public nodes"
+routes PeerSendEngine.swift 'OwnNodeStore.nodes(for: 8453, else:' "Peer's engine reads Base's public node"
+routes MetaMaskCardBridge.swift 'OwnNodeStore.nodes(for: $0, else: publicRpcs)' "the card's Base reads go to the public nodes"
+routes ClaimLinks.swift 'OwnNodeStore.nodes(for: chainId, else: network.rpcs)' "claim links read the public nodes"
+routes FreshReceive+Home.swift 'OwnNodeStore.nodes(for: chainId, else: network.rpcs)' "a fresh address reads the public nodes"
 true

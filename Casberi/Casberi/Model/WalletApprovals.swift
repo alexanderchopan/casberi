@@ -58,7 +58,7 @@ enum WalletApprovals {
     private struct Chain {
         let network: String        // Alchemy id, matching WalletChainStore
         let chainId: Int           // Revoke.cash / EVM chain id
-        let rpcs: [String]         // keyless hosts, first that answers wins
+        let publicRpcs: [String]   // keyless hosts, first that answers wins
         let maxRange: Int          // widest getLogs block range the host takes
         /// Chunks one pass may scan (Base's 16 of 50,000 blocks ≈ 18 days).
         var maxChunks = WalletApprovals.maxChunks
@@ -76,6 +76,9 @@ enum WalletApprovals {
         /// wallet holds on this network, at most `scopedBatch` a request, and
         /// this is its block range. nil = the owner-only read on `maxRange`.
         var scopedRange: Int? = nil
+        /// The hosts a read goes to: your own node alone where you gave one
+        /// for this network, else the public ones above.
+        var rpcs: [String] { OwnNodeStore.nodes(for: chainId, else: publicRpcs) }
     }
 
     /// publicnode's cap on an `address` array (measured 2026-12-09 over Tor:
@@ -95,7 +98,7 @@ enum WalletApprovals {
     private static let alchemy = { (network: String) in "https://\(network).g.alchemy.com/v2/\(IngestSupport.alchemyKey)" }
     private static let allChains: [Chain] = [
         Chain(network: "eth-mainnet", chainId: 1,
-              rpcs: ["https://rpc.mevblocker.io"],
+              publicRpcs: ["https://rpc.mevblocker.io"],
               maxRange: 900_000),
         // Base (measured 2026-10-14): `mainnet.base.org` refuses every
         // getLogs ("request limit reached", after shrinking 2,000 → 500 over
@@ -113,20 +116,20 @@ enum WalletApprovals {
         // already drops every grant outside exactly that set. `maxRange`
         // stays 1,000 for the other files that page Base's logs by it.
         Chain(network: "base-mainnet", chainId: 8453,
-              rpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com"],
+              publicRpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com"],
               maxRange: 1_000, scopedRange: 50_000),
         Chain(network: "arb-mainnet", chainId: 42161,
-              rpcs: ["https://arb1.arbitrum.io/rpc"], maxRange: 450_000),
+              publicRpcs: ["https://arb1.arbitrum.io/rpc"], maxRange: 450_000),
         // Optimism's own node refuses Tor; Alchemy answers over it, and takes
         // a 10-block log range (measured 2026-12-09), so the approval read is
         // not made.
         Chain(network: "opt-mainnet", chainId: 10,
-              rpcs: [alchemy("opt-mainnet")], maxRange: 10, readsLogs: false),
+              publicRpcs: [alchemy("opt-mainnet")], maxRange: 10, readsLogs: false),
         // OnFinality's keyless endpoint answers "Too Many Requests, apply an
         // API key" to most calls (2026-10-14), and Tenderly refuses Tor:
         // Alchemy over Tor, approvals not read.
         Chain(network: "matic-mainnet", chainId: 137,
-              rpcs: [alchemy("matic-mainnet")], maxRange: 10, readsLogs: false),
+              publicRpcs: [alchemy("matic-mainnet")], maxRange: 10, readsLogs: false),
         // World Chain. MEASURED: its public RPCs cap eth_getLogs at
         // 100 blocks and the app's Alchemy key at 10, so the owner-filtered
         // log reads ride Blockscout (whole-chain ranges, one request) while
@@ -135,7 +138,7 @@ enum WalletApprovals {
         // page names World Chain), so the fix-it door shows the approval.
         // `maxRange` is Blockscout's, not a node's: one chunk covers any gap.
         Chain(network: "worldchain-mainnet", chainId: 480,
-              rpcs: ["https://worldchain-mainnet.g.alchemy.com/public"],
+              publicRpcs: ["https://worldchain-mainnet.g.alchemy.com/public"],
               maxRange: 50_000_000, logsViaBlockscout: true),
     ]
     private static var chains: [Chain] {
@@ -352,7 +355,8 @@ enum WalletApprovals {
         let body: [String: Any] = ["id": 1, "jsonrpc": "2.0", "method": "eth_call",
                                    "params": [["to": to, "data": data], "latest"]]
         for rpc in chain.rpcs {
-            guard let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any] else { continue }
+            guard let root = await IngestSupport.postJSON(rpc, body: body, service: OwnNodeStore.service(for: rpc, else: nil))
+                    as? [String: Any] else { continue }
             if let result = root["result"] as? String { return .result(result) }
             if let error = root["error"] as? [String: Any], error["data"] != nil || error["code"] as? Int == 3 {
                 return .reverted(data: error["data"] as? String)
@@ -365,19 +369,23 @@ enum WalletApprovals {
     /// 2026-12-19): a name's payee is read here, and one lying node could
     /// otherwise put its own address behind a name you typed. The chain's
     /// public node and the wallet's Alchemy host, both over Tor; one that
-    /// does not answer, or two that differ, is no answer.
+    /// does not answer, or two that differ, is no answer. Where you gave your
+    /// own node for the network it is asked alone: the second provider
+    /// would see the name you typed, and your node is the one you trust.
     static func ethCallAgreed(network: String, to: String, data: String) async -> CallAnswer {
         guard let chain = allChains.first(where: { $0.network == network }), let first = chain.rpcs.first else { return .unreachable }
         let body: [String: Any] = ["id": 1, "jsonrpc": "2.0", "method": "eth_call",
                                    "params": [["to": to, "data": data], "latest"]]
         func ask(_ rpc: String) async -> CallAnswer {
-            guard let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any] else { return .unreachable }
+            guard let root = await IngestSupport.postJSON(rpc, body: body, service: OwnNodeStore.service(for: rpc, else: nil))
+                    as? [String: Any] else { return .unreachable }
             if let result = root["result"] as? String { return .result(result.lowercased()) }
             if let error = root["error"] as? [String: Any], error["data"] != nil || error["code"] as? Int == 3 {
                 return .reverted(data: (error["data"] as? String)?.lowercased())
             }
             return .unreachable
         }
+        if OwnNodeStore.settings.address(for: chain.chainId) != nil { return await ask(first) }
         async let a = ask(first)
         async let b = ask(alchemy(network))
         switch (await a, await b) {
@@ -778,7 +786,8 @@ enum WalletApprovals {
                                    "method": method, "params": params]
         let kind = chain.network + "|" + method
         for rpc in await RPCLead.shared.order(chain.rpcs, for: kind) {
-            if let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any],
+            if let root = await IngestSupport.postJSON(rpc, body: body, service: OwnNodeStore.service(for: rpc, else: nil))
+                as? [String: Any],
                let result = root["result"], !(result is NSNull) {
                 await RPCLead.shared.answered(rpc, for: kind)
                 return result

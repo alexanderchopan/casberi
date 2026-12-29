@@ -26,8 +26,9 @@ final class PeerSendEngine: NSObject {
 
     static let service = "Peer engine"
     static let scheme = "casberi-peer"
-    /// Base's public node, the one the "Peer" seat already reads through.
-    static let rpcUrl = "https://mainnet.base.org"
+    /// Base's public node, the one the "Peer" seat already reads through, or
+    /// your own where you gave one.
+    nonisolated static var rpcUrl: String { OwnNodeStore.nodes(for: 8453, else: ["https://mainnet.base.org"])[0] }
 
     typealias Failure = PrivacyEngineWire.Failure
 
@@ -224,7 +225,7 @@ private final class PeerSendEngineNet: NSObject, WKScriptMessageHandlerWithReply
             replyHandler(nil, "malformed request")
             return
         }
-        let declared = MainActor.assumeIsolated { PeerSendEngine.declaredHosts }
+        let declared = MainActor.assumeIsolated { PeerSendEngine.declaredHosts + OwnNodeStore.hosts }
         guard PrivacyEngineWire.allows(url, declared: declared) else {
             NSLog("peerEngine| refused | %@", url.host ?? raw)
             replyHandler(nil, "host not declared: \(url.host ?? "?")")
@@ -238,7 +239,8 @@ private final class PeerSendEngineNet: NSObject, WKScriptMessageHandlerWithReply
         if let text = body["body"] as? String { request.httpBody = Data(text.utf8) }
         request.timeoutInterval = 60
         Task { @MainActor in
-            guard let (data, http) = await IngestSupport.sendRequest(request, service: PeerSendEngine.service) else {
+            let service = OwnNodeStore.service(for: url.absoluteString, else: PeerSendEngine.service) ?? PeerSendEngine.service
+            guard let (data, http) = await IngestSupport.sendRequest(request, service: service) else {
                 replyHandler(nil, "no answer from \(url.host ?? "?")")
                 return
             }

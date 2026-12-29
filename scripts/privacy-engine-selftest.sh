@@ -56,8 +56,8 @@ use /tmp/pe-net.$$ 'IngestSupport.sendRequest(request, service: service)' "the e
 # The service a request is filed under comes from the app's own rule, and the
 # door checks that service's hosts; a circuit the page names is
 # only ever an address (`PrivacyEngineWire.isolation`).
-use /tmp/pe-net.$$ 'let service = PrivacyEngine.service(for: purpose)' "the door no longer files a request under the service its purpose names"
-use /tmp/pe-net.$$ 'NetworkReach.endpoint(forService: service)?.hosts' "the door no longer checks a request against its own service's hosts"
+use /tmp/pe-net.$$ 'let named = PrivacyEngine.service(for: purpose)' "the door no longer files a request under the service its purpose names"
+use /tmp/pe-net.$$ 'NetworkReach.endpoint(forService: named)?.hosts' "the door no longer checks a request against its own service's hosts"
 use /tmp/pe-net.$$ 'let isolation = PrivacyEngineWire.isolation(body["isolate"], naming:' "the door takes a circuit from the page without checking it is an address"
 use /tmp/pe-net.$$ 'IngestSupport.$torIsolation.withValue(isolation)' "the door no longer sends a holdings read on its wallet's circuit"
 # The first send (the standby's is a second one, 2026-12-02) comes after the door.
@@ -253,6 +253,12 @@ trap 'rm -rf "$TMP"' EXIT
 cat > "$TMP/main.swift" <<'SWIFT'
 import Foundation
 enum DS { static let device = "Casberi" }
+// Your own node, as `OwnNodeStore` keeps it: none until a check sets one.
+struct OwnNodeSettings { var nodes: [String: String] = [:]; func address(for c: Int) -> String? { nodes[String(c)] } }
+enum OwnNodeStore {
+    nonisolated(unsafe) static var settings = OwnNodeSettings()
+    static func nodes(for c: Int, else others: [String]) -> [String] { settings.address(for: c).map { [$0] } ?? others }
+}
 var failures = 0
 func check(_ ok: Bool, _ what: String) { if !ok { print("  ✗ \(what)"); failures += 1 } }
 typealias W = PrivacyEngineWire
@@ -404,6 +410,13 @@ for gateway in PrivacyArtifacts.gateways {
     check(circuits?.hosts.contains(host) == true, "\(host) is declared for the circuits")
 }
 
+// Your own node for Ethereum: the engine reads it alone, with no standby.
+OwnNodeStore.settings.nodes["1"] = "https://own.node.example"
+check(PrivacyNetwork.ethereum.rpcUrl == "https://own.node.example", "Privacy Pools does not read your own node")
+check(PrivacyNetwork.ethereum.standbyRpcUrl == nil, "a standby stands beside your own node")
+check(!PrivacyNetwork.ethereum.hosts.contains("rpc.mevblocker.io"), "MEV Blocker is still asked beside your own node")
+OwnNodeStore.settings.nodes = [:]
+check(PrivacyNetwork.ethereum.rpcUrl == "https://rpc.mevblocker.io", "without your node, MEV Blocker is not the node")
 if failures > 0 { print("✗ \(failures) failure(s)"); exit(1) }
 print("ok")
 SWIFT

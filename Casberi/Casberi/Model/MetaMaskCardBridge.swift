@@ -130,7 +130,7 @@ enum MetaMaskCardBridge {
         /// fetched by this app.
         let explorer: String
         /// Hosts that survived measurement, in preference order.
-        let rpcs: [String]
+        let publicRpcs: [String]
         /// Blocks per `eth_getLogs`. Sits UNDER the strictest listed host's
         /// cap so every host answers the same question — a pair that answers
         /// different questions is worse than one that answers a smaller one.
@@ -154,6 +154,10 @@ enum MetaMaskCardBridge {
         /// RPC fields above are then unused — `rpcs` is empty and the ranges
         /// are zero, so a log walk on such a chain cannot even start.
         var alchemyNetwork: String? = nil
+        /// The chain id your own node is kept under, where the app offers one.
+        var chainId: Int? = nil
+        /// The hosts a read goes to: your own node alone where you gave one.
+        var rpcs: [String] { chainId.map { OwnNodeStore.nodes(for: $0, else: publicRpcs) } ?? publicRpcs }
     }
 
     /// The chains this seat reads. Monad rides a different reader — see
@@ -170,7 +174,7 @@ enum MetaMaskCardBridge {
     static let linea = Chain(
         name: "Linea",
         explorer: "https://lineascan.build/tx/",
-        rpcs: ["https://rpc.linea.build", "https://linea.gateway.tenderly.co"],
+        publicRpcs: ["https://rpc.linea.build", "https://linea.gateway.tenderly.co"],
         maxRange: 9_000, maxChunks: 7, backfillBlocks: 60_000,
         spendable: [
             // Decimals verified against each contract's `decimals()`, not
@@ -215,7 +219,7 @@ enum MetaMaskCardBridge {
     static let base = Chain(
         name: "Base",
         explorer: "https://basescan.org/tx/",
-        rpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com",
+        publicRpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com",
                "https://gateway.tenderly.co/public/base"],
         maxRange: 1_000, maxChunks: 44, backfillBlocks: 43_200,
         spendable: [
@@ -228,7 +232,7 @@ enum MetaMaskCardBridge {
                 Spendable(symbol: "aUSDC", decimals: 6, currency: "USD"),
             "0x4200000000000000000000000000000000000006":
                 Spendable(symbol: "WETH", decimals: 18, currency: nil),
-        ])
+        ], chainId: 8453)
 
     /// MONAD — read through an INDEX, because the chain itself refuses a walk
     /// (2026-09-20; an earlier ruling had refused the chain outright).
@@ -270,7 +274,7 @@ enum MetaMaskCardBridge {
     static let monad = Chain(
         name: "Monad",
         explorer: "https://monadscan.com/tx/",
-        rpcs: [], maxRange: 0, maxChunks: 0, backfillBlocks: 0,
+        publicRpcs: [], maxRange: 0, maxChunks: 0, backfillBlocks: 0,
         spendable: [
             "0x1c8a336051d2024e318a229d01f9f6cf96efd316":
                 Spendable(symbol: "vmUSD", decimals: 6, currency: "USD",
@@ -813,7 +817,8 @@ enum MetaMaskCardBridge {
         // Base's first host refuses every getLogs, a round trip a chunk.
         let kind = chain.rpcs.joined(separator: ",") + "|" + method
         for rpc in await RPCLead.shared.order(chain.rpcs, for: kind) {
-            if let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any],
+            if let root = await IngestSupport.postJSON(rpc, body: body, service: OwnNodeStore.service(for: rpc, else: nil))
+                as? [String: Any],
                let result = root["result"], !(result is NSNull) {
                 await RPCLead.shared.answered(rpc, for: kind)
                 return result
@@ -946,7 +951,7 @@ enum MetaMaskCardBridge {
             }
             var rows: [[String: Any]]?
             for rpc in chain.rpcs {
-                if let r = await IngestSupport.postJSONArray(rpc, body: body) {
+                if let r = await IngestSupport.postJSONArray(rpc, body: body, service: OwnNodeStore.service(for: rpc, else: nil)) {
                     rows = r
                     break
                 }

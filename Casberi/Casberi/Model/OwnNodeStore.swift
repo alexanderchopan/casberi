@@ -27,6 +27,26 @@ enum OwnNodeStore {
         if let data = try? JSONEncoder().encode(s) { DefaultsWrite.set(data, forKey: key) }
     }
 
+    /// The nodes a read on `chainId` may go to: yours and nothing else where
+    /// you gave one, since a fallback would send your address where you said
+    /// not to; else `others`, the network's public nodes.
+    static func nodes(for chainId: Int, else others: [String]) -> [String] {
+        settings.address(for: chainId).map { [$0] } ?? others
+    }
+
+    /// The hosts of every node you gave, for an engine's door: a page may
+    /// reach your node as it reaches the public one it replaces.
+    static var hosts: [String] {
+        settings.nodes.values.compactMap { URL(string: $0)?.host?.lowercased() }
+    }
+
+    /// The service a request to `url` goes as: yours when it is one of your
+    /// nodes, so the receipts name it and it goes directly; else `other`.
+    static func service(for url: String, else other: String?) -> String? {
+        guard let host = URL(string: url)?.host?.lowercased(), hosts.contains(host) else { return other }
+        return service
+    }
+
     /// Ask an address the two questions: its chain id, and its newest block.
     /// Directly, never through Tor: the host is yours.
     static func check(_ text: String, chainId: Int) async -> (verdict: OwnNode.Verdict, url: String?) {

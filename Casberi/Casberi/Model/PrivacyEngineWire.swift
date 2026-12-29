@@ -573,15 +573,21 @@ struct PrivacyNetwork: Codable, Equatable {
     /// the implementations are verified on Sourcify).
     /// `tools/privacy-pools-engine/mainnet-sim.mjs` runs every move against
     /// these addresses in simulation.
-    /// Its node; `-moneyForks` (DEBUG, simulator) is this Mac's private copy,
-    /// as `YourAccountOp.ethereum`'s is (scripts/money-forks.sh).
-    private static var ethereumNode: String {
+    /// Its node: yours where you gave one for Ethereum, which then reads
+    /// every call and log, as every other read of your account does
+    /// (`YourAccountChain.rpc`); else MEV Blocker. `-moneyForks` (DEBUG,
+    /// simulator) is this Mac's private copy, as `YourAccountOp.ethereum`'s
+    /// is (scripts/money-forks.sh).
+    static let publicEthereumNode = "https://rpc.mevblocker.io"
+    static var ethereumNode: String {
         #if DEBUG && targetEnvironment(simulator)
         if UserDefaults.standard.bool(forKey: "moneyForks") { return "http://127.0.0.1:8545" }
         #endif
-        return "https://rpc.mevblocker.io"
+        return OwnNodeStore.nodes(for: 1, else: [publicEthereumNode])[0]
     }
-    static let ethereum = PrivacyNetwork(
+    /// Built on every read, so a node you set or cleared takes the next
+    /// engine open.
+    static var ethereum: PrivacyNetwork { PrivacyNetwork(
         chainId: 1,
         // State, calls and logs through Tor from MEV Blocker: the
         // SDK reads logs in 10,000-block windows, which MEV Blocker answers
@@ -625,7 +631,7 @@ struct PrivacyNetwork: Codable, Equatable {
                       zap: "0xDC3D922df81FC7B7f58229431ED91acB0482f3A5"),
         ],
         // From the production relayer's details, read 2026-12-14.
-        relaySwaps: "0xd0395c08DD8eA7671a7A65bDca8E473e8E8260a8")
+        relaySwaps: "0xd0395c08DD8eA7671a7A65bDca8E473e8E8260a8") }
 
     /// The node old logs come from: PublicNode answers "pruned
     /// history unavailable" for the keystore's first blocks, and every other
@@ -643,8 +649,12 @@ struct PrivacyNetwork: Codable, Equatable {
     /// error, an ordinary call (a balance, a contract read, gas) goes once to
     /// PublicNode. NEVER a log read: PublicNode walls old logs behind a token,
     /// and a node answering a log window wrongly makes notes vanish
-    /// (`standbyTakes`). Sepolia has none.
-    var standbyRpcUrl: String? { chainId == Self.ethereum.chainId ? "https://ethereum.publicnode.com" : nil }
+    /// (`standbyTakes`). Sepolia has none, and neither does a network read
+    /// from your own node: a standby would send your reads where you said not to.
+    var standbyRpcUrl: String? {
+        guard chainId == 1, OwnNodeStore.settings.address(for: chainId) == nil else { return nil }
+        return "https://ethereum.publicnode.com"
+    }
 
     /// Whether the standby may answer this request: no `eth_getLogs` in it,
     /// and no transaction sent (those stay on MEV Blocker, which keeps them

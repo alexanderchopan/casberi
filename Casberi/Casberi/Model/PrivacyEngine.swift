@@ -231,7 +231,8 @@ final class PrivacyEngine: NSObject {
     /// Account-free, so it never waits on a Move.
     func verifyHoldings(owner: String, tokens: [String?]) async throws -> Wire.VerifiedHoldings {
         try await call(.verifyHoldings,
-                       Wire.VerifyHoldings(chainId: HoldingsCheck.chainId, rpcUrl: HoldingsCheck.rpcUrl,
+                       Wire.VerifyHoldings(chainId: HoldingsCheck.chainId,
+                                           rpcUrl: OwnNodeStore.nodes(for: HoldingsCheck.chainId, else: [HoldingsCheck.rpcUrl])[0],
                                            owner: owner, tokens: tokens),
                        as: Wire.VerifiedHoldings.self)
     }
@@ -396,12 +397,15 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
             return
         }
         let purpose = (body["purpose"] as? String).flatMap(PrivacyEngineWire.Purpose.init(rawValue:))
-        let service = PrivacyEngine.service(for: purpose)
+        let named = PrivacyEngine.service(for: purpose)
         // The page may name a circuit only for an address its own request
         // names (privacy pass 2026-12-18): a request about a pool must
         // never ride the public wallet's circuit because the page said so.
         let isolation = PrivacyEngineWire.isolation(body["isolate"], naming: raw + " " + ((body["body"] as? String) ?? ""))
-        let declared = MainActor.assumeIsolated { NetworkReach.endpoint(forService: service)?.hosts ?? [] }
+        // Your own node stands in for the public one, so the page may reach
+        // it too, and its requests go as yours, directly.
+        let declared = MainActor.assumeIsolated { (NetworkReach.endpoint(forService: named)?.hosts ?? []) + OwnNodeStore.hosts }
+        let service = OwnNodeStore.service(for: raw, else: named) ?? named
         // This Mac's private copy of Ethereum, on pretend money only: never
         // in a build for a phone (`YourAccountOp.pretending`).
         let copy = YourAccountOp.pretending && raw.hasPrefix(PrivacyNetwork.ethereum.rpcUrl)

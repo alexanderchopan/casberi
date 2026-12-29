@@ -188,10 +188,10 @@ final class ClaimLinks {
     // MARK: - Reading
 
     /// A network's node: Ethereum through the private money node, Base
-    /// through your account's first.
+    /// through your account's first, or your own where you gave one.
     static func call(_ chainId: Int, _ method: String, _ params: [Any]) async throws -> Any {
         if chainId == 1 { return try await PrivateRPC.call(PrivacyNetwork.ethereum, method, params) }
-        guard let network = YourAccountOp.networks.first(where: { $0.chainId == chainId }), let node = network.rpcs.first else {
+        guard let network = YourAccountOp.networks.first(where: { $0.chainId == chainId }), let node = OwnNodeStore.nodes(for: chainId, else: network.rpcs).first else {
             throw Failure.refused("no node")
         }
         return try await PrivateRPC.call(at: node, named: network.name, method, params)

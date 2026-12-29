@@ -381,14 +381,18 @@ final class RailgunEngine: NSObject {
     static func service(for request: URLRequest) -> String {
         let host = request.url?.host?.lowercased() ?? ""
         let screening = NetworkReach.endpoint(forService: screeningService)?.hosts ?? []
+        if OwnNodeStore.hosts.contains(host) { return OwnNodeStore.service }
         return screening.contains(host) ? screeningService : service
     }
 
     /// The hosts the engine may reach: its `NetworkReach` entry's and the
     /// screening node's.
+    /// With your own node, which stands in for the public one
+    /// (`PrivacyNetwork.ethereumNode`).
     static var declaredHosts: [String] {
         (NetworkReach.endpoint(forService: service)?.hosts ?? [])
             + (NetworkReach.endpoint(forService: screeningService)?.hosts ?? [])
+            + OwnNodeStore.hosts
     }
 }
 

@@ -55,7 +55,7 @@ use "Casberi/Casberi/Model/PrivateMove.swift" 'Tor refused the relay: try again 
 use "$FUNNEL" 'NetworkLedger.shared.record(request, as: service, throughTor: false)' "a direct read after Tor's refusal is not counted as one"
 # A private call made from an address rides that address's circuit, and so does the Shield key's own send.
 use "Casberi/Casberi/Model/FreshSigner.swift" 'let circuit = IngestSupport.torIsolation ?? TorRoute.sender(in: params)' "a one-time address's estimate shares a circuit with the others"
-use "Casberi/Casberi/Model/FreshSigner.swift" 'await IngestSupport.sendRequest(request, service: PrivacyEngine.service)' "PrivateRPC no longer sends through the funnel"
+use "Casberi/Casberi/Model/FreshSigner.swift" 'await IngestSupport.sendRequest(request, service: OwnNodeStore.service(for: node, else: PrivacyEngine.service))' "PrivateRPC no longer sends through the funnel"
 use "Casberi/Casberi/Model/Aztec/ShieldKey.swift" 'IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(net, "eth_sendRawTransaction"' "the Shield key's send leaves its own circuit"
 # A read that names no wallet rides the circuit of the wallet it is for: by
 # transaction, token, position, lock, request, deposit or scan alone, several

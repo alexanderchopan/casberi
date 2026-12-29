@@ -283,7 +283,7 @@ enum PrivateRPC {
         let circuit = IngestSupport.torIsolation ?? TorRoute.sender(in: params)
         for attempt in 0..<5 {
             guard let (data, http) = await IngestSupport.$torIsolation.withValue(circuit, operation: {
-                await IngestSupport.sendRequest(request, service: PrivacyEngine.service)
+                await IngestSupport.sendRequest(request, service: OwnNodeStore.service(for: node, else: PrivacyEngine.service))
             }) else {
                 throw FreshSigner.Failure.node("no answer from \(name)")
             }

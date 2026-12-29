@@ -88,7 +88,10 @@ enum PeerBridge {
     /// your IP; it is gone (spec 2026-12-10 item 11). Nine chunks reach as
     /// far back as publicnode keeps (~5 hours); a longer gap scans the newest
     /// window and accepts the hole, as before.
-    private static let rpcs = ["https://mainnet.base.org", "https://base-rpc.publicnode.com"]
+    /// Your own node alone where you gave one for Base.
+    private static var rpcs: [String] {
+        OwnNodeStore.nodes(for: 8453, else: ["https://mainnet.base.org", "https://base-rpc.publicnode.com"])
+    }
     private static let maxRange = 1_000
     private static let maxChunks = 9
     static let network = "base-mainnet"
@@ -937,7 +940,8 @@ enum PeerBridge {
                                    "method": method, "params": params]
         let kind = "base-mainnet|" + method
         for rpc in await RPCLead.shared.order(rpcs, for: kind) {
-            if let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any],
+            if let root = await IngestSupport.postJSON(rpc, body: body, service: OwnNodeStore.service(for: rpc, else: nil))
+                as? [String: Any],
                let result = root["result"], !(result is NSNull) {
                 await RPCLead.shared.answered(rpc, for: kind)
                 return result

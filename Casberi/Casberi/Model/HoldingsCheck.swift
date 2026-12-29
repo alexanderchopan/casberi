@@ -18,6 +18,7 @@ enum HoldingsCheck {
     static let chainId = 1
     /// The node the Wallet already reads Ethereum through (`NetworkReach`'s
     /// Wallet entries); the prover is never sent an address in hybrid mode.
+    /// Your own node takes its place where you gave one (`PrivacyEngine.verifyHoldings`).
     static let rpcUrl = "https://rpc.mevblocker.io"
     /// About a second a token over Tor, measured: eight keeps a wallet's
     /// check under ten seconds.

@@ -53,9 +53,11 @@ extension FreshReceive {
         DefaultsWrite.set(data, forKey: homeKey)
     }
 
-    /// Your own account's node for that network, the first it lists.
+    /// Your own node for that network where you gave one, else the first
+    /// your account lists.
     private static func node(_ chainId: Int) -> String? {
-        YourAccountOp.networks.first { $0.chainId == chainId }?.rpcs.first
+        guard let network = YourAccountOp.networks.first(where: { $0.chainId == chainId }) else { return nil }
+        return OwnNodeStore.nodes(for: chainId, else: network.rpcs).first
     }
 
     /// One look at `entry` on Base and on Robinhood.
