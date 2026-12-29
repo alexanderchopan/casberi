@@ -94,7 +94,7 @@ for f in hides ready cost rate lead; do
 done
 grep -q 'static var earnWords: \[String\] { \[earns, hides, ready, cost\] }' "$CHAT" || fail "Earns no longer leads Make it earn's columns"
 grep -q 'crosses = token\.rides && !place\.isPublic' "$CHAT" || fail "a private place reached by a crossing would read Free"
-grep -q 'if v != \.send { privateOnly = false; chatEarns = false; chatRoutes = false; chatToken = nil }' "$MOVE" || fail "another verb keeps Make it earn's question, so Make private would open asking where it earns"
+grep -q 'if v != \.send { privateOnly = false; chatEarns = false; chatRoutes = false; chatToken = nil' "$MOVE" || fail "another verb keeps Make it earn's question, so Make private would open asking where it earns"
 grep -q 'canEarn(symbol\.uppercased(), on: d\.network) else { return nil }' "$MOVE" || fail "a link to Make it earn stands where nothing pays on the token"
 for f in Casberi/Casberi/Screens/WalletTokenSheet.swift Casberi/Casberi/Screens/WalletTokens.swift; do
   grep -q 'MoveSentence\.earnAskDraft(' "$f" || fail "Make it earn has no link in $f, beside Make private's"

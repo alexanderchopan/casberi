@@ -115,11 +115,10 @@ struct MakePrivateChat: View {
         return (routes, token, whole)
     }
 
-    /// The places a part can be sent to from here. ETH into Tacit is a plain
-    /// Send to its pool, which has no page of its own to take a part.
-    private var routable: [PrivatePlaces.Place] {
-        shown.filter { !($0 == .tacit && token?.symbol.uppercased() == "ETH") }
-    }
+    /// The places a part can be sent to from here: every place that takes
+    /// the token. ETH into Tacit is a Send to its pool, and Send takes its
+    /// part as a place's own page does.
+    private var routable: [PrivatePlaces.Place] { shown }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }

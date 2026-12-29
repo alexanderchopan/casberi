@@ -396,8 +396,9 @@ Make private and Bridge live inside those pages.
   it)
   steps back and no longer changes; one whose send moved nothing is to do
   again. A plan under way, one part gone and one to go, is picked up by any
-  of Make private's doors. ETH into Tacit is a plain Send to its pool, so
-  Tacit is not offered for ETH here. Only private places are offered: a send from the public
+  of Make private's doors. ETH into Tacit is a Send to its pool, so Send
+  is its page: To is the pool, the part is the amount, and its back is the
+  thread. Only private places are offered: a send from the public
   account to another address of yours ties the two together in public.
   Nothing is routed while balances are hidden, since a part could be worked
   back to a holding; the page is Make private's then.

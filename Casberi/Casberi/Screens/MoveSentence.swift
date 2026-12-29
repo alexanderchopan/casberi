@@ -331,6 +331,9 @@ struct MoveSentence: View, Equatable {
     /// Opened by Make private: the page is its thread (`MakePrivateChat`)
     /// until a place is tapped, and again when its page is left.
     @State private var privateOnly = false
+    /// Send stands as Tacit's page for a part of a split (ETH to its pool):
+    /// its back is the thread, as a place's own page's is.
+    @State private var splitSend = false
     /// The thread asks where the token earns, not where it hides: Make it
     /// earn. Read only while `privateOnly` is on.
     @State private var chatEarns = false
@@ -1300,6 +1303,7 @@ struct MoveSentence: View, Equatable {
         // doors, so it is never left where nothing opens it.
         chatRoutes = d.privateOnly && !d.earns && (d.routes || RouteDesk.shared.underway)
         chatToken = nil
+        splitSend = false
         if d.verb == .buy, d.buyGroup != nil || d.buyProduct != nil {
             buyGroup = d.buyGroup
             buyProduct = d.buyProduct
@@ -3825,7 +3829,7 @@ struct MoveSentence: View, Equatable {
         // answer (`.task(id: verb)`).
         if v != verb, focus != nil { focus = nil }
         // Make private's thread is Send's alone: another verb, and Send after it, is whole.
-        if v != .send { privateOnly = false; chatEarns = false; chatRoutes = false; chatToken = nil }
+        if v != .send { privateOnly = false; chatEarns = false; chatRoutes = false; chatToken = nil; splitSend = false }
         if v != .swap { privateAfterSwap = nil }
         PrivateCompare.shared.send = nil
         var turn = Transaction(animation: still ? nil : DS.Motion.standard)
@@ -4101,7 +4105,14 @@ struct MoveSentence: View, Equatable {
     /// A place's page from a route: the page reads its part as it opens
     /// (`RouteDesk.take`).
     private func chatRouteGo(_ place: PrivatePlaces.Place, _ t: MakePrivateChat.Token, _ part: String) {
+        let toPool = place == .tacit && t.symbol.uppercased() == "ETH" && tacitPoolAddress != nil
         chatGo(place, t)
+        // ETH into Tacit has no page of its own: Send is its page, To its
+        // pool, and the part its amount, in ETH as it was counted.
+        guard toPool, let part = RouteDesk.shared.take(.tacit, symbol: t.symbol) else { return }
+        inDollars = false
+        amount = part
+        splitSend = true
     }
 
     /// The public place that lends a thread token on the network it is on,
@@ -4344,7 +4355,23 @@ struct MoveSentence: View, Equatable {
     }
 
     /// Back goes to what the page rose over: Home and its keys.
+    /// Send opened for a part of a split goes back to the thread, the plan
+    /// as it stood, with nothing of the send left in the sentence: not to
+    /// Send's own question before, which the split never asked.
+    private func backToSplit() -> Bool {
+        guard splitSend else { return false }
+        splitSend = false
+        guard verb == .send, receipt == nil, let w = with else { return false }
+        to = ""; resolved = nil
+        amount = ""; inDollars = true
+        privateOnly = true; chatRoutes = true
+        chatToken = "\(network.chainId)|\(w.id)"
+        open = nil; focus = nil
+        return true
+    }
+
     private func backToMenu() {
+        if backToSplit() { return }
         // From was the question before a private page's own.
         if verb == .send || verb == .swap, !privateOnly, trail.asked.contains(.with), !privateDone,
            privateMode != nil || aztecMode != nil || railgunOpen {
@@ -10620,6 +10647,7 @@ struct MoveSentence: View, Equatable {
     /// Back: the cost's list closes, then the question before, then the page.
     private func deckBack() {
         if costShown { details = false; return }
+        if backToSplit() { return }
         if let open, asking == nil, open != .verb {
             self.open = nil
             return

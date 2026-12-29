@@ -78,7 +78,7 @@ import Observation
     func settle(held: Double, back: Bool = false) {
         let run = PrivateSendSteps.shared.run
         if var o = opened {
-            if o.runs, let run, run.started >= o.at, Self.moves(run.from, into: o.place) {
+            if o.runs, let run, run.started >= o.at, Self.moves(run.from, into: o.place, token: plan?.token ?? "") {
                 plan?.markSent(o.place)
                 runs[o.place] = run.started
                 opened = nil
@@ -99,12 +99,13 @@ import Observation
 
     /// Whether a send is a move into that place, as far as it has said
     /// whose it is. Starfish's move in keeps no steps, so no send is its.
-    private static func moves(_ from: PrivateSendSteps.Source?, into place: RoutePlan.Place) -> Bool {
+    /// ETH goes into Tacit by Send, to its pool, so Send's own run is its.
+    private static func moves(_ from: PrivateSendSteps.Source?, into place: RoutePlan.Place, token: String) -> Bool {
         switch place {
         case .aztec: from == nil || from == .aztec
         case .railgun: from == nil || from == .railgun
         case .pools: from == nil || from == .privacyPools
-        case .tacit: from == nil || from == .tacitIn
+        case .tacit: from == nil || from == .tacitIn || (from == .move && token.uppercased() == "ETH")
         case .starfish: false
         }
     }
