@@ -221,31 +221,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi shows the photos you add to a note."
+            "value": "Casberi shows the pictures you kept in it from your photo library."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi muestra las fotos que añades a una nota."
+            "value": "Casberi muestra las imágenes de tu fototeca que guardaste en la app."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi はメモに追加した写真を表示します。"
+            "value": "Casberi は、写真ライブラリから保存した画像を表示します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi는 메모에 추가한 사진을 보여줍니다."
+            "value": "Casberi는 사진 보관함에서 저장해 둔 사진을 보여줍니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi 会显示你添加到笔记中的照片。"
+            "value": "Casberi 会显示你从照片图库保存到其中的图片。"
           }
         }
       }
