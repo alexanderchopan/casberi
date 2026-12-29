@@ -11,17 +11,16 @@ $$('#places button').forEach(b=>b.onclick=()=>{seen=true;press($('#places'),b);s
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();seen||still.matches||show('all')}},{rootMargin:'0px 0px -12% 0px'}).observe(fig);
 // Earns, how soon, cost, limits, who: the app's own answers (Model/PrivatePlaces.swift). What stays hidden: docs, Privacy.
 const F={aztec:['Earns nothing','5 to 15 minutes','0.5%','$100 a day, more with a co-signer','Aztec accounts, or any Ethereum address'],pools:['Earns in Aave','15 minutes to a few hours','Shown before you send','At least $10','Anyone'],rail:['Earns nothing','About an hour','0.25%','No limit','Anyone on Ethereum']};
-const P={pools:['Privacy Pools',['paid','hold'],'Pays anyone. What stays hidden is which deposit paid which payment.'],rail:['Railgun',['paid','hold','got','much','did'],'To someone with Railgun, it stays private, start to finish. To anyone else on Ethereum, who got it and how much show.'],aztec:['Aztec',['paid','hold','got','much','did'],'To someone on Aztec, everything is private: your balance, who you pay and how much. To an Ethereum address, who got it and how much show.']};
+const P={pools:'Privacy Pools',rail:'Railgun',aztec:'Aztec'};
 const HUE={aztec:'#c8fa00',pools:'#f2f1ec',rail:'#62626c'};// each place's own colour (Design/ReceiveCard.swift)
-const fact=n=>$$('.deck button').forEach(b=>$('.fact',b).textContent=F[b.dataset.k][n]);let touched=false,at='';fact(0);
-$$('.led li').forEach((l,i)=>l.style.setProperty('--i',i));
+const fact=n=>$$('.deck button').forEach(b=>$('.fact',b).textContent=F[b.dataset.k][n]);let touched=false;fact(0);
 $$('.ask button').forEach(b=>b.onclick=()=>{touched=true;press($('.ask'),b);fact(+b.dataset.f)});
-const pick=k=>{at=k;const [n,h,c]=P[k];$$('.deck button').forEach(b=>{const on=b.dataset.k==k;b.setAttribute('aria-pressed',on);$('.mv b',b).textContent=on?'Chosen':'Move in'});
- $$('.led li').forEach(l=>{const x=h.includes(l.dataset.r),r=$('.r',l);l.classList.toggle('hid',x);if(x){r.setAttribute('role','img');r.setAttribute('aria-label','Hidden')}else{r.removeAttribute('role');r.removeAttribute('aria-label')}});
- $('#cap').textContent=c;$('#slip').hidden=true;const s=$('#send');s.hidden=false;s.textContent='Send USDC to '+n};
-$$('.deck button').forEach(b=>b.onclick=()=>{touched=true;pick(b.dataset.k)});
-$('#send').onclick=()=>{touched=true;$('#send').hidden=true;$('#slipi').innerHTML=$('.deck .'+at+' .ai').outerHTML;$('#slipn').textContent='USDC to '+P[at][0];$('#slips').textContent=F[at][0];$('#slip').style.setProperty('--hue',HUE[at]);$('#slip').hidden=false};
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();setTimeout(()=>touched||pick('pools'),1900)}},{threshold:.9}).observe($('.deck'));
+// Touch a place and its receipt prints: the paper takes the place's colour, the colour sinks in, the stamp lands.
+const slip=$('#slip'),stamp=$('#stamp'),fill=k=>{$('#slipi').innerHTML=$('.deck .'+k+' .ai').outerHTML;$('#slipn').textContent=P[k];$('#slipr').textContent=F[k][1];$('#slipf').textContent=F[k][2];slip.style.setProperty('--hue',HUE[k])};
+const pick=k=>{$$('.deck button').forEach(b=>{const on=b.dataset.k==k;b.setAttribute('aria-pressed',on);$('.mv b',b).textContent=on?'Chosen':'Move in'});
+ fill(k);slip.classList.remove('print');stamp.hidden=true;void slip.offsetWidth;slip.classList.add('print');stamp.hidden=false};
+$$('.deck button').forEach(b=>b.onclick=()=>{touched=true;pick(b.dataset.k)});fill('pools');
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();setTimeout(()=>touched||pick('pools'),900)}},{threshold:.9}).observe($('.deck'));
 const v=$('#reel'),pl=$('#play'),so=$('#sound');
 const mark=()=>{const on=!v.paused;pl.setAttribute('aria-pressed',on);pl.setAttribute('aria-label',on?'Pause the film':'Play the film');so.setAttribute('aria-pressed',!v.muted);so.setAttribute('aria-label',v.muted?'Turn sound on':'Turn sound off')};
 v.onplay=v.onpause=v.onvolumechange=mark;const go=()=>v.play().catch(mark);pl.onclick=()=>v.paused?go():v.pause();so.onclick=()=>{v.muted=!v.muted;v.paused&&go()};still.matches||go();

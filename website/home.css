@@ -72,11 +72,9 @@ h2{font-size:clamp(50px,8.3vw,122px)}
 .feed .wait{opacity:0}.feed .land{animation:in .45s cubic-bezier(.2,.9,.3,1.15) both}
 .tok{overflow:hidden;border-radius:50%;flex:none}.tok img{width:100%;display:block}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
-/* what anyone can see */
-.see{margin-top:clamp(44px,6vw,90px)}
 /* the app's own Make private thread, and what each place hides */
 .mp{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 clamp(44px,8vw,130px);margin-top:clamp(44px,5vw,72px)}
-.th{font-size:21px}.see{grid-column:2;grid-row:1/3}.end{min-height:232px;padding-top:20px}
+.th{font-size:21px}
 .q{background:#1c1c1e;width:fit-content;padding:13px 20px;border-radius:24px 24px 24px 7px}.q+.deck,.usd{margin-top:12px}.usd+.q{margin-top:26px}
 .usd{display:flex;align-items:center;gap:10px;background:#121214;border-radius:26px 26px 26px 8px;padding:15px 22px;font-weight:600}.usd .tok{width:34px;height:34px;margin-right:6px}.usd b{margin-left:auto}
 .deck{padding-top:9px}
@@ -89,15 +87,7 @@ h2{font-size:clamp(50px,8.3vw,122px)}
 @media(hover:hover){.deck button[aria-pressed=false]:hover{transform:translateY(-4px)}}
 .deck :focus-visible{outline-offset:-5px;outline-color:var(--pink);border-radius:26px}
 .ask{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.ask button{background:var(--chip);color:var(--quiet);font-size:16px;font-weight:600;padding:10px 15px;border-radius:19px 19px 19px 6px;transition:transform .18s}.ask button:active{transform:scale(.96)}.ask button[aria-pressed=true]{color:var(--ink);background:#36373c}
-.send{display:block;margin-left:auto;background:var(--pink);color:#fff;font-weight:600;font-size:21px;padding:14px 22px;border-radius:26px 26px 8px 26px;animation:in .4s cubic-bezier(.2,.9,.3,1.2)}.send:active{transform:scale(.96)}.send[hidden],.slip[hidden]{display:none}
-.slip{position:relative;overflow:hidden;box-shadow:var(--lit);background:#1c1c1e;border-radius:28px;padding:22px 24px;animation:in .45s cubic-bezier(.2,.9,.3,1.2)}.slip .to{display:flex;align-items:center;gap:13px;font-size:22px}.slip .ai{--t:46px;border-radius:50%}.big{font-size:76px;font-weight:700;letter-spacing:-.03em;line-height:1.15}.sub{color:var(--quiet);font-size:18px}
-.stamp{font-size:23px;font-weight:700;border:3px solid;border-radius:12px;padding:5px 14px 6px;transform:rotate(-5deg)}.stamp{position:absolute;right:22px;bottom:24px;animation:stamp .22s .72s both}@keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-5deg)}}
-.lab{font-size:23px;font-weight:600;color:var(--quiet)}
-.led{margin-top:14px}.led li{display:flex;align-items:baseline;justify-content:space-between;gap:20px;font-size:clamp(25px,3.1vw,45px);font-weight:700;letter-spacing:-.03em;line-height:1.15;padding:clamp(9px,1vw,14px) 0}.led li>span{color:var(--quiet)}.led b{font-weight:700}
-.r{position:relative;display:inline-block;white-space:nowrap;min-width:2.9em;text-align:right}
-.r::after{content:"";position:absolute;inset:0 -.12em -.02em;background:var(--pink);border-radius:.22em .22em .07em .22em;transform:scaleX(0);transform-origin:right;transition:transform .42s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--i,0)*80ms)}
-.hid .r::after{transform:none}
-.cap{margin-top:20px;font-size:20px;color:var(--quiet);min-height:4.3em;text-wrap:pretty}
+.stamp{font-size:23px;font-weight:700;border:3px solid;border-radius:12px;padding:5px 14px 6px;transform:rotate(-5deg)}.stamp{position:absolute;right:clamp(18px,2vw,28px);top:clamp(20px,3.6svh,32px);animation:stamp .22s .72s both}@keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-5deg)}}
 h3{font-size:27px;font-weight:700;letter-spacing:-.01em;margin-top:84px}
 h3+.shelf{margin-top:32px}
 /* close */
@@ -114,7 +104,7 @@ footer{color:var(--quiet);font-size:15.5px;padding-block:44px 60px}footer p{marg
  .fig{font-size:clamp(64px,21vw,180px);margin-top:22px}.chips{margin-top:22px}
  h3{margin-top:64px}
  .tell{min-height:4em;font-size:18px;position:sticky;top:0;z-index:2;background:#000;margin-top:10px;padding-block:14px}.shelf{margin-top:24px}
- .mp{display:block}.see{margin-top:44px}.cap{min-height:0;font-size:18px}.th,.lab{font-size:18.5px}.end{min-height:0}
+ .mp{display:block}.th{font-size:18.5px}.rc{margin-top:44px}
  .feed{columns:1;min-height:0;margin-top:18px}.feed li{font-size:19px;gap:14px;padding:9px 14px}.feed .ai{--t:32px}.chips button{font-size:16.5px;padding:12px 18px}
  .close{min-height:0}
 }
@@ -131,20 +121,25 @@ footer{color:var(--quiet);font-size:15.5px;padding-block:44px 60px}footer p{marg
  .feed li{height:clamp(42px,7.2svh,64px);padding:0 16px;gap:14px;font-size:clamp(15px,min(1.45vw,3svh),20px);white-space:nowrap}.feed .ai{--t:clamp(32px,5.2svh,44px)}
  .ask button{font-size:clamp(13px,1.15vw,16px);padding:clamp(6px,1.2svh,10px) clamp(9px,1vw,15px)}
  .mp{grid-template-columns:minmax(0,min(520px,46%)) minmax(0,1fr);column-gap:clamp(36px,7vw,130px);grid-template-rows:auto 1fr;margin-top:clamp(20px,4svh,56px)}.th{grid-row:1/3;font-size:clamp(17px,2.6svh,21px)}
- .see{grid-row:1;margin-top:0}.end{grid-column:2;min-height:clamp(112px,16svh,140px);padding-top:clamp(10px,1.8svh,18px)}
  .q{padding-block:clamp(8px,1.5svh,13px)}.usd{padding-block:clamp(8px,1.6svh,15px)}.q+.deck,.usd,.ask{margin-top:clamp(7px,1.3svh,12px)}.usd+.q{margin-top:clamp(12px,2.6svh,26px)}
  .deck{padding-top:14px}.deck button{min-height:clamp(86px,13.2svh,118px);padding-top:clamp(9px,1.8svh,17px)}.deck li:last-child button{min-height:clamp(70px,11.4svh,101px);padding-bottom:14px}
- .led{margin-top:clamp(4px,1svh,14px)}.led li{font-size:clamp(24px,min(3.1vw,4.7svh),45px);padding:clamp(4px,.9svh,12px) 0}
- .cap{margin-top:clamp(8px,1.8svh,20px);font-size:clamp(16px,min(1.5vw,2.4svh),20px);min-height:2.9em}
- .slip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 20px;padding:14px 20px}.big{font-size:44px;line-height:1.1}.stamp{position:static}
  .scr>h3:first-child{margin-top:0}h3{margin-top:clamp(36px,8svh,84px)}
  .close{margin-top:0;min-height:calc(100svh - 150px)}.close{padding-block:clamp(28px,5svh,56px) 0}.wmbig{width:min(100%,calc((100svh - 150px)*1.85));margin-top:clamp(28px,6svh,72px)}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.slip::after{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media(max-width:600px){nav .brand img{width:118px}}
-/* The receipt takes its place's colour as it prints, and the colour sinks in. */
-.slip::after{content:"";position:absolute;inset:0;background:var(--hue,#c8fa00);pointer-events:none;animation:pour .42s cubic-bezier(.3,.75,.25,1) both,sink .22s .47s forwards}
-@keyframes pour{from{clip-path:circle(0 at 100% 100%)}to{clip-path:circle(150% at 100% 100%)}}@keyframes sink{to{opacity:0}}
+/* The app's receipt for the place you touch. It prints in the place's colour, the colour sinks in, and the stamp lands. */
+.rc{grid-column:2;grid-row:1/3;align-self:center;justify-self:center;width:min(100%,440px)}
+.paper{position:relative;--z:9px;background:var(--card);border-radius:24px 24px 0 0;padding:clamp(18px,3.4svh,30px) clamp(20px,2.2vw,30px) clamp(30px,5.4svh,48px);box-shadow:var(--lit);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}
+.paper.print{animation:in .45s cubic-bezier(.2,.9,.3,1.2)}
+.lab,.sub{font-size:clamp(14px,2.2svh,17px);font-weight:600;color:var(--quiet)}
+.way{display:flex;align-items:center;gap:9px;margin-top:clamp(8px,1.8svh,16px)}.way .tok,.way .ai{--t:clamp(34px,5.4svh,44px);width:var(--t);height:var(--t);border-radius:50%}.way svg{width:18px;color:var(--quiet)}.way>span:last-child{display:flex}
+.big{font-size:clamp(36px,7.4svh,62px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:clamp(6px,1.4svh,14px)}
+.paper dl{margin-top:clamp(12px,2.8svh,28px)}.paper dl div{display:flex;justify-content:space-between;gap:20px;padding:clamp(4px,.9svh,8px) 0;font-size:clamp(15px,2.5svh,19px)}
+.paper dt{color:var(--quiet)}.paper dd{font-weight:600;text-align:right}
+.paper::after{content:"";position:absolute;inset:0;background:var(--hue,#c8fa00);pointer-events:none;opacity:0}
+.paper.print::after{animation:pour .42s cubic-bezier(.3,.75,.25,1) both,sink .22s .47s forwards}
+@keyframes pour{from{opacity:1;clip-path:circle(0 at 100% 100%)}to{opacity:1;clip-path:circle(150% at 100% 100%)}}@keyframes sink{to{opacity:0}}
 /* The apps are dealt, as cards are. */
 #links li{transition:transform .46s cubic-bezier(.2,.9,.3,1.1),opacity .18s;transition-delay:calc(var(--i,0)*15ms)}
 #links.deal li{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) rotate(-9deg) scale(.72)}
