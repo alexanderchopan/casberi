@@ -23,6 +23,9 @@ when it is next rewritten.
 The description's first two lines changed on 2026-12-21 (owner). 5.0 was already in review, where a
 description answers 409, so the live page keeps the 12-19 opening until the next version is submitted.
 
+**Owed with the next version (2026-12-29):** the "Open source" line below, and the copyright "Casberi Labs", which
+`appstore-release.sh` sets when it creates the version.
+
 **Written to 5.0.1 (WAITING_FOR_REVIEW) on 2026-12-22** and read back.
 
 Subtitle: Keep it moving, privately.
@@ -45,6 +48,7 @@ Private by design
 • Keep a private balance beside your public one.
 • Wallet reads can go through Tor.
 • No analytics and no ads. The app lists every service it reaches.
+• Open source. Read the code at casberi.app/source.
 
 Your money accounts in one place
 • Link exchanges, cards and banks and see them counted in your total.
@@ -53,6 +57,54 @@ Your money accounts in one place
 ### Promotional text (168, written to live 5.0.13 on 2026-12-29 and read back; owner's words)
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
+
+### iOS What's New (next version, drafted 2026-12-29, awaiting the owner's yes)
+
+Grouped by where a change lives in the app, so the list shows how the app is laid out. It repeats 5.0.13's news,
+which went out the same day ungrouped and can't be edited on a released version.
+
+Home
+• Your month is a calendar page: what you spent, what came in and every transaction, day by day. Tap an earlier month and the page turns to it.
+• What you watch is a board whose numbers flip when they change.
+• Your contacts are an address book.
+• When a payment arrives, its card moves and the figures roll to the new amount.
+• Tap a row to open it where it is. Tap it again to close it.
+
+Move money
+• Open any card on Home, then tap a button to start with that token.
+• Tap Receive and your cards turn over to show where you are paid.
+• Hold to send. Your receipt lifts while the money moves and is stamped when it arrives.
+• A move running in the background shows in one bar at the bottom, then joins your month.
+• Withdraw what you rounded up, or make it private.
+
+Private accounts
+• Compare private accounts side by side: what each one hides, how soon it is ready, what it costs and what it earns.
+• Private and Public are kept apart when you send, swap and earn, so you always see which is which.
+• Private sends warn you about a lookalike address and a first send.
+
+Tacit
+• Take money out of Starfish as another token, or send it to any Ethereum address.
+• Swap inside Starfish with one hold.
+• Claim the TAC a farm earned and stay in the farm.
+
+Security
+• Approve with your co-signer on one page that shows what you are signing.
+• A swap gives you at least the amount you approved with Face ID, or nothing is signed.
+• A claim link opened twice pays once.
+
+Design
+• Your cards are dark, and each one is known by its logo. The light theme is close to white.
+• Your cards stay in one place on every page, and your balance stays at the top as you scroll.
+• The Wallet, Transactions and Watchlist widgets have a new look.
+• Swipe right to go back from any page.
+
+Fixed
+• Casberi opens on iPad again. It could open to a black screen.
+• Private sends that need a little ETH for the fee go through. They could be refused every time.
+• You can send more than about 1 ETH at once. Larger sends could be refused.
+
+Changed
+• Casberi no longer takes new notes and is no longer in the share menu. You can still read the notes you have.
 
 ### iOS What's New (5.0)
 

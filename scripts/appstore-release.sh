@@ -52,7 +52,7 @@ else
   [ "$DRY" = "1" ] && { echo "— dry run: would CREATE $PLATFORM $VERSION —"; exit 0; }
   BODY="$(mktemp)"
   CODE="$(curl -s -o "$BODY" -w '%{http_code}' -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" \
-    -d "{\"data\":{\"type\":\"appStoreVersions\",\"attributes\":{\"platform\":\"$PLATFORM\",\"versionString\":\"$VERSION\",\"releaseType\":\"AFTER_APPROVAL\"},\"relationships\":{\"app\":{\"data\":{\"type\":\"apps\",\"id\":\"$APP_ID\"}}}}}" \
+    -d "{\"data\":{\"type\":\"appStoreVersions\",\"attributes\":{\"platform\":\"$PLATFORM\",\"versionString\":\"$VERSION\",\"releaseType\":\"AFTER_APPROVAL\",\"copyright\":\"$(date +%Y) Casberi Labs\"},\"relationships\":{\"app\":{\"data\":{\"type\":\"apps\",\"id\":\"$APP_ID\"}}}}}" \
     "$API/appStoreVersions")"
   [ "$CODE" = "201" ] || { echo "✗ create-version failed (HTTP $CODE)"; cat "$BODY"; exit 1; }
   VER_ID="$(jq_ "print(json.load(sys.stdin)['data']['id'])" < "$BODY")"; rm -f "$BODY"
