@@ -102,7 +102,7 @@ One developer, commits straight to `main`. Each shipped build is recorded in [`d
 
 ## License
 
-Copyright (C) 2026 Alexander Chopan.
+Copyright (C) 2026 Casberi Labs.
 
 Casberi is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See `LICENSE`.
 
