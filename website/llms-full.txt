@@ -1160,7 +1160,6 @@ Once a month, Needs you asks. Use Face ID. It signs a test. Nothing is sent and 
 | Aztec secret | iCloud Keychain | Makes your Aztec keys |
 | Tacit key | Memory, while Tacit is open | Opens Tacit. Made from your co-signer's signature. Whoever has that signature controls your Tacit money |
 | Keys for linked apps | iCloud Keychain. Sign-ins stay on this device | Read those apps |
-| Locked note's key | iCloud Keychain | Opens the note |
 | Key for a Safe you share | This device | Adds one signature. Can't move money alone |
 
 Privacy Pools and Aztec keys stay in memory only. Railgun's wallet is also kept on this device, encrypted.
