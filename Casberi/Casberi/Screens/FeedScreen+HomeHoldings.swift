@@ -1348,6 +1348,7 @@ struct HomeHoldingLine<Mark: View>: View {
         } else if let figure, figureAs == .heavy, figure.first?.isCurrencySymbol == true {
             // The month's own lines: money in the weight of the figure over them.
             DSMoneyText(words: figure, style: .price20, weight: .heavy).cardInked(figureInk)
+                .monospacedDigit()
                 .contentTransition(reduceMotion ? .opacity : .numericText())
                 .animation(DS.Motion.standard, value: figure)
         } else if let figure {

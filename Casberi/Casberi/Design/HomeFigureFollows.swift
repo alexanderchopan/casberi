@@ -53,6 +53,7 @@ struct HomeFigureFollows: View {
     private func figure(_ words: String) -> some View {
         DSMoneyText(words: words, style: .price28)
             .foregroundStyle(DS.balanceInk)
+            .monospacedDigit()
             .lineLimit(1)
             .contentTransition(reduceMotion ? .opacity : .numericText())
             .animation(DS.Motion.standard, value: words)

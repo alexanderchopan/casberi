@@ -777,6 +777,7 @@ struct HomeMonthLine: View {
     @ViewBuilder private func sum(_ figure: String, said: String?) -> some View {
         let money = DSMoneyText(words: figure, style: .price40)
             .foregroundStyle(DS.textPrimary)
+            .monospacedDigit()
             .lineLimit(1).minimumScaleFactor(0.5)
             .contentTransition(still ? .opacity : .numericText())
             .animation(DS.Motion.standard, value: figure)
