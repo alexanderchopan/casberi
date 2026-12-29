@@ -160,8 +160,8 @@ grep -q 'focus = with == nil ? nil : \.amount' Casberi/Casberi/Screens/MoveSente
 [[ $(grep -c 'String(localized: "\(Hides\|Ready\|Cost\|Earns\)")' "$CHAT") == 0 ]] && grep -q 'PrivatePlaces\.Question\.hides\.words' "$CHAT" && grep -q 'chip(nil, PrivatePlaces\.Question\.earns)' "$CHAT" \
   || fail "Send's choices and the matrix no longer share their words"
 grep -q 'crosses: token\.rides' "$CHAT" || fail "a token crossing from another network is not told apart, so its cost would read Free"
-grep -q 'case \.starfish: HomePlaceBand\.starfish' "$CHAT" && grep -q 'case "starfish": HomePlaceBand\.starfish' Casberi/Casberi/Screens/MovePlaceCards.swift \
-  || fail "Starfish and Tacit wear one mark, and Starfish's card is not in its own colour"
+grep -q 'case \.starfish: twin ? HomePlaceBand\.starfishBesideTacit : HomePlaceBand\.starfish' "$CHAT" && grep -q 'twin: places\.contains(\.tacit)' "$CHAT" \
+  || fail "Starfish and Tacit wear one mark, and beside Tacit's row Starfish's card is not told apart"
 grep -q '\[place == \.tacit ? "Tacit V1" : place\.name\] + cells' "$CHAT" || fail "a place's name is not said aloud: the card shows only its mark"
 grep -q 'ReceiveWords\.facts' "$CHAT" && fail "the thread reads Receive's facts, which describe being paid"
 grep -qi '"[^"]*\bbest\b' "$CHAT" && fail "the thread says best"

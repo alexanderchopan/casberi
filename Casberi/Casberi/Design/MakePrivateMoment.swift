@@ -259,6 +259,9 @@ struct MakePrivateStage<Echo: View>: View {
                                              card: card.offsetBy(dx: MovePlaceCards.out, dy: top)))
             // Reduce Motion: the colour comes and goes, and nothing travels.
             .opacity(settled ? 0 : still ? (landed > 0 ? 0 : grown) : 1)
+            // The card under it is dark, so the colour sinks into it as the
+            // card's words come up; gone in one frame, it was a cut.
+            .animation(DS.Motion.swap, value: settled)
             .offset(x: -MovePlaceCards.out, y: -top)
         }
         .allowsHitTesting(false)
@@ -331,15 +334,21 @@ struct MakePrivateStage<Echo: View>: View {
             // Stopped while the colour poured: the card is on its way back down.
             guard stands, risen else { return }
             settled = true
+            if moment.phase.over { hold.hides = false }
+            // The colour keeps its shape until it has sunk in.
+            try? await Task.sleep(for: .seconds(Self.sink))
+            // Held again, or put back, meanwhile: that set these itself.
+            guard settled, stands else { return }
             echoes = false
             grown = 0
             landed = 0
-            if moment.phase.over { hold.hides = false }
         }
     }
 
     /// How long the colour takes to pour into the card: `DS.Motion.slip`'s time.
     private static var pour: Double { 0.42 }
+    /// How long it takes to sink in once there: `DS.Motion.swap`'s time and a frame.
+    private static var sink: Double { 0.22 }
 
     private func retreat() {
         withAnimation(still ? DS.Motion.swap : DS.Motion.slip) {

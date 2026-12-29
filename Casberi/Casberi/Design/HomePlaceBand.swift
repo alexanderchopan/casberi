@@ -54,11 +54,13 @@ enum HomePlaceBand {
     static let safe: Tint = .card(ReceiveCardTint.account)
     static let aave: Tint = .card(ReceiveCardTint.aave)
     static let olla: Tint = .card(ReceiveCardTint.olla)
-    /// Tacit's second chain. It wears Tacit's logo and Make private's rows
-    /// carry no names, so its card alone keeps a colour: Tacit's orange burnt
-    /// nearly black, in both themes. In the cards' one dark, the two were the
-    /// same row twice.
-    static let starfish = Tint(fill: ReceiveCardTint.starfish, ink: .white, hue: ReceiveCardTint.starfish, scheme: .dark)
+    /// Tacit's second chain, which wears Tacit's logo.
+    static let starfish: Tint = .card(ReceiveCardTint.starfish)
+    /// Starfish where Tacit's row stands in the same list. Make private's
+    /// rows carry no names, so in the cards' one dark the two were the same
+    /// row twice: there, and only there, its card is Tacit's orange burnt
+    /// nearly black, in both themes.
+    static let starfishBesideTacit = Tint(fill: ReceiveCardTint.starfish, ink: .white, hue: ReceiveCardTint.starfish, scheme: .dark)
 
     /// What stands for several things: Linked.
     static let group: Tint = .card()

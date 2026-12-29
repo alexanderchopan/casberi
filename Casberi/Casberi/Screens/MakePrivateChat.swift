@@ -160,6 +160,7 @@ struct MakePrivateChat: View {
                           said: PrivatePlaces.figure(nil, place, symbol: token.symbol, read: read) == nil ? PrivatePlaces.earns(place, symbol: token.symbol, read: read) : nil),
                 ], unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
                                  held: held[place], first: i == 0, last: i == places.count - 1,
+                                 twin: places.contains(.tacit),
                                  air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
                                  tap: { go(place, token) })
                     .modifier(PrivateDealt(after: Self.leaves + Self.beat * Double(i)))
@@ -366,6 +367,8 @@ private struct PrivatePlaceCard: View {
     let held: String?
     let first: Bool
     let last: Bool
+    /// Tacit's row is in the list too, with the same logo.
+    var twin = false
     /// Over and under its figures: less where five places stand, so the last
     /// card shows whole over the foot.
     let air: CGFloat
@@ -381,7 +384,7 @@ private struct PrivatePlaceCard: View {
         case .pools: HomePlaceBand.tint(FeedScreen.homePoolsPlace)
         case .railgun: HomePlaceBand.tint(FeedScreen.homeRailgunPlace)
         case .tacit: HomePlaceBand.tint(FeedScreen.homeTacitPlace)
-        case .starfish: HomePlaceBand.starfish
+        case .starfish: twin ? HomePlaceBand.starfishBesideTacit : HomePlaceBand.starfish
         }
         return own ?? HomePlaceBand.group
     }
