@@ -1253,9 +1253,11 @@ thing it is about, below.
 **Notes you already wrote stay yours.** While you have any, Notes keeps its
 row on Home's plate with how many, and its page lists them: Text · Voice ·
 On things · Folders, opening on Text, or on Voice when recordings are all you
-have. A note opens to be read, with Share and Lock at its foot; a voice note
-is its player over its words. A long press still moves, locks or deletes one,
-and a kept list still ticks. Nothing there writes a new one, and the row goes
+have. A note opens to be read, with Share at its foot; a voice note is its
+player over its words. A long press still moves or deletes one, and a kept
+list still ticks. Nothing locks a note any more: one you locked before still
+opens with Face ID, Touch ID or the passcode, and Remove lock gives its words
+back. Nothing there writes a new one, and the row goes
 with your last note. Typed text never saves anywhere, and nothing handed in
 from outside becomes a note: Casberi is not in the share menu, has no
 shortcut that saves, and takes nothing dropped onto it.

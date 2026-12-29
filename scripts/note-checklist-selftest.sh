@@ -48,11 +48,17 @@ guard "a tick is offered only where ticksTasks allows it" \
   'onToggleTask: NoteSheetSource\.ticksTasks\(thing\)' "$VIEW"
 guard "a vault's list is never ticked (ticksTasks is kept notes only)" \
   'isKeptNote\(thing\) && thing\.kind == \.note && !NoteLock\.isLocked\(thing\)' "$SOURCE"
-guard "a lock empties the words" 'thing\.content = ""' "$LOCK"
-guard "a lock drops the vector made from the words" 'thing\.embedding = nil' "$LOCK"
-guard "a lock drops the detected phone number" 'thing\.detectedTel = nil' "$LOCK"
-guard "a lock drops the picture" 'thing\.previewImageData = nil' "$LOCK"
-guard "a lock re-indexes Spotlight with the sealed record" 'SpotlightIndex\.index\(\[thing\]\)' "$LOCK"
+# Nothing locks a note now; a note locked before stays sealed when a sync
+# brings its words back beside the mark.
+guard "a sealed note's stray words are emptied" 'thing\.content = ""' "$LOCK"
+guard "a sealed note's stray vector is dropped" 'thing\.embedding = nil' "$LOCK"
+guard "a sealed note's stray phone number is dropped" 'thing\.detectedTel = nil' "$LOCK"
+guard "a sealed note's stray picture is dropped" 'thing\.previewImageData = nil' "$LOCK"
+guard "a resealed note is re-indexed in Spotlight" 'SpotlightIndex\.index\(changed\)' "$LOCK"
+if grep -Eq 'SecItemAdd|func lock\(' "$LOCK"; then echo "  ✗ nothing locks a note or makes a lock key ($LOCK)"; fail=1
+else echo "  ✓ nothing locks a note or makes a lock key"; fi
+if grep -Eq 'lockNote|NoteLock\.lock\(' "$VIEW" "$FEED"; then echo "  ✗ no Lock on the sheet or in the row's menu"; fail=1
+else echo "  ✓ no Lock on the sheet or in the row's menu"; fi
 guard "the Notes room, and the Feed's Notes section, ask a note of yours for its preview" \
   'notePreview: \(Pinboard\.isPinnedRoom\(source\) \|\| source == "All"\) && Pinboard\.isNote\(thing\)' "$FEED"
 guard "a note of yours draws no dial; its keys stand at the foot" \

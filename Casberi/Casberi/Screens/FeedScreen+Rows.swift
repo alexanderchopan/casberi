@@ -709,16 +709,6 @@ struct RowVerbMenu: View {
                 Label("Move to folder", systemImage: "folder")
             }
         }
-        // Lock a note of yours: the person's own write over their
-        // own note, reaching nothing outside the app and undone by Remove
-        // lock on its sheet — which is what makes it legal in this menu.
-        if NoteLock.canLock(thing) {
-            Button {
-                chrome.lockNote(thing, context: modelContext)
-            } label: {
-                Label("Lock", systemImage: "lock")
-            }
-        }
         if note {
             ThingShareLink(thing: thing) {
                 Label("Share", systemImage: "square.and.arrow.up")

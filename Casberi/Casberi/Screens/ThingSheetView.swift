@@ -2025,15 +2025,12 @@ struct ThingSheetView: View {
             verbs.append(.init(id: "share", label: String(localized: "Share"), glyph: "square.and.arrow.up", primary: true) {
                 paneNoteSharing = true
             })
-            verbs.append(.init(id: "lock", label: String(localized: "Lock"), glyph: "lock") {
-                chrome.lockNote(thing, context: modelContext)
-            })
         }
         chrome.publishPaneVerbs(verbs, owner: thing.id.uuidString)
     }
 
-    /// The note's keys at the foot: Share and Lock as discs, on the side
-    /// that acts. Locked, the one key opens it (Face ID, Touch ID or the
+    /// The note's key at the foot: Share as a disc, on the side that acts.
+    /// A note locked before has one key that opens it (Face ID, Touch ID or the
     /// passcode), and once open it is Remove lock; nothing sealed is shared.
     @ViewBuilder private var keptNoteBand: some View {
         HStack(spacing: DS.Space.s3) {
@@ -2082,13 +2079,6 @@ struct ThingSheetView: View {
                     .buttonStyle(PressSpring())
                     .accessibilityLabel(Text("Share the note"))
                 }
-                Button {
-                    chrome.lockNote(thing, context: modelContext)
-                } label: {
-                    bandDisc("lock")
-                }
-                .buttonStyle(PressSpring())
-                .accessibilityLabel(Text("Lock note"))
             }
         }
         .padding(.horizontal, DS.Space.s4)

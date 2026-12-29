@@ -7,6 +7,12 @@ import Security
 /// A LOCKED NOTE (2026-09-28) — Apple Notes' lock, for a note you
 /// kept here.
 ///
+/// **Nothing locks a note any more.** Casberi takes no new notes, and a lock
+/// on the ones left was a feature of a notes app. What stays is the way out:
+/// a note sealed before still opens, still has its lock removed, and stays
+/// sealed through a sync. So this file opens, unseals and reseals, and makes
+/// no key.
+///
 /// **Sealed, not hidden.** Locking moves the note's words, its picture and its
 /// links into one ChaCha20-Poly1305 box and leaves "Locked note" in their
 /// place. Nothing downstream is asked to look away: the row, the lede, the
@@ -18,11 +24,10 @@ import Security
 /// **The key lives in iCloud Keychain (the user's ruling, 2026-09-28), which
 /// is Apple's own design for its locked notes:** a locked note opens on each
 /// of your devices, and survives a new phone. It was the first Keychain
-/// item the app stored synchronizable; each one since is a reasoned exception to the
-/// device-only rule, recorded in `keychain-audit.py`'s `KNOWN_EXEMPT`: that rule
-/// keeps a bridge's credential from leaving the device, and this key's whole
-/// job is to reach your other devices, end-to-end encrypted by iCloud
-/// Keychain as Apple Notes' own key is.
+/// item the app stored synchronizable: the device-only rule keeps a bridge's
+/// credential from leaving the device, and this key's whole job is to reach
+/// your other devices, end-to-end encrypted by iCloud Keychain as Apple
+/// Notes' own key is. The app reads these keys and no longer adds one.
 ///
 /// **Opening asks for Face ID, Touch ID or the passcode** (`.deviceOwner
 /// Authentication`) every time; the words stay open for as long as the sheet
@@ -49,13 +54,6 @@ enum NoteLock {
 
     static func isLocked(_ thing: Thing) -> Bool { thing.sourceRef == refMark }
 
-    /// Whether this thing can be locked: a written note you kept here, not
-    /// already locked.
-    static func canLock(_ thing: Thing) -> Bool {
-        thing.isLive && NoteSheetSource.isKeptNote(thing) && thing.kind == .note
-            && !isLocked(thing)
-    }
-
     /// What the box holds — everything that says what the note is.
     struct Sealed: Codable, Equatable {
         var title: String
@@ -66,42 +64,6 @@ enum NoteLock {
     }
 
     enum Failure: Error { case noKey, auth, corrupt }
-
-    // MARK: - Lock
-
-    /// Seal the note. No authentication — locking gives nothing away, and
-    /// Apple Notes asks for nothing to lock either. Returns false (and
-    /// changes nothing) when there is no key and none could be made.
-    @MainActor
-    @discardableResult
-    static func lock(_ thing: Thing, context: ModelContext) -> Bool {
-        // A note locked on a device that cannot ask for its owner could
-        // never be opened there: no passcode, no lock (Apple Notes' rule too).
-        guard canLock(thing), canAuthenticate, let key = Keys.current() else { return false }
-        let sealed = Sealed(title: thing.title, content: thing.content,
-                            picture: thing.previewImageData, sourceRef: thing.sourceRef,
-                            wikilinks: thing.wikilinks)
-        guard let plain = try? JSONEncoder().encode(sealed),
-              let box = try? ChaChaPoly.seal(plain, using: key.key).combined else { return false }
-        thing.audio = key.idBytes + box
-        thing.title = String(localized: "Locked note")
-        thing.content = ""
-        thing.previewImageData = nil
-        thing.wikilinks = []
-        // Everything DERIVED from the words goes with them: a phone number
-        // the row could dial, the vector search matches on, the retrieval
-        // text. The vector is re-made from "Locked note" by the next sweep.
-        thing.enrichedText = nil
-        thing.detectedTel = nil
-        thing.detectedPlace = nil
-        thing.detectedMailto = nil
-        thing.embedding = nil
-        thing.sourceRef = refMark
-        StoredPixels.forget(thing.id)
-        context.saveHonestly()
-        SpotlightIndex.index([thing])
-        return true
-    }
 
     // MARK: - After a merge
 
@@ -209,11 +171,6 @@ enum NoteLock {
             localizedReason: String(localized: "Open your locked note"))) ?? false
     }
 
-    /// Whether this device can ask for its owner at all — a passcode is set.
-    static var canAuthenticate: Bool {
-        LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
-    }
-
     /// The word for the unlock control: what this device will ask for.
     static var unlockWord: String {
         let context = LAContext()
@@ -240,23 +197,10 @@ enum NoteLock {
             var idBytes: Data { withUnsafeBytes(of: id.uuid) { Data($0) } }
         }
 
-        /// A key to seal with: the oldest one this device holds (synced from
-        /// another device or made here), or a new one.
+        /// A key to seal again with: the oldest one this device holds. None
+        /// is made: with no lock to make, a new key would seal nothing.
         static func current() -> Current? {
-            if let existing = all().min(by: { $0.id.uuidString < $1.id.uuidString }) {
-                return existing
-            }
-            let made = Current(id: UUID(), key: SymmetricKey(size: .bits256))
-            let raw = made.key.withUnsafeBytes { Data($0) }
-            let add: [String: Any] = [
-                kSecClass as String: kSecClassGenericPassword,
-                kSecAttrService as String: service,
-                kSecAttrAccount as String: made.id.uuidString,
-                kSecValueData as String: raw,
-                kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
-                kSecAttrSynchronizable as String: true,
-            ]
-            return SecItemAdd(add as CFDictionary, nil) == errSecSuccess ? made : nil
+            all().min(by: { $0.id.uuidString < $1.id.uuidString })
         }
 
         static func key(id: UUID) -> SymmetricKey? {
@@ -293,24 +237,6 @@ enum NoteLock {
                 else { return nil }
                 return Current(id: id, key: SymmetricKey(data: data))
             }
-        }
-    }
-}
-
-extension ShellChrome {
-    /// Lock a note and say so — the row's menu and the sheet's row,
-    /// one wording. A lock that could not be made (no key could be stored)
-    /// says that, rather than leaving the words readable under a verb that
-    /// looked like it worked.
-    @MainActor
-    func lockNote(_ thing: Thing, context: ModelContext) {
-        if !NoteLock.canAuthenticate {
-            flash(String(localized: "Set a passcode to lock notes"), tone: .failure)
-        } else if NoteLock.lock(thing, context: context) {
-            DSHaptic.success()
-            flash(String(localized: "Locked"))
-        } else {
-            flash(String(localized: "Couldn't lock this note"), tone: .failure)
         }
     }
 }

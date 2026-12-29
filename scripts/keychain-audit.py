@@ -49,13 +49,6 @@ SYNC = re.compile(r"\bkSecAttrSynchronizable\b")
 # stated reason. Empty by design — an entry here is a conscious "this item may
 # survive a backup restore."
 KNOWN_EXEMPT: dict[str, str] = {
-    # The locked-note key (the user's ruling 2026-09-28): its whole
-    # job is to reach the person's other devices, so a locked note opens on
-    # each of them and survives a new phone — Apple Notes' own design. It is
-    # synchronizable through iCloud Keychain (end-to-end encrypted) and
-    # AfterFirstUnlock, because a synchronizable item cannot be ThisDeviceOnly.
-    # Opening a note is gated by device-owner authentication in the app.
-    "NoteLock.swift": "the locked-note key syncs through iCloud Keychain by ruling",
     # Your account's recovery key: its whole job is to be
     # on the person's next iPhone when this one is lost, so it is
     # synchronizable through iCloud Keychain (end-to-end encrypted),
