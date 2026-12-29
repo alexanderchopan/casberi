@@ -229,7 +229,7 @@ extension FeedScreen {
                 }
                 .padding(.leading, HomeThread.lead)
             } reply: {
-                DSAskButton(word: MakePrivateChat.routeTitle, action: act)
+                DSAskButton(word: MakePrivateChat.title, action: act)
             }
             }
             .listRowInsets(.init(top: 0, leading: HomeThread.edge,

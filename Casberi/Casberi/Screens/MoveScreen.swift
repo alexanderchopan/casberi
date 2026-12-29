@@ -210,7 +210,7 @@ struct MoveTrayPresenter: ViewModifier {
             chrome.moveDraft = draft
             MoveMenu.pick(.send, chrome)
         }
-        // `-routeIt <SYMBOL>[:<network>]` opens Route it with that token
+        // `-routeIt <SYMBOL>[:<network>]` opens Make private, asking how much each place gets, with that token
         // answered, as Home's ask does when money arrives.
         .task {
             guard let raw = UserDefaults.standard.string(forKey: "routeIt"), !raw.isEmpty else { return }

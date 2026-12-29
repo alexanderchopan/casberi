@@ -178,7 +178,7 @@ One scroll and the only root.
   own come back after a week, or once money arrives, because until then losing
   the phone loses the money; Settings keeps saying "Not backed up". Any other
   stays away until it has something new to say.
-- **Route it** is asked once, the same way, when public money arrives,
+- **Make private** is asked once, the same way, when public money arrives,
   and opens Make private's thread with that token answered on the network it
   arrived on, asking how much each private place gets (below). It
   stays until you put it off, swipe it away, or that token goes private or is
@@ -378,7 +378,9 @@ Make private and Bridge live inside those pages.
   richest public tokens stand under the keys beside Make private. Hold one,
   carry it up onto a private card and let go, or just tap it: the thread opens
   with it answered. Nothing moves until you hold to send.
-- **Route it is the same page, asking how much goes where.** Money that
+- **When money arrives, Make private asks how much goes where.** It is the
+  same page and keeps its name: making it private is what the person is
+  doing, and dividing it is only how. Money that
   arrives in public is waiting for somewhere to go, and one place is seldom
   the whole answer: some where it is ready in minutes, some where it earns.
   Home's ask when money arrives opens it. The columns are Gets, Hides, Ready

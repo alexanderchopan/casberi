@@ -108,9 +108,6 @@ struct MakePrivateChat: View {
         let go: (PrivatePlaces.Place, Token, String) -> Void
     }
 
-    /// The page's name while it routes.
-    static var routeTitle: String { String(localized: "Route it") }
-
     /// The token being routed and how much of it there is: only with a
     /// figure to split and a place to take it.
     private var routed: (Routes, Token, Double)? {
@@ -136,7 +133,7 @@ struct MakePrivateChat: View {
     }
 
     var body: some View {
-        MoveReceiptDeck(title: earns != nil ? Self.earnTitle : routed != nil ? Self.routeTitle : Self.title, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
+        MoveReceiptDeck(title: earns != nil ? Self.earnTitle : Self.title, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
             // Nothing here scrolls by itself: the card holds its place
             // through the answer, as it does from Home to Move.
             MoveDeckScroll { VStack(alignment: .leading, spacing: DSBubble.gap) {
