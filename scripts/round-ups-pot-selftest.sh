@@ -205,6 +205,21 @@ grep -qF 'crossing: rodeAside && !onBase ? roundUp.carry : "0", context: context
   || { echo "✗ a move after a send takes the change still crossing out of what you lent"; exit 1; }
 grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Round-ups turned off cannot be withdrawn"; exit 1; }
+# Its page takes it out: Withdraw is the pot's own, never what you lent beside it, and its count comes down.
+L="Casberi/Casberi/Model/LendMove.swift"; H="Casberi/Casberi/Screens/FeedScreen+WalletLent.swift"; N="Casberi/Casberi/Screens/RoundUpsMoveNow.swift"
+grep -qF 'verbs: [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPrivate] : []),' "$H" \
+  || { echo "✗ Round-ups' page has no way out"; exit 1; }
+grep -qF 'if pot { return roundUps }' "$L" && grep -qF 'case .takeBack where pot: AaveLend.takeBack(units, all: all && lent[Self.key(m)] == "0", in: m, account: account)' "$L" \
+  || { echo "✗ withdrawing Round-ups can take what you lent"; exit 1; }
+grep -qF 'RoundUpsPot.pot = RoundUpsPot.difference(RoundUpsPot.pot, units)' "$L" \
+  || { echo "✗ Round-ups still counts what was withdrawn"; exit 1; }
+grep -qF 'guard !RoundUpsPot.moving else {' "$L" && grep -qF '!RoundUpsPot.moving else { return false }' "$N" \
+  || { echo "✗ Round-ups can be withdrawn and moved at once"; exit 1; }
+grep -qF 'LendMove.openingPot = kept.pot' Casberi/Casberi/Screens/PrivateStepRows.swift \
+  || { echo "✗ a Round-ups withdrawal tried again takes what you lent"; exit 1; }
+# Make private asks Face ID first, and never moves on a guessed minimum.
+grep -qF 'guard let at = RoundUpsPot.moveAt(poolMinimum: RoundUpsFirstMove.minimum) else {' "$N" && grep -qF 'await MoveRun.moveRoundUps(account: account, unlock: unlock,' "$N" \
+  || { echo "✗ Make private is not the one simulated move"; exit 1; }
 # Home says a move went private until the page is opened or the next change lands.
 grep -qF 'savedOnHome = newValue' "Casberi/Casberi/Model/RoundUpsPot.swift" && grep -qF 'RoundUpsPot.savedOnHome = nil' "Casberi/Casberi/Model/RoundUpsLedger.swift" \
   && grep -qF 'RoundUpsPot.savedOnHome = nil' "Casberi/Casberi/Screens/FeedScreen+Statement.swift" \

@@ -41,8 +41,9 @@ final class LendMove {
     private(set) var held: [String: String] = [:]
     private(set) var lent: [String: String] = [:]
     /// **ROUND-UPS IS NOT LENT.** What Round-ups keeps in Aave's
-    /// USDC on Base, split off the account's aUSDC there: never offered to
-    /// Take back, never drawn as lent, held as its own row in Holdings.
+    /// USDC on Base, split off the account's aUSDC there: never mixed into
+    /// what you lent, held as its own row in Holdings, whose page withdraws
+    /// it by itself (`pot`).
     private(set) var roundUps = "0"
     private(set) var rates: [String: Double] = [:]
     /// USD per unit by lower-cased symbol, for every market's token: Holdings'
@@ -105,8 +106,16 @@ final class LendMove {
             symbol = at.symbol
             Self.opening = nil
             named = true
+            pot = Self.openingPot
         }
+        if opens { Self.openingPot = false }
     }
+    /// **ROUND-UPS' OWN MONEY.** Opened from Round-ups' page, Withdraw takes
+    /// what Round-ups set aside, never what you lent beside it in the same
+    /// market, and the count comes down by it.
+    private(set) var pot = false
+    /// The deck `opening` names is Round-ups'.
+    static var openingPot = false
     /// The token a card held on Home named: Deposit opens asking where, and
     /// takes this token from the place picked.
     var wanted: String?
@@ -308,6 +317,7 @@ final class LendMove {
         case .takeBack:
             // Claiming takes every ready request, whatever was typed.
             if m.place == .olla, claims { return ollaBack(ready: true) }
+            if pot { return roundUps }
             return lent[Self.key(m)]
         }
     }
@@ -630,6 +640,9 @@ final class LendMove {
         } else {
             switch mode {
             case .lend: AaveLend.lend(units, in: m, account: account)
+            // All of Round-ups: Aave's `max`, its last interest too, only
+            // where you lend nothing beside it.
+            case .takeBack where pot: AaveLend.takeBack(units, all: all && lent[Self.key(m)] == "0", in: m, account: account)
         // All of what you lent, never Round-ups beside it: Aave's `max` only
         // where Round-ups holds nothing in this market.
             case .takeBack: AaveLend.takeBack(units, all: all && !(RoundUpsPot.market == m && roundUps != "0"), in: m, account: account)
@@ -639,6 +652,22 @@ final class LendMove {
             stage = .failed(MoveFailure.words(String(localized: "This could not be written"), moved: .nothing,
                                               next: String(localized: "Try again")))
             return
+        }
+        // Round-ups leaves Aave one way at a time: not while it is moving to
+        // Privacy Pools, and no payment starts that move while this is out.
+        if pot {
+            guard !RoundUpsPot.moving else {
+                stage = .failed(String(localized: "Moving to Privacy Pools…"))
+                return
+            }
+            RoundUpsPot.moving = true
+            RoundUpsPot.sending = true
+        }
+        defer {
+            if pot {
+                RoundUpsPot.moving = false
+                RoundUpsPot.sending = false
+            }
         }
         // What the toast says once it lands behind the sheet.
         let landed: String = switch (m.place, mode) {
@@ -706,11 +735,11 @@ final class LendMove {
         // only once it lands (`tookBack`).
         func follow() {
             guard let id = followed.id else { return }
-            if mode == .lend { moved(m, units: units, account: account) }
+            if mode == .lend || pot { moved(m, units: units, account: account) }
             PublicPending.shared.add(.init(id: id, chainId: net.chainId, account: account,
                                            nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
                                            swap: false, usd: 0, feeOnly: true, before: nil, started: started, earn: true,
-                                           took: mode == .takeBack && !self.all && !claims ? [Self.basisID(account, m), units] : nil))
+                                           took: mode == .takeBack && !pot && !self.all && !claims ? [Self.basisID(account, m), units] : nil))
         }
         // Face ID's answer, as it comes: passed closes the sheet; turned
         // down ends the move where it is.
@@ -727,6 +756,7 @@ final class LendMove {
             let sent = try await work.value
             switch sent.outcome {
             case .landed(let tx, _): steps.finish(from: .earn, started: started); moved(m, units: units, account: account); stage = .done(tx ?? "")
+                if pot { WalletIngest.readAgainAfterOwnMove(account: account, tx: tx) }
             // Taken and not seen yet: on its way, never stamped.
             case .pending:
                 steps.unseen(String(localized: "Not seen yet · checking"), from: .earn, started: started)
@@ -937,6 +967,18 @@ final class LendMove {
     /// drops it.
     private func moved(_ m: Market, units: String, account: String) {
         guard !claims else { return }
+        // Round-ups' money was never in the basis: its own count comes down.
+        // One still on its way counts as gone, as a move to Privacy Pools
+        // does; if it never lands, the money reads as lent and Withdraw
+        // offers it there.
+        if pot {
+            RoundUpsPot.pot = RoundUpsPot.difference(RoundUpsPot.pot, units)
+            RoundUpsPot.stayed = nil
+            // Home's row at once: it offered what has just left.
+            Self.holdings.roundUps = RoundUpsPot.difference(Self.holdings.roundUps, units)
+            RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(RoundUpsPot.pot, RoundUpsPot.owed)))
+            return
+        }
         var all = Self.bases()
         let id = Self.basisID(account, m)
         let have = all[id].flatMap { Decimal(string: $0.units) } ?? 0, u = Decimal(string: units) ?? 0
@@ -963,7 +1005,7 @@ final class LendMove {
     /// What a position earned since its basis, in its token's base units,
     /// and since when; nil with no basis or nothing above it.
     func earned(_ m: Market) -> (units: String, since: Date)? {
-        guard let account = readFor else { return nil }
+        guard !pot, let account = readFor else { return nil }
         if YourAccountDemo.isDemo(account) {
             // The demo's lent USDC on Base, invented as its figures are.
             guard m.chainId == 8453, m.symbol == "USDC" else { return nil }
