@@ -23,8 +23,7 @@ when it is next rewritten.
 The description's first two lines changed on 2026-12-21 (owner). 5.0 was already in review, where a
 description answers 409, so the live page keeps the 12-19 opening until the next version is submitted.
 
-**Owed with the next version (2026-12-29):** the "Open source" line below, and the copyright "Casberi Labs", which
-`appstore-release.sh` sets when it creates the version.
+**In 5.0.14, submitted for review 2026-12-29:** the "Open source" line below and the copyright "Casberi Labs".
 
 **Written to 5.0.1 (WAITING_FOR_REVIEW) on 2026-12-22** and read back.
 
@@ -58,7 +57,7 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (next version, APPROVED by the owner 2026-12-29, not yet on App Store Connect)
+### iOS What's New (5.0.14, submitted for review 2026-12-29)
 
 Grouped by where a change lives in the app, so the list shows how the app is laid out. It repeats 5.0.13's news,
 which went out the same day ungrouped and can't be edited on a released version.
