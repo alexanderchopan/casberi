@@ -540,9 +540,8 @@ enum DS {
     static var confirmInk: Color {
         moreContrast ? confirm : Color.adaptive(dark: "#30d158", light: "#1f7936")
     }
-    /// **HOME'S BALANCE IS WHITE (owner, 2026-12-23; it was green since
-    /// 2026-12-09).** Over brand-coloured cards a green figure was one colour
-    /// too many, and Safe's card is green. Its size makes it the loud thing.
+    /// **HOME'S BALANCE IS WHITE.** A figure that is green reads as a gain,
+    /// and green already means one. Its size makes it the loud thing.
     /// Named apart so Home's figures change in one place.
     static var balanceInk: Color { textPrimary }
 
@@ -1277,19 +1276,28 @@ extension EnvironmentValues {
     /// The one ink on a card filled with a brand's colour, which `cardInk`
     /// words and a press there take; nil on the app's own surfaces.
     @Entry var cardInk: Color?
+    /// The card is the app's own grey, so a status word on it keeps its ink.
+    @Entry var cardKeepsStatus = false
 }
 
-/// **WORDS ON A BRAND'S COLOUR TAKE THE CARD'S INK.** The app's grey, amber
-/// and red are tuned for its own surfaces: on Railgun's grey the grey words
-/// read at 2.3:1, on Tacit's orange at 3.7. There the quiet words are the
-/// card's ink at 80% (4.5:1 or better on all five) and the rest its whole ink.
+/// **WORDS ON A CARD TAKE THE CARD'S INK.** Quiet words are the card's ink
+/// at 80% and the rest its whole ink. On a place's colour (the receipt while
+/// money is made private) that is every word: the app's amber and red are
+/// tuned for its own surfaces, and read at 3.7:1 on Tacit's orange. On a
+/// card's own grey a status word keeps its ink (`cardKeepsStatus`), since
+/// "Waiting" in white said nothing was waiting.
 private struct CardInked: ViewModifier {
     let ink: Color
     @Environment(\.self) private var here
 
     func body(content: Content) -> some View {
         content.foregroundStyle(here.cardInk.map { card in
-            ink.resolve(in: here) == DS.textSecondary.resolve(in: here) ? card.opacity(0.8) : card
+            let own = ink.resolve(in: here)
+            if own == DS.textSecondary.resolve(in: here) { return card.opacity(0.8) }
+            if here.cardKeepsStatus, [DS.attentionInk, DS.destructiveInk, DS.confirmInk].contains(where: { $0.resolve(in: here) == own }) {
+                return ink
+            }
+            return card
         } ?? ink)
     }
 }

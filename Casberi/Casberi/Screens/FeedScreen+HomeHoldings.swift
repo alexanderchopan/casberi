@@ -273,6 +273,7 @@ extension FeedScreen {
                 .clipShape(HomePlaceBand.shape(last: true))
                 .cardEdge(HomePlaceBand.shape(last: true), brand: true)
                 .environment(\.cardInk, HomePlaceBand.safe.ink)
+                .environment(\.cardKeepsStatus, true)
                 .modifier(HomeCardGives(name: HomeLanding.safe))
                 .modifier(HomeCardTurn(place: 0))
                 .homePlaceCards()
@@ -1055,6 +1056,7 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
         .cardEdge(shape, brand: true)
         .cardShade(on: shades)
         .environment(\.cardInk, band.ink)
+        .environment(\.cardKeepsStatus, band.scheme == nil)
         // What opens in it travels with it: when one opens as another
         // shuts, its rows waited at the end while its name came to them.
         .geometryGroup()

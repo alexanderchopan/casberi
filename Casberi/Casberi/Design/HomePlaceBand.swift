@@ -120,9 +120,9 @@ enum HomePlaceBand {
         }
     }
 
-    /// A place's colour for a glyph. Privacy Pools' card is a cream too near
-    /// the white of a key at rest, so its glyph is that cream's sand; Railgun's
-    /// grey is lifted to a cool one. A network is Safe's, on Safe's green.
+    /// A place's colour for a glyph. Privacy Pools' cream is too near the
+    /// white of a key at rest, so its glyph is that cream's sand; Railgun's
+    /// grey is lifted to a cool one. A network is Safe's, in Safe's green.
     static func glyph(place id: String) -> Color {
         switch id {
         case FeedScreen.homeAztecPlace: Color.adaptive(dark: "#c8fa00", light: "#5a7000")
