@@ -40,8 +40,7 @@ import pathlib
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared",
-           ROOT / "Casberi/ShareExtension"]
+SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared"]
 
 # File name → the control that replaces the swipe.
 ALLOWED = {

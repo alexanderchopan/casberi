@@ -122,7 +122,10 @@ enum WidgetPublish {
             let into = entry.received == true && !entry.stayed
             let id = thing.id.uuidString
             faces[id] = face
-            items.append(WidgetFeed.Row(id: id, mark: mark(face), name: String(face.name.prefix(60)),
+            // The name is drawn outside the app, so it is scrubbed as every
+            // word that leaves is: a payee read off a memo could hold a code.
+            items.append(WidgetFeed.Row(id: id, mark: mark(face),
+                                        name: String(SecretScan.redacted(face.name).prefix(60)),
                                         money: entry.stayed ? money : (into ? "+" : "\u{2212}") + money,
                                         into: into, at: thing.capturedAt))
         }

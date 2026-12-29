@@ -28,7 +28,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared",
-           ROOT / "Casberi/ShareExtension", ROOT / "Casberi/CasberiWidgets",
+           ROOT / "Casberi/CasberiWidgets",
            ROOT / "Casberi/NotificationContent"]
 
 CALL = re.compile(r"URLSession\.shared\.(?:data|bytes|download)\s*\(")

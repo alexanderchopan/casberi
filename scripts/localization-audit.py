@@ -74,7 +74,6 @@ APP_SOURCES = [
 CATALOGS = [
     "Casberi/Casberi/Localizable.xcstrings",
     "Casberi/CasberiWidgets/Localizable.xcstrings",
-    "Casberi/ShareExtension/Localizable.xcstrings",
 ]
 INFOPLIST_CATALOG = ROOT / "Casberi/Casberi/InfoPlist.xcstrings"
 APPSHORTCUTS_CATALOG = ROOT / "Casberi/Casberi/AppShortcuts.xcstrings"

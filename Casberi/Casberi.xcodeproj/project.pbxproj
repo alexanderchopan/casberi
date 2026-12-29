@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		CB000000000000000000001B /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CB0000000000000000000012 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CC000000000000000000002B /* CasberiWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000022 /* CasberiWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CE0000000000000000000001 /* WalletConnect in Frameworks */ = {isa = PBXBuildFile; productRef = CE0000000000000000000002 /* WalletConnect */; };
 		CE0000000000000000000007 /* P256K in Frameworks */ = {isa = PBXBuildFile; productRef = CE0000000000000000000006 /* P256K */; };
@@ -18,13 +17,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		CB000000000000000000001C /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = CA0000000000000000000001 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = CB0000000000000000000013;
-			remoteInfo = ShareExtension;
-		};
 		CC000000000000000000002C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = CA0000000000000000000001 /* Project object */;
@@ -62,7 +54,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				CB000000000000000000001B /* ShareExtension.appex in Embed Foundation Extensions */,
 				CC000000000000000000002B /* CasberiWidgets.appex in Embed Foundation Extensions */,
 				CF0000000000000000000001 /* NotificationContent.appex in Embed Foundation Extensions */,
 			);
@@ -73,7 +64,6 @@
 
 /* Begin PBXFileReference section */
 		CA0000000000000000000004 /* Casberi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Casberi.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		CB0000000000000000000012 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CC0000000000000000000022 /* CasberiWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CasberiWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CD0000000000000000000032 /* CasberiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CasberiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF0000000000000000000003 /* NotificationContent.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NotificationContent.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -82,13 +72,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		CB000000000000000000001E /* Exceptions for "ShareExtension" folder in "ShareExtension" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = CB0000000000000000000013 /* ShareExtension */;
-		};
 		CB000000000000000000001F /* Exceptions for "Casberi" folder in "Casberi" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -124,14 +107,6 @@
 		CB0000000000000000000010 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Shared;
-			sourceTree = "<group>";
-		};
-		CB0000000000000000000011 /* ShareExtension */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				CB000000000000000000001E /* Exceptions for "ShareExtension" folder in "ShareExtension" target */,
-			);
-			path = ShareExtension;
 			sourceTree = "<group>";
 		};
 		CC0000000000000000000021 /* CasberiWidgets */ = {
@@ -174,13 +149,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		CB0000000000000000000018 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		CC0000000000000000000028 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -217,7 +185,6 @@
 			children = (
 				CA0000000000000000000006 /* Casberi */,
 				CB0000000000000000000010 /* Shared */,
-				CB0000000000000000000011 /* ShareExtension */,
 				CC0000000000000000000021 /* CasberiWidgets */,
 				CD0000000000000000000031 /* CasberiTests */,
 				D20000000000000000000001 /* CasberiUITests */,
@@ -231,7 +198,6 @@
 			isa = PBXGroup;
 			children = (
 				CA0000000000000000000004 /* Casberi.app */,
-				CB0000000000000000000012 /* ShareExtension.appex */,
 				CC0000000000000000000022 /* CasberiWidgets.appex */,
 				CF0000000000000000000003 /* NotificationContent.appex */,
 				CD0000000000000000000032 /* CasberiTests.xctest */,
@@ -255,7 +221,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				CB000000000000000000001D /* PBXTargetDependency */,
 				CC000000000000000000002D /* PBXTargetDependency */,
 				CF000000000000000000000D /* PBXTargetDependency */,
 			);
@@ -272,27 +237,6 @@
 			productName = Casberi;
 			productReference = CA0000000000000000000004 /* Casberi.app */;
 			productType = "com.apple.product-type.application";
-		};
-		CB0000000000000000000013 /* ShareExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = CB0000000000000000000014 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
-			buildPhases = (
-				CB0000000000000000000017 /* Sources */,
-				CB0000000000000000000018 /* Frameworks */,
-				CB0000000000000000000019 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				CB0000000000000000000010 /* Shared */,
-				CB0000000000000000000011 /* ShareExtension */,
-			);
-			name = ShareExtension;
-			productName = ShareExtension;
-			productReference = CB0000000000000000000012 /* ShareExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
 		};
 		CC0000000000000000000023 /* CasberiWidgets */ = {
 			isa = PBXNativeTarget;
@@ -391,9 +335,6 @@
 					CA0000000000000000000005 = {
 						CreatedOnToolsVersion = 26.5;
 					};
-					CB0000000000000000000013 = {
-						CreatedOnToolsVersion = 26.5;
-					};
 					CC0000000000000000000023 = {
 						CreatedOnToolsVersion = 26.5;
 					};
@@ -435,7 +376,6 @@
 			projectRoot = "";
 			targets = (
 				CA0000000000000000000005 /* Casberi */,
-				CB0000000000000000000013 /* ShareExtension */,
 				CC0000000000000000000023 /* CasberiWidgets */,
 				CD0000000000000000000033 /* CasberiTests */,
 				D20000000000000000000003 /* CasberiUITests */,
@@ -450,13 +390,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				D40000000000000000000001 /* AztecEngine in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		CB0000000000000000000019 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -498,13 +431,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		CB0000000000000000000017 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		CC0000000000000000000027 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -536,11 +462,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		CB000000000000000000001D /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = CB0000000000000000000013 /* ShareExtension */;
-			targetProxy = CB000000000000000000001C /* PBXContainerItemProxy */;
-		};
 		CC000000000000000000002D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = CC0000000000000000000023 /* CasberiWidgets */;
@@ -818,60 +739,6 @@
 			};
 			name = Release;
 		};
-		CB0000000000000000000015 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "ShareExtension/ShareExtension-Catalyst.entitlements";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1262;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = ShareExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Casberi;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 5.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = com.casberi.app.ShareExtension;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SUPPORTS_MACCATALYST = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,6";
-			};
-			name = Debug;
-		};
-		CB0000000000000000000016 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "ShareExtension/ShareExtension-Catalyst.entitlements";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1262;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = ShareExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Casberi;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 5.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = com.casberi.app.ShareExtension;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SUPPORTS_MACCATALYST = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,6";
-			};
-			name = Release;
-		};
 		CC0000000000000000000025 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1059,15 +926,6 @@
 			buildConfigurations = (
 				CA000000000000000000000B /* Debug */,
 				CA000000000000000000000C /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		CB0000000000000000000014 /* Build configuration list for PBXNativeTarget "ShareExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				CB0000000000000000000015 /* Debug */,
-				CB0000000000000000000016 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

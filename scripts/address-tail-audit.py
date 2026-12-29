@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 
 ROOTS = ("Casberi/Casberi", "Casberi/Shared", "Casberi/CasberiWidgets",
-         "Casberi/ShareExtension", "Casberi/NotificationContent")
+         "Casberi/NotificationContent")
 HELPER = "AddressTail.swift"
 
 # file name → {check: (allowed count, reason)}

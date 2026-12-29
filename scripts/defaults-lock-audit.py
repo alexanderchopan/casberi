@@ -69,8 +69,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE_DIRS = ["Casberi/Casberi", "Casberi/Shared", "Casberi/CasberiWidgets",
-               "Casberi/ShareExtension"]
+SOURCE_DIRS = ["Casberi/Casberi", "Casberi/Shared", "Casberi/CasberiWidgets"]
 
 # A defaults WRITE. Reads (`data(forKey:)`, `bool(forKey:)`) are fine under a
 # lock — they post nothing.

@@ -79,7 +79,6 @@ SOURCES = [
     ROOT / "Casberi/Casberi",
     ROOT / "Casberi/Shared",
     ROOT / "Casberi/CasberiWidgets",
-    ROOT / "Casberi/ShareExtension",
 ]
 
 # The macOS menu bar. Apple's convention, not our drift — see the docstring.

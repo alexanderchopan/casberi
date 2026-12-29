@@ -414,7 +414,7 @@ struct RootShell: View {
             // a log — it is the measurement the gate was blocking.
             AppSignposts.endLaunch()
             // Spotlight mirrors the store; launch reconciles (covers things
-            // the share extension made while the app was closed). The fetch
+            // a Shortcut saved while the app was closed). The fetch
             // reads the main-actor store, so it stays on the main actor — a
             // detached background task sharing this ModelContext races the
             // screens' own reads and crashes SwiftData. The CoreSpotlight
@@ -1755,15 +1755,9 @@ struct RootShell: View {
         // person who opens the app rarely may never get a background run at
         // all.
         Task { @MainActor in await WalletBackgroundRefresh.runNotifySweep() }
-        // A share-extension capture landed while we were away. Its
-        // write IS in the store file, but @Query never hears a
-        // foreign process's save (SwiftData; Apple's pattern is a
-        // foreground reconcile — forums thread 764290), so shared
-        // things stayed invisible until relaunch (2026-07-11).
-        if group?.bool(forKey: "capture.landed") == true {
-            group?.removeObject(forKey: "capture.landed")
-            nudgeAfterExternalCapture()
-        }
+        // A flag the share extension left, from before Casberi left the
+        // share menu.
+        group?.removeObject(forKey: "capture.landed")
     }
 
     /// The leaving half of the scenePhase observer. Unlike the ACTIVATION
@@ -1859,15 +1853,13 @@ struct RootShell: View {
                     guard let url = urls.first else { return false }
                     if url.isFileURL {
                         saveDroppedFile(url)
-                    } else {
-                        saveDropped(url.absoluteString)
+                        return true
                     }
-                    return true
+                    return saveDropped(url.absoluteString)
                 } isTargeted: { dropTargetedURL = $0 }
                 .dropDestination(for: String.self) { strings, _ in
                     guard let text = strings.first else { return false }
-                    saveDropped(text)
-                    return true
+                    return saveDropped(text)
                 } isTargeted: { dropTargetedText = $0 }
                 // The window answers the drag (Mac delight, 2026-08-03): a
                 // soft tint glow at the edges while a drop would land — the
@@ -2400,36 +2392,19 @@ struct RootShell: View {
         land(thing, undoable: true)
     }
 
-    /// Dropped text or a link — same path as the composer, same proof. The
-    /// composer's parse card was consent; a drop had none, so its toast
-    /// carries Undo.
-    private func saveDropped(_ text: String) {
-        guard let thing = Capture.thing(from: text) else { return }
+    /// A dropped link, kept with Undo on its toast, since a drop asked no
+    /// consent. Dropped words are refused (false, and the drag goes back):
+    /// Casberi takes no new notes.
+    private func saveDropped(_ text: String) -> Bool {
+        guard let thing = Capture.thing(from: text), thing.kind == .link else { return false }
         modelContext.insert(thing)
         if thing.kind == .link { ZkMoneyClaims.commit(thing) }
         modelContext.saveHonestly()
         SpotlightIndex.index([thing])
         land(thing, undoable: true)
         Task { @MainActor in await LinkTitle.enrich(thing, context: modelContext) }
+        return true
     }
-
-    /// Makes the share extension's writes visible without a relaunch:
-    /// re-assigning a stored property marks an object dirty, the save posts
-    /// this context's didSave, and every @Query re-runs — and a fresh fetch
-    /// DOES read rows another process committed. Net data change: none.
-    /// The newest thing also gets its missed Spotlight pass (the extension
-    /// process never indexes).
-    private func nudgeAfterExternalCapture() {
-        var descriptor = FetchDescriptor<Thing>(
-            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        descriptor.fetchLimit = 1
-        guard let newest = try? modelContext.fetch(descriptor).first else { return }
-        newest.tags = newest.tags
-        modelContext.saveHonestly()
-        SpotlightIndex.index([newest])
-        CorpusSignal.shared.bump()
-    }
-
 
     /// Every save ends here: toast, and — unless the person is already
     /// watching the record (any feed shape), where the new row IS the

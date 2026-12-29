@@ -61,7 +61,6 @@ SOURCES = [
     ROOT / "Casberi/Casberi",
     ROOT / "Casberi/Shared",
     ROOT / "Casberi/CasberiWidgets",
-    ROOT / "Casberi/ShareExtension",
 ]
 
 # The call sites that put a string on screen. `actionLabel`/`secondaryLabel`

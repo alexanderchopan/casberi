@@ -120,8 +120,8 @@ enum RoomAccounts {
                                           lifeRoom, dayRoom, workRoom, socialRoom]
 
     /// The Reading room folded into
-    /// Media. The name stays as the source a shared article is
-    /// stamped with (`ShareHome`) and the key of Media's Read half; no room
+    /// Media. The name stays as the source an article shared into Casberi
+    /// was stamped with, and the key of Media's Read half; no room
     /// carries it, and a door that names it lands on Media's Read.
     static let readingRoom = "Reading"
 
@@ -160,9 +160,9 @@ enum RoomAccounts {
         let names = Set(seats.map(\.name))
         // Rows stamped under a seat's old name still belong to it.
         let renamed = Corpus.renamedSources.filter { names.contains($0.value.current) }.keys.sorted()
-        // Media's query also reads the rows a share stamped "Reading"
-        // (`ShareHome`): the Reading room folded into Media, and
-        // a share from a device on an older build still lands there.
+        // Media's query also reads the rows a share stamped "Reading":
+        // the Reading room folded into Media, and a share from a device on
+        // an older build still lands there.
         let legacy = room == mediaRoom ? [readingRoom] : []
         return [room] + legacy + seats.compactMap(\.source) + renamed
     }

@@ -62,7 +62,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared",
-           ROOT / "Casberi/ShareExtension", ROOT / "Casberi/CasberiWidgets"]
+           ROOT / "Casberi/CasberiWidgets"]
 
 DELETE = re.compile(r"(?:context|modelContext)\s*\.\s*delete\s*\(")
 # `landed.subtracting(upstream)` — the upstream set is the capture.

@@ -85,7 +85,7 @@ Each page's Content-Security-Policy allows no outside host. Key material crosses
 - Railgun quotes must name the recipient, token and amount that were asked, and a broadcaster's fee has a ceiling (`RailgunRouting.feeCeiling`).
 - The Aztec engine's two stores (wallet and PXE) are encrypted with keys derived from the Aztec root. Railgun's SDK keeps the notes it found (amounts, memos, 0zk addresses) in plain IndexedDB in the app's container; that folder is kept out of iCloud and computer backups, and a restore rescans.
 - A locked note's title, words, picture and links are sealed with ChaChaPoly under the note-lock key. Copies that reached CloudKit or a backup before locking are not covered (`Model/NoteLock.swift`).
-- The share extension and widgets have the app group and nothing else (`Casberi/ShareExtension/`, `Casberi/CasberiWidgets/`).
+- The widgets have the app group and nothing else (`Casberi/CasberiWidgets/`). There is no share extension: Casberi is not in the share menu.
 
 ## Trust assumptions and known limits
 

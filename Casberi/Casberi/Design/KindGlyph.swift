@@ -256,7 +256,7 @@ enum BridgeGlyph {
         case "venice":    return "wand.and.stars"
         case "voice":     return "waveform"
         case "you":       return "person"
-        // A share filed in the room itself (`ShareHome`): the
+        // A link once shared in, filed in the room itself: the
         // category's own glyph (`CategoryFold.glyphs`), never the blank `app`.
         case "reading":   return "book"
         case "media":     return "play.circle"

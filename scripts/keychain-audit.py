@@ -30,7 +30,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared",
-           ROOT / "Casberi/ShareExtension", ROOT / "Casberi/CasberiWidgets"]
+           ROOT / "Casberi/CasberiWidgets"]
 
 # An accessibility constant that is NOT device-only. The lookahead is the
 # whole point: `…AfterFirstUnlockThisDeviceOnly` starts with

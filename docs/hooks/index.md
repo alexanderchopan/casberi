@@ -20,7 +20,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-sectionAdd "<Category>[|<App>]"` — log a Feed section's + rows (`sectionAdd|`) and take one (`Model/FollowByName.swift`)
 - `-openSection <raw>` — with `-openRoom`, land on a wallet-family tile (Wallet's `subscriptions` is a page, no tile), or Work's at launch, no tap (DEBUG); it lands about 6s after mount, so a screenshot sooner shows Home → docs/hooks/system.md
 - **Folded apps have no room views; `FeedScreen.Shape` and `rowShape` stay for the rows, and a mail's `Attached` fact stays (`MailIngest.attachedLabel`) for the sheet and search**
-- **Shares file by kind (`ShareHome`)**
 - **The Wallet's Home lists, five rows and a door (`FeedScreen+WalletHome.swift`); Spending is this month by place (`Spending`, `SpendingSource`), never a move of your own, a swap or a contract; Needs you takes a stuck Wise transfer and a price rise; a swap or Safe row's name fits its line (`WalletRowWords`)**
 - `-saveLink "<url>"` — keep a link as a paste would, once per URL (NSLogs `saveLink:`); pair with `-openThing`
 - `-openThing "<title prefix>"` — open the newest thing whose title starts with the prefix (NSLogs `openThing:`). It runs at mount, before ingest hooks land anything, so land first and relaunch.

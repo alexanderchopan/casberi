@@ -49,8 +49,7 @@ cd "$(dirname "$0")/.."
 
 PARSE="Casberi/Casberi/Model/ReadableParse.swift"
 BOUND="Casberi/Shared/ReadableBody.swift"
-SHARE="Casberi/ShareExtension/ShareViewController.swift"
-for f in "$PARSE" "$BOUND" "$SHARE"; do
+for f in "$PARSE" "$BOUND"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -58,34 +57,9 @@ TMP=$(mktemp -d /tmp/readable-body-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
 # --- drift guards -----------------------------------------------------------
-# ONE bound for two processes. The app and the share extension are separate
-# binaries clamping the same column, and since pass 1 both are DRAWN — a
-# literal in either is the same article read at two lengths depending on
-# whether you pasted it or shared it.
-grep -q 'ReadableBody.limit' "$SHARE" \
-  || { echo "✗ the share extension no longer uses ReadableBody.limit — a shared"; \
-       echo "  link and a pasted link would draw the same article at two lengths"; exit 1; }
-python3 - "$SHARE" <<'PY' || exit 1
-import re, sys
-src = "\n".join(l for l in open(sys.argv[1]).read().splitlines()
-                if not l.strip().startswith("//"))
-if re.search(r"enrichedText\s*=\s*String\(body\.prefix\(\s*\d", src):
-    print("✗ the share extension clamps enrichedText with a LITERAL again")
-    sys.exit(1)
-PY
+# The one bound: the parser clamps with the shared limit, never a literal.
 grep -q 'ReadableBody.limit' "$PARSE" \
   || { echo "✗ ReadableParse no longer uses the shared bound"; exit 1; }
-# The page's paragraphs survive the share extension's script (
-# amendment 4). `innerText` separates blocks with blank lines; collapsing all
-# whitespace to one space was half of the wall of text.
-JS="Casberi/ShareExtension/SharePreprocessor.js"
-[[ -f "$JS" ]] || { echo "✗ $JS not found"; exit 1; }
-if grep -qF 'body.replace(/\s+/g, " ")' "$JS"; then
-  echo "✗ SharePreprocessor.js collapses newlines again — a shared page is one paragraph"
-  exit 1
-fi
-grep -q 'ReadableBody.compose' "$SHARE" \
-  || { echo "✗ the share extension no longer composes description + article"; exit 1; }
 grep -q 'ReadableBody.paragraphed' "Casberi/Casberi/Screens/ArticleBody.swift" \
   || { echo "✗ ArticleBody draws the body without paragraphed()"; exit 1; }
 

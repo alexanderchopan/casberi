@@ -28,10 +28,10 @@ enum LinkHeal {
     /// The sources whose links `LinkTitle.enrich` is called on at landing.
     /// "Shortcuts" is the intent's default source; a person who names another
     /// one in the Shortcut is not reached, which is the conservative miss.
-    /// Reading and Media are where a share files its link (
-    /// `ShareHome`); the extension names nothing a page did not hand it.
+    /// Reading and Media are where a link shared into Casberi was filed,
+    /// while Casberi stood in the share menu; those rows are still healed.
     static let sources: Set<String> = ["You", "Shortcuts", "Bluesky",
-                                       ShareHome.reading.source, ShareHome.media.source]
+                                       RoomAccounts.readingRoom, RoomAccounts.mediaRoom]
 
     static let perPass = 6
     static let pace: Duration = .milliseconds(1200)

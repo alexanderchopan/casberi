@@ -81,7 +81,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared",
-           ROOT / "Casberi/ShareExtension", ROOT / "Casberi/CasberiWidgets"]
+           ROOT / "Casberi/CasberiWidgets"]
 
 # Every path by which a person's own corpus text leaves this process, with
 # what it leaves FOR. Adding a file here is a claim that text crosses a

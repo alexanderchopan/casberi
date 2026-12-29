@@ -59,7 +59,6 @@ SWEEPERS = [ROOT / "scripts/verify.sh", ROOT / "scripts/verify-mac.sh"]
 # any `X.entitlements` with an `X-Catalyst.entitlements` beside it is a pair.
 ENTITLEMENT_DIRS = [
     ROOT / "Casberi/Casberi",
-    ROOT / "Casberi/ShareExtension",
     ROOT / "Casberi/CasberiWidgets",
 ]
 

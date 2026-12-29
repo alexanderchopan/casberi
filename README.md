@@ -44,7 +44,7 @@ Your money is scattered across apps and your crypto moves in public. Casberi Wal
 | `Casberi/` | The Xcode project and all app source. |
 | `Casberi/Casberi/` | The app: `Model/` (logic, bridges, wallet), `Screens/`, `Shell/`, `Design/`, `GenUI/`, `Resources/`. |
 | `Casberi/Shared/` | Source compiled into both the app and its extensions (the data model, the shared store). |
-| `Casberi/ShareExtension/`, `CasberiWidgets/`, `NotificationContent/` | The extensions. |
+| `CasberiWidgets/`, `NotificationContent/` | The extensions. |
 | `Casberi/CasberiTests/`, `CasberiUITests/` | Tests that need a real model container. |
 | `Vendor/` | Vendored dependencies and where each comes from. See [`Vendor/README.md`](Vendor/README.md). |
 | `tools/` | JavaScript engines bundled into the app, and the spikes that measured them. See [`tools/README.md`](tools/README.md). |

@@ -2069,7 +2069,6 @@ harness "Note checklist self-test" "note checklist self-test" "scripts/note-chec
 # Where a share lands: an article in Reading, a video in Media,
 # words and pictures in Notes, the pill naming the place. Wrong, a share is
 # filed where nobody looks, and nothing on any screen says so.
-harness "Share home self-test" "share home self-test" "scripts/share-home-selftest.sh" "the share home self-test failed — run scripts/share-home-selftest.sh"
 
 # The Notes room's folders: one folder per name whatever its case,
 # and a folder a row carries listed before the key-value mirror has landed —

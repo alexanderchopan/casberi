@@ -99,7 +99,6 @@ CATALOGS = [
     "Casberi/Casberi/InfoPlist.xcstrings",
     "Casberi/Casberi/AppShortcuts.xcstrings",
     "Casberi/CasberiWidgets/Localizable.xcstrings",
-    "Casberi/ShareExtension/Localizable.xcstrings",
 ]
 
 # Which catalog a build target's extracted strings belong to, keyed by
@@ -114,7 +113,6 @@ TARGET_CATALOG = {
     ("Casberi", "InfoPlist"): "Casberi/Casberi/InfoPlist.xcstrings",
     ("Casberi", "AppShortcuts"): "Casberi/Casberi/AppShortcuts.xcstrings",
     ("CasberiWidgets", "Localizable"): "Casberi/CasberiWidgets/Localizable.xcstrings",
-    ("ShareExtension", "Localizable"): "Casberi/ShareExtension/Localizable.xcstrings",
 }
 
 # A conscious "this key ships in English in every language", with the reason.

@@ -259,13 +259,10 @@ it — a page written in short paragraphs hit the paragraph limit at ~4,500
 characters and was cut by the wrong bound. No page measured for the sheet-words ruling reached
 even 40 paragraphs, so 200 only stops the regex loop running away.
 
-**ONE bound across two binaries.** The share extension clamps the same column
-in another process, from Safari's own reader text, and since pass 1 both are
-DRAWN. `LinkTitle.enrich` cannot reconcile them — it bails on a row already
-wearing a real title, which is exactly what a Safari share arrives with, so the
-extension's clamp is final for that row. A literal in either binary is the same
-article read at two lengths depending on whether you pasted it or shared it;
-two drift guards read the appex for that, one of them comment-stripped.
+**One bound, one binary now.** The share extension clamped the same column in
+another process, and two drift guards read it for a literal. Casberi left the
+share menu and the extension went with it, so those guards went too; the
+parser's own guard stays.
 
 **Nine mutations, and the two that earned their place.** The one A.5 names —
 the cap back to a lede, asserted against a fixture whose article is longer than
