@@ -63,7 +63,7 @@ Casberi is a wallet. It shows all your money in one place. Use it to buy, earn, 
 | Casberi's fee | None |
 | Source | Public, GPLv3 |
 
-Last updated December 28, 2026 · Describes Casberi 5.0.11. The App Store may be a version behind.
+Last updated December 28, 2026 · Describes Casberi 5.0.12. The App Store may be a version behind.
 
 
 ## Set up
