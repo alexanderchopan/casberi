@@ -1196,6 +1196,10 @@ struct HomeStackRun: View {
     var body: some View { Color.clear.frame(height: HomePlaceBand.run + pitch * rows).accessibilityHidden(true) }
 }
 
+/// How a row's figure is drawn: as every row's is; heavy, on the month's leaf;
+/// or a digit to a flap, on the board of what you watch (`HomeFlaps`).
+enum HomeFigureAs { case plain, heavy, flaps }
+
 enum HomeHoldingPitch {
     /// One even row, whatever it is worth.
     static let line: CGFloat = 44
@@ -1228,18 +1232,20 @@ struct HomeHoldingLine<Mark: View>: View {
     /// The figure as a sentence, for VoiceOver ("You spent $143 today"). A row
     /// with one has its figure circled as it changes (`HomeFigureCircle`).
     var figureSaid: String? = nil
+    /// How the figure is drawn (`HomeFigureAs`).
+    var figureAs = HomeFigureAs.plain
     let act: (() -> Void)?
     let mark: Mark
 
     static var gap: CGFloat { DS.Space.s4 }
 
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
-         figure: String? = nil, figureInk: Color = DS.textPrimary, quiet: Bool = false,
+         figure: String? = nil, figureInk: Color = DS.textPrimary, figureAs: HomeFigureAs = .plain, quiet: Bool = false,
          pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, figureSaid: String? = nil,
          act: (() -> Void)?,
          @ViewBuilder mark: () -> Mark) {
         self.name = name; self.nameInk = nameInk; self.fact = fact; self.factInk = factInk
-        self.figure = figure; self.figureInk = figureInk; self.quiet = quiet
+        self.figure = figure; self.figureInk = figureInk; self.figureAs = figureAs; self.quiet = quiet
         self.tall = tall; self.spoken = spoken; self.state = state; self.figureSaid = figureSaid; self.act = act; self.mark = mark()
     }
 
@@ -1337,7 +1343,14 @@ struct HomeHoldingLine<Mark: View>: View {
     }
 
     @ViewBuilder private var sum: some View {
-        if let figure {
+        if let figure, figureAs == .flaps, HomeFlaps.posts(figure), !typeSize.isAccessibilitySize {
+            HomeFlaps(words: figure, ink: figureInk)
+        } else if let figure, figureAs == .heavy, figure.first?.isCurrencySymbol == true {
+            // The month's own lines: money in the weight of the figure over them.
+            DSMoneyText(words: figure, style: .price20, weight: .heavy).cardInked(figureInk)
+                .contentTransition(reduceMotion ? .opacity : .numericText())
+                .animation(DS.Motion.standard, value: figure)
+        } else if let figure {
             Text(verbatim: figure).dsText(quiet ? .body20 : .price20)
                 .fontWeight(quiet ? .regular : .medium)
                 .monospacedDigit().cardInked(figureInk)

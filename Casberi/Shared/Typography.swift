@@ -435,6 +435,8 @@ private struct DSTextModifier: ViewModifier {
 struct DSMoneyText: View {
     let words: String
     let style: DSTextStyle
+    /// A weight other than the rung's own, where a figure leads its row.
+    var weight: Font.Weight? = nil
     @Environment(\.sizeCategory) private var sizeCategory
     @Environment(\.legibilityWeight) private var legibilityWeight
 
@@ -447,7 +449,7 @@ struct DSMoneyText: View {
         let scaled = UIFontMetrics(forTextStyle: style.relative)
             .scaledValue(for: style.platformSize,
                          compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(sizeCategory)))
-        let weight = legibilityWeight == .bold ? DSFont.bolder(style.weight) : style.weight
+        let weight = legibilityWeight == .bold ? DSFont.bolder(self.weight ?? style.weight) : self.weight ?? style.weight
         let digits = DSFont.font(size: scaled, weight: weight, monospaced: false)
         if let first = words.first, first.isCurrencySymbol, words.count > 1 {
             (Text(verbatim: String(first))

@@ -23,7 +23,7 @@ final class PageGrow {
     static let shared = PageGrow()
 
     /// The page up, and the row it came from.
-    private struct Trip { let row: String; let section: WalletSection?; let scope: String? }
+    private struct Trip { let row: String; var leaf: [String] = []; let section: WalletSection?; let scope: String? }
     /// The Add thread, a cover of its own: which one, and its row.
     private var thread: (id: UUID, row: String)?
     private var trip: Trip?
@@ -31,19 +31,30 @@ final class PageGrow {
 
     private var on: Bool { !DS.isPad && !UIAccessibility.isReduceMotionEnabled }
 
-    /// Opens the page `change` asks for, out of `row`.
-    func open(_ row: String, _ chrome: ShellChrome, _ change: () -> Void) {
+    /// Opens the page `change` asks for, out of `row`. A row that is a leaf
+    /// of several pieces (the month's, `HomeLeafShape`) opens out of all of
+    /// them, and the leaf turns up off the page as it does.
+    func open(_ row: String, leaf: [String] = [], _ chrome: ShellChrome, _ change: () -> Void) {
         trip = nil
-        guard on, let from = PageRow.frame(row), let picture = hold() else { change(); return }
+        let whole = Self.whole(leaf)
+        guard on, let from = whole ?? PageRow.frame(row), let picture = hold() else { change(); return }
         let home = chrome.homeStanding
         change()
-        trip = Trip(row: row, section: chrome.walletSection, scope: chrome.walletScope)
+        trip = Trip(row: row, leaf: leaf, section: chrome.walletSection, scope: chrome.walletScope)
         Task { @MainActor in
             await gone(row, leavingHome: home, chrome)
             guard held === picture else { return }
-            picture.open(from: from) { self.drop(picture) }
+            picture.open(from: from, turning: whole != nil) { self.drop(picture) }
         }
     }
+
+    /// Where a leaf's pieces stand, as one.
+    private static func whole(_ leaf: [String]) -> CGRect? {
+        leaf.compactMap { PageRow.frame($0) }.reduce(nil) { $0?.union($1) ?? $1 }
+    }
+
+    /// Where a page goes back to: its leaf if it came out of one, else its row.
+    private static func place(_ trip: Trip) -> CGRect? { whole(trip.leaf) ?? PageRow.frame(trip.row) }
 
     /// The page is put in a pass or two after it is asked for, and drawn a
     /// frame after that. A clock cannot say when: opened before the page is
@@ -143,7 +154,7 @@ final class PageGrow {
             for _ in 0..<30 {
                 try? await Task.sleep(for: .milliseconds(16))
                 guard held === picture else { return }
-                last = PageRow.frame(trip.row)
+                last = Self.place(trip)
                 if last != nil, !HomeChat.shared.isPlacing { break }
             }
             picture.close(onto: last) { self.drop(picture) }
@@ -159,7 +170,7 @@ final class PageGrow {
     /// did and these two ways back faded, so the same page left in two ways.
     func holdForList(_ chrome: ShellChrome) {
         let chat = HomeChat.shared
-        let row = trip.flatMap { $0.section == chrome.walletSection && $0.scope == chrome.walletScope ? $0.row : nil }
+        let row = trip.flatMap { $0.section == chrome.walletSection && $0.scope == chrome.walletScope ? $0 : nil }
         guard on, held == nil, let left = chat.left, let picture = hold() else { return }
         trip = nil
         Task { @MainActor in
@@ -170,7 +181,7 @@ final class PageGrow {
                 // Another page, not Home: nothing to wait for.
                 if n == 6, !chrome.homeStanding { break }
                 if HomeTurnPlace.stands(left) != nil, !chat.isPlacing {
-                    onto = row.flatMap { PageRow.frame($0) }
+                    onto = row.flatMap { Self.place($0) }
                     break
                 }
             }
@@ -209,6 +220,9 @@ final class PageGrow {
         /// What dims Home: over its picture while a page grows out of it, and
         /// under the page's picture while that closes.
         private let shade = CALayer()
+        /// The two of them, cut by the hole a page grows out of; a leaf that
+        /// turns up off the page stands over it, uncut.
+        private let stage = CALayer()
 
         init(of window: UIWindow) {
             super.init(frame: window.bounds)
@@ -222,8 +236,10 @@ final class PageGrow {
             shade.frame = bounds
             shade.backgroundColor = UIColor(DS.scrim).resolvedColor(with: window.traitCollection).cgColor
             shade.opacity = 0
-            layer.addSublayer(shade)
-            layer.addSublayer(shot)
+            stage.frame = bounds
+            stage.addSublayer(shade)
+            stage.addSublayer(shot)
+            layer.addSublayer(stage)
             CATransaction.commit()
             // Over a cover too, which comes up after it.
             layer.zPosition = 1
@@ -234,7 +250,7 @@ final class PageGrow {
 
         /// A hole at the row grows until none of the picture is left, and what
         /// is left of it dims as the page comes over it.
-        func open(from row: CGRect, done: @escaping () -> Void) {
+        func open(from row: CGRect, turning: Bool = false, done: @escaping () -> Void) {
             let mask = CAShapeLayer()
             mask.frame = bounds
             mask.fillRule = .evenOdd
@@ -242,13 +258,48 @@ final class PageGrow {
             CATransaction.setDisableActions(true)
             CATransaction.setCompletionBlock(done)
             mask.path = hole(past)
-            layer.mask = mask
+            stage.mask = mask
             // Over the picture, and cut by the same hole: the page is never dimmed.
             shade.zPosition = 1
             shade.opacity = 1
             arrive(mask, "path", from: hole(row), to: hole(past))
             arrive(shade, "opacity", from: 0, to: 1)
+            if turning { turn(row) }
             CATransaction.commit()
+        }
+
+        /// The leaf as it stood, hinged at its top: it turns up toward you and
+        /// is gone as it comes edge on, and the page is what was under it.
+        private func turn(_ row: CGRect) {
+            let hinge = CALayer()
+            hinge.frame = row
+            var seen = CATransform3DIdentity
+            seen.m34 = -1 / (row.width * 2.5)
+            hinge.sublayerTransform = seen
+            let leaf = CALayer()
+            leaf.anchorPoint = CGPoint(x: 0.5, y: 0)
+            leaf.frame = hinge.bounds
+            leaf.contents = shot.contents
+            leaf.contentsRect = CGRect(x: row.minX / bounds.width, y: row.minY / bounds.height,
+                                       width: row.width / bounds.width, height: row.height / bounds.height)
+            leaf.cornerRadius = DS.Radius.card
+            leaf.cornerCurve = .continuous
+            leaf.masksToBounds = true
+            leaf.isDoubleSided = false
+            leaf.opacity = 0
+            hinge.addSublayer(leaf)
+            layer.addSublayer(hinge)
+            let up = CABasicAnimation(keyPath: "transform.rotation.x")
+            up.fromValue = 0
+            up.toValue = Double.pi * 0.52
+            up.duration = DS.Motion.rowTrip
+            up.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            leaf.add(up, forKey: "turn")
+            let shown = CABasicAnimation(keyPath: "opacity")
+            shown.fromValue = 1
+            shown.toValue = 1
+            shown.duration = DS.Motion.rowTrip
+            leaf.add(shown, forKey: "shown")
         }
 
         /// The picture closes onto the row as Home comes back from under its

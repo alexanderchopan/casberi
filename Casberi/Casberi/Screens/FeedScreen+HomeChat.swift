@@ -21,10 +21,18 @@ extension FeedScreen {
 
     private func homeOpenMonth() {
         DSHaptic.selection()
-        HomeChat.shared.leaving(row: .month)
+        let chat = HomeChat.shared
+        // The leaf as it stands: every row of it down to one that is open,
+        // where the plate parts.
+        var leaf: [String] = []
+        for row in chat.rows where row.plate == .money && chat.rows.first == .month {
+            leaf.append(HomeLeafShape.piece(row.id))
+            if chat.openRow == row { break }
+        }
+        chat.leaving(row: .month)
         ActivitySeen.shared.leavingForPage()
-        // Out of its row, and back onto it.
-        PageGrow.shared.open(HomeChat.Row.month.id, chrome) {
+        // Out of its leaf, which turns up off the page, and back onto it.
+        PageGrow.shared.open(HomeChat.Row.month.id, leaf: leaf, chrome) {
             chrome.openWalletActivity(fromActivity: Self.homeWalletName)
         }
     }
@@ -44,6 +52,11 @@ extension FeedScreen {
                 // had no page to stand on and was thrown to its top.
                 let open = chat.openRow == row
                 let leads = n == 0 || rows[n - 1].plate != row.plate
+                // The month's rows are its leaf, while the month leads them.
+                let leaf = rows.first == .month && row.plate == .money
+                    ? HomeLeafPiece(head: row == .month, last: n == rows.count - 1 || rows[n + 1].plate != row.plate,
+                                    hangs: !rows[..<n].contains { $0 == chat.openRow },
+                                    id: HomeLeafShape.piece(row.id)) : nil
                 VStack(spacing: 0) {
                     homeListRow(row, open: open)
                         .padding(.horizontal, HomeThread.lead)
@@ -51,7 +64,8 @@ extension FeedScreen {
                         .background { HomeTurnPlace(id: row.id) }
                         .background { PageRow(id: row.id) }
                         .modifier(HomeListPlate(top: leads || chat.openRow == rows[n - 1],
-                                                foot: n == rows.count - 1 || rows[n + 1].plate != row.plate || open))
+                                                foot: n == rows.count - 1 || rows[n + 1].plate != row.plate || open,
+                                                leaf: leaf))
                     HomeAnswerSlot(open: open) {
                         ForEach(open ? chat.trail : []) { turn in
                             homeChatTurn(turn, leads: turn.id == chat.trail.first?.id)
@@ -115,12 +129,12 @@ extension FeedScreen {
             HomeHoldingLine(name: String(localized: "Rounded up"),
                             figure: saved ? String(localized: "Now private") : !reading.isRead ? nil
                                 : mask ?? (month < 0.005 ? "$0" : AppleWalletRoom.money(month, "USD")),
-                            figureInk: saved ? DS.confirmInk : DS.textPrimary,
+                            figureInk: saved ? DS.confirmInk : DS.textPrimary, figureAs: .heavy,
                             state: open, act: { homeOpenRow(.roundUps) }) { AssetMark(name: "USDC", size: DS.Mark.row) }
         case .earned:
             let places = Earned.shared.places()
             HomeHoldingLine(name: WalletSection.earned.label, figure: mask ?? AppleWalletRoom.money(Earned.shared.usd(), "USD"),
-                            state: open, act: { homeOpenRow(.earned(HomeChat.thisMonth())) }) {
+                            figureAs: .heavy, state: open, act: { homeOpenRow(.earned(HomeChat.thisMonth())) }) {
                 if places.count == 1 { BridgeIcon(name: places[0].name, size: DS.Face.row, circular: true) }
                 else { HomeMarkCluster(marks: places.map(\.name)) }
             }
@@ -130,7 +144,7 @@ extension FeedScreen {
             // One wallet has no list to choose from: straight to its page.
             HomeHoldingLine(name: WalletSection.following.label,
                             figure: held.isEmpty ? nil : mask ?? WalletValue.exactMoney(held.reduce(0, +)),
-                            state: followed.count == 1 ? nil : open, act: { if followed.count == 1 { HomeChat.shared.leaving(row: .following); homeOpenFollowed(followed[0], from: row.id) } else { homeOpenRow(.following) } }) {
+                            figureAs: .flaps, state: followed.count == 1 ? nil : open, act: { if followed.count == 1 { HomeChat.shared.leaving(row: .following); homeOpenFollowed(followed[0], from: row.id) } else { homeOpenRow(.following) } }) {
                 HomePairFace(addresses: followed)
             }
         case .watchlist:
@@ -140,7 +154,7 @@ extension FeedScreen {
             // Quiet: Home stands on this figure every day, and red every day
             // would say something needs you.
             HomeHoldingLine(name: WalletSection.watchlist.label, figure: mover?.change.words,
-                            figureInk: DS.textSecondary,
+                            figureInk: DS.textSecondary, figureAs: .flaps,
                             spoken: mover?.symbol, state: open, act: { homeOpenRow(.watchlist) }) {
                 // The one that moved first, then the others you watch.
                 HomeMarkCluster(marks: [mover?.symbol].compactMap { $0 } + tokens.map(\.symbol), tokens: true)
@@ -149,7 +163,7 @@ extension FeedScreen {
             let risks = homeRisksUnseen
             HomeHoldingLine(name: WalletSection.threats.label,
                             figure: risks > 0 ? String(localized: "\(risks) new") : String(localized: "None new"),
-                            figureInk: risks > 0 ? DS.attentionInk : DS.textSecondary,
+                            figureInk: risks > 0 ? DS.attentionInk : DS.textSecondary, figureAs: .flaps,
                             state: open, act: { homeOpenRow(.risks) }) {
                 // Who looks: your wallet's rating, its links, what others can see.
                 HomeMarkCluster(marks: ["Walletbeat", "ETHBEAT", "Nymis"])
@@ -203,12 +217,47 @@ extension FeedScreen {
         return out
     }
 
+    /// Your contacts as their book, beside the rows; where the rows' names do
+    /// not fit whole beside it, Contacts is a row among them as it was.
+    @ViewBuilder
     private func homeKeptPlate(_ kept: [HomeKept]) -> some View {
+        let rest = kept.filter { $0 != .contacts }
+        if kept.contains(.contacts), !rest.isEmpty, !typeSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                homeBookBeside(rest, wide: HomeBook.wide)
+                homeBookBeside(rest, wide: HomeBook.narrow)
+                homeKeptRows(kept)
+            }
+        } else {
+            homeKeptRows(kept)
+        }
+    }
+
+    private func homeBookBeside(_ rest: [HomeKept], wide: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: DS.Space.s2) {
+            homeBook.frame(width: wide)
+            homeKeptRows(rest)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func homeKeptRows(_ kept: [HomeKept]) -> some View {
         VStack(spacing: 0) {
             ForEach(kept, id: \.self) { homeKeptRow($0) }
         }
         .padding(.horizontal, HomeThread.lead)
         .settingsPlate()
+    }
+
+    private var homeBook: some View {
+        let name = HomeAddItem.contact.label
+        return Button { homeOpenKept(.contact) } label: { Color.clear }
+            .buttonStyle(HomeBook(count: HomeChat.shared.peopleCount, name: name))
+            .frame(maxHeight: .infinity)
+            .background { PageRow(id: Self.homeKeptRow(name)) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text(verbatim: "\(name). \(HomeChat.shared.peopleCount)"))
     }
 
     @ViewBuilder
@@ -691,38 +740,47 @@ struct TrailingFlow: Layout {
     }
 }
 
-/// The month's row, in a body of its own: its figure waits for a move's bar to
-/// go into it (`HomeMonthHold`), and Home is not drawn again for that.
+/// The month's row, the head of its leaf (`HomeLeafShape`), in a body of its
+/// own: its figure waits for a move's bar to go into it (`HomeMonthHold`), and
+/// Home is not drawn again for that. The month's name, and under it what the
+/// month came to in the balance's own weight, both in the middle as on a
+/// calendar's page.
 struct HomeMonthLine: View {
     let mask: String?
     let open: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         // The page's own figure, whatever the page last stood on.
         let spent = HomeMonthHold.shared.shown(HomeChat.shared.monthSpent)
         let figure = SpendingReading.shared.read ? mask ?? FeedScreen.homeSmallMoney(spent) : nil
         let month = HomeChat.thisMonth().formatted(.dateTime.month(.wide))
-        HomeHoldingLine(name: month, figure: figure,
-                        // A month just begun has nothing to tell yet, or to circle.
-                        figureSaid: spent < 0.5 ? nil : figure.map { String(localized: "You spent \($0) in \(month)") },
-                        act: open) { HomeMonthFace() }
-    }
-}
-
-/// This month as its calendar's page, with today on it.
-struct HomeMonthFace: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(DS.destructive).frame(height: DS.Space.s2)
-            Text(verbatim: Date.now.formatted(.dateTime.day()))
-                .dsMarkGlyph(DS.Mark.row, rounded: true)
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A month just begun has nothing to tell yet, or to circle.
+        let said = spent < 0.5 ? nil : figure.map { String(localized: "You spent \($0) in \(month)") }
+        Button(action: open) {
+            VStack(spacing: DS.Space.s1) {
+                Text(verbatim: month).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                // Its room is kept while it is read, so the leaf never grows.
+                sum(figure ?? "$0", said: said).opacity(figure == nil ? 0 : 1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, HomeLeafShape.head)
+            .padding(.bottom, DS.Space.s2)
+            .contentShape(Rectangle())
         }
-        .frame(width: DS.Mark.row, height: DS.Mark.row)
-        .background(.white)
-        .clipShape(RoundedRectangle(cornerRadius: DS.Space.s2, style: .continuous))
-        .accessibilityHidden(true)
+        .buttonStyle(HomeLeafPress(row: HomeLeafShape.piece(HomeChat.Row.month.id)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: [month, said ?? figure].compactMap { $0 }.joined(separator: ". ")))
+    }
+
+    @ViewBuilder private func sum(_ figure: String, said: String?) -> some View {
+        let money = DSMoneyText(words: figure, style: .price40)
+            .foregroundStyle(DS.textPrimary)
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .contentTransition(still ? .opacity : .numericText())
+            .animation(DS.Motion.standard, value: figure)
+        if let said { money.homeFigureCircle(said, air: DS.Space.s1) } else { money }
     }
 }
 
@@ -732,6 +790,8 @@ struct HomeMonthFace: View {
 private struct HomeListPlate: ViewModifier {
     let top: Bool
     let foot: Bool
+    /// The month's leaf, where this row is a piece of it.
+    var leaf: HomeLeafPiece? = nil
     @Environment(\.accessibilityReduceMotion) private var still
 
     func body(content: Content) -> some View {
@@ -748,12 +808,24 @@ private struct HomeListPlate: ViewModifier {
         }
         .background {
             shape.fill(HomeSlipPaper.fill)
+                .overlay(alignment: .top) { if leaf?.head == true { HomeLeafHoles() } }
                 .cardEdge(shape, on: top)
                 // Over the next piece's edge: at a text size whose rows end
                 // between two pixels, the page showed as a line between them.
                 .padding(.bottom, foot ? 0 : -1)
                 .bubbleArrives(0, from: 1, returns: true)
+                .background { if let leaf { PageRow(id: leaf.id) } }
         }
+        // The leaf lifts as one sheet; its rings and the leaves under it stay.
+        .modifier(HomeLeafTilt(on: leaf?.hangs == true))
+        .background { if leaf?.last == true { HomeLeafUnder().bubbleArrives(0, from: 1, returns: true) } }
+        .overlay(alignment: .top) {
+            if leaf?.head == true {
+                HomeLeafRings().offset(y: -HomeLeafShape.rise).bubbleArrives(0, from: 1, returns: true)
+            }
+        }
+        .padding(.top, leaf?.head == true ? HomeLeafShape.rise : 0)
+        .padding(.bottom, leaf?.last == true ? HomeLeafShape.foot : 0)
         .animation(still || HomeChat.shared.roomAtOnce ? nil : DS.Motion.standard, value: top)
         .animation(still || HomeChat.shared.roomAtOnce ? nil : DS.Motion.standard, value: foot)
     }

@@ -183,12 +183,14 @@ One scroll and the only root.
   stays until you put it off, swipe it away, or that token goes private or is
   spent, across launches (2026-12-23: it was lost at the next launch, and by a
   tap that only looked).
-- **The list** stands under the keys on three plates, each row a name and its
-  figure: what your money did this month (the month, Rounded up, Earned), what
-  you keep an eye on (Following, Watchlist, Risks), and what you keep
-  (Contacts, Settings and Add something, which becomes Link an account
-  and Follow a wallet once those are all there is left to add: both show money
-  you keep elsewhere, so they stand as a pair). What needs you is a
+- **The list** stands under the keys as three things, each drawn as what it
+  is: what your money did this month (the month, Rounded up, Earned) is a leaf
+  of a calendar; what you keep an eye on (Following, Watchlist, Risks) is a
+  board its figures are posted on, a digit to a flap; and what you keep is
+  your contacts' book beside a plate of rows (Settings and Add something,
+  which becomes Link an account and Follow a wallet once those are all there
+  is left to add: both show money you keep elsewhere, so they stand as a
+  pair). As three plain plates they read as any app's lists. What needs you is a
   bubble over it, the only one there, so a Home with no bubble needs nothing.
   Notes stands with what you keep only while you still have notes written
   before Casberi stopped taking them.
