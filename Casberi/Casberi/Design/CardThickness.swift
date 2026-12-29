@@ -221,15 +221,21 @@ struct CardPocketLip: View {
 /// switch, the bar), a row and a word stay flat, and glass is the foot's
 /// round doors.
 struct KeyFace: ViewModifier {
-    /// The face of a key nobody has coloured, a step lighter than a bubble:
-    /// in the same grey it read as something said.
-    static let face = Color.adaptive(dark: DSGrey.key, light: "#dadadf")
-    /// A key down, and the picked one of a bar.
-    static let pushed = DS.textPrimary.opacity(0.28)
-    /// A key on a card's own colour (`keyInside`), which shows through it.
-    static let grey = DS.textPrimary.opacity(0.12)
-    /// The base, light enough to see on the black page.
-    static let base = Color.adaptive(dark: DSGrey.card, light: "#b0b0b8")
+    /// The face of a key nobody has coloured: in dark, one step up from the
+    /// card it stands by. Lighter, the keys were the brightest things on the
+    /// page and led the eye before the balance did. It is a bubble's grey,
+    /// and its lit edge and its base are what say it is pressed, not read.
+    static let face = Color.adaptive(dark: DSGrey.card, light: "#dadadf")
+    /// A key down, and the picked one of a bar: a step up from a key's face.
+    static let pushed = Color.adaptive(dark: DSGrey.lifted, light: "#00000047")
+    /// A key on a card (`keyInside`), which shows through it: Copy. In dark
+    /// it comes out at a key's own grey on the card's.
+    static let grey = Color.adaptive(dark: "#ffffff0b", light: "#0000001f")
+    /// The base, a shade under the face.
+    static let base = Color.adaptive(dark: DSGrey.base, light: "#b0b0b8")
+    /// The grey that fills a hold as it is held. It is watched, so it stays
+    /// well above the door it fills.
+    static let holdFill = Color.adaptive(dark: DSGrey.key, light: "#dadadf")
     /// How far a key stands off its base, and so how far it travels.
     static let depth: CGFloat = 4
     /// The same, for a small key drawn on a card.

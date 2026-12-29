@@ -38,8 +38,11 @@ enum HomePlaceBand {
 
     /// The one face every card has: dark on the dark page, a light grey on
     /// the light. White was the better card on Home's grey page and was lost
-    /// on Move's, which is white, and a card is the same on both.
-    static let face = Color.adaptive(dark: DSGrey.card, light: "#e2e2e7")
+    /// on Move's, which is white, and a card is the same on both. In dark it
+    /// is the grey a list stands on: a step lighter, the cards were the
+    /// brightest ground on Home, and the darker one reads better and sits
+    /// with the lists under it as one material.
+    static let face = Color.adaptive(dark: DSGrey.well, light: "#e2e2e7")
 
     static let corner: CGFloat = 18
     /// How far the cards stand in from the thread's edge.

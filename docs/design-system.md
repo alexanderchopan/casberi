@@ -80,12 +80,16 @@ All tokens live in `Design/DesignTokens.swift`, `Design/Color+Hex.swift` and `Sh
 
 | Step | Hex | For |
 |---|---|---|
-| `base` | `#0e0e10` | under a key, the farthest strip of a pocket |
-| `well` | `#121214` | a list's card, the farthest card of a stack |
+| `base` | `#0e0e10` | a key's base, the farthest strip of a pocket |
+| `well` | `#121214` | a list's card, a card you hold on Home and Move, the farthest card of a stack |
 | `behind` | `#18181b` | the card behind the one in front |
-| `card` | `#1c1c1e` | a card in front, a page's opening, what is said to you, the field you're in, paper |
-| `lifted` | `#2c2c2e` | your reply, a press, a note in its pocket, a signer's card on its sheet |
-| `key` | `#3a3a3c` | a button that stands among bubbles, a card that stands for several things (Linked, "8 more") |
+| `card` | `#1c1c1e` | a key's face, a page's opening, what is said to you, the field you're in, paper |
+| `lifted` | `#2c2c2e` | your reply, a press, the picked key of a bar, a note in its pocket, a signer's card on its sheet |
+| `key` | `#3a3a3c` | the grey that fills a hold as it is held |
+
+A card you hold is `well`, the same grey as the plate a list stands on (owner: "darker is for sure better"). On `card` the cards were the brightest ground on Home; on `well` they and the lists under them are one material, and a card is told from a list by its lit edge and its shade, not by its grey. A page's opening, a bubble and a receipt keep `card`.
+
+A key is `card`, one step up from the cards it stands by, on a `base` base, and the picked key of a bar is `lifted` (owner, shown both: the cards' own grey and one step up, and took the step up). At `key` the buttons were the brightest things on the page and led the eye before the balance did. In the cards' own grey Copy was lost on its card and the five verbs read as one more card. A key shares a bubble's grey, and its lit edge and its base are what say it is pressed, not read. Copy, a key on a card, comes out at the same grey.
 
 The older named surfaces in `DesignTokens.swift` (`surfaceWell`, `surfaceListRow`, `surfaceRaised`, `gray200`, `gray300`) keep their own values until they move onto the ladder.
 

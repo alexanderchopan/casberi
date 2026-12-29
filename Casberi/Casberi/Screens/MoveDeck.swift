@@ -1168,7 +1168,7 @@ struct MoveHoldWord: View {
             .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
             // The place's colour is the fill that is watched: a pink one
             // beside it fought it.
-            .background { DSHoldWell(fill: fill, ink: hides ? KeyFace.face : ink, enabled: enabled) }
+            .background { DSHoldWell(fill: fill, ink: hides ? KeyFace.holdFill : ink, enabled: enabled) }
             .contentShape(Rectangle())
             .animation(DS.Motion.standard, value: shown)
         Group {

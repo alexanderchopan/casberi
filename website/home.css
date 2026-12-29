@@ -1,6 +1,6 @@
 /* The home page (2026-12-23; the dark cards, 2026-12-28). docs.html has its own sheet, styles.css. An app added to the catalog needs its .ai-<name> here. */
 @font-face{font-family:Figtree;src:url(figtree-20261223.woff2) format('woff2');font-weight:300 900;font-display:swap}
-:root{--card:#1c1c1e;--lit:inset 0 1px 0 rgba(255,255,255,.17);--shade:0 -3px 8px rgba(0,0,0,.45);--ink:#f4f6f9;--quiet:#8f95a1;--pink:#FA2D48;--up:#30d158;--chip:#1c1d21;--pad:clamp(22px,5vw,72px)}
+:root{--card:#1c1c1e;--held:#121214;--lit:inset 0 1px 0 rgba(255,255,255,.17);--shade:0 -3px 8px rgba(0,0,0,.45);--ink:#f4f6f9;--quiet:#8f95a1;--pink:#FA2D48;--up:#30d158;--chip:#1c1d21;--pad:clamp(22px,5vw,72px)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{background:#000;scroll-behavior:smooth}
 body{color:var(--ink);font:500 18px/1.45 Figtree,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -82,7 +82,7 @@ h2{font-size:clamp(50px,8.3vw,122px)}
 .deck button{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:17px 20px 43px;min-height:118px;border-radius:26px 26px 0 0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),filter .25s}
 .deck li:last-child button{padding-bottom:26px;min-height:101px}
 .deck .ai{--t:46px;border-radius:50%}.deck b{display:block;font-weight:700;line-height:1.25}.deck i{display:block;font-style:normal;font-size:16px;line-height:1.3;opacity:.72}.mv{margin-left:auto;text-align:right;white-space:nowrap}
-.deck button{background:var(--card);box-shadow:var(--lit),var(--shade)}.deck li:last-child button{border-radius:26px}.deck button[aria-pressed=true]{background:#2c2c2e}
+.deck button{background:var(--held);box-shadow:var(--lit),var(--shade)}.deck li:last-child button{border-radius:26px}.deck button[aria-pressed=true]{background:#2c2c2e}
 .deck button[aria-pressed=true]{transform:translateY(-9px)}.deck:has([aria-pressed=true]) button[aria-pressed=false]{filter:brightness(.72)}
 @media(hover:hover){.deck button[aria-pressed=false]:hover{transform:translateY(-4px)}}
 .deck :focus-visible{outline-offset:-5px;outline-color:var(--pink);border-radius:26px}
@@ -143,4 +143,4 @@ footer{color:var(--quiet);font-size:15.5px;padding-block:44px 60px}footer p{marg
 /* The apps are dealt, as cards are. */
 #links li{transition:transform .46s cubic-bezier(.2,.9,.3,1.1),opacity .18s;transition-delay:calc(var(--i,0)*15ms)}
 #links.deal li{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) rotate(-9deg) scale(.72)}
-.feed li{background:var(--card);border-radius:16px;box-shadow:var(--lit);margin-bottom:6px}
+.feed li{background:var(--held);border-radius:16px;box-shadow:var(--lit);margin-bottom:6px}
