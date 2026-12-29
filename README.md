@@ -12,9 +12,9 @@ Your money is scattered across apps and your crypto moves in public. Casberi Wal
 **[Get it on the App Store](https://apps.apple.com/us/app/casberi/id6788637831)** · iPhone and iPad · [casberi.app](https://casberi.app)
 
 <p>
-  <img src="docs/images/home.jpg" alt="Home: your balance, what you hold and what needs you" width="200">
-  <img src="docs/images/move.jpg" alt="Move: your private and public accounts, and Buy, Earn, Send and Swap" width="200">
-  <img src="docs/images/make-private.jpg" alt="Make private: pick the money to make private" width="200">
+  <img src="docs/images/home.jpg" alt="Home: your balance, what you hold as cards, the five keys that move it and what needs you" width="200">
+  <img src="docs/images/receive.jpg" alt="Receive: your private accounts, each with its address to copy" width="200">
+  <img src="docs/images/make-private.jpg" alt="Make private: the places ETH can go, by what each hides, when it is ready, what it costs and what it earns" width="200">
 </p>
 
 ## What it is
@@ -24,14 +24,15 @@ Your money is scattered across apps and your crypto moves in public. Casberi Wal
 - **What needs you.** A stuck transfer, a signature, a price rise, a loan near its line, on Home as it happens.
 - **Public account.** A Safe on Base, Ethereum and Robinhood. No seed phrase: multisig, a co-signer, rotating passkeys, keys you can export.
 - **Private accounts.** Privacy Pools, Railgun, Aztec and Tacit. Send, receive, swap and earn privately.
-- **Move.** One button: Buy, Earn, Send and Swap, under a card for every account you can be paid on. Each works from your public account or your private accounts.
-  - **Buy** tokens, or gift cards through Bitrefill.
-  - **Send** publicly, or privately from Privacy Pools, Railgun, Aztec or Tacit, to an address, an ENS name, a contact or a zk.money tag. Send to several at once in one batch, or cash out to Venmo, Cash App, Revolut, Zelle and PayPal.
-  - **Swap** publicly on Uniswap and Aerodrome, across networks with Across, as limit orders on CoW, in a batch, or sweeping small tokens. Swap privately inside Railgun and Privacy Pools, and through Tacit.
+- **Make private.** Pick a token and compare the places it can go: what each hides, when it is ready, what it costs and what it earns.
+- **Five keys on Home.** Buy, Earn, Receive, Send and Swap, each from your public account or your private ones.
+  - **Buy** tokens with a card, or gift cards through Bitrefill.
   - **Earn** publicly on Aave and Olla, privately through Privacy Pools and Tacit.
   - **Receive** at a private or a public address.
-  - **Round-ups** on every move, saved into your private account.
-- **Private reads.** Every read that names your wallet goes through Tor. No sign-up, no analytics, no server.
+  - **Send** publicly, or privately from Privacy Pools, Railgun, Aztec or Tacit, to an address, an ENS name, a contact, a zk.money tag or anyone with a claim link. Send to several at once in one batch, or cash out to Venmo, Cash App, Revolut, Wise, Zelle and PayPal.
+  - **Swap** publicly on Uniswap and Aerodrome, across networks with Across, at your price on CoW, in a batch, or sweep small tokens into ETH. Swap privately inside Railgun, Privacy Pools and Tacit.
+- **Your month.** What you spent, what came in, your subscriptions and every transaction, day by day. Round-ups save the change from each move into your private account.
+- **Private reads.** Reads that name your wallet go through Tor. A host that refuses Tor is listed first in the app, under Who sees what. No sign-up, no analytics, no server.
 - **Checked on your phone.** Balances proven by Helios and Kohaku, and every signature in plain words before Face ID.
 - **Risks.** Permissions to revoke, a privacy check on your addresses, independent ratings.
 
@@ -44,7 +45,7 @@ Your money is scattered across apps and your crypto moves in public. Casberi Wal
 | `Casberi/` | The Xcode project and all app source. |
 | `Casberi/Casberi/` | The app: `Model/` (logic, bridges, wallet), `Screens/`, `Shell/`, `Design/`, `GenUI/`, `Resources/`. |
 | `Casberi/Shared/` | Source compiled into both the app and its extensions (the data model, the shared store). |
-| `CasberiWidgets/`, `NotificationContent/` | The extensions. |
+| `Casberi/CasberiWidgets/`, `Casberi/NotificationContent/` | The extensions. |
 | `Casberi/CasberiTests/`, `CasberiUITests/` | Tests that need a real model container. |
 | `Vendor/` | Vendored dependencies and where each comes from. See [`Vendor/README.md`](Vendor/README.md). |
 | `tools/` | JavaScript engines bundled into the app, and the spikes that measured them. See [`tools/README.md`](tools/README.md). |
