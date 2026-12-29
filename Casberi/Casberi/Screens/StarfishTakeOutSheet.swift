@@ -12,6 +12,11 @@ import SwiftUI
 /// **OR TO SOMEONE ELSE'S STARFISH (2026-12-17):** To also takes a pasted
 /// `tacit2:` address or a .wei, .gwei or .eth name; then it is a private send that never
 /// leaves Starfish, and the page is Send.
+///
+/// **OR TO ANYONE'S ETHEREUM ADDRESS, AS ANOTHER TOKEN:** To takes a pasted
+/// 0x address, an exit to them. Token then offers what it can arrive as:
+/// ETH, DAI and wstETH are traded on their way out by Tacit's relay, held to
+/// a least this phone set, and what was held goes instead if the price runs.
 struct StarfishTakeOutSheet: View {
     let symbol: String
     @Bindable var starfish = TacitStarfish.shared
@@ -24,12 +29,19 @@ struct StarfishTakeOutSheet: View {
     @State private var inDollars = false
     @State private var dollars = ""
     @State private var open: Open? = .amount
-    private enum Open { case to, amount }
+    private enum Open { case to, token, amount }
     /// A Starfish account to pay privately; nil is your public account.
     @State private var payee: String?
+    /// Someone's Ethereum address: it leaves Starfish for them.
+    @State private var address: String?
+    /// The token it arrives as; nil is the one held.
+    @State private var asToken: TacitStarfish.OutToken?
     /// Paid to a claim link instead: whoever opens it claims it.
     @State private var byLink = false
-    private var isSend: Bool { payee != nil || byLink }
+    private var isSend: Bool { payee != nil || byLink || address != nil }
+    /// It stays inside Starfish, so there is no other token to become.
+    private var inside: Bool { payee != nil || byLink }
+    private var asChoices: [TacitStarfish.OutToken] { inside ? [] : TacitStarfish.takesOutAs(symbol) }
     @State private var pasteWords: String?
     /// Saving who you paid (as Tacit's own send).
     @State private var saving: String?
@@ -60,6 +72,8 @@ struct StarfishTakeOutSheet: View {
             Group {
                 if open == .to, !busy {
                     MoveDeckScroll { toList }.padding(.horizontal, MovePad.inset)
+                } else if open == .token, !busy {
+                    MoveDeckScroll { asList }
                 } else if open == .amount, !busy {
                     MoveDeckKeys {
                         MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
@@ -85,13 +99,21 @@ struct StarfishTakeOutSheet: View {
         }
         .onChange(of: amount) { starfish.dropQuotes() }
         .onChange(of: payee) { starfish.dropQuotes() }
+        .onChange(of: address) { starfish.dropQuotes() }
+        .onChange(of: asToken) { starfish.dropQuotes() }
         .onChange(of: byLink) { starfish.dropQuotes() }
         .task { await starfish.readTerms() }
         #if DEBUG || TESTS
         .task {
             guard let f = PhoneTests.take() else { return }
             byLink = f.link
-            if f.to != nil { payee = AddressBook.shared.starfishAccounts.first?.address.lowercased() }
+            switch f.to {
+            case "name": payee = AddressBook.shared.starfishAccounts.first { Self.isName($0.address) }?.address.lowercased()
+            case "other": address = PhoneTests.shared.other?.lowercased()
+            case .some: payee = AddressBook.shared.starfishAccounts.first?.address.lowercased()
+            case nil: break
+            }
+            if let t = f.token { asToken = TacitStarfish.takesOutAs(symbol).first { $0.symbol == t } }
             if let a = f.amount { amount = a; open = nil }
         }
         #endif
@@ -107,10 +129,15 @@ struct StarfishTakeOutSheet: View {
         .task {
             // `-starfishAmount 0.05`: filled and quoted on the demo, for a reel.
             guard DemoMode.isActive, let v = UserDefaults.standard.string(forKey: "starfishAmount"), let n = Double(v) else { return }
+            // `-starfishAs USDC`: arriving as another token; `-starfishTo 0x…`:
+            // at someone's Ethereum address; `-starfishPick token|to`: a list open.
+            if let t = UserDefaults.standard.string(forKey: "starfishAs") { asToken = TacitStarfish.takesOutAs(symbol).first { $0.symbol == t } }
+            if let a = UserDefaults.standard.string(forKey: "starfishTo"), TacitPermit.isAddress(a.lowercased()) { address = a.lowercased() }
             amount = v
             open = nil
             try? await Task.sleep(for: .milliseconds(400))
-            starfish.sampleQuote(takeOut: symbol, amount: n)
+            if let pick = UserDefaults.standard.string(forKey: "starfishPick") { open = pick == "to" ? .to : .token; return }
+            starfish.sampleQuote(takeOut: symbol, amount: n, out: asToken)
             if let how = UserDefaults.standard.string(forKey: "starfishCombineSample") { starfish.sampleCombine(symbol, quoted: how == "quoted") }
         }
         #endif
@@ -123,11 +150,11 @@ struct StarfishTakeOutSheet: View {
     /// The amount's digits scramble while the proof is made.
     private var provingCover: MovePrivateCover {
         let proven = switch starfish.takeOut { case .sending, .sent: true; default: false }
-        return MovePrivateCover(from: true, to: isSend, working: starfish.takeOut == .proving, proven: proven)
+        return MovePrivateCover(from: true, to: inside, working: starfish.takeOut == .proving, proven: proven)
     }
 
     private var deckSteps: [MoveDeckStep] {
-        [
+        var steps: [MoveDeckStep] = [
             MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "Starfish", glyph: "lock.fill") {
                 if let leave { leave() }
             },
@@ -137,6 +164,11 @@ struct StarfishTakeOutSheet: View {
             } : payee.map { p in
                 MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
                              value: AddressBook.shared.name(for: p) ?? (Self.isName(p) ? p : "Starfish · " + AddressTail.short(p)), glyph: "lock.fill") {
+                    toggle(.to)
+                }
+            } ?? address.map { a in
+                MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
+                             value: AddressBook.shared.name(for: a) ?? AddressTail.short(a), face: a) {
                     toggle(.to)
                 }
             } ?? MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
@@ -160,11 +192,31 @@ struct StarfishTakeOutSheet: View {
                 withAnimation(DS.Motion.standard) { open = open == .amount ? nil : .amount }
             },
         ]
+        // What it arrives as, where it can be traded on its way out: its own
+        // line, so From still names the token that leaves.
+        if !asChoices.isEmpty {
+            let name = asToken?.symbol ?? symbol
+            steps.insert(MoveDeckStep(id: "as", word: String(localized: "Receive as"), on: open == .token, answered: true,
+                                      value: name, mark: MoveRowMark(token: name)) { toggle(.token) }, at: 3)
+        }
+        return steps
     }
 
     private func toggle(_ o: Open) {
         DSHaptic.selection()
         withAnimation(DS.Motion.standard) { open = open == o ? nil : o }
+    }
+
+    /// What it arrives as: the token held first, then the tokens Tacit's
+    /// relay trades it for on its way out.
+    private var asList: some View {
+        MoveTokenGrid(places: [MoveTokenPlace(id: "ethereum", choices: [MoveTokenChoice(id: symbol, symbol: symbol, network: "Ethereum", badge: nil, line: "", picked: asToken == nil) {
+            withAnimation(DS.Motion.standard) { asToken = nil; open = amount.isEmpty ? .amount : nil }
+        }] + asChoices.map { t in
+            MoveTokenChoice(id: t.symbol, symbol: t.symbol, network: "Ethereum", badge: nil, line: "", picked: t == asToken) {
+                withAnimation(DS.Motion.standard) { asToken = t; open = amount.isEmpty ? .amount : nil }
+            }
+        })])
     }
 
     /// Your public account, or a Starfish account pasted: a `tacit2:`
@@ -173,14 +225,14 @@ struct StarfishTakeOutSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 DSHaptic.selection()
-                withAnimation(DS.Motion.standard) { payee = nil; byLink = false; pasteWords = nil; open = .amount }
+                withAnimation(DS.Motion.standard) { payee = nil; address = nil; byLink = false; pasteWords = nil; open = .amount }
             } label: {
                 toRow(String(localized: "Your public account"), sub: String(localized: "Back to public"), glyph: "person.crop.circle")
             }
             .buttonStyle(RowPress())
             Button {
                 DSHaptic.selection()
-                withAnimation(DS.Motion.standard) { payee = nil; byLink = true; pasteWords = nil; open = .amount }
+                withAnimation(DS.Motion.standard) { payee = nil; address = nil; asToken = nil; byLink = true; pasteWords = nil; open = .amount }
             } label: {
                 toRow(String(localized: "Anyone, with a link"), sub: String(localized: "They claim it at tacit.finance, no app needed"), glyph: "link")
             }
@@ -189,7 +241,7 @@ struct StarfishTakeOutSheet: View {
                 DSHaptic.selection()
                 let text = (UIPasteboard.general.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 if TacitStarfish.isStarfishAddress(text) {
-                    withAnimation(DS.Motion.standard) { payee = text.lowercased(); byLink = false; pasteWords = nil; open = .amount }
+                    withAnimation(DS.Motion.standard) { payee = text.lowercased(); address = nil; asToken = nil; byLink = false; pasteWords = nil; open = .amount }
                 } else {
                     pasteWords = String(localized: "Copy a tacit2: address or a .wei, .gwei or .eth name first")
                 }
@@ -197,12 +249,24 @@ struct StarfishTakeOutSheet: View {
                 toRow(String(localized: "Paste a Starfish address"), sub: String(localized: "A tacit2: address or a .wei, .gwei or .eth name, privately"), glyph: "doc.on.clipboard")
             }
             .buttonStyle(RowPress())
+            Button {
+                DSHaptic.selection()
+                let text = (UIPasteboard.general.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                if TacitPermit.isAddress(text), text != YourAccountKey.address?.lowercased() {
+                    withAnimation(DS.Motion.standard) { address = text; payee = nil; byLink = false; pasteWords = nil; open = .amount }
+                } else {
+                    pasteWords = String(localized: "Copy an Ethereum address first")
+                }
+            } label: {
+                toRow(String(localized: "Paste an Ethereum address"), sub: String(localized: "It leaves Starfish for their address"), glyph: "doc.on.clipboard")
+            }
+            .buttonStyle(RowPress())
             // **PEOPLE ON STARFISH (2026-12-17):** the Starfish addresses and
             // .wei names you saved after paying them, by name.
             ForEach(AddressBook.shared.starfishAccounts, id: \.address) { e in
                 Button {
                     DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { payee = e.address.lowercased(); byLink = false; pasteWords = nil; open = .amount }
+                    withAnimation(DS.Motion.standard) { payee = e.address.lowercased(); address = nil; asToken = nil; byLink = false; pasteWords = nil; open = .amount }
                 } label: {
                     toRow(e.name, sub: Self.isName(e.address) ? e.address : "Starfish · " + AddressTail.short(e.address), glyph: "person.fill")
                 }
@@ -287,6 +351,23 @@ struct StarfishTakeOutSheet: View {
 
     private var quotedFacts: [MoveDeckFacts.Fact] {
         guard case .quoted(let arrives, let fee, _) = starfish.takeOut else { return [] }
+        if let q = starfish.takeOutAs {
+            var out: [MoveDeckFacts.Fact] = [
+                .init(name: String(localized: "You get"), value: "≈ " + TacitStarfish.amountText(q.gets, q.symbol), lead: .token(q.symbol)),
+                .init(name: String(localized: "At least"), value: TacitStarfish.amountText(q.atLeast, q.symbol), lead: .token(q.symbol)),
+                .init(name: String(localized: "Tacit's relay"), value: text(q.runs), lead: .symbol("bolt.fill")),
+                .init(name: String(localized: "Starfish's fee"), value: String(localized: "Up to \(price.map { WalletValue.exactMoney(fee * $0) } ?? text(fee))"), lead: .symbol("dollarsign")),
+            ]
+            if let under = q.under {
+                if under > SwapPriceCheck.warnsPast {
+                    out.append(.init(name: String(localized: "Under the market"), value: under.formatted(.percent.precision(.fractionLength(0...1))),
+                                     ink: DS.attentionInk, lead: .symbol("chart.line.downtrend.xyaxis")))
+                }
+            } else {
+                out.append(.init(name: String(localized: "Price"), value: String(localized: "Not checked"), lead: .none))
+            }
+            return out
+        }
         return [
             MoveDeckFacts.Fact(name: byLink ? String(localized: "Link holds") : String(localized: "You get"), value: text(arrives), lead: .token(symbol)),
             MoveDeckFacts.Fact(name: String(localized: "Fee"), value: text(fee), lead: .symbol("dollarsign")),
@@ -331,7 +412,7 @@ struct StarfishTakeOutSheet: View {
             } else if let typed, typed > 0, let coSigner {
                 MoveFootWord(word: String(localized: "Review")) {
                     withAnimation(DS.Motion.standard) { open = nil }
-                    Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, gift: byLink, coSigner: coSigner) }
+                    Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, address: address, out: asToken, gift: byLink, coSigner: coSigner) }
                 }
             } else {
                 MoveFootWord(word: String(localized: "Type an amount"), ink: DS.textSecondary)
@@ -358,13 +439,13 @@ struct StarfishTakeOutSheet: View {
                 amount = TacitShieldSheet.maxText(fits)
                 Task {
                     try? await Task.sleep(for: .milliseconds(300))
-                    await starfish.quoteTakeOut(symbol: symbol, amount: fits, to: payee, gift: byLink, coSigner: coSigner)
+                    await starfish.quoteTakeOut(symbol: symbol, amount: fits, to: payee, address: address, out: asToken, gift: byLink, coSigner: coSigner)
                 }
             }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) {
                 guard let typed, let coSigner else { return }
-                Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, gift: byLink, coSigner: coSigner) }
+                Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, address: address, out: asToken, gift: byLink, coSigner: coSigner) }
             }
         }
     }

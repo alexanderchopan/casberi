@@ -32,6 +32,7 @@ enum TacitEngineWire {
         case tideInboxState, tideInboxBox, tideInboxStart, tideInboxGo, tideInboxSend, tideInboxCancel
         case starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend
         case starfishSwapQuote, starfishSwapStart, starfishSwapGo, starfishSwapState, starfishSwapBack, starfishSwapRecover
+        case starfishExitPost, starfishOutState, starfishOutBack, starfishSwapAhead
     }
 
     typealias Failure = PrivacyEngineWire.Failure
@@ -91,6 +92,42 @@ enum TacitEngineWire {
         let to: String
         /// Paid to a new claim link instead of `to`.
         var gift = false
+        /// Taken out as another token, and the most Tacit's relay may ask
+        /// to trade it (the base units of what leaves).
+        var out: StarfishOutToken? = nil
+        var maxBounty: String? = nil
+        /// The most Starfish's fee may be for it, in value units.
+        var maxFee: String? = nil
+    }
+
+    /// The token a take-out is received as: its contract on Ethereum.
+    struct StarfishOutToken: Codable, Equatable {
+        let token: String
+        let symbol: String
+        let decimals: Int
+    }
+
+    /// A take-out as another token, asked after with no key. `have`: what
+    /// its one-time address still holds of the token that left. `relay`:
+    /// ran, returned, or what it is doing; nil when it could not be asked.
+    struct StarfishOutState: Decodable, Equatable {
+        let have: String
+        let late: Bool
+        let relay: String?
+    }
+
+    /// How many deposits Tacit's relay holds ahead for a swap, by side.
+    struct StarfishSwapAheadAsk: Encodable {
+        let root: String
+        let nodes: [String]
+        let record: String
+        let maxTip: String
+        let maxTipBack: String
+    }
+
+    struct StarfishSwapAhead: Decodable, Equatable {
+        let to: Int
+        let back: Int
     }
 
     struct StarfishExitQuote: Decodable, Equatable {
@@ -99,6 +136,14 @@ enum TacitEngineWire {
         let arrives: String
         /// The claim link's number under these keys.
         var gift: Int? = nil
+        /// As another token: what it buys about now and at the least (that
+        /// token's base units), the relay's fee (base units of what leaves),
+        /// its one-time address and when its time runs out.
+        var gets: String? = nil
+        var floor: String? = nil
+        var bounty: String? = nil
+        var escrow: String? = nil
+        var deadline: Double? = nil
     }
 
     /// One claim link, by its number: the link, what it holds, taken back.
@@ -124,6 +169,9 @@ enum TacitEngineWire {
         var silent: Bool? = nil
         /// The claim link it paid, handed over once and never kept.
         var link: String? = nil
+        /// A take-out as another token, proved and not yet sent: its terms,
+        /// kept before `starfishExitPost` lets it go.
+        var record: String? = nil
     }
 
     struct StarfishForceAsk: Encodable {
@@ -281,6 +329,8 @@ enum TacitEngineWire {
         let bounty: String
         let tip: String
         let tipBack: String
+        /// Tacit's relay brings what was bought into Starfish itself.
+        var brings: Bool? = nil
     }
 
     struct StarfishSwapStart: Encodable {
@@ -327,6 +377,8 @@ enum TacitEngineWire {
         let got: String
         let back: String
         let relay: String?
+        /// Which of its two addresses was emptied into Starfish: to, back.
+        var came: String? = nil
     }
 
     struct StarfishSwapBackAsk: Encodable { let record: String }

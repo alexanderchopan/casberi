@@ -197,8 +197,8 @@
     },
     "vendor/dapp/confidential-pool-ux.js": {
       "from": "dapp/confidential-pool-ux.js",
-      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "d57f7439a34c5d99e7bde0ba746ca2a6713f18c8863548b04380b6455feff2a3"
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370",
+      "sha256": "a934934ed3bb512527a58ddda9e6339e5b4c9894a38ec891b52568acf129fff7"
     },
     "vendor/dapp/confidential-pool.js": {
       "from": "dapp/confidential-pool.js",
@@ -219,7 +219,8 @@
     },
     "vendor/dapp/confidential-relay.js": {
       "from": "dapp/confidential-relay.js",
-      "sha256": "06c803cd3bfb02ca913f959827eeb6e6a772dd5cb2859ed6dc88bf1919021412"
+      "sha256": "c4b124432ef75ba4fda67d5db07eb3afaaf0afd3b0df6ad5a35ec44b23137e5d",
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370"
     },
     "vendor/dapp/confidential-route.js": {
       "from": "dapp/confidential-route.js",
@@ -276,8 +277,8 @@
     },
     "vendor/dapp/esplora-route.js": {
       "from": "dapp/esplora-route.js",
-      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "ae758e02f47079d50e61dd22602ce602cfa8c050080e4f4863071ecaa54f8e41"
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370",
+      "sha256": "1f0257860adb43cd2a5ac4d0f849cc1a33d0e50df0484b4c5306b23cfd452dc4"
     },
     "vendor/dapp/eth-nodes.js": {
       "from": "dapp/eth-nodes.js",
@@ -344,8 +345,8 @@
     },
     "vendor/dapp/private-route.js": {
       "from": "dapp/private-route.js",
-      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "4385f1c7164ceb0657965ea970af2707c28c3ef9fb5e4b8c3178d9d17950cce3"
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370",
+      "sha256": "5b665346d6d55125a2f2b3950e0a25078d7c4753406fda19861f99ed09346cc8"
     },
     "vendor/dapp/relay-gateway-doc.js": {
       "from": "dapp/relay-gateway-doc.js",
@@ -390,14 +391,14 @@
       "sha256": "bace8f03211df81faef8cd1bb228cd289914e461715ed704c7d3c9d8b45cb51f"
     },
     "vendor/dapp/starfish/wallet/starfish-v2-wallet.js": {
-      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370",
       "from": "dapp/starfish/wallet/starfish-v2-wallet.js",
-      "sha256": "767f980bd729315ee3bf7832e5afd328b4d3ce850b8cb7b3e200287de7a06046"
+      "sha256": "7563257c557b3eed9fa3801bc3d68d9c69f8ab78d51c5eaeb843f6cca63b6432"
     },
     "vendor/dapp/starfish/wallet/starfish-v2.js": {
-      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370",
       "from": "dapp/starfish/wallet/starfish-v2.js",
-      "sha256": "692ad3063157c3591c01749308335d98516e69ab471d8b9b8e17c7cf57349ff3"
+      "sha256": "da91d9fff03f9535225693d36c7e907205e9059573fe6bf7a17dabf5ee72f689"
     },
     "vendor/dapp/starfish/wallet/tacit_wallet_v2.js": {
       "commit": "9514af06de11ade42ef321825e5546301e54e72d",
@@ -426,8 +427,8 @@
     },
     "vendor/dapp/tacit-chain-client.js": {
       "from": "dapp/tacit-chain-client.js",
-      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "2fffe548dcee5dcea98ea09f4cf8125ea8a3a1188d2cfa36697a6b866e144470"
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370",
+      "sha256": "07e741dfa69b878cc7270e9ba5f7cf750e460dccfbd0d8584b1b96bfb68709ec"
     },
     "vendor/dapp/tacit-chain-lane.js": {
       "from": "dapp/tacit-chain-lane.js",
@@ -484,12 +485,13 @@
     },
     "vendor/tacit-evm-pool-wallet.js": {
       "from": "dapp/evm-pool/tacit-evm-pool-wallet.js",
-      "sha256": "bf53dd5be519b707c8575af156361f21d8c31b7ce4a67ad0dbbd9a235af3e594"
+      "sha256": "4e1fc83180859ac8f57e4a6a8c4f58c988cf88c757595f0b3bbba5675ee064d0",
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370"
     },
     "vendor/dapp/starfish/wallet/move.js": {
-      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370",
       "from": "dapp/starfish/wallet/move.js",
-      "sha256": "6809988ff3452b38a50e4d10eaccdc680ec72680ef03d18c464986bf9831f59b"
+      "sha256": "c920faef525cca9049106c0103864d8af86edce31aba66c889d99cacbf5dfbc0"
     },
     "vendor/dapp/starfish/wallet/move-guard.js": {
       "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
@@ -527,9 +529,9 @@
       "sha256": "449fe28b3e8cfb14835c09463db56f9ad5506389060a7a2737f5075f4097f92c"
     },
     "vendor/dapp/starfish/wallet/swap.js": {
-      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
+      "commit": "703ab7e689c54aef03d4580505846ded61e45370",
       "from": "dapp/starfish/wallet/swap.js",
-      "sha256": "3a9ae2beab1b66fbcee324004aa1e423e67042145cb56558f0b2fa7eac354da7"
+      "sha256": "4898f363852c8893d7aabef2af153272c61423e04204b74f45b559159d26c8a5"
     },
     "vendor/dapp/starfish/wallet/box-complete.js": {
       "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",

@@ -37,6 +37,8 @@ final class TacitFarmOut {
     }
     /// The farm being left, by its pool's LP-share asset id.
     private(set) var lpAsset: String?
+    /// Only what it earned is taken: the position stays in the farm.
+    private(set) var earnedOnly = false
     /// What came back: TAC claimed, and the pair's coins by name.
     private(set) var claimedTAC: Double = 0
     private(set) var paid: [String: Double] = [:]
@@ -86,6 +88,13 @@ final class TacitFarmOut {
         ])
     }
 
+    /// Claiming alone is the first of them, and the only one.
+    static var claimPlan: PrivateSendSteps.Plan {
+        PrivateSendSteps.Plan(steps: [
+            PrivateSendSteps.Step(key: .checking, running: String(localized: "Claiming what it earned"), done: String(localized: "Claimed what it earned")),
+        ])
+    }
+
     /// **BEHIND ITS SHEET (as Tacit's other moves):** the steps
     /// ask nobody anything, so once they start the sheet may close and the
     /// capsule hears the rest from here.
@@ -101,11 +110,47 @@ final class TacitFarmOut {
         }
     }
 
+    /// **CLAIM WHAT IT EARNED, AND STAY IN.** Tacit's first step alone: the
+    /// farm pays what the position earned as wTAC, private in Tacit, and the
+    /// position keeps earning.
+    func claim(_ lpAsset: String) async {
+        guard !inFlight, TacitEngine.shared.isOpen, !DemoMode.isActive else { return }
+        TacitAccount.shared.ownMoveStarted()
+        self.lpAsset = lpAsset
+        earnedOnly = true
+        claimedTAC = 0
+        paid = [:]
+        startedAt = .now
+        tookSeconds = nil
+        do {
+            step = .claiming
+            let claimed = try await TacitEngine.shared.farmClaim(lpAsset: lpAsset)
+            guard claimed.position else { throw Stop.nothingThere }
+            claimedTAC = TacitEngineWire.number(claimed.claimed).map { $0 / TacitFarms.unit } ?? 0
+            privateLog("tacitFarm| claimed %.4f TAC, staying in", claimedTAC)
+            guard claimedTAC > 0 else { throw Stop.nothingEarned }
+            tookSeconds = startedAt.map { Int(Date().timeIntervalSince($0)) }
+            step = .done
+            notifyDone()
+        } catch let stop as Stop {
+            step = .failed(stop.words)
+            notifyFailed(stop.words)
+        } catch {
+            let words = Self.words(error)
+            step = .failed(words)
+            notifyFailed(words)
+        }
+        if let coSigner = YourAccountFacts.coSigners.first {
+            await TacitAccount.shared.readDefiAndFarms(coSigner: coSigner)
+        }
+    }
+
     /// Leaves the farm `lpAsset` names: claim, release, take out.
     func leave(_ lpAsset: String) async {
         guard !inFlight, TacitEngine.shared.isOpen, !DemoMode.isActive else { return }
         TacitAccount.shared.ownMoveStarted()
         self.lpAsset = lpAsset
+        earnedOnly = false
         claimedTAC = 0
         paid = [:]
         startedAt = .now
@@ -165,10 +210,12 @@ final class TacitFarmOut {
 
     enum Stop: Error {
         case nothingThere
+        case nothingEarned
 
         var words: String {
             switch self {
             case .nothingThere: return String(localized: "You're not in this farm anymore")
+            case .nothingEarned: return String(localized: "Nothing to claim yet")
             }
         }
     }
@@ -184,7 +231,8 @@ final class TacitFarmOut {
     }
 
     private func notifyDone() {
-        let body = paidWords.isEmpty ? String(localized: "Out of the farm") : String(localized: "Out of the farm: \(paidWords)")
+        let body = earnedOnly ? String(localized: "Claimed from the farm: \(paidWords)")
+            : paidWords.isEmpty ? String(localized: "Out of the farm") : String(localized: "Out of the farm: \(paidWords)")
         Task { await Notifications.outcome(.readyToUse, id: "tacit:farm:\(Int(Date().timeIntervalSince1970))", place: TacitAccount.name,
                                            body: body, mark: TacitAccount.name) }
     }
@@ -199,6 +247,7 @@ final class TacitFarmOut {
         guard !inFlight else { return }
         step = .idle
         lpAsset = nil
+        earnedOnly = false
         claimedTAC = 0
         paid = [:]
     }

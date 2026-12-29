@@ -42,7 +42,7 @@ import pin from '../vendor/dapp/btc-pool/pin.json';
 // them. Each step is built and signed here with the account's key and
 // proved and sent by Tacit's relay; the app's own account sends nothing.
 import * as farmOps from '../vendor/dapp/farm-ops.js';
-import { starfishRead, starfishHeldDeposits, starfishTime, starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel, starfishAddress, starfishExitStart, starfishExitGo, starfishExitSeen, starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack, starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry, starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend, starfishSwapQuote, starfishSwapStart, starfishSwapGo, starfishSwapState, starfishSwapBack, starfishSwapRecover } from './starfish.js';
+import { starfishRead, starfishHeldDeposits, starfishTime, starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel, starfishAddress, starfishExitStart, starfishExitGo, starfishExitSeen, starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack, starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry, starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend, starfishSwapQuote, starfishSwapStart, starfishSwapGo, starfishSwapState, starfishSwapBack, starfishSwapRecover, starfishExitPost, starfishOutState, starfishOutBack, starfishSwapAhead } from './starfish.js';
 import { tideRead, tideJoinStart, tideJoinGo, tideJoinSent, tideLeaveStart, tideLeaveGo, tideCancel, tideExitHand, tideExitState, tideReclaimCall, tideInboxState, tideInboxBox, tideInboxStart, tideInboxGo, tideInboxSend, tideInboxCancel } from './tide.js';
 
 const POSEIDON = { 2: poseidon2, 3: poseidon3, 4: poseidon4, 5: poseidon5 };
@@ -987,6 +987,7 @@ const methods = {
   starfishExitSeen,
   starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend,
   starfishSwapQuote, starfishSwapStart, starfishSwapGo, starfishSwapState, starfishSwapBack, starfishSwapRecover,
+  starfishExitPost, starfishOutState, starfishOutBack, starfishSwapAhead,
   tideRead, tideJoinStart, tideJoinGo, tideJoinSent, tideLeaveStart, tideLeaveGo, tideCancel, tideExitHand, tideExitState, tideReclaimCall,
   tideInboxState, tideInboxBox, tideInboxStart, tideInboxGo, tideInboxSend, tideInboxCancel,
   starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack,

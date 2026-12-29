@@ -480,6 +480,9 @@ Make private and Bridge live inside those pages.
   Move page: from 15% given up, or an unchecked price. It is a Move page
   in the tray (From, To, Amount, 25% · 50% · Max). A farm with no ETH side
   still opens Tacit's site.
+  Withdraw takes all of it out, private in Tacit. Where the position has
+  earned TAC, Amount also offers **What it earned**: only that is claimed,
+  and the position stays in the farm.
 - **Tacit accounts:** Casberi opens the Tacit account you have, through your
   co-signer's wallet. One is made on Tacit's site, and Add's Tacit thread has both ways there (2026-12-21):
   "Make it here" opens tacit.finance in the app's browser, and "Send the link
@@ -580,6 +583,15 @@ Make private and Bridge live inside those pages.
   top. The proof goes on behind the sheet (2026-12-20): from the hold the
   sheet closes and the capsule says the rest, as Tacit's own send does; a
   failure opens Take out again with its reason.
+  **To any Ethereum address, as another token:** To also takes a pasted
+  Ethereum address, an exit to them. Token then offers what ETH, DAI or
+  wstETH can arrive as (USDC, USDT, DAI, wstETH, WBTC, LINK, UNI, AAVE):
+  Tacit's relay trades it on the way out, at a least this phone set and the
+  page shows, and the trade pays only the address named. A price under the
+  least for two hours and it arrives as the token that left; half an hour
+  past that your account can send it on itself. One hold, nothing sent from
+  your account. Ethereum shows the amount and the address paid, never whose
+  Starfish balance it came from. Its terms are kept before anything leaves.
   **Through Ethereum** (2026-12-21; owner: "make all these things possible"):
   a take-out or send still waiting after two hours, or one Starfish's leader
   never answered, says "Stuck · Send through Ethereum" under Tacit, and you
@@ -595,10 +607,15 @@ Make private and Bridge live inside those pages.
   comes out. It leaves Starfish for a one-time address, Tacit's relay runs one
   Uniswap trade there, and what was bought waits at an address of your keys,
   finished in as any paid address is. Your account signs and sends nothing;
-  Ethereum shows the amount, never whose. **It takes two holds**, because the
-  Starfish keys are never written down: you are told when it is done and
-  finish it, Yours over fewer taps. The page says so before the first hold,
-  with the least that reaches Starfish and the most each fee takes; a price
+  Ethereum shows the amount, never whose. **It takes one hold where Tacit's
+  relay brings it in:** right after the hold, while the keys are open, deposits
+  good only for the swap's own address are proved and handed to the relay,
+  which sends the one that fits once the trade has run, so it lands with
+  Casberi closed. Where the relay takes none, or brings nothing in for a
+  quarter of an hour, it takes a second hold, because the Starfish keys are
+  never written down: you are told, and finish it, Yours over fewer taps. The
+  page says which before the hold, with the least that reaches Starfish and
+  the most each fee takes; a price
   1% lower, or a dearer relay, asks again, and one over 10% under the market
   is refused. A swap the price ran away from comes back after two hours, and
   half an hour past that your account can send it back itself. TAC is not

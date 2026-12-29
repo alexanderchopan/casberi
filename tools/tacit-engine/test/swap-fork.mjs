@@ -1,8 +1,9 @@
 // A swap inside Starfish walked on a private copy of Ethereum: throwaway keys,
 // pretend money, the real router, Uniswap pools and boxes judging each call.
 // All six pairs, from the quote to the bought token taken in by Starfish's
-// contract; a price that moved, so the token comes back; and a phone that kept
-// nothing finding its swap from the sealed copy alone. A copy of Ethereum has
+// contract; one brought in by the relay from deposits proved ahead, with no
+// second hold; a price that moved, so the token comes back; and a phone that
+// kept nothing finding its swap from the sealed copy alone. A copy of Ethereum has
 // no private balance to spend, so the exit alone is stood in for: its proof is
 // skipped and its money put where it would land. Tacit's servers are only read.
 //   MONEY_FORKS_DIR=<dir> scripts/money-forks.sh up
@@ -42,7 +43,7 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 const BOXES = '0x0000000000004a589ba6e2eda4b4f4909bba600c';
 const wasm = readFileSync(join(here, 'vendor/dapp/starfish/wallet/tacit_wallet_v2_bg.wasm'));
 let relay = null, landed = null, sent = 0;
-let job = null, handed = 0, refuse = false, lost = false;
+let job = null, handed = 0, refuse = false, lost = false, ahead = [];
 const send = async (from, to, data, value = 0n) => {
   await rpc('anvil_impersonateAccount', [from]);
   await rpc('anvil_setBalance', [from, hex(10n ** 19n)]);
@@ -79,6 +80,8 @@ globalThis.fetch = async (url, init) => {
     return Response.json({ state: 'waiting' });
   }
   if (/\/starfish-move\/swap\/0x/.test(u)) return lost ? Response.json({}, { status: 404 }) : Response.json({ state: 'waiting' });
+  // What the relay is handed ahead, kept here and sent by the test in its place.
+  if (u.endsWith('/starfish-move/swap-arrive') && init?.method === 'POST') { ahead.push(JSON.parse(body)); return Response.json({ state: 'waiting' }); }
   if ((init?.method ?? 'GET') !== 'GET') throw new Error('this test posts nothing to ' + new URL(u).host);
   // A read Tacit's server drops is asked again: its hiccup is not this test's answer.
   let r = await real(url, init).catch(() => null);
@@ -90,6 +93,8 @@ globalThis.fetch = async (url, init) => {
     return Response.json(j);
   }
   if (u.includes('/starfish-move/quote')) { const j = await r.clone().json(); if (j.relay) relay = j.relay.toLowerCase(); }
+  // Whether Tacit's relay brings swaps in today is its own switch: here it does.
+  if (/\/starfish-move\/swap-quote-\d-\d$/.test(u) && r.ok) return Response.json({ ...(await r.json()), arrive: true });
   return r;
 };
 
@@ -167,6 +172,37 @@ for (const [from, to] of [[1, 3], [3, 1], [4, 1], [1, 4], [3, 4], [4, 3]]) {
   await finish(to, t.n, t.toBox, what);
   await stage(t, 'done', what);
   console.log(`${what}: ${Number(COINS[from].units) / 1e8} gave ${num(s.got).toFixed(4)} (shown ${num(q.gets).toFixed(4)}), taken in by Starfish`);
+}
+
+// Brought in by the relay: right after the swap is handed over, while the
+// keys are open, deposits of its own address are proved ahead and handed to
+// the relay, which sends one that fits once the trade has run. Nobody holds
+// twice, and each is good for the swap's own address alone.
+{
+  const what = 'DAI to ETH, brought in';
+  exit = null; handed = 0; ahead = [];
+  const { q, args } = await ask(3, 1, next);
+  if (!q.brings) bad(`${what}: the quote does not say the relay brings it in`);
+  const t = await sf.starfishSwapStart(args); await sf.starfishSwapGo();
+  if ((await sf.starfishSwapAhead({ root, nodes, record: t.record, maxTip: '0x1', maxTipBack: '0x1' })).to !== 0 || ahead.length) bad(`${what}: a dearer relay is handed deposits`);
+  const made = await sf.starfishSwapAhead({ root, nodes, record: t.record, maxTip: hex(BigInt(q.tip) * 3n / 2n), maxTipBack: hex(BigInt(q.tipBack) * 3n / 2n) });
+  if (made.to < 2 || made.back !== 1 || ahead.length !== made.to + made.back) bad(`${what}: ${made.to} and ${made.back} were handed over, not the quote, its least and the way back`);
+  if (ahead.some((d) => d.escrow !== t.escrow || !/^0x[0-9a-f]+$/.test(d.data) || !d.payload)) bad(`${what}: a deposit was handed over for another swap`);
+  if (sent !== 0 && exit?.escrow !== t.escrow) bad(`${what}: something else left`);
+  // Everything after this is the relay's, with nothing of the phone's.
+  store.clear();
+  // Before the trade there is nothing at the address: none of them can land.
+  if ((await send(relay, BOXES, ahead[0].data).then((r) => r.status, () => '0x0')) === '0x1') bad(`${what}: a deposit landed before the swap paid its address`);
+  await fund(3, t.escrow, BigInt(t.amount) + 4n * 10n ** 10n);
+  if ((await run()).status !== '0x1') bad(`${what}: the router refused it`);
+  const s = await stage(t, 'arrived', what);
+  let landedOne = false;
+  for (const d of ahead) { if ((await send(relay, BOXES, d.data).then((r) => r.status, () => '0x0')) === '0x1') { landedOne = true; break; } }
+  if (!landedOne) bad(`${what}: none of the deposits proved ahead fits what arrived`);
+  const end = await stage(t, 'done', what);
+  if (end.came !== 'to') bad(`${what}: it is not read as brought in (${end.came})`);
+  console.log(`${what}: ${made.to + made.back} deposits proved ahead, one taken in by Starfish with no second hold (${num(s.got).toFixed(4)} arrived)`);
+  next = t.n + 1;
 }
 
 // A phone that kept nothing, and another's keys.

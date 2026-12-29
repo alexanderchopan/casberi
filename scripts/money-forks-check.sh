@@ -53,10 +53,11 @@ tacit_all() {
   engine "Tide Pool: in, given back, out, and an address anyone can pay, in both pools" test/tide-fork.mjs $ETH
   engine "Starfish: deposits from an account, ETH, bought with ETH, and your own DAI" test/deposit-fork.mjs $ETH
   engine "Starfish: an address any wallet can pay, in four tokens, and given back" test/receive-fork.mjs $ETH
-  engine "Starfish: a swap inside it, in all six pairs" test/swap-fork.mjs $ETH
+  engine "Starfish: a swap inside it, in all six pairs, and one the relay brings in" test/swap-fork.mjs $ETH
+  engine "Starfish: taken out as another token, at the address named" test/out-fork.mjs $ETH
   engine "Starfish live: its room, and what Tacit's relay asks" test/receive.mjs --live
   engine "TAC on Bitcoin live: Tacit's set is the one Ethereum attests" test/btc-tac.mjs --live
-  echo "Tacit: $PASSED of 6"
+  echo "Tacit: $PASSED of 7"
 }
 
 if [[ "${1:-}" == --self-test ]]; then

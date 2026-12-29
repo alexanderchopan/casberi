@@ -9,13 +9,13 @@
 // (below) is the one move: ETH from your Casberi account, whose transaction
 // this file never sends. It hands it to Casberi, which checks it, runs it
 // against Ethereum and asks for Face ID.
-import { configureV2Wallet, v2WalletFactory, swapOutCheck, swapPairs, feeCap, __test as wm } from '../vendor/dapp/starfish/wallet/starfish-v2-wallet.js';
+import { configureV2Wallet, v2WalletFactory, swapOutCheck, anyOutCheck, swapPairs, feeCap, __test as wm } from '../vendor/dapp/starfish/wallet/starfish-v2-wallet.js';
 import { V2_ASSETS, V2_CONTRACTS, readV2Fee } from '../vendor/dapp/starfish/wallet/starfish-v2.js';
 import { keccak_256 } from '../vendor/dapp/vendor/tacit-deps.min.js';
 import { twoNoteMax } from './two-notes.js';
 import { scanBoxes, boxState, relayQuote, relaySubmit, completeMove, DUST, MOVE_BASE, TAC as MOVE_TAC, TAC_TOKEN } from '../vendor/dapp/starfish/wallet/move.js';
 import { tacRoom } from '../vendor/dapp/starfish/wallet/move-guard.js';
-import { swapQuote, swapHand, swapAsk, swapTip } from '../vendor/dapp/starfish/wallet/swap.js';
+import { swapQuote, swapQuoteAny, swapHand, swapAsk, swapTip, swapArrive } from '../vendor/dapp/starfish/wallet/swap.js';
 import { giftAt, giftIndexOf, giftSecretAt, giftUrl, giftContents, sweepGift } from '../vendor/dapp/starfish/wallet/gift.js';
 
 // The block the beta's landing contract was deployed in (Tacit's
@@ -297,7 +297,7 @@ export async function starfishDepositSent({ hash, error }) {
 }
 
 export async function starfishDepositCancel() {
-  if (flow) { flow.go(false); flow.sent?.no(Object.assign(new Error('cancelled'), { code: 4001 })); flow = null; }
+  if (flow) { flow.go(false); flow.keep?.(false); flow.sent?.no(Object.assign(new Error('cancelled'), { code: 4001 })); flow = null; }
   return {};
 }
 
@@ -306,8 +306,18 @@ export async function starfishDepositCancel() {
 // it pays the address. No transaction is sent from this phone, so the
 // wallet is handed no `sendTx` and no `owner`. Only to a 0x address: a
 // `tacit2:` or name would be a private send, which this does not offer.
+//
+// AS ANOTHER TOKEN (Tacit's `exitToAny`): `out` names the token to receive,
+// `{ token, symbol, decimals }`. What leaves Starfish goes to a one-time
+// address only these terms can open; Tacit's relay trades it there, along a
+// route it picks when it runs, and the trade pays `to` or does not happen.
+// The least it may pay is set here, from Uniswap's quoter on the phone's own
+// nodes, never on the relay's word. A price past it for two hours and the
+// token that left goes to `to` instead. ETH, DAI and wstETH only.
 const EXIT_ASSETS = new Set([1, 2, 3, 4]);
-export async function starfishExitStart({ root, nodes, asset, units, to, gift = false }) {
+const OUT_ASSETS = new Set([1, 3, 4]);
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+export async function starfishExitStart({ root, nodes, asset, units, to, gift = false, out = null, maxBounty = null, maxFee = null }) {
   if (flow) flow.go(false);
   // A claim link (`starfishGift…` below): paid to the link's own address.
   let given = null;
@@ -321,20 +331,76 @@ export async function starfishExitStart({ root, nodes, asset, units, to, gift = 
   const priv = !!given || /^tacit2:[0-9a-f]{64}$/i.test(String(to || '')) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(wei|gwei|eth)$/.test(String(to || ''));
   if (!priv && !/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw Object.assign(new Error('not an Ethereum address'), { name: 'BadAddress' });
   if (!EXIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
+  if (out && (gift || priv || !OUT_ASSETS.has(Number(asset)) || !/^0x[0-9a-f]{40}$/i.test(String(out.token || '')) || !Number.isInteger(out.decimals) || out.decimals < 0 || out.decimals > 36)) {
+    throw Object.assign(new Error('not a token Starfish takes out as'), { name: 'BadAsset' });
+  }
   const [quoted, quote] = gate(), [decided, go] = gate(), [taken, take] = gate();
-  configure(nodes);
+  let keeper = null;
+  if (out) {
+    moveEnv(nodes);
+    keeper = await swapQuoteAny(Number(asset)).catch((e) => { throw relayNo(e); });
+    // The contract the relay trades through is the one Tacit's wallet names.
+    if (!same(keeper.helper, V2_CONTRACTS.liveRoute)) throw named('NoRelay', 'the relay names another contract');
+    if (maxBounty !== null && keeper.bounty > BigInt(maxBounty)) throw named('RelayMore', 'the relay asks more now');
+  }
+  configure(nodes, out ? { exitAndCall: true } : {});
   const wallet = wallets.forRoot(rootOf(root));
-  const run = wallet.send(Number(asset), BigInt(units), given ? to : String(to).toLowerCase(), {
+  const opts = {
     // A leader that is restarting is asked again for a minute, not Tacit's
     // five: after that the proven spend is kept, to try again or to send
     // through Ethereum.
     postWindowMs: 60000,
     onStage: (stage, info) => { if (stage === 'accepted') take(info); },
     confirm: async (info) => { quote(info); return decided; },
-  });
+  };
+  const [handed, hand] = gate(), [kept, keep] = gate();
+  const f = { go, run: null, taken, link: given ? { index: given.index, url: giftUrl(GIFT_SITE, given.link) } : null, out: null, handed, keep };
+  f.run = out
+    ? wallet.exitToAny(Number(asset), BigInt(units), { token: String(out.token).toLowerCase(), symbol: String(out.symbol || ''), decimals: out.decimals }, String(to).toLowerCase(), {
+      ...opts, keeper: { relay: keeper.relay, bounty: String(keeper.bounty) },
+      // Starfish's fee is held to the most the page showed.
+      ...(maxFee !== null ? { maxTip: BigInt(maxFee) } : {}),
+      // Its terms are handed to Casberi and kept before anyone hears of it
+      // (`starfishExitGo`, then `starfishExitPost`): they are the way back
+      // if the relay is gone. Then the relay takes them, before the spend is
+      // sent: a refusal, and nothing leaves.
+      handOver: async ({ intent }) => {
+        hand(JSON.stringify({ escrow: f.out.escrow, asset: Number(asset), intent }, (_, v) => (typeof v === 'bigint' ? String(v) : v)));
+        if (!await kept) throw new Error('not sent');
+        try { await swapHand(intent); } catch (e) { throw relayNo(e); }
+      },
+    })
+    : wallet.send(Number(asset), BigInt(units), given ? to : String(to).toLowerCase(), opts);
+  const run = f.run;
   run.catch(() => {});
-  flow = { go, run, taken, link: given ? { index: given.index, url: giftUrl(GIFT_SITE, given.link) } : null };
-  const info = await first(quoted, run);
+  flow = f;
+  // Tacit's wallet turns one away in its own sentences: an amount the relay's
+  // cut would eat, pools too thin for it, a token Uniswap has no price for.
+  const info = await first(quoted, run).catch((e) => {
+    const m = String(e?.message || '');
+    if (flow === f) flow = null;
+    throw !out ? e : /too little to swap|more than this wallet pays/i.test(m) ? named('Small', m) : /too thin/i.test(m) ? named('Thin', m) : /no price for/i.test(m) ? named('NoPrice', m) : e;
+  });
+  if (out) {
+    // Held to the address and the token asked, at a least the wallet set.
+    const o = info.outputs?.length === 1 ? info.outputs[0] : null;
+    if (info.kind !== 'exit-and-call' || !same(info.to, to) || !same(info.refund, to) || !o || !same(o.token, out.token)
+      || BigInt(o.min) <= 0n || BigInt(o.min) !== BigInt(info.swap?.floor ?? 0) || BigInt(info.bounty) !== keeper.bounty) {
+      flow.go(false); flow = null;
+      throw Object.assign(new Error('the exit is not the one asked for'), { name: 'BadAddress' });
+    }
+    const entry = (await readV2Fee()).assets?.find((a) => Number(a.asset) === Number(asset));
+    const most = entry ? twoNoteMax(await wallet.notes(), asset, entry) : null;
+    if (most !== null && BigInt(units) > most) {
+      flow.go(false); flow = null;
+      throw Object.assign(new Error('0x' + most.toString(16)), { name: 'TwoNotes' });
+    }
+    f.out = { escrow: String(info.escrow).toLowerCase(), deadline: Number(info.deadline) };
+    return {
+      amount: hexed(info.amount), fee: '0x0', arrives: hexed(info.exitProceeds ?? info.amount), gift: null,
+      gets: hexed(info.swap.quoted), floor: hexed(info.swap.floor), bounty: hexed(keeper.bounty), escrow: f.out.escrow, deadline: f.out.deadline,
+    };
+  }
   // A take-out pays exactly the address asked; a private send stays inside
   // and names exactly the Starfish address or .wei name asked (Tacit's
   // wallet checks a short address against the whole one its node returns).
@@ -443,6 +509,23 @@ export async function starfishExitGo() {
   const f = flow;
   proven = null;
   f.go(true);
+  // As another token: proved, and stopped with its terms, for Casberi to keep.
+  if (f.out) {
+    try { return { id: '', payload: null, silent: false, link: null, record: await first(f.handed, f.run) }; }
+    catch (e) { if (flow === f) flow = null; throw e; }
+  }
+  return exitPosted(f);
+}
+
+// The terms are kept: to the relay, then Starfish's leader.
+export async function starfishExitPost() {
+  const f = flow;
+  if (!f?.out) throw new Error('no exit is waiting');
+  f.keep(true);
+  return exitPosted(f);
+}
+
+async function exitPosted(f) {
   try {
     // Answered once the leader has it, before the wait for its block: a page
     // that stopped in those minutes took the spend's number and proof with it.
@@ -801,6 +884,8 @@ export async function starfishSwapQuote({ nodes, from, to, units }) {
     gets: hexed(q.quoted), floor: hexed(q.floor), thin: q.thin,
     small: small || q.floor <= 5n * tip || q.floor <= RECEIVES[to].dust * 11n / 10n,
     bounty: hexed(run.bounty), tip: hexed(tip), tipBack: hexed(tipBack),
+    // Tacit's relay brings what was bought in itself (`starfishSwapAhead`).
+    brings: run.arrive === true,
   };
 }
 
@@ -908,7 +993,7 @@ export async function starfishSwapState({ nodes, record }) {
       relay = (await swapHand(i, r.seal ?? null).catch(() => null))?.state ?? relay;
     }
   }
-  return { stage, got: hexed(got.held), back: hexed(back.held), relay };
+  return { stage, got: hexed(got.held), back: hexed(back.held), relay, came: got.created ? 'to' : back.created ? 'back' : null };
 }
 
 // The way back when the relay has not sent one whose time ran out: the
@@ -916,6 +1001,98 @@ export async function starfishSwapState({ nodes, record }) {
 export function starfishSwapBack({ record }) {
   const r = swapRecord(record);
   return { to: V2_CONTRACTS.calls.toLowerCase(), data: '0x' + String(wm.refundCall(r.intent, RECEIVES[r.swap.from].token || '0x' + '0'.repeat(40))).replace(/^0x/, '') };
+}
+
+// ── A take-out as another token, followed with no key ────────────────────
+const outRecord = (text) => {
+  let r; try { r = JSON.parse(text); } catch { r = null; }
+  if (!r?.intent || !OUT_ASSETS.has(Number(r.asset)) || !/^0x[0-9a-f]{40}$/i.test(String(r.escrow))) throw named('BadReply', 'the take-out record is not whole');
+  const i = r.intent, big = (o, keys) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, keys.includes(k) ? BigInt(v) : v]));
+  return { ...r, asset: Number(r.asset), intent: { ...big(i, ['amount', 'bounty', 'deadline', 'nonce']), calls: i.calls.map((c) => big(c, ['value', 'amount'])), minOuts: i.minOuts.map(BigInt) } };
+};
+
+// What its one-time address still holds of the token that left (`have`),
+// whether its time ran out, and where Tacit's relay says it is: `ran`,
+// `returned` (the price stayed past its least, and the token that left went
+// to the address instead), or null. A relay that lost it is handed it again.
+const outAsked = new Map();
+export async function starfishOutState({ nodes, record }) {
+  const r = outRecord(record), env = reader(nodes), i = r.intent;
+  const [held, owed] = await Promise.all([
+    receiveBox(env, r.asset, r.escrow).then((b) => b.held),
+    env.read(V2_CONTRACTS.chain, `0xa7bd6f1b${pad32(r.asset.toString(16))}${pad32(r.escrow)}`).then((x) => BigInt(x)),
+  ]);
+  const have = held + owed, late = Math.floor(Date.now() / 1000) > Number(i.deadline) + 120;
+  const ask = await swapAsk(r.escrow);
+  let relay = ask?.state ?? null;
+  if ((ask === null || (have > 0n && ['ran', 'returned'].includes(relay))) && !late && Date.now() - (outAsked.get(r.escrow) || 0) > 60000) {
+    outAsked.set(r.escrow, Date.now());
+    relay = (await swapHand(i).catch(() => null))?.state ?? relay;
+  }
+  return { have: hexed(have), late, relay };
+}
+
+// The way back when the relay has not sent one whose time ran out: the
+// router's own refund, which pays only the address it was going to.
+export function starfishOutBack({ record }) {
+  const r = outRecord(record);
+  return { to: V2_CONTRACTS.calls.toLowerCase(), data: '0x' + String(wm.refundCall(r.intent, RECEIVES[r.asset].token || '0x' + '0'.repeat(40))).replace(/^0x/, '') };
+}
+
+// ── A swap brought in by Tacit's relay, so it takes one hold ─────────────
+// Tacit's own (`prepare` in vendor/.../swap.js): right after a swap starts,
+// while these keys are open, deposits of the swap's own address are proved
+// ahead, one for each of a few amounts round the quote, one at its least,
+// and one for the token that left, should the price run away. Each is the
+// address's signed `complete` call and the spend Starfish takes it in by,
+// good for nothing else. The relay sends the largest that fits once the
+// trade has run. What arrives above it stays at the address, yours to add.
+// `maxTip`, `maxTipBack`: the most the relay may be paid to bring each in,
+// in the token's base units. → how many it holds for each side.
+const AHEAD_STEADY = [0, -4, 4], AHEAD_MOVING = [0, -25, 25];
+const AHEAD_SIGN_SECS = 6000n;
+export async function starfishSwapAhead({ root, nodes, record, maxTip, maxTipBack }) {
+  const r = swapRecord(record), m = r.swap, i = r.intent, none = { to: 0, back: 0 };
+  const env = moveEnv(nodes);
+  configure(nodes, { exitAndCall: true });
+  const w = wallets.forRoot(rootOf(root));
+  const terms = await swapQuote(Number(m.from), Number(m.to)).catch(() => null);
+  if (!terms?.arrive || !m.relay || !same(terms.relay, m.relay) || typeof w.prepareBox !== 'function') return none;
+  const holds = await swapAsk(r.escrow);
+  if (!holds?.state || ['ran', 'returned'].includes(holds.state)) return none;
+  if (BigInt(Math.floor(Date.now() / 1000)) >= BigInt(i.deadline)) return none;
+  const quoted = BigInt(m.quoted || 0), floor = BigInt(m.floor || 0), UNIT = 10n ** 10n;
+  const rungs = [];
+  const side = async (name, asset, box, targets, max) => {
+    const q = await swapTip(asset).catch(() => null);
+    if (q === null) return [];
+    // A fifth over the tip asked now: gas may rise before the swap runs.
+    const tip = q * 6n / 5n, seen = new Set();
+    if (tip > BigInt(max)) return [];
+    return targets.filter((t) => t > tip && tip * 5n <= t).map((t) => String((t - tip) / UNIT))
+      .filter((a) => a !== '0' && !seen.has(a) && seen.add(a)).map((amount) => ({ name, asset, box, amount, tip }));
+  };
+  if (quoted > 0n && floor > 0n) {
+    const steady = (Number(m.from) === 1 && Number(m.to) === 4) || (Number(m.from) === 4 && Number(m.to) === 1);
+    const [nearest, ...rest] = (steady ? AHEAD_STEADY : AHEAD_MOVING).map((b) => quoted * BigInt(10000 + b) / 10000n).filter((t) => t > floor);
+    const to = await side('to', Number(m.to), m.toBox, nearest === undefined ? [floor] : [nearest, floor, ...rest], maxTip);
+    const back = await side('back', Number(m.from), m.fromBox, [BigInt(i.amount)], maxTipBack);
+    // The likeliest, its least, the way back, then the rest.
+    rungs.push(...to.slice(0, 2), ...back, ...to.slice(2));
+  }
+  const made = { to: 0, back: 0 };
+  if (!rungs.some((x) => x.name === 'to')) return made;
+  for (const x of rungs) {
+    try {
+      const dep = await w.prepareBox(w.swapBase + Number(m.n), x.asset, x.amount, { refund: x.box, tip: x.tip, tipTo: m.relay, validUntil: BigInt(i.deadline) + AHEAD_SIGN_SECS, read: env.read });
+      await swapArrive(r.escrow, dep.data, dep.payload);
+      made[x.name]++;
+    } catch (e) {
+      // A relay that takes none is not asked again; one proof that failed leaves the rest.
+      if (Number(e?.status) === 503 || Number(e?.status) === 404) break;
+    }
+  }
+  return made;
 }
 
 // For a phone that kept nothing: swaps still on their way, opened from the

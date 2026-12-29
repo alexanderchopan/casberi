@@ -413,11 +413,29 @@ final class TacitEngine: NSObject {
 
     /// Take out to your account: Tacit's wallet reads the account and states
     /// its fee and what arrives. Nothing is proved or sent.
-    func starfishExitStart(root: [UInt8], asset: Int, units: UInt64, to: String, gift: Bool = false) async throws -> Wire.StarfishExitQuote {
+    func starfishExitStart(root: [UInt8], asset: Int, units: UInt64, to: String, gift: Bool = false,
+                           out: Wire.StarfishOutToken? = nil, maxBounty: String? = nil, maxFee: UInt64? = nil) async throws -> Wire.StarfishExitQuote {
         let ask = try starfishAsk(root)
         return try await call(.starfishExitStart, Wire.StarfishExit(root: ask.root, nodes: ask.nodes, asset: asset,
-                                                                    units: "0x" + String(units, radix: 16), to: to, gift: gift),
+                                                                    units: "0x" + String(units, radix: 16), to: to, gift: gift, out: out, maxBounty: maxBounty,
+                                                                    maxFee: maxFee.map { "0x" + String($0, radix: 16) }),
                               as: Wire.StarfishExitQuote.self)
+    }
+
+    /// A take-out as another token, its terms kept: to Tacit's relay, then
+    /// Starfish's leader.
+    func starfishExitPost() async throws -> Wire.StarfishPosted {
+        try await call(.starfishExitPost, Wire.Empty(), as: Wire.StarfishPosted.self)
+    }
+
+    /// Where a take-out as another token stands, with no key.
+    func starfishOutState(record: String) async throws -> Wire.StarfishOutState {
+        try await call(.starfishOutState, Wire.StarfishSwapStateAsk(nodes: tideNodes, record: record), as: Wire.StarfishOutState.self)
+    }
+
+    /// The call that sends one whose time ran out on to its address.
+    func starfishOutBack(record: String) async throws -> Wire.StarfishCall {
+        try await call(.starfishOutBack, Wire.StarfishSwapBackAsk(record: record), as: Wire.StarfishCall.self)
     }
 
     /// Claim link `index` of these keys, made again.
@@ -627,6 +645,14 @@ final class TacitEngine: NSObject {
     /// To Tacit's relay, then Starfish's leader. An error: nothing left.
     func starfishSwapGo() async throws -> Wire.StarfishSwapPosted {
         try await call(.starfishSwapGo, Wire.Empty(), as: Wire.StarfishSwapPosted.self)
+    }
+
+    /// Deposits of a swap's own address proved ahead and handed to Tacit's
+    /// relay, so it brings what was bought in with no second hold.
+    func starfishSwapAhead(root: [UInt8], record: String, maxTip: String, maxTipBack: String) async throws -> Wire.StarfishSwapAhead {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishSwapAhead, Wire.StarfishSwapAheadAsk(root: ask.root, nodes: ask.nodes, record: record, maxTip: maxTip, maxTipBack: maxTipBack),
+                              as: Wire.StarfishSwapAhead.self)
     }
 
     /// Where a swap stands, with no key. A relay that lost it is handed it again.

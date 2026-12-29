@@ -15,8 +15,12 @@ import Observation
 /// token that left comes back to another address of yours. The keys alone find
 /// both on a new phone (`find`).
 ///
-/// **TWO HOLDS.** The keys are never written down, so what comes back waits
-/// for your co-signer: you are told, and finish it.
+/// **ONE HOLD, WHERE TACIT'S RELAY BRINGS IT IN.** The keys are never written
+/// down, so right after the hold, while they are open, deposits of the swap's
+/// own address are proved ahead and handed to the relay (`starfishSwapAhead`),
+/// good for nothing else. It sends the one that fits once the trade has run.
+/// Where the relay takes none, or brings nothing in for a quarter of an hour,
+/// what came waits for your co-signer: you are told, and finish it.
 @MainActor
 @Observable
 final class StarfishSwap {
@@ -53,7 +57,17 @@ final class StarfishSwap {
         var lateAt: Date? = nil
         /// Your account asked for it back then.
         var askedAt: Date? = nil
+        /// Tacit's relay holds a deposit proved ahead for what it buys, and
+        /// one for what it sells should that come back.
+        var ahead: Bool? = nil
+        var aheadBack: Bool? = nil
+        /// Seen at its address then, and how much: the relay's to bring in.
+        var arrivedAt: Date? = nil
+        var got: Double? = nil
     }
+
+    /// How long what arrived is left to the relay before you are asked.
+    nonisolated static let relayBrings: TimeInterval = 15 * 60
 
     // MARK: - The page
 
@@ -75,8 +89,12 @@ final class StarfishSwap {
         let under: Double?
         /// Why it can't be held to.
         let refused: String?
+        /// Tacit's relay brings it into Starfish: no second hold.
+        var brought = false
         /// The ceilings, as the engine takes them.
         fileprivate let least: String, maxFee: UInt64, maxBounty: String
+        /// The most the relay is paid to bring each side in, base units.
+        fileprivate var maxTip = "0", maxTipBack = "0"
     }
 
     private(set) var step: Step = .ready
@@ -167,7 +185,9 @@ final class StarfishSwap {
             // each at the most the finish may take (`StarfishReceive`).
             quote = Quote(gets: max(0, gets - tip - feeIn), atLeast: max(0, floor * 0.99 - tip * 1.5 - feeIn * 1.25),
                           runs: runs * 1.5, brings: tip * 1.5, feeOut: most, feeIn: feeIn * 1.25, under: under, refused: refused,
-                          least: least, maxFee: UInt64((most * 1e8).rounded(.up)), maxBounty: maxBounty)
+                          brought: q.brings == true,
+                          least: least, maxFee: UInt64((most * 1e8).rounded(.up)), maxBounty: maxBounty,
+                          maxTip: Self.wei(q.tip, by: "1.5") ?? "0", maxTipBack: Self.wei(q.tipBack, by: "1.5") ?? "0")
             step = .ready
         } catch is CancellationError {
             if mine == turn { step = .ready }
@@ -224,6 +244,10 @@ final class StarfishSwap {
             // The leader may have taken it without a word: its row follows it.
             if !posted.id.isEmpty { starfish.update(move.id) { $0.swap?.exit = posted.id } }
             if posted.silent { starfish.update(move.id) { $0.silent = true } }
+            // While the keys are open: what the relay needs to bring it in.
+            if q.brought, let ahead = try? await TacitEngine.shared.starfishSwapAhead(root: root, record: t.record, maxTip: q.maxTip, maxTipBack: q.maxTipBack) {
+                starfish.update(move.id) { $0.swap?.ahead = ahead.to > 0; $0.swap?.aheadBack = ahead.back > 0 }
+            }
             step = .done
             if away { steps.finish(from: .starfishSwap); step = .ready; quote = nil }
         } catch {
@@ -337,6 +361,11 @@ final class StarfishSwap {
         switch now.stage {
         case "arrived":
             guard let got = Self.token(now.got) else { return false }
+            // The relay holds a deposit for it: left to the relay a while.
+            if s.ahead == true, Date.now.timeIntervalSince(s.arrivedAt ?? .now) < Self.relayBrings {
+                if s.arrivedAt == nil { starfish.update(m.id) { $0.swap?.arrivedAt = .now; $0.swap?.got = got } }
+                return false
+            }
             StarfishReceive.shared.swapped(s.buys, s.n, s.toBox, me, held: got)
             starfish.drop(m.id)
             starfish.landRow(id: m.id, title: String(localized: "Swapped \(TacitStarfish.amountText(s.sold ?? m.amount, m.symbol)) for \(TacitStarfish.amountText(got, s.buys)) in Starfish"))
@@ -344,11 +373,29 @@ final class StarfishSwap {
             return true
         case "returned":
             guard let back = Self.token(now.back) else { return false }
+            if s.aheadBack == true, Date.now.timeIntervalSince(s.arrivedAt ?? .now) < Self.relayBrings {
+                if s.arrivedAt == nil { starfish.update(m.id) { $0.swap?.arrivedAt = .now } }
+                return false
+            }
             StarfishReceive.shared.swapped(m.symbol, s.n, s.fromBox, me, held: back)
             starfish.drop(m.id)
             await tell(.needsYou, m, String(localized: "The price moved, so \(TacitStarfish.amountText(back, m.symbol)) came back. Open Casberi to finish adding it"))
             return true
         case "done":
+            // Brought in by Tacit's relay, from the deposits it was handed:
+            // Starfish holds it from its next block.
+            if s.ahead == true || s.aheadBack == true, let came = now.came {
+                let sold = TacitStarfish.amountText(s.sold ?? m.amount, m.symbol)
+                starfish.drop(m.id)
+                if came == "to" {
+                    let got = s.got.map { TacitStarfish.amountText($0, s.buys) } ?? s.buys
+                    starfish.landRow(id: m.id, title: String(localized: "Swapped \(sold) for \(got) in Starfish"))
+                    await tell(.moveSwapped, m, String(localized: "Swapped \(sold) for \(got) in Starfish"))
+                } else {
+                    await tell(.moveReturned, m, String(localized: "The price moved, so your \(sold) is back in Starfish"))
+                }
+                return true
+            }
             // Finished on another phone.
             starfish.drop(m.id)
             return true
@@ -407,7 +454,7 @@ final class StarfishSwap {
     private func sampleQuote(_ from: String, _ to: String, _ sold: Double) {
         let gets = sold * (TacitStarfish.price(from) ?? 1) / (TacitStarfish.price(to) ?? 1) * 0.998
         let each = 0.4 / (TacitStarfish.price(to) ?? 1), run = 0.4 / (TacitStarfish.price(from) ?? 1)
-        quote = Quote(gets: gets - each * 2, atLeast: gets * 0.96 - each * 2, runs: run, brings: each, feeOut: run, feeIn: each, under: 0.002, refused: nil,
+        quote = Quote(gets: gets - each * 2, atLeast: gets * 0.96 - each * 2, runs: run, brings: each, feeOut: run, feeIn: each, under: 0.002, refused: nil, brought: true,
                       least: "0", maxFee: 0, maxBounty: "0")
         step = .ready
     }

@@ -262,13 +262,15 @@ hasnt "$M/TacitAccount.swift" "kSecClass" "the account keeps something in the Ke
 # wallet for it is handed no signer: its one transaction is handed back to
 # Casberi (`sendTx` resolves only with the hash Casberi sends it), and it is
 # asked for nothing but balances (and `view`, balances with what each earned, 12-17), one thrown-away proof, its address, an
-# ETH deposit, and an exit to a 0x address (Take out, a `send` to 0x only).
+# ETH deposit, an exit to a 0x address (Take out, a `send` to 0x only), and
+# that exit traded on its way for another token (`exitToAny`, held below to
+# the address and token asked).
 SF="tools/tacit-engine/src/starfish.js"
 has "$SF" ".balances()" "Starfish is no longer read by its balances"
 for verb in "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".reclaim(" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
   hasnt "$SF" "$verb" "Starfish is handed $verb"
 done
-[[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(combine(deposit(notes(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
+[[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(combine(deposit(exitToAny(notes(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
 has "$SF" "if (!DEPOSIT_ASSETS.has(Number(asset))) throw" "a Starfish deposit is not held to its tokens"
 # The move from Tacit's first chain, walked for the probe (2026-12-18): the one
 # `.completeBox(` here, stopped at its proof, and its door refuses any send.
@@ -341,6 +343,27 @@ grep -qE '(^|[^`])(configure|moveEnv)\(' <<<"$STATE" && fail "following a swap r
 has "$ENGINE" "guard await swap || !StarfishSwap.shared.busy else { return }" "another page stops a swap being proved"
 has "$M/TacitStarfish.swift" "guard call.to.lowercased() == StarfishSwap.router else { throw" "a swap is sent back through a contract nobody checked"
 grep -qF "calls: '0x000000000001d6c63b3b5a3013ab50215c407afb'" tools/tacit-engine/vendor/dapp/starfish/wallet/starfish-v2.js && has "$SW" 'router = "0x000000000001d6c63b3b5a3013ab50215c407afb"' "Tacit's router moved"
+# A take-out as another token: held to the address and the token asked at a
+# least above zero, through the contract Tacit's wallet names, at a relay cut
+# no bigger than the page showed; its terms are kept before anyone hears of
+# it, and it is sent on only through Tacit's router.
+has "$SF" "if (info.kind !== 'exit-and-call' || !same(info.to, to) || !same(info.refund, to) || !o || !same(o.token, out.token)" "a take-out as another token may pay another address or token"
+has "$SF" "|| BigInt(o.min) <= 0n || BigInt(o.min) !== BigInt(info.swap?.floor ?? 0) || BigInt(info.bounty) !== keeper.bounty) {" "a take-out as another token has no least"
+has "$SF" "if (!same(keeper.helper, V2_CONTRACTS.liveRoute)) throw named('NoRelay', 'the relay names another contract');" "a take-out trades through a contract nobody checked"
+has "$SF" "if (!await kept) throw new Error('not sent');" "a take-out as another token reaches the relay before its terms are kept"
+TS="$M/TacitStarfish.swift"
+kept=$(grep -n "add(Move(id: row, kind: .takeOut" "$TS" | head -1 | cut -d: -f1); goes=$(grep -n "starfishExitPost()" "$TS" | head -1 | cut -d: -f1)
+[[ -n "$kept" && -n "$goes" && "$kept" -lt "$goes" ]] || fail "a take-out as another token leaves before its record is kept"
+[[ "$(grep -cF "guard call.to.lowercased() == StarfishSwap.router else { throw" "$TS")" -ge 2 ]] || fail "a take-out is sent on through a contract nobody checked"
+OUTSTATE="$(sed -n '/^export async function starfishOutState/,/^}/p' "$SF")"
+grep -qE '(^|[^`])(configure|moveEnv)\(' <<<"$OUTSTATE" && fail "following a take-out resets a proof under way"
+# A deposit Starfish refused is said to be sent back only when Ethereum was
+# read and no longer holds it: one that could not be read waits to be got back.
+has "$TS" "} else if m.kind == .add, let r = m.reclaim, await depositHeld(r) == false {" "a refused deposit that could not be read is said to be sent back"
+has "$TS" "It was sent back to your account" "nobody is told Starfish sent a deposit back"
+# What the relay brings in is proved for the swap's own address and no other.
+AHEAD="$(sed -n '/^export async function starfishSwapAhead/,/^}/p' "$SF")"
+grep -qF "w.swapBase + " <<<"$AHEAD" || fail "a deposit proved ahead is not for the swap's own address"
 # A stuck spend through Ethereum (2026-12-21): Starfish's contract, its queue,
 # this very spend, an escrow under the contract's cap, and only a spend the
 # leader did not refuse. A move outlives two days while its way out is here.

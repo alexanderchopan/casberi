@@ -220,6 +220,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-tacitBitcoinSample <TAC>` — on the demo, "Tacit on Bitcoin" in Following (`TacitBitcoin`): that much TAC read two days ago, a little bitcoin and a tETH, nothing read
 - `-starfishReceiveSample address|rewards|finish` — with `-starfishOpen receive`, the address page drawn at that point on the demo; no address anyone could pay
 - `-starfishCombineSample YES|quoted` — with `-starfishOpen ETH -starfishAmount 0.05`, Take out stopped at two amounts, Combine offered
+- `-starfishAs USDC`, `-starfishTo 0x…`, `-starfishPick token|to` — with `-starfishOpen ETH -starfishAmount 0.05`, Take out arriving as another token, at someone's Ethereum address, or with that list open; nothing sent
 - `-tacitAfterSwapSample <TAC>` — the toast a swap that bought TAC shows once it lands, Make private its action, the sheet opening on that amount (`TacitAfterSwap`; NSLogs `tacitAfterSwap|`)
 - `-tacitNameSample "<name.wei>=<tacit1…>"` — on the demo, Send's To answers that .wei name with that Tacit address, as a real name's `finance.tacit` record would
 - `-tacitEngineProbe <step|all>` `-tacitEngineKey <0x…>` `-tacitSample <case>` `-tacitWalk YES` — Tacit, an app: the engine probe and its samples → docs/hooks/wallet.md

@@ -193,7 +193,8 @@ struct StarfishSwapSheet: View {
             out.append(.init(name: String(localized: "Price"), value: String(localized: "Not checked"), lead: .none))
         }
         out.append(.init(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")))
-        out.append(.init(name: String(localized: "Then"), value: String(localized: "You finish it here"), lead: .symbol("2.circle")))
+        // Tacit's relay brings it in where it can; else it takes a second hold.
+        if !q.brought { out.append(.init(name: String(localized: "Then"), value: String(localized: "You finish it here"), lead: .symbol("2.circle"))) }
         return out
     }
 
