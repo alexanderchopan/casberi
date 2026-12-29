@@ -468,7 +468,7 @@ final class TacitShield {
         let coSigner = arriving.first { $0.id == id }?.coSigner
         let began = Date()
         while Date().timeIntervalSince(began) < 30 * 60 {
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(for: followWait(5))
             guard let s = try? await TacitEngine.shared.shieldStatus(id: id) else { continue }
             var landed = s.ok && s.status == "landed"
             if !s.ok, s.http == 404 { landed = await handAgain(id) }
@@ -594,6 +594,9 @@ final class TacitShield {
     }
 
     private static func ethCallOnce(to: String, data: String) async -> String? {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return MoneyRehearsal.shared.ethCall(data) }
+        #endif
         guard let url = URL(string: TacitNetwork.ethereum.rpcUrl) else { return nil }
         let body: [String: Any] = ["jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [["to": to, "data": data], "latest"]]
         var request = URLRequest(url: url)

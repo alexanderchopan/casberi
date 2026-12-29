@@ -158,6 +158,9 @@ final class PrivacyEngine: NSObject {
 
     func call<Params: Encodable, Value: Decodable>(_ method: Wire.Method, _ params: Params,
                                                   as type: Value.Type) async throws -> Value {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return try MoneyRehearsal.shared.pools(method, params, as: type) }
+        #endif
         guard Self.accountFree.contains(method) || PrivacyEngineQueue.holding else {
             throw Wire.Failure(name: "NotExclusive", message: "\(method.rawValue) outside PrivacyEngine.exclusive")
         }

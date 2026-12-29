@@ -373,7 +373,10 @@ struct SignerRequestSheet: View {
     /// leave one out. A SEND an app asks for is never offered to another
     /// wallet: the first may still send it.
     static func signs(_ title: String, method: String, params: [String], digest: [UInt8], signer: String) async throws -> [UInt8] {
-        try await asking(signer: signer, title: title) { ask in
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return [UInt8](repeating: 0x5a, count: 64) + [27] }
+        #endif
+        return try await asking(signer: signer, title: title) { ask in
             await ask.offerSwitch()
             return try await YourAccountSignerLink.signForApp(method: method, params: params, digest: digest, signer: signer,
                                                               resend: ask.resends, switching: ask.switches,

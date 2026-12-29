@@ -1009,6 +1009,12 @@ final class PrivateMove {
     /// before it is an outage, as the engine's own relayer requests do.
     static func relayerQuote(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork,
                              inputs: Int = 1, outputs: Int = 1) async -> Quote {
+        func worth(_ shares: String) -> Quote {
+            guard let rate = PrivateMoneyStore.shared.rates[pool.share.lowercased()] else { return .fee(shares) }
+            return PrivateYield.underlying(shares: shares, exchangeRate: rate, shareDecimals: pool.shareDecimals).map(Quote.fee) ?? .unanswered
+        }
+        // A rehearsal's fee: 0.00005 ETH, or ten cents.
+        if followRehearsed { return worth((pool.native ? "5" : "10000") + String(repeating: "0", count: pool.shareDecimals - 5)) }
         guard let url = URL(string: network.relayerUrl + "/v1/quote/evm/\(network.chainId)/receive") else { return .unanswered }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -1027,8 +1033,7 @@ final class PrivateMove {
         guard (200..<300).contains(http.statusCode),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let shares = json["feeAmount"] as? String, shares.allSatisfy(\.isNumber), !shares.isEmpty else { return .refused }
-        guard let rate = PrivateMoneyStore.shared.rates[pool.share.lowercased()] else { return .fee(shares) }
-        return PrivateYield.underlying(shares: shares, exchangeRate: rate, shareDecimals: pool.shareDecimals).map(Quote.fee) ?? .unanswered
+        return worth(shares)
     }
 
     /// The act: a deposit, or switch on a relayed withdrawal.

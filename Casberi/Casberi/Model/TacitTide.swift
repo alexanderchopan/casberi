@@ -377,7 +377,7 @@ final class TacitTide {
                 guard let m = moves.first(where: { $0.id == id }), !m.refused else { return }
                 if m.kind == .join ? await lookJoin(m) : await lookLeave(m) { return }
                 TacitStarfish.shared.stopEngineIfIdle()
-                try? await Task.sleep(for: .seconds(20))
+                try? await Task.sleep(for: followWait(20))
             }
         }
     }

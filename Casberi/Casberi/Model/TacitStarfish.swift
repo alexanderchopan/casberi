@@ -185,6 +185,9 @@ final class TacitStarfish {
     /// The key, asking your co-signer only when none is held. `signing`
     /// runs just before the ask, so a page says what it waits on.
     func key(_ coSigner: String, signing: () -> Void) async throws -> [UInt8] {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return MoneyRehearsal.root }
+        #endif
         if !root.isEmpty, let rootAt, Date.now.timeIntervalSince(rootAt) < Self.keyFor {
             self.rootAt = .now
             return root
@@ -475,6 +478,11 @@ final class TacitStarfish {
         /// What lands (add) or leaves with its fee (take-out, send).
         let amount: Double
         let at: Date
+        /// Starfish's fee inside `amount`, for a take-out or a send.
+        var fee: Double? = nil
+        /// What arrives: the balance falls by `amount`, but nobody is told
+        /// the fee reached them.
+        var moved: Double { max(0, amount - (fee ?? 0)) }
         /// An add: what a reclaim needs if no block takes it in.
         var reclaim: TacitEngineWire.StarfishReclaim? = nil
         var refused = false
@@ -664,7 +672,7 @@ final class TacitStarfish {
                     if s.status == "refused", !mayReturn { await refused(now); return }
                 }
                 stopEngineIfIdle()
-                try? await Task.sleep(for: .seconds(15))
+                try? await Task.sleep(for: followWait(15))
             }
         }
     }
@@ -711,7 +719,7 @@ final class TacitStarfish {
         keepMoves()
         // Starfish's leader says it holds its money now.
         if let n = m.gift { updateGift(n) { $0.seen = true } }
-        let amount = Self.amountText(gifts.first { $0.n == m.gift }?.amount ?? m.amount, m.symbol)
+        let amount = Self.amountText(gifts.first { $0.n == m.gift }?.amount ?? m.moved, m.symbol)
         let body = switch m.kind {
         case .send where m.gift != nil: String(localized: "Your \(amount) link can be claimed")
         case .add: String(localized: "\(amount) is in Starfish")
@@ -746,7 +754,7 @@ final class TacitStarfish {
     /// Refused: a take-out or send never left; an add waits to be got back.
     private func refused(_ m: Move) async {
         if let n = m.gift { gifts.removeAll { $0.n == n } }
-        let amount = Self.amountText(m.amount, m.symbol)
+        let amount = Self.amountText(m.moved, m.symbol)
         if m.kind == .combine {
             // Only its fee is in the record: no figure is "where it was".
             moves.removeAll { $0.id == m.id }
@@ -987,7 +995,7 @@ final class TacitStarfish {
         update(m.id) { $0.toldStuck = true }
         await Notifications.outcome(.needsYou, id: "starfish:stuck:" + m.id, place: "Starfish",
                                     body: m.kind == .combine ? String(localized: "Combining your \(m.symbol) is stuck. You can send it through Ethereum")
-                                        : String(localized: "\(Self.amountText(m.amount, m.symbol)) stuck in Starfish. Send it through Ethereum"),
+                                        : String(localized: "\(Self.amountText(m.moved, m.symbol)) stuck in Starfish. Send it through Ethereum"),
                                     mark: TacitAccount.name)
     }
 
@@ -1454,6 +1462,7 @@ final class TacitStarfish {
     /// Closes the sheet once proving starts; nil where it stays.
     @ObservationIgnored var onAway: (() -> Void)?
     @ObservationIgnored private var takeOutAmount: Double = 0
+    @ObservationIgnored private var takeOutFee: Double = 0
 
     var takeOutBusy: Bool {
         switch takeOut {
@@ -1558,6 +1567,7 @@ final class TacitStarfish {
             takeOutGift = gift ? q.gift.map { Gift(n: $0, symbol: symbol, amount: Double(units) / 1e8, at: .now, coSigner: coSigner.lowercased()) } : nil
             if gift, takeOutGift == nil { throw TacitEngineWire.Failure(name: "BadReply", message: "the link has no number") }
             takeOutAmount = Double(units) / 1e8 + feeAmount
+            takeOutFee = feeAmount
             takeOut = .quoted(arrives: NSDecimalNumber(decimal: arrives).doubleValue, fee: feeAmount, pays: nil)
         } catch is CancellationError {
             takeOut = .idle
@@ -1623,7 +1633,7 @@ final class TacitStarfish {
                 leg = kept
                 let row = Self.outPrefix + escrow
                 following.insert(row)
-                add(Move(id: row, kind: .takeOut, symbol: symbol, amount: takeOutAmount, at: .now, to: takeOutTo.map { AddressTail.short($0) }, out: kept))
+                add(Move(id: row, kind: .takeOut, symbol: symbol, amount: takeOutAmount, at: .now, fee: takeOutFee, to: takeOutTo.map { AddressTail.short($0) }, out: kept))
                 early = row
                 posted = try await TacitEngine.shared.starfishExitPost()
             }
@@ -1634,7 +1644,7 @@ final class TacitStarfish {
             let untaken = moves.filter { $0.silent == true && $0.forcedAt == nil && $0.symbol == symbol }
             if !silent { following.insert(id) }
             if !silent || kept {
-                add(Move(id: id, kind: !takeOutInside && gift == nil ? .takeOut : .send, symbol: symbol, amount: takeOutAmount, at: .now,
+                add(Move(id: id, kind: !takeOutInside && gift == nil ? .takeOut : .send, symbol: symbol, amount: takeOutAmount, at: .now, fee: takeOutFee,
                          to: takeOutTo.map { AddressTail.short($0) }, silent: silent ? true : nil, gift: gift?.n, out: leg))
                 // The leader's number is its row now.
                 if let early, early != id { following.remove(early); drop(early) }

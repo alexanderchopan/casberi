@@ -194,7 +194,7 @@ extension FeedScreen {
         guard !DemoMode.isActive || starfish.shows else { return out }
         out += starfish.moves.filter(starfish.shown).compactMap { m -> HomeAsk? in
             let id = "starfish:" + m.id
-            let amount = hides ? m.symbol : TacitStarfish.amountText(m.kind == .paidIn ? m.ready ?? m.amount : m.amount,
+            let amount = hides ? m.symbol : TacitStarfish.amountText(m.kind == .paidIn ? m.ready ?? m.amount : m.moved,
                                                                      m.kind == .paidIn ? StarfishReceive.unit(m.symbol) : m.symbol)
             if starfish.canReclaim(m) {
                 let busy = starfish.reclaiming != nil

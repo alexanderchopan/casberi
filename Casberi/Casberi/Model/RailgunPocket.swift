@@ -108,6 +108,7 @@ enum RailgunPocket {
     /// came from iCloud Keychain, so the phone before may have put money in
     /// Railgun, and only a read can say. No root is ever made just to look.
     static var hasWallet: Bool {
+        if followRehearsed { return true }
         guard let id = PrivateRootKey.currentID else { return false }
         return UserDefaults.standard.string(forKey: walletKey(id)) != nil || !PrivateRootKey.madeHere(id)
     }
@@ -163,7 +164,7 @@ enum RailgunPocket {
         let opened = try await engine.open(entropy: hex(entropy, prefix: true), encryptionKey: hex(key),
                                            walletID: UserDefaults.standard.string(forKey: walletKey(id)),
                                            creationBlock: checkpointBlock)
-        UserDefaults.standard.set(opened.walletID, forKey: walletKey(id))
+        if !followRehearsed { UserDefaults.standard.set(opened.walletID, forKey: walletKey(id)) }
         noteFees(opened)
         // Nothing kept on this phone: the sync that follows builds the trees.
         if !warm { RailgunSync.shared.firstTime = opened.keptLeaves == 0 }

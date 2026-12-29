@@ -159,7 +159,7 @@ final class PrivateSendSteps {
         // A private send is one this device PROVES (Aztec's, Railgun's): a
         // move-in or an Aave loan is signed on Ethereum, and is no private send.
         guard new.plan.steps.contains(where: { $0.key == .proving }) else { return }
-        let place = new.plan.isAztec ? "Aztec" : "Railgun"
+        let place = new.plan.isAztec || new.from == .aztec ? "Aztec" : "Railgun"
         let id = "send:\(Int(new.started.timeIntervalSince1970))"
         // The body never repeats the headline: where it went, or where the
         // money is now.
@@ -253,6 +253,9 @@ final class PrivateSendSteps {
 
     /// `source`'s send ended well: behind the sheet if it went there.
     func finish(from source: Source, started: Date? = nil) {
+        #if DEBUG && targetEnvironment(simulator)
+        PhoneTests.rehearsed(nil)
+        #endif
         switch place(source, started) {
         case .behind: finishAway()
         case .sheet: finish()
@@ -265,6 +268,9 @@ final class PrivateSendSteps {
     /// and Privacy Pools' own sentences). `nothingMoved`: the caller knows
     /// nothing did, whatever step was reached (`MoveFailure`).
     func fail(_ reason: String, from source: Source, started: Date? = nil, complete: Bool = false, nothingMoved: Bool = false, next: String? = nil) {
+        #if DEBUG && targetEnvironment(simulator)
+        PhoneTests.rehearsed(reason)
+        #endif
         switch place(source, started) {
         case .behind: failAway(reason, complete: complete, nothingMoved: nothingMoved, next: next)
         case .sheet: fail(reason, complete: complete, nothingMoved: nothingMoved, next: next)

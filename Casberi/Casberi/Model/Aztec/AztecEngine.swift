@@ -219,6 +219,9 @@ final class AztecEngine: NSObject {
     /// the first (a PXE, a few seconds). A call the store failed is asked
     /// once more of a new page.
     func call(_ method: String, _ args: [Any] = []) async throws -> Any? {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return try MoneyRehearsal.shared.aztec(method) }
+        #endif
         do {
             return try await ask(method, args)
         } catch let failure as Failure where Self.storeFailed(failure.message) {

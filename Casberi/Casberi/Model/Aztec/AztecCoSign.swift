@@ -46,11 +46,29 @@ enum AztecCoSign {
         guard let safe = YourAccountKey.address else { return }
         let net = YourAccountOp.ethereum
         let threshold: Int
-        do { threshold = try await YourAccountChain.threshold(net, safe) } catch {
+        var known: String?
+        do {
+            // An account is on a network from its first send there. Not on
+            // Ethereum yet, no setting can be read there: the co-signer this
+            // phone knows is asked, and with none there is nobody to ask. A
+            // node still syncing says the same of an account that is there,
+            // so that answer alone never passes for one with a co-signer.
+            if try await YourAccountChain.hasCode(net, safe) {
+                threshold = try await YourAccountChain.threshold(net, safe)
+            } else {
+                known = YourAccountFacts.coSigners.first
+                threshold = known == nil ? 1 : 2
+            }
+        } catch {
             throw Failure(message: String(localized: "Couldn't read your co-signer setting. Nothing sent."))
         }
         guard threshold >= 2 else { return }
-        guard let coSigner = await YourAccountChain.defaultCoSigner(net, safe) else {
+        let coSigner: YourAccountChain.CoSigner? = if let known {
+            SignerRequestSheet.coSigner(owner: known, chainId: net.chainId)
+        } else {
+            await YourAccountChain.defaultCoSigner(net, safe)
+        }
+        guard let coSigner else {
             throw Failure(message: String(localized: "Your co-signer approves this, and none is set"))
         }
         var challenge = [UInt8](repeating: 0, count: 32)

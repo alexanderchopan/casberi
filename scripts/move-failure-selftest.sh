@@ -63,6 +63,8 @@ check(!MoveFailure.mayHaveGone(before) && !MoveFailure.mayHaveGone(next) && !Mov
 check(MoveFailure.mayHaveGone("Ethereum would refuse it (Expired). It may be on its way already: wait for your balance."), "a sentence with a name in it is not known")
 let queued = "Not seen yet · on its way"
 check(MoveFailure.words(queued, moved: .nothing) == queued, "a send on its way is never told nothing was sent")
+let short = "0xBow's relayer is busy. Nothing sent. Retry in a minute."
+check(MoveFailure.words(short, moved: .nothing) == short, "a reason that says Nothing sent is not told it again")
 // A public send taken and not yet seen (improve spec 2026-12-10, items 1 and 3).
 typealias R = PublicPendingRule
 check(R.verdict(receipt: true, tx: "0x1", nonceMoved: true, age: 0) == .landed(tx: "0x1"), "a receipt is landed")
@@ -303,6 +305,7 @@ PY
 mutate "nothing was sent after the hand-off" 'nothingMoved || !reachedNetwork ? .nothing : .maybe' 'nothingMoved || reachedNetwork ? .nothing : .maybe'
 mutate "a caller's knowledge ignored" 'nothingMoved || !reachedNetwork' '!reachedNetwork'
 mutate "said twice" 'guard !what.isEmpty, !says(what) else { return reason }' 'guard !what.isEmpty else { return reason }'
+mutate "Nothing sent, then Nothing was sent" '"nothing sent", ' ''
 mutate "the stop doubled" 'while let last = out.last, ".。".contains(last) { out.removeLast() }' ''
 mutate "the next step dropped" 'if let next = next.map(trimmed), !next.isEmpty {' 'if let next = next.map(trimmed), next.isEmpty {'
 mutate "a swap told as a send" 'return swap ? String(localized: "\(what). Nothing was swapped.")' 'return !swap ? String(localized: "\(what). Nothing was swapped.")'

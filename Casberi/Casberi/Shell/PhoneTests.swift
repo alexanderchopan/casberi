@@ -194,12 +194,12 @@ final class PhoneTests {
                  shared.fill = Fill(amount: "0.00007")
                  chrome.moveAsk = "earn"
              }),
-        Test(id: "tacit-claim", section: "Tacit", name: "Claim what the farm earned", note: "On Withdraw, tap Amount and pick What it earned. You stay in the farm", place: TacitAccount.name,
+        Test(id: "tacit-claim", section: "Tacit", name: "Claim what the farm earned", note: "Amount says What it earned. You stay in the farm", place: TacitAccount.name,
              missing: { (TacitAccount.shared.reading?.farmed?.first?.pendingTAC ?? 0) > 0 ? nil : "Join a farm first, and give it a day" },
-             open: { $0.moveTacitFarm = TacitAccount.shared.reading?.farmed?.first?.lpAsset }),
+             open: { farm($0, earned: true) }),
         Test(id: "tacit-leave", section: "Tacit", name: "Leave the farm", place: TacitAccount.name,
              missing: { TacitAccount.shared.reading?.farmed?.first == nil ? "Join a farm first" : nil },
-             open: { $0.moveTacitFarm = TacitAccount.shared.reading?.farmed?.first?.lpAsset }),
+             open: { farm($0, earned: false) }),
 
         // The pool's own least, read 2026-12-22: 0.004 ppETH and 10 ppUSDC
         // (`FreshAddress.assetConfig`). Past it, any amount moves.
@@ -276,6 +276,14 @@ final class PhoneTests {
 
     /// The draft hooks' own keys, set as if given at launch: this launch
     /// only, never written down.
+    /// The farm's page, on all of it or on what it earned, with the receipt of
+    /// the test before put away.
+    private static func farm(_ chrome: ShellChrome, earned: Bool) {
+        if TacitFarmOut.shared.step == .done { TacitFarmOut.shared.finish() }
+        if earned { shared.ask(["phoneTestFarm": "earned"]) }
+        chrome.moveTacitFarm = TacitAccount.shared.reading?.farmed?.first?.lpAsset
+    }
+
     private func ask(_ keys: [String: String]) {
         let d = UserDefaults.standard
         var args = d.volatileDomain(forName: UserDefaults.argumentDomain)
@@ -392,9 +400,24 @@ extension PhoneTests {
         return runs && mayHold
     }
 
+    /// A page's own steps ended: said for the moves no notice speaks of. Only
+    /// once this test's own hold is made: the page before it may still say Done.
+    static func rehearsed(_ failure: String?) {
+        guard MoneyRehearsal.isOn, !mayHold,
+              let test = tests.filter({ shared.marks[$0.id]?.mark == .opened })
+                  .max(by: { shared.marks[$0.id]?.at ?? .distantPast < shared.marks[$1.id]?.at ?? .distantPast }) else { return }
+        shared.mark(test.id, failure == nil ? .opened : .failed, failure ?? "page finished")
+    }
+
+    /// The words a rehearsal taps on its way to the hold.
+    static func taps(_ word: String) -> Bool {
+        ["Review", "Start", "Get the address"].contains(word) && mayHold
+    }
+
     func forkRun(in chrome: ShellChrome) async {
         guard Self.runs else { return }
         listed = false
+        if MoneyRehearsal.isOn { await MoneyRehearsal.shared.begin() }
         // A token the Wallet's reading can't know the copy holds, for Sweep.
         if YourAccountOp.pretending { YourAccountTokens.remember(.init(symbol: "DAI", decimals: 18, contract: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"),
                                    on: YourAccountOp.base) }

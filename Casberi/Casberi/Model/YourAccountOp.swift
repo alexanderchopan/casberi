@@ -53,9 +53,9 @@ enum YourAccountOp {
     private static func pretend(_ net: Network) -> Network {
         guard pretending else { return net }
         return Network(name: net.name, chainId: net.chainId,
-                       rpcs: ["http://127.0.0.1:\(net.chainId == 1 ? 8545 : 8546)"],
+                       rpcs: ["http://127.0.0.1:\([1: 8545, 4663: 8548][net.chainId] ?? 8546)"],
                        bundlers: ["http://127.0.0.1:8547/\(net.chainId)"],
-                       dollar: net.dollar, isTest: net.isTest, usdcGas: net.usdcGas, pimlicoGas: net.pimlicoGas)
+                       dollar: net.dollar, dollarSymbol: net.dollarSymbol, isTest: net.isTest, usdcGas: net.usdcGas, pimlicoGas: net.pimlicoGas)
     }
 
     static let base = pretend(Network(
@@ -81,11 +81,11 @@ enum YourAccountOp {
     /// with EntryPoint v0.7. It knows none of Pimlico's own methods, so the
     /// fee is then the node's (`YourAccountChain.gasPrice`). UNMEASURED: no
     /// send has gone through it yet.
-    static let robinhood = Network(
+    static let robinhood = pretend(Network(
         name: "Robinhood", chainId: 4663, // one word in every sentence
         rpcs: ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood-rpc.publicnode.com"],
         bundlers: ["https://public.pimlico.io/v2/4663/rpc"],
-        dollar: "0x5fc5360d0400a0fd4f2af552add042d716f1d168", dollarSymbol: "USDG", isTest: false)
+        dollar: "0x5fc5360d0400a0fd4f2af552add042d716f1d168", dollarSymbol: "USDG", isTest: false))
     /// The network behind one of this app's own chain names ("base-mainnet",
     /// the approvals' and receipts' spelling), when the account can act there.
     static func network(appName: String) -> Network? {

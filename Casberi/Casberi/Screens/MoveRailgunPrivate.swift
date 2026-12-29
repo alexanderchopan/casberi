@@ -424,8 +424,9 @@ final class RailgunMove {
             ?? found.first
         token = keep?.contract
         if DemoMode.isActive, amount.isEmpty { amount = "25" }
-        // The demo's swap buys WBTC, so its sentence reads whole.
-        if DemoMode.isActive, mode == .swap, buy == nil { buy = Self.buyable.first { $0.symbol == "WBTC" } }
+        // The demo's swap, and a rehearsed one, buys WBTC, so its sentence
+        // reads whole.
+        if DemoMode.isActive || followRehearsed, mode == .swap, buy == nil { buy = Self.buyable.first { $0.symbol == "WBTC" } }
         stage = keep == nil ? .nothing : .ready
         amountChanged()
         #if DEBUG

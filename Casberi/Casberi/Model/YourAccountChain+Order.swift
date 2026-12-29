@@ -65,7 +65,13 @@ extension YourAccountChain {
               let url = cowURL(net, "orders") else {
             throw Failure(message: String(localized: "This order could not be written"))
         }
+        #if DEBUG && targetEnvironment(simulator)
+        // A copy's account holds nothing CoW could fill: no order reaches it.
+        let (json, status): (Any?, Int) = YourAccountOp.pretending ? (SafeABI.hex(uid), 201)
+            : await cow(url, body: YourAccountOrder.orderBody(order, owner: account))
+        #else
         let (json, status) = await cow(url, body: YourAccountOrder.orderBody(order, owner: account))
+        #endif
         guard status == 201 || status == 200 else { throw cowRefusal(json, net) }
         // CoW must name the order this phone built, or nothing is signed.
         guard let said = json as? String, SafeABI.hexBytes(said) == uid else {

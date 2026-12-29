@@ -63,6 +63,9 @@ struct TacitFarmOutSheet: View {
         // In Move's tray the steps go behind it.
         .onAppear { out.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil }
         .onAppear { if !out.inFlight, out.lpAsset != lpAsset { out.finish() } }
+        #if DEBUG || TESTS
+        .onAppear { if UserDefaults.standard.string(forKey: "phoneTestFarm") == "earned" { earned = true } }
+        #endif
         #if DEBUG
         .onAppear {
             if let how = UserDefaults.standard.string(forKey: "tacitFarmSample") { out.sample(how, lpAsset: lpAsset) }

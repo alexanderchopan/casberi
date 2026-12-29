@@ -376,6 +376,15 @@ enum YourAccountChain {
         return YourAccountOp.decimal(hexQuantity: hex) ?? "0"
     }
 
+    /// Whether the account is on `net`, for a check that must not pass on an
+    /// answer nobody gave: no code is said only when a node says "0x".
+    static func hasCode(_ net: Network, _ account: String) async throws -> Bool {
+        guard let code = try await rpc(net, "eth_getCode", [account, "latest"]) as? String, code.hasPrefix("0x") else {
+            throw Failure.noAnswer(String(localized: "\(net.name) did not answer"))
+        }
+        return code.count > 2
+    }
+
     static func isDeployed(_ net: Network, _ account: String) async throws -> Bool {
         let code = try await rpc(net, "eth_getCode", [account, "latest"], verify: false) as? String ?? "0x"
         return code.count > 2
@@ -1821,6 +1830,10 @@ enum YourAccountChain {
         }
         guard !calls.isEmpty else { throw Failure(message: String(localized: "This send could not be written")) }
         await stage(.preparing)
+        #if DEBUG && targetEnvironment(simulator)
+        // A rehearsed deposit has no proof a contract would take: not sent.
+        if MoneyRehearsal.isOn { return Sent(outcome: .landed(transaction: "0x" + String(repeating: "5a", count: 32), rotated: false), network: net) }
+        #endif
         // The simulation, the deployed check and the signer lookup need no
         // other's answer: asked at once, as Swap's `assemble` asks them. A
         // failed simulation still signs nothing; it is held to before Face ID.
