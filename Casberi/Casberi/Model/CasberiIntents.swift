@@ -2,57 +2,13 @@ import AppIntents
 import SwiftData
 import SwiftUI
 
-/// App Intents — capture, reachable from Shortcuts, Siri phrasing, and the
-/// Action Button without opening the app: save a thing, start a note, and the
-/// things you have with someone (`ThingsWithContactIntent`).
-///
-/// "Ask Casberi", "Search Casberi" and "What's my week" went with the ask
-/// (2026-10-01): the app no longer answers questions on the device.
-struct SaveThingIntent: AppIntent {
-    /// Never from a locked phone (security review 2026-12-18): Siri on the
-    /// lock screen neither reads the corpus nor writes into it.
-    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-    static let title: LocalizedStringResource = "Save to Casberi"
-    static let description = IntentDescription(
-        "Saves text or a link as a thing — no app, no destination decision.")
-
-    @Parameter(title: "Text", inputOptions: String.IntentInputOptions(multiline: true))
-    var text: String
-
-    /// The app this capture came from — a per-app automation passes its own
-    /// name ("Weather", "Messages") so the thing lands under that source chip
-    /// instead of a flat "Shortcuts" pile. Defaults to "Shortcuts" for the
-    /// generic Save action, so existing shortcuts keep working unchanged.
-    @Parameter(title: "Source", default: "Shortcuts")
-    var source: String
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("Save \(\.$text)") {
-            \.$source
-        }
-    }
-
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        let from = source.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let thing = Capture.thing(from: text,
-                                        source: from.isEmpty ? "Shortcuts" : from) else {
-            return .result(dialog: "There was nothing to save.")
-        }
-        // extensionContainer(), not container(): Siri/Shortcuts can run an
-        // intent's perform() out-of-process while the app is also open, and
-        // a fresh CloudKit-mirroring container here would fight the app's
-        // own mirror on the same store file (SharedStore's own warning). A
-        // write made through the local-only container still reaches iCloud
-        // next time the app opens, same as the share extension.
-        let container = try SharedStore.extensionContainer()
-        let context = ModelContext(container)
-        context.insert(thing)
-        if thing.kind == .link { ZkMoneyClaims.commit(thing) }
-        try context.save()
-        SpotlightIndex.index([thing])
-        return .result(dialog: "Saved. It's in your feed.")
-    }
-}
+// App Intents — reachable from Shortcuts, Siri phrasing and the Action
+// Button without opening the app: the things you have with someone
+// (`ThingsWithContactIntent`) and everything with them. Nothing here saves:
+// Casberi takes nothing in from outside but your accounts.
+//
+// "Ask Casberi", "Search Casberi" and "What's my week" went with the ask:
+// the app no longer answers questions on the device.
 
 /// What Siri and Shortcuts SHOW for the things you have with someone (2026-08-02; `ThingsWithContactIntent`) — the matched things
 /// as rows, instead of the titles glued into one spoken paragraph.
@@ -174,15 +130,6 @@ struct EverythingIntent: AppIntent {
 
 struct CasberiShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(
-            intent: SaveThingIntent(),
-            phrases: [
-                "Save to \(.applicationName)",
-                "Save this to \(.applicationName)",
-            ],
-            shortTitle: "Save a thing",
-            systemImageName: "plus"
-        )
         // Your things with someone in Addresses — Siri asks
         // who when the phrase does not name them.
         AppShortcut(

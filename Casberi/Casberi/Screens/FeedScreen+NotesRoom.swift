@@ -411,8 +411,7 @@ extension FeedScreen {
     }
 
     /// Delete a note of yours, confirmed. The store mirrors to iCloud, so the
-    /// note leaves every device; Spotlight forgets it, as the drop toast's
-    /// Undo does (`RootShell.undoCapture`). It is archived FIRST, in Recently
+    /// note leaves every device, and Spotlight forgets it. It is archived FIRST, in Recently
     /// Deleted on this device, and a note the archive could not
     /// write is not deleted: the dialog promised it could come back.
     func deleteNote(_ thing: Thing) {

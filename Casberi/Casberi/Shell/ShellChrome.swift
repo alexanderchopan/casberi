@@ -388,17 +388,7 @@ final class ShellChrome {
         let run: () -> Void
     }
 
-    /// The capture flight (§1 polish): a proxy card flies from the capture
-    /// point to the Feed tab. RootShell renders it; saves set it.
-    struct Flight: Identifiable {
-        let id = UUID()
-        let kind: ThingKind
-        let title: String
-    }
-    var flight: Flight?
-
-    /// The "All" chip's frame in global space, reported by SourceChips so the
-    /// flight knows where to land.
+    /// The "All" chip's frame in global space, reported by SourceChips.
     var feedTabFrame: CGRect = .zero
 
     /// Bumped when the active chip is tapped again — the surface pops

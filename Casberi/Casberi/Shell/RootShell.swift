@@ -64,7 +64,6 @@ struct RootShell: View {
     /// same drop class as `-openSettings` at launch (audit 2026-07-13); the
     /// user saw it as "Browse the catalog sometimes doesn't work" (2026-07-17).
     @AppStorage("privacy.hidePreviews") private var hidePreviews = true
-    @AppStorage("firstThingSaved") private var firstThingSaved = false
     /// The bar's teaching grace (2026-07-31). `AgentBar` rests COMPACT now —
     /// but a bar that has never been used should still say what it is once, so
     /// it wears its own name until the verb it names has been used on this
@@ -75,10 +74,6 @@ struct RootShell: View {
     ///
     // `sources.everOpened` is DELETED: it spent the agent bar's
     // one-time teaching label, and both the bar and the label are gone.
-    /// A drag is over the window and a drop would land (one flag per payload
-    /// type `dropDestination` accepts) — drives `DropGlow`'s edge answer.
-    @State private var dropTargetedURL = false
-    @State private var dropTargetedText = false
     @Environment(\.scenePhase) private var scenePhase
     /// Apple's rating sheet, asked for from `askForRatingIfDue`.
     @Environment(\.requestReview) private var requestReview
@@ -1849,25 +1844,6 @@ struct RootShell: View {
                 // The demo's drain — see `ShellChrome.demoLeaving`.
                 .opacity(chrome.demoLeaving ? 0 : 1)
                 .animation(DS.Motion.standard, value: chrome.demoLeaving)
-                .dropDestination(for: URL.self) { urls, _ in
-                    guard let url = urls.first else { return false }
-                    if url.isFileURL {
-                        saveDroppedFile(url)
-                        return true
-                    }
-                    return saveDropped(url.absoluteString)
-                } isTargeted: { dropTargetedURL = $0 }
-                .dropDestination(for: String.self) { strings, _ in
-                    guard let text = strings.first else { return false }
-                    return saveDropped(text)
-                } isTargeted: { dropTargetedText = $0 }
-                // The window answers the drag (Mac delight, 2026-08-03): a
-                // soft tint glow at the edges while a drop would land — the
-                // drop target saying so BEFORE release, where the old flow's
-                // first feedback was the toast after. See `DropGlow`.
-                .overlay {
-                    DropGlow(active: dropTargetedURL || dropTargetedText)
-                }
 
             // The phone and the iPad draw the toast in its own window, above
             // every sheet (`ToastWindow`); the Mac draws it here.
@@ -1884,18 +1860,6 @@ struct RootShell: View {
                 .modifier(FootBarSeat(other: MoveStepCapsule.overBand))
                 .zIndex(2)
 
-            // The capture flight: a proxy card glides from the capture
-            // point to the "All" chip, then it pulses once.
-            if let flight = chrome.flight {
-                CaptureFlight(flight: flight, target: chrome.feedTabFrame) {
-                    chrome.flight = nil
-                    // The landing beat — the All chip catches the capture
-                    // (the old landedPulse reader died with the tab bar;
-                    // the catch bob is the same promise, kept again).
-                    chrome.chipCaught("All")
-                }
-                .zIndex(2)
-            }
             // The agent's bar (docs/archive/agent-brief.md ruling 6) — hosted HERE,
             // not on MainSurface, so it rides every screen this app can push
             // (Apps, Settings, a bridge setup form), not just MainSurface's
@@ -2343,119 +2307,6 @@ struct RootShell: View {
 
     // MARK: - Screens
 
-    // MARK: - Capture
-
-    /// A local file dropped in from Finder/Safari/Mail — genuinely a Mac-only
-    /// path (2026-07-28): iOS has nowhere to drag a file FROM into this app
-    /// except Files itself, which already rides its own connected bridge.
-    /// `Capture.thing(from:)` would otherwise run the file:// path through
-    /// its URL/text detector and most likely miss (NSDataDetector targets
-    /// web links), saving a `.note` whose body is a bare filesystem path —
-    /// the same wrong answer FilesBridge exists to avoid for a WATCHED
-    /// folder. One-shot, like a paste or a screenshot: this reads what's
-    /// here at drop time; there's no folder bookmark to re-sync from later,
-    /// because Finder handed us one file, not a folder to watch.
-    private func saveDroppedFile(_ url: URL) {
-        let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "heic", "gif", "webp", "tiff", "bmp"]
-        let textExtensions: Set<String> = [
-            "txt", "md", "markdown", "csv", "tsv", "json", "log", "yaml", "yml",
-            "xml", "html", "htm", "rtf", "swift", "py", "js", "ts", "css",
-        ]
-        let ext = url.pathExtension.lowercased()
-        let size = Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
-        let byteLine = ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
-
-        let thing = Thing(kind: .file, title: url.lastPathComponent, content: byteLine,
-                          source: "You", sourceRef: "dropped:\(UUID().uuidString)")
-
-        if imageExtensions.contains(ext), let data = try? Data(contentsOf: url),
-           let image = UIImage(data: data) {
-            // Same target ScreenshotIngest's own thumbnail uses (~480pt,
-            // q0.7) — one size, so every previewImageData reader
-            // (ThingContent, the Home tray) already knows how to draw it.
-            let maxSide: CGFloat = 480
-            let scale = min(1, maxSide / max(image.size.width, image.size.height))
-            let target = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 1   // downscale render — device scale would triple the byte count for nothing
-            let resized = UIGraphicsImageRenderer(size: target, format: format).image { _ in
-                image.draw(in: CGRect(origin: .zero, size: target))
-            }
-            thing.previewImageData = resized.jpegData(compressionQuality: 0.7)
-        } else if textExtensions.contains(ext), let body = try? String(contentsOf: url, encoding: .utf8) {
-            thing.content = String(body.prefix(300))
-        }
-
-        modelContext.insert(thing)
-        modelContext.saveHonestly()
-        SpotlightIndex.index([thing])
-        land(thing, undoable: true)
-    }
-
-    /// A dropped link, kept with Undo on its toast, since a drop asked no
-    /// consent. Dropped words are refused (false, and the drag goes back):
-    /// Casberi takes no new notes.
-    private func saveDropped(_ text: String) -> Bool {
-        guard let thing = Capture.thing(from: text), thing.kind == .link else { return false }
-        modelContext.insert(thing)
-        if thing.kind == .link { ZkMoneyClaims.commit(thing) }
-        modelContext.saveHonestly()
-        SpotlightIndex.index([thing])
-        land(thing, undoable: true)
-        Task { @MainActor in await LinkTitle.enrich(thing, context: modelContext) }
-        return true
-    }
-
-    /// Every save ends here: toast, and — unless the person is already
-    /// watching the record (any feed shape), where the new row IS the
-    /// arrival — the proxy-card flight to the "All" chip. The very first
-    /// thing ever gets its own toast and always flies. The toast's
-    /// `.success` tone carries the haptic, so every caller's commit is felt
-    /// exactly once, here.
-    private func land(_ thing: Thing, undoable: Bool = false) {
-        let first = !firstThingSaved
-        if first { firstThingSaved = true }
-
-        if undoable && !first {
-            let id = thing.id
-            chrome.flash("Saved", tone: .success, action: .init(label: "Undo") {
-                undoCapture(id: id)
-            }, seconds: 4)
-        } else {
-            // After a demo, "Your first thing" is the one line that isn't
-            // true — the person has just spent minutes among hundreds of
-            // things. What is new is that this one is THEIRS, so say that
-            // instead. (The demo's own rows never reach `land`; they are
-            // poured straight into the context, which is why `first` is still
-            // waiting here at all.)
-            let firstLine = DemoMode.hasSeen
-                ? String(localized: "That one's yours")
-                : String(localized: "Your first thing")
-            chrome.flash(first ? firstLine : "Saved", tone: .success)
-        }
-
-        // "Watching the record" used to mean either feed shape (Pinned or
-        // All); the board retired 2026-07-20, so All is the one shape left.
-        if sceneState.filter.source == "All" || first {
-            chrome.flight = ShellChrome.Flight(kind: thing.kind, title: thing.title)
-        }
-    }
-
-    /// The drop-toast's Undo: the thing goes, Spotlight forgets it.
-    private func undoCapture(id: UUID) {
-        let all = (try? modelContext.fetch(FetchDescriptor<Thing>(
-            predicate: #Predicate { $0.id == id }
-        ))) ?? []
-        guard let thing = all.first else { return }
-        modelContext.delete(thing)
-        modelContext.saveHonestly()
-        SpotlightIndex.remove(ids: [id])
-        withAnimation(DS.Motion.standard) {
-            chrome.toast = nil
-            chrome.toastAction = nil
-        }
-    }
-
     #if targetEnvironment(macCatalyst)
     /// Mac window chrome for THIS window, applied the moment its scene is
     /// known (2026-08-02).
@@ -2590,53 +2441,6 @@ struct RootShell: View {
 
     // The toast is `ToastPill` / `ToastLayer` (Shell/ToastWindow.swift).
 
-}
-
-/// The §1 proxy card: KindGlyph + truncated title, gliding from above the
-/// bar to the "All" chip, shrinking and fading. One keyframe pair.
-private struct CaptureFlight: View {
-    let flight: ShellChrome.Flight
-    let target: CGRect
-    var onDone: () -> Void
-    @State private var flown = false
-    /// Reduce Motion skips the flight entirely (2026-08-04): the
-    /// proxy card exists ONLY to travel, so a still one is a card that appears
-    /// over the feed for a third of a second and vanishes. `onDone` still
-    /// fires, so the toast and the corpus behave identically.
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        GeometryReader { geo in
-            let start = CGPoint(x: geo.size.width / 2, y: geo.size.height - 160)
-            let end = target == .zero
-                ? start
-                : CGPoint(x: target.midX - geo.frame(in: .global).minX,
-                          y: target.midY - geo.frame(in: .global).minY)
-            HStack(spacing: DS.Space.s2) {
-                KindGlyph(kind: flight.kind, size: 24)
-                Text(flight.title)
-                    .dsText(.subhead15).foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, DS.Space.s3)
-            .padding(.vertical, DS.Space.s2)
-            .dsInkFill()
-            .frame(maxWidth: geo.size.width * 0.75)
-            .scaleEffect(flown ? 0.3 : 1)
-            .opacity(flown ? 0 : 1)
-            .position(flown ? end : start)
-            .onAppear {
-                guard !reduceMotion else { onDone(); return }
-                withAnimation(DS.Motion.standard) { flown = true }
-                Task {
-                    try? await Task.sleep(for: .milliseconds(Int(DS.Motion.duration * 1000) + 50))
-                    onDone()
-                }
-            }
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-    }
 }
 
 /// The safe-area inset the scrolling screens leave for the floating stack.

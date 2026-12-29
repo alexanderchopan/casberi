@@ -160,37 +160,3 @@ private struct MacHoverBloom: ViewModifier {
     }
 }
 #endif
-
-/// The window answering a drag (capture: drop) — a soft tint glow breathing
-/// in from the edges while a drop would land, gone the frame it wouldn't.
-/// State feedback, never decoration (the color rule: this is the tint
-/// carrying "release lands here"), and a glow, not a hairline — the stroke
-/// exists only to be blurred into a field.
-///
-/// Cross-platform on purpose: `dropDestination`'s `isTargeted` fires for an
-/// iPad inter-app drag and an in-app drag too, and the promise is the same
-/// everywhere. It simply happens that only a Mac/iPad ever sees it.
-struct DropGlow: View {
-    let active: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack {
-            if active {
-                // The faint field — the page acknowledging the drag at all.
-                DS.pickInk.opacity(0.05)
-                // The edge glow — a wide blurred band hugging the window
-                // bounds, where "into this window" reads strongest.
-                Rectangle()
-                    .strokeBorder(DS.pickInk.opacity(0.45), lineWidth: 3)
-                    .blur(radius: 8)
-                Rectangle()
-                    .strokeBorder(DS.pickInk.opacity(0.25), lineWidth: 1.5)
-                    .blur(radius: 2)
-            }
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .animation(reduceMotion ? nil : DS.Motion.standard, value: active)
-    }
-}

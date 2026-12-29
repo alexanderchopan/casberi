@@ -1257,8 +1257,8 @@ have. A note opens to be read, with Share and Lock at its foot; a voice note
 is its player over its words. A long press still moves, locks or deletes one,
 and a kept list still ticks. Nothing there writes a new one, and the row goes
 with your last note. Typed text never saves anywhere, and nothing handed in
-from outside becomes a note: Casberi is not in the share menu, and words
-dropped onto it are not kept.
+from outside becomes a note: Casberi is not in the share menu, has no
+shortcut that saves, and takes nothing dropped onto it.
 
 **A note on a thing (owner, 2026-12-23).** A transaction, a contact and an app
 each take one note, written in place on its own sheet or page: one line, "Add
@@ -1334,9 +1334,11 @@ Declined or removed, and not coming back without a new decision:
   Notes widget and the New note button): a wallet is no place to write. The
   one line on a transaction, a contact, an app or an account stays, and notes
   already written stay readable until you delete them.
-- **The share menu.** Casberi is not offered when you share a link, words or
-  a picture from another app: it kept them as reading and notes, and a wallet
-  keeps neither. Links shared in before stay where they are.
+- **Taking things in from outside.** Casberi is not offered when you share a
+  link, words or a picture from another app, the "Save to Casberi" shortcut
+  is gone, and a link, words or a file dropped onto the app is not taken: it
+  kept them as reading and notes, and a wallet keeps neither. What came in
+  that way before stays where it is.
 - **Markets** (prices, alerts, market search) beyond the watchlist.
 - **Devnets and testnets** (Frames, Vibenet, Hegotá, Altana, Logos, Aztec's
   testnet).
