@@ -583,6 +583,13 @@ trap 'rm -rf "$TMP"' EXIT
 cat > "$TMP/main.swift" <<'SWIFT'
 import Foundation
 enum DS { static let device = "Casberi" }
+// Your own node, as `OwnNodeStore` keeps it: none here, so the wire reads its
+// public nodes. The wire names it since reads go to a node you set.
+struct OwnNodeSettings { var nodes: [String: String] = [:]; func address(for c: Int) -> String? { nodes[String(c)] } }
+enum OwnNodeStore {
+    nonisolated(unsafe) static var settings = OwnNodeSettings()
+    static func nodes(for c: Int, else others: [String]) -> [String] { settings.address(for: c).map { [$0] } ?? others }
+}
 var failures = 0
 func check(_ ok: Bool, _ what: String) { if !ok { print("  ✗ \(what)"); failures += 1 } }
 typealias P = PrivateMoney
