@@ -8,9 +8,12 @@ import AVFoundation
 /// three beats, one for each part of its one line: "Casberi Wallet links
 /// accounts, shows balances and moves money privately." The moves play under
 /// the third part with no headline of their own, because buying, sending and
-/// swapping are what moving money is. It ended on one receipt, eight seconds
-/// in, and that ending showed too little
-/// (`mockups/reel-styles/social/build-v81.py`, `?app&intro&end=e`). It trades
+/// swapping are what moving money is. Home is the app's own, recorded: a
+/// payment lands, Linked opens, then Public, Private and Privacy Pools, and
+/// one hold fills its receipt with Privacy Pools' colour. The five moves stay
+/// where they land, so the cover lifts from a picture, not from black. It is
+/// silent to the hand too: every feel answers an act, and nobody is touching
+/// a film (`mockups/reel-styles/social/build-v91-app.py`, `?app&intro`). It trades
 /// translated words for the film's staging; the cover's spoken label still says the slogan in the reader's language, and Reduce
 /// Motion keeps the still bubbles.
 struct IntroFilm: UIViewRepresentable {

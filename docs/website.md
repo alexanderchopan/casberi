@@ -45,6 +45,7 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 - A USDC link (2026-12-18): the page reads the link address's USDC beside
   its ETH on the same node, and claims both, the USDC then the ETH its gas
   left; the line before Claim and the line after say both figures.
+- Once a claim is done, the page offers a film of the app (a payment arriving, the four private places, a hold into Privacy Pools) and Get Casberi. The film is the page's own file and loads only when pressed (`preload="none"`, its poster inlined), so until then the page still talks to nothing but the node. The policy allows media from the site itself for it.
 - No analytics, cookies or storage; the key leaves the address bar on load.
   `scripts/claim-links-selftest.sh` holds all of this.
 

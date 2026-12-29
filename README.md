@@ -12,7 +12,7 @@ Your money is scattered across apps and your crypto moves in public. Casberi Wal
 **[Get it on the App Store](https://apps.apple.com/us/app/casberi/id6788637831)** · iPhone and iPad · [casberi.app](https://casberi.app)
 
 <p>
-  <img src="docs/images/home.jpg" alt="Home: your balance, what you hold as cards, the five keys that move it and what needs you" width="200">
+  <a href="https://casberi.app"><img src="docs/images/at-work.webp" alt="Casberi at work: a payment arrives on Home, Make private lists the four places it can go, and a hold sends it into Privacy Pools" width="200"></a>
   <img src="docs/images/receive.jpg" alt="Receive: your private accounts, each with its address to copy" width="200">
   <img src="docs/images/make-private.jpg" alt="Make private: the places ETH can go, by what each hides, when it is ready, what it costs and what it earns" width="200">
 </p>
