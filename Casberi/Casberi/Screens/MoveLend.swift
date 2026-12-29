@@ -397,7 +397,7 @@ struct MoveLendSentence<Head: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     MoveSlipLine(name: String(localized: "From"),
                                  value: lends ? MoveSlipWords.at(m.symbol, network) : String(localized: "\(m.symbol) in \(m.placeName)"),
-                                 disabled: !live) { toggle(.network) }
+                                 disabled: !live || move.pot) { toggle(.network) }
                     MoveSlipLine(name: String(localized: "To"), value: lends ? m.placeName : String(localized: "Your public account"),
                                  disabled: !live || !lends) { toggle(.place) }
                 }
@@ -499,7 +499,8 @@ struct MoveLendSentence<Head: View>: View {
             } else if let m = market {
                 MovePadSide(word: String(localized: "From"), text: m.symbol,
                             mark: MoveRowMark(token: m.symbol, network: MoveSentence.networkMark(chainId: m.chainId)),
-                            tone: open == .network ? .open : .answered, disabled: !live, seat: .top,
+                            // Round-ups' own page opened it: there is one place.
+                            tone: open == .network ? .open : .answered, disabled: !live || move.pot, seat: .top,
                             fact: move.mode == .lend ? MoveFieldNote.plain(units: move.available(m), decimals: m.decimals)
                                 .map { MovePadFact(word: String(localized: "You have"), value: $0 + " " + m.symbol) } : nil) { toggle(.network) }
             } else {

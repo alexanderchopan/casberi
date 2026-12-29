@@ -175,6 +175,7 @@ extension FeedScreen {
         }
         .buttonStyle(RowPress())
         .dsHover()
+        .modifier(WalletRowMenu(has: !holding.verbs.isEmpty, act: { walletOpenHolding(holding) }) { walletHoldingMenu(holding) })
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: ["USDC", state, figure].joined(separator: ". ")))
@@ -190,12 +191,23 @@ extension FeedScreen {
         // · fact · place): both are Aave on Base.
         // **A USDC ROW:** the token on top, Round-ups the
         // fact: "USDC 3.78" over "Base · Round-ups, $3.78 of $10 · Aave".
-        let pot = mask == nil ? String(localized: "Round-ups, \(RoundUpsPot.figure(units)) of \(at)") : String(localized: "Round-ups")
-        let full = ["Base", pot, "Aave"].joined(separator: " · ")
-        // Its page like every holding's (user, 2026-11-21). No verb: the pot
-        // moves itself into your private balance at its figure.
+        // Past its figure the count is over: "$11.85 of $10" read as a mistake.
+        let target = RoundUpsPot.dollars(RoundUpsPot.shownTarget)
+        let pot: String? = usd >= target ? nil
+            : mask == nil ? String(localized: "Round-ups, \(RoundUpsPot.figure(units)) of \(at)") : String(localized: "Round-ups")
+        let full = ["Base", pot, "Aave"].compactMap { $0 }.joined(separator: " · ")
+        // **YOURS TO TAKE OUT, ANY TIME.** Its page had no verb, because the
+        // pot moves itself; but only a send on Base starts that move, so with
+        // none sent, or a move that did not go, the money could not leave.
+        // Withdraw pays it to your public account; past its figure, Make
+        // private starts the move itself. The note says what happens
+        // untouched, and why the last try stayed.
+        let note = RoundUpsPot.pageWords(have: usd, target: target, targetWords: at, stayed: RoundUpsPot.stayed,
+                                         masked: mask != nil) { AppleWalletRoom.money($0, "USD") }
         return WalletHolding(id: "roundups", symbol: "USDC", title: String(localized: "Round-ups"),
-                             figure: figure, usd: mask == nil ? usd : nil, line: full, verbs: [])
+                             figure: figure, usd: mask == nil ? usd : nil, line: full,
+                             verbs: [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPrivate] : []),
+                             note: note)
     }
 
     private func walletRoundUpsLabel(figure: String, state: String) -> some View {

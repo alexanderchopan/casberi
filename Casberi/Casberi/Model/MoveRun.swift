@@ -232,9 +232,27 @@ struct MoveRun {
     /// hand on it), so the context is let go here, not by the page. Refused or
     /// unpaid for, Round-ups stays, earning, and the next send tries again.
     private func followWithRoundUps(unlock: FaceIDAhead<LAContext>?, crossing: String, context: ModelContext?) {
+        Self.moveRoundUps(account: account, unlock: unlock, crossing: crossing, context: context)
+    }
+
+    /// How a move of Round-ups ended, for the page that asked for one.
+    enum RoundUpsEnd: Equatable {
+        /// In Privacy Pools, or not seen to land yet.
+        case went(seen: Bool)
+        /// A first move's first half: one more Face ID finishes it.
+        case crossing
+        case stayed(String)
+        /// A rehearsal: nothing was sent.
+        case dryRun
+    }
+
+    /// The move as its own operation on Base: after a payment, or asked for
+    /// on Round-ups' page. Lets go of `unlock` when it ends.
+    @discardableResult
+    static func moveRoundUps(account: String, unlock: FaceIDAhead<LAContext>?, crossing: String,
+                             context: ModelContext?) -> Task<RoundUpsEnd, Never> {
         RoundUpsPot.moving = true
-        let account = account
-        Task {
+        return Task {
             let keeps = MoveKeepsGoing("Round-ups")
             defer {
                 keeps.end()
@@ -247,7 +265,7 @@ struct MoveRun {
                     try await RoundUpsPot.moveAlone(account: account, crossing: crossing,
                                                     reason: String(localized: "Move Round-ups to Privacy Pools"))
                 }
-                if case .dryRun = alone.sent.outcome { return }
+                if case .dryRun = alone.sent.outcome { return .dryRun }
                 RoundUpsPot.pot = RoundUpsPot.after(RoundUpsPot.Step(change: "0", carry: "0", moves: true),
                                                     pot: RoundUpsPot.pot, setAside: false, moved: alone.move.moved).pot
                 RoundUpsPot.stayed = nil
@@ -260,9 +278,14 @@ struct MoveRun {
                 Self.keepRoundUpsMove(alone.move, outcome: alone.sent.outcome, followed: alone.followed,
                                       chainId: RoundUpsPot.home, account: account, context: context)
                 await PrivateMoneyStore.shared.readYield(including: .ethereum)
+                if alone.move.first != nil { return .crossing }
+                if case .landed = alone.sent.outcome { return .went(seen: true) }
+                return .went(seen: false)
             } catch {
-                RoundUpsPot.stayed = RoundUpsPot.why(error)
+                let stayed = RoundUpsPot.why(error)
+                RoundUpsPot.stayed = stayed
                 NSLog("roundUps| move waits | %@", String(describing: error))
+                return .stayed(stayed)
             }
         }
     }

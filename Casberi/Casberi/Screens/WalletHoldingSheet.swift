@@ -33,6 +33,9 @@ struct WalletHolding: Identifiable, Equatable {
     var places: [Place] = []
     /// The places whose moves are its own, when its line does not name them.
     var within: String? = nil
+    /// One sentence under its figure: what happens to it next, and why it
+    /// has not yet.
+    var note: String? = nil
 
     struct Place: Equatable, Identifiable {
         let name: String
@@ -66,13 +69,18 @@ struct WalletHolding: Identifiable, Equatable {
         case starfishTakeOut(symbol: String)
         /// One Starfish token for another, both private.
         case starfishSwap(symbol: String)
+        /// What Round-ups set aside, back to your public account.
+        case roundUpsWithdraw
+        /// Round-ups into Privacy Pools now, not with the next send on Base.
+        case roundUpsPrivate
 
         var id: Self { self }
 
         /// The page's foot: the verb alone, under the token's own name.
         var word: String {
             switch self {
-            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw: String(localized: "Withdraw")
+            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw, .roundUpsWithdraw: String(localized: "Withdraw")
+            case .roundUpsPrivate: String(localized: "Make private")
             case .lendDeposit, .tideDeposit: String(localized: "Deposit")
             case .starfishAdd: String(localized: "Add")
             case .starfishTakeOut: String(localized: "Take out")
@@ -84,7 +92,8 @@ struct WalletHolding: Identifiable, Equatable {
 
         func title(_ symbol: String) -> String {
             switch self {
-            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw: String(localized: "Withdraw \(symbol)")
+            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw, .roundUpsWithdraw: String(localized: "Withdraw \(symbol)")
+            case .roundUpsPrivate: String(localized: "Make \(symbol) private")
             case .lendDeposit, .tideDeposit: String(localized: "Deposit \(symbol)")
             case .starfishAdd: String(localized: "Add \(symbol)")
             case .starfishTakeOut: String(localized: "Take out \(symbol)")
@@ -97,7 +106,8 @@ struct WalletHolding: Identifiable, Equatable {
         /// The glyphs the token page wears for the same verbs.
         var icon: String {
             switch self {
-            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw, .starfishTakeOut: "arrow.down"
+            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw, .starfishTakeOut, .roundUpsWithdraw: "arrow.down"
+            case .roundUpsPrivate: "lock.fill"
             case .lendDeposit, .tideDeposit, .starfishAdd: "plus"
             case .starfishMove: "arrow.right"
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: "arrow.up.right"
@@ -130,6 +140,10 @@ struct WalletHoldingSheet: View {
                       }
                   },
                   open: open) {
+            if let note = holding.note {
+                DSFootnote(prose: note)
+                    .padding(.top, DS.Space.s4)
+            }
             if !holding.places.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(holding.places) { TokenPlaceRow(name: $0.name, figure: $0.figure) }
@@ -181,6 +195,14 @@ extension WalletHolding.Verb {
             chrome.moveStarfishMove = true
         case .starfishTakeOut(let symbol):
             chrome.moveStarfishOut = symbol
+        case .roundUpsWithdraw:
+            guard let market = RoundUpsPot.market else { return }
+            LendMove.opening = (market.chainId, market.symbol)
+            LendMove.openingPot = true
+            chrome.moveLend = .takeBack
+        case .roundUpsPrivate:
+            // One Face ID and no page of Move's (`RoundUpsMoveNow`).
+            break
         }
     }
 }
@@ -190,6 +212,7 @@ extension FeedScreen {
     /// or straight from its long press.
     func walletDo(_ verb: WalletHolding.Verb) {
         DSHaptic.selection()
+        if verb == .roundUpsPrivate { return RoundUpsMoveNow.run(chrome, context: modelContext) }
         verb.name(chrome)
         chrome.moveTray = true
     }

@@ -503,6 +503,7 @@ struct MoveStepCapsule: View {
             let why = run.reason
             withAnimation(DS.Motion.standard) { steps.clearAway() }
             LendMove.opening = (kept.chainId, kept.symbol)
+            LendMove.openingPot = kept.pot
             LendMove.kept = nil
             chrome.moveLend = kept.mode
             chrome.moveTray = true

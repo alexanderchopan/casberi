@@ -102,7 +102,7 @@ enum RoundUpsLedger {
         save(next)
     }
 
-    /// Round-ups moved into your private balance: every send is marked but
+    /// Round-ups moved into your private balance, or was withdrawn: every send is marked but
     /// those whose change did not go with it, still `leaving` dollars.
     static func moved(leaving: Double) {
         let open = entries.filter { $0.moved != true }
