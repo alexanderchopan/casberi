@@ -27,6 +27,8 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 - A page that moves money has a Fees table and a What others see table. A table stays a table on a phone: five columns or more scroll sideways, and none turns into stacked lines.
 - The audit fails the pass when a copy differs, a page is missing from the index, a link or its #anchor doesn't land, or a retired word stands on any page or text file under `website/`. The words are `RETIRED` in the script, each with its reason: add one there when the app stops saying a word.
 - The app list is in `guide/link.html` (`#every-app`), and `catalog-sync.sh` holds it to the catalog. The index sends the old one-page anchors (`docs.html#simplefin`) to the pages that took them.
+- `website/source.html` is `casberi.app/source`, the short link to the repository. It is the one to print or post: if the repository moves, this page is the only thing to change.
+
 - What the audit cannot do is say the docs are true. After a ruling that changes what a person sees, read the page.
 
 ## The claim page (2026-12-11)
