@@ -162,7 +162,7 @@ grep -q 'focus = with == nil ? nil : \.amount' Casberi/Casberi/Screens/MoveSente
 grep -q 'crosses: token\.rides' "$CHAT" || fail "a token crossing from another network is not told apart, so its cost would read Free"
 grep -q 'case \.starfish: twin ? HomePlaceBand\.starfishBesideTacit : HomePlaceBand\.starfish' "$CHAT" && grep -q 'twin: places\.contains(\.tacit)' "$CHAT" \
   || fail "Starfish and Tacit wear one mark, and beside Tacit's row Starfish's card is not told apart"
-grep -q '\[place == \.tacit ? "Tacit V1" : place\.name\] + cells' "$CHAT" || fail "a place's name is not said aloud: the card shows only its mark"
+grep -q 'said: place == \.tacit ? "Tacit V1" : place\.name' "$CHAT" && grep -q '(\[said\] + cells' "$CHAT" || fail "a place's name is not said aloud: the card shows only its mark"
 grep -q 'ReceiveWords\.facts' "$CHAT" && fail "the thread reads Receive's facts, which describe being paid"
 grep -qi '"[^"]*\bbest\b' "$CHAT" && fail "the thread says best"
 print "  ok   the thread reads this model, never Receive's facts"

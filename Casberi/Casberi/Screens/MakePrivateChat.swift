@@ -19,6 +19,11 @@ import SwiftUI
 /// one signature (`Token.rides`) shows Privacy Pools at once; the other
 /// places take it on Ethereum, a reply away.
 ///
+/// **MAKE IT EARN IS THIS PAGE, ASKING THE OTHER QUESTION (`earns`).** Where
+/// the token earns: the private places that pay on it and the public one
+/// that lends it where it is, under the same four words with Earns first
+/// (`EarnPlaces`). One template, so the two never drift apart.
+///
 /// No model writes these figures: they are `PrivatePlaces`' facts and the
 /// rates read live. Nothing is picked; places stand A–Z, and the figure
 /// strictly ahead in its column is heavier (`PrivatePlaces.best`).
@@ -68,6 +73,20 @@ struct MakePrivateChat: View {
     let addCoSigner: () -> Void
     /// The rates are still being asked for.
     var ratesReading = false
+    /// **MAKE IT EARN.** The same page with the question turned round: where
+    /// the token earns, Earns first, the public place that lends it beside
+    /// the private ones that pay on it. Nil is Make private.
+    var earns: Earns? = nil
+
+    struct Earns {
+        /// The public place that lends a token where it is, and its rate.
+        let lends: (Token) -> EarnPlaces.Lends?
+        /// A public place, tapped: its Deposit, the token in hand.
+        let go: (EarnPlaces.Place, Token) -> Void
+    }
+
+    /// The page's name while it asks where a token earns.
+    static var earnTitle: String { String(localized: "Make it earn") }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
@@ -81,7 +100,7 @@ struct MakePrivateChat: View {
     }
 
     var body: some View {
-        MoveReceiptDeck(title: Self.title, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
+        MoveReceiptDeck(title: earns == nil ? Self.title : Self.earnTitle, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
             // Nothing here scrolls by itself: the card holds its place
             // through the answer, as it does from Home to Move.
             MoveDeckScroll { VStack(alignment: .leading, spacing: DSBubble.gap) {
@@ -97,7 +116,8 @@ struct MakePrivateChat: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .transition(arrives)
                     } else {
-                        told(String(localized: "What do you want to make private?"))
+                        told(earns == nil ? String(localized: "What do you want to make private?")
+                                          : String(localized: "What do you want to earn on?"))
                     }
                 }
                 .frame(minHeight: Self.questionHeight, alignment: .bottom)
@@ -109,6 +129,9 @@ struct MakePrivateChat: View {
                             .padding(.top, DS.Space.s2)
                             .accessibilityHint(Text("Choose another token"))
                     }
+                    if let earns {
+                        earnAnswer(token, earns)
+                    } else {
                     after(token)
                     if !shown.isEmpty {
                         told(shown.count == 1 ? String(localized: "It can go to one place.")
@@ -121,10 +144,12 @@ struct MakePrivateChat: View {
                             reply(String(localized: "Move it to Ethereum")) { swap(token) }
                         }
                     }
+                    }
                 } else if reading && tokens.isEmpty {
                     DSTypingBubble()
                 } else if tokens.isEmpty {
-                    told(String(localized: "You don't have anything to make private yet."))
+                    told(earns == nil ? String(localized: "You don't have anything to make private yet.")
+                                      : String(localized: "You don't have anything to earn on yet."))
                 } else {
                     tokenReplies
                 }
@@ -150,7 +175,8 @@ struct MakePrivateChat: View {
         return VStack(spacing: 0) {
             PrivateMatrixHead().padding(.bottom, DS.Space.s2)
             ForEach(Array(places.enumerated()), id: \.element) { i, place in
-                PrivatePlaceCard(place: place, cells: [
+                PrivatePlaceCard(name: place.name, said: place == .tacit ? "Tacit V1" : place.name, mark: place.mark,
+                                 band: Self.band(place, twin: places.contains(.tacit)), cells: [
                     .init(word: PrivateMatrix.hides, figure: PrivatePlaces.hides(place)),
                     .init(word: PrivateMatrix.ready, figure: PrivatePlaces.ready(place, symbol: token.symbol), leads: soonest == place,
                           said: PrivatePlaces.answer(.soon, place, symbol: token.symbol, read: read)),
@@ -160,7 +186,6 @@ struct MakePrivateChat: View {
                           said: PrivatePlaces.figure(nil, place, symbol: token.symbol, read: read) == nil ? PrivatePlaces.earns(place, symbol: token.symbol, read: read) : nil),
                 ], unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
                                  held: held[place], first: i == 0, last: i == places.count - 1,
-                                 twin: places.contains(.tacit),
                                  air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
                                  tap: { go(place, token) })
                     .modifier(PrivateDealt(after: Self.leaves + Self.beat * Double(i)))
@@ -168,11 +193,88 @@ struct MakePrivateChat: View {
         }
         .padding(.horizontal, -MovePlaceCards.out)
         // The last card laid down is the one felt.
-        .task(id: token.id) {
-            guard !reduceMotion, !places.isEmpty else { return }
-            try? await Task.sleep(for: .seconds(Self.leaves + Self.beat * Double(places.count - 1) + 0.22))
-            if !Task.isCancelled { DSHaptic.card() }
+        .task(id: token.id) { await landed(places.count) }
+    }
+
+    /// The last card laid down is the one felt.
+    private func landed(_ count: Int) async {
+        guard !reduceMotion, count > 0 else { return }
+        try? await Task.sleep(for: .seconds(Self.leaves + Self.beat * Double(count - 1) + 0.22))
+        if !Task.isCancelled { DSHaptic.card() }
+    }
+
+    /// A private place's card, as Home colours it. Starfish and Tacit wear
+    /// one mark: Starfish's card is the dark one.
+    private static func band(_ place: PrivatePlaces.Place, twin: Bool) -> HomePlaceBand.Tint {
+        let own: HomePlaceBand.Tint? = switch place {
+        case .aztec: HomePlaceBand.tint(FeedScreen.homeAztecPlace)
+        case .pools: HomePlaceBand.tint(FeedScreen.homePoolsPlace)
+        case .railgun: HomePlaceBand.tint(FeedScreen.homeRailgunPlace)
+        case .tacit: HomePlaceBand.tint(FeedScreen.homeTacitPlace)
+        case .starfish: twin ? HomePlaceBand.starfishBesideTacit : HomePlaceBand.starfish
         }
+        return own ?? HomePlaceBand.group
+    }
+
+    // MARK: - Where it earns
+
+    /// Where a picked token can earn: the private places that pay on it, and
+    /// the public one that lends it where it is.
+    private func earning(_ token: Token, _ earns: Earns) -> [EarnPlaces.Place] {
+        let privately = token.rides ? [PrivatePlaces.Place.pools] : token.onEthereum ? PrivatePlaces.takes(token.symbol, open: open) : []
+        return EarnPlaces.takes(token.symbol, privately: privately, read: read, lends: earns.lends(token))
+    }
+
+    @ViewBuilder private func earnAnswer(_ token: Token, _ earns: Earns) -> some View {
+        let places = earning(token, earns)
+        if places.isEmpty {
+            told(String(localized: "\(token.symbol) can't earn here."))
+        } else {
+            told(places.count == 1 ? String(localized: "It can earn in one place.")
+                                   : String(localized: "It can earn in \(places.count) places."))
+                .padding(.top, DS.Space.s1)
+            earnMatrix(token, places, earns).padding(.top, DS.Space.s2)
+        }
+    }
+
+    /// Make private's matrix, Earns first: you came to compare rates, so the
+    /// rate is the column the eye meets, and what each place hides is beside it.
+    private func earnMatrix(_ token: Token, _ places: [EarnPlaces.Place], _ earns: Earns) -> some View {
+        let lends = earns.lends(token)
+        let lead = { (q: PrivatePlaces.Question?) in EarnPlaces.lead(q, among: places, symbol: token.symbol, read: read, lends: lends) }
+        let most = lead(nil), soonest = lead(.soon), cheapest = lead(.cost)
+        let twin = places.contains(.hidden(.tacit))
+        return VStack(spacing: 0) {
+            PrivateMatrixHead(words: PrivateMatrix.earnWords, widths: PrivateMatrix.earnWidths).padding(.bottom, DS.Space.s2)
+            ForEach(Array(places.enumerated()), id: \.element) { i, place in
+                // From another network only its page can quote the crossing.
+                let crosses = token.rides && !place.isPublic
+                PrivatePlaceCard(name: place.name, said: place == .hidden(.tacit) ? "Tacit V1" : place.name, mark: place.mark,
+                                 band: Self.band(place, twin: twin), cells: [
+                    .init(word: PrivateMatrix.earns, figure: EarnPlaces.rate(place, symbol: token.symbol, read: read, lends: lends), leads: most == place),
+                    .init(word: PrivateMatrix.hides, figure: EarnPlaces.hides(place)),
+                    .init(word: PrivateMatrix.ready, figure: EarnPlaces.ready(place, symbol: token.symbol), leads: soonest == place),
+                    .init(word: PrivateMatrix.cost, figure: EarnPlaces.cost(place, symbol: token.symbol, read: read, usd: token.usd, crosses: crosses),
+                          leads: cheapest == place, said: crosses ? String(localized: "Shown before you send") : nil),
+                ], widths: PrivateMatrix.earnWidths,
+                                 unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
+                                 held: Self.hidden(place).flatMap { held[$0] }, first: i == 0, last: i == places.count - 1,
+                                 air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
+                                 tap: { if let p = Self.hidden(place) { go(p, token) } else { earns.go(place, token) } })
+                    .modifier(PrivateDealt(after: Self.leaves + Self.beat * Double(i)))
+            }
+        }
+        .padding(.horizontal, -MovePlaceCards.out)
+        .task(id: token.id) { await landed(places.count) }
+    }
+
+    private static func hidden(_ place: EarnPlaces.Place) -> PrivatePlaces.Place? {
+        if case .hidden(let p) = place { p } else { nil }
+    }
+
+    /// A public place wears the plain card; a private one its own.
+    private static func band(_ place: EarnPlaces.Place, twin: Bool) -> HomePlaceBand.Tint {
+        hidden(place).map { band($0, twin: twin) } ?? HomePlaceBand.group
     }
 
     /// How long your tokens take to leave before the answer comes.
@@ -287,6 +389,10 @@ private enum PrivateMatrix {
     static var cost: String { PrivatePlaces.Question.cost.words }
     static var earns: String { PrivatePlaces.Question.earns }
     static let widths: [CGFloat] = [80, 86, 62, 52]
+    /// Make it earn's order: Earns, Hides, Ready, Cost.
+    static var earnWords: [String] { [earns, hides, ready, cost] }
+    /// "Varies", "Nothing", "Minutes" and "$6.00" each in its column.
+    static let earnWidths: [CGFloat] = [60, 86, 80, 60]
 
     struct Cell {
         let word: String
@@ -301,6 +407,7 @@ private enum PrivateMatrix {
 
 /// One line of the matrix: the mark's column, then the four.
 private struct PrivateMatrixLine<Lead: View, Item: View>: View {
+    var widths: [CGFloat] = PrivateMatrix.widths
     @ViewBuilder let lead: () -> Lead
     @ViewBuilder let item: (Int) -> Item
 
@@ -308,11 +415,11 @@ private struct PrivateMatrixLine<Lead: View, Item: View>: View {
         HStack(spacing: 0) {
             lead().frame(width: DS.Mark.row)
             Spacer(minLength: DS.Space.s2)
-            ForEach(PrivateMatrix.widths.indices, id: \.self) { i in
+            ForEach(widths.indices, id: \.self) { i in
                 item(i)
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .padding(.trailing, DS.Space.s1)
-                    .frame(minWidth: 0, maxWidth: PrivateMatrix.widths[i], alignment: .leading)
+                    .frame(minWidth: 0, maxWidth: widths[i], alignment: .leading)
             }
         }
     }
@@ -340,12 +447,13 @@ private struct PrivateDealt: ViewModifier {
 /// The four words over the cards. Each card says them aloud itself.
 private struct PrivateMatrixHead: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    private let words = [PrivateMatrix.hides, PrivateMatrix.ready, PrivateMatrix.cost, PrivateMatrix.earns]
+    var words = [PrivateMatrix.hides, PrivateMatrix.ready, PrivateMatrix.cost, PrivateMatrix.earns]
+    var widths = PrivateMatrix.widths
 
     var body: some View {
         // At the largest type each card carries its own words.
         if !typeSize.isAccessibilitySize {
-            PrivateMatrixLine { Color.clear.frame(height: 0) } item: { i in
+            PrivateMatrixLine(widths: widths) { Color.clear.frame(height: 0) } item: { i in
                 Text(verbatim: words[i]).dsText(.label15).foregroundStyle(DS.textSecondary)
             }
             .padding(.horizontal, DS.Space.s4)
@@ -354,21 +462,24 @@ private struct PrivateMatrixHead: View {
     }
 }
 
-/// A private place you can move into: Home's card for it, its mark and its
-/// four figures. **NO NAME ON IT:** you choose by the figures, the page it
+/// A place you can move into: Home's card for it, its mark and its four
+/// figures. **NO NAME ON IT:** you choose by the figures, the page it
 /// opens says the name before anything is held, and VoiceOver says it here.
 /// Starfish and Tacit wear one mark: Starfish's card is the dark one.
 private struct PrivatePlaceCard: View {
-    let place: PrivatePlaces.Place
+    let name: String
+    /// Its name aloud.
+    let said: String
+    let mark: String
+    let band: HomePlaceBand.Tint
     let cells: [PrivateMatrix.Cell]
+    var widths: [CGFloat] = PrivateMatrix.widths
     /// How a figure not known is said aloud.
     let unread: String
     /// What you hold there already, said aloud only.
     let held: String?
     let first: Bool
     let last: Bool
-    /// Tacit's row is in the list too, with the same logo.
-    var twin = false
     /// Over and under its figures: less where five places stand, so the last
     /// card shows whole over the foot.
     let air: CGFloat
@@ -377,17 +488,6 @@ private struct PrivatePlaceCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Where the card stands, for its way up into the page it opens.
     @State private var spot = TravelSpot.Spot()
-
-    private var band: HomePlaceBand.Tint {
-        let own: HomePlaceBand.Tint? = switch place {
-        case .aztec: HomePlaceBand.tint(FeedScreen.homeAztecPlace)
-        case .pools: HomePlaceBand.tint(FeedScreen.homePoolsPlace)
-        case .railgun: HomePlaceBand.tint(FeedScreen.homeRailgunPlace)
-        case .tacit: HomePlaceBand.tint(FeedScreen.homeTacitPlace)
-        case .starfish: twin ? HomePlaceBand.starfishBesideTacit : HomePlaceBand.starfish
-        }
-        return own ?? HomePlaceBand.group
-    }
 
     var body: some View {
         HomePlaceCard(band: band, open: false, last: last, shades: !first) {
@@ -406,21 +506,21 @@ private struct PrivatePlaceCard: View {
             .cardScheme(band.scheme)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spoken))
-            .accessibilityHint(Text("Opens \(place.name)"))
+            .accessibilityHint(Text("Opens \(name)"))
             .accessibilityAddTraits(.isButton)
         } rows: { EmptyView() }
         .background { TravelSpot(spot: spot) }
     }
 
     private var spoken: String {
-        ([place == .tacit ? "Tacit V1" : place.name] + cells.map { "\($0.word): \($0.said ?? $0.figure ?? unread)" }
+        ([said] + cells.map { "\($0.word): \($0.said ?? $0.figure ?? unread)" }
             + [held.map { String(localized: "You have \($0)") }].compactMap { $0 }).joined(separator: ", ")
     }
 
     @ViewBuilder private var row: some View {
         if typeSize.isAccessibilitySize {
             HStack(alignment: .top, spacing: DS.Space.s4) {
-                DSPlaceMark(mark: place.mark)
+                DSPlaceMark(mark: mark)
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     ForEach(cells, id: \.word) { c in
                         HStack(spacing: DS.Space.s2) {
@@ -433,7 +533,7 @@ private struct PrivatePlaceCard: View {
                 }
             }
         } else {
-            PrivateMatrixLine { DSPlaceMark(mark: place.mark) } item: { figure(cells[$0]) }
+            PrivateMatrixLine(widths: widths) { DSPlaceMark(mark: mark) } item: { figure(cells[$0]) }
                 .frame(minHeight: pitch)
         }
     }

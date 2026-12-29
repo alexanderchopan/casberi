@@ -276,6 +276,9 @@ struct TokenHideMenu: View {
         if let hide = MoveSentence.anyPrivateDraft(symbol: position.symbol, parts: position.parts, account: account) {
             Button { move(hide) } label: { Label(String(localized: "Make private"), systemImage: "eye.slash") }
         }
+        if let earn = MoveSentence.earnAskDraft(symbol: position.symbol, parts: position.parts, account: account) {
+            Button { move(earn) } label: { Label(MakePrivateChat.earnTitle, systemImage: "leaf") }
+        }
         hide
     }
 

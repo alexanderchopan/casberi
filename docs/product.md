@@ -377,6 +377,25 @@ Make private and Bridge live inside those pages.
   richest public tokens stand under the keys beside Make private. Hold one,
   carry it up onto a private card and let go, or just tap it: the thread opens
   with it answered. Nothing moves until you hold to send.
+- **Make it earn is the same page, asking the other question.** Someone
+  with idle USDC wants to know what it would earn and where, for that token;
+  Earn's Deposit asks for a place first, so each place could only say a range
+  across every token it takes ("12–833%"). A token's page and its long press
+  open it beside Make private, wherever a place pays on the token. It is Make
+  private's matrix with Earns first: Earns, Hides, Ready, Cost. The places
+  are the private ones that pay on the token, by the same facts as Make
+  private so the two pages never disagree, and the public one that lends it
+  on the network it is on: Aave, or Olla for AZTEC. A private place that pays
+  nothing on the token is left out, since it answers the other question. A
+  public place says "Nothing" under Hides, "Now" under Ready (it earns from
+  the block the deposit lands in) and "Free" under Cost (it takes no fee of
+  its own to enter). Places stand A–Z and nothing is called best; a rate is
+  heavier only when it is strictly ahead as printed, so 3.76% and 3.84%, both
+  "3.8%", are neither. A tap on a private place opens what Make private opens;
+  a tap on Aave or Olla opens Earn's Deposit with the token and the place
+  filled in and the keys up. Tacit's farms stay in Earn's Deposit: they are
+  pairs, not one token put to work. Privacy trades against rate here and the
+  page takes no side: the private places are not put first.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays (Safe's card, its networks in it); once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or

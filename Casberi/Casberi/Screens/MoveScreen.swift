@@ -196,6 +196,20 @@ struct MoveTrayPresenter: ViewModifier {
                                                                       from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
             MoveMenu.pick(.send, chrome)
         }
+        // `-makeEarn YES|<SYMBOL>[:<network>]` opens Make it earn: the same
+        // thread asking where a token earns, or with that token answered.
+        .task {
+            guard let raw = UserDefaults.standard.string(forKey: "makeEarn"), !raw.isEmpty else { return }
+            try? await Task.sleep(for: .seconds(1))
+            NSLog("[Casberi] makeEarn: raised %@", raw)
+            let parts = raw.split(separator: ":").map(String.init)
+            var draft = raw.uppercased() == "YES" || raw == "1" ? MoveSentence.makePrivateDraft()
+                : MoveSentence.arrivalDraft(MoneyArrival(symbol: parts[0], usd: 0, newest: .now, first: false,
+                                                                      from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
+            draft.earns = true
+            chrome.moveDraft = draft
+            MoveMenu.pick(.send, chrome)
+        }
         // `-moveRailgun in|back` raises Railgun's sentence: `in`
         // as a non-ETH/USDC token sent to your private balance on Ethereum,
         // `back` as a Railgun row in Holdings, `swap` as a private token
