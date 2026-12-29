@@ -88,10 +88,10 @@ enum WalletCardFace {
     /// How much of a card behind another shows: its name's line.
     static let peek: CGFloat = 38
     /// The card in front, a step lighter than those behind it.
-    static let front = Color.adaptive(dark: DSGrey.card, light: "#ffffff")
+    static let front = Color.adaptive(dark: DSGrey.card, light: DSPale.well)
     /// Behind it, farthest first.
-    static let behind = [Color.adaptive(dark: DSGrey.well, light: "#e6e6ea"),
-                         Color.adaptive(dark: DSGrey.behind, light: "#f0f0f3")]
+    static let behind = [Color.adaptive(dark: DSGrey.well, light: DSPale.lifted),
+                         Color.adaptive(dark: DSGrey.behind, light: DSPale.card)]
     static var shape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(cornerRadii: .init(topLeading: HomeSlipPaper.corner, bottomLeading: HomeSlipPaper.corner,
                                                   bottomTrailing: HomeSlipPaper.corner, topTrailing: HomeSlipPaper.corner),

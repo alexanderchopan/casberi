@@ -61,7 +61,18 @@ extension FeedScreen {
     var homePinnedChips: some View {
         if homeHeadShown {
             HomePinnedChips(picked: homePicked(HomeChipsPlace.shared.names), top: Self.pinLine, pick: homePick)
+            // The balance, small, once the large one has scrolled away.
+            HomeFigureFollows(words: { homeFollowingWords }, top: Self.pinLine)
         }
+    }
+
+    /// What the small figure at the top repeats: the balance as Home's head
+    /// works it out (`homeMoneyStack`), so the two never disagree.
+    var homeFollowingWords: String? {
+        guard let shown = portfolioShown, shown.totalUSD > 0 else { return nil }
+        if BalancePrivacy.shared.withheld { return BalancePrivacy.mask }
+        let checking = homeSendNote.flatMap { OwnSendPending.shown(read: homeBalanceUSD(shown), note: $0, now: .now) }
+        return WalletValue.exactMoney(homeSideUSD ?? checking ?? homeBalanceUSD(shown))
     }
 
     /// Its own layer: it fills the screen, and the held chips beside it would

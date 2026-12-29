@@ -391,6 +391,8 @@ extension FeedScreen {
                 // **THE BALANCE ALONE (owner, 2026-12-23).** No day's change
                 // under it: Watchlist says what prices did.
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // Gone up under the clock, it stands there small.
+                .homeFigureReports(line: Self.pinLine)
                 homeUncountedLine
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
                 // where Ethereum could not prove a balance; Home drew the
@@ -428,7 +430,7 @@ extension FeedScreen {
                 let words = WalletScopeEmptyFigure.readingWords
                 // Laid out as the balance will be, at the digits it last had.
                 HStack(spacing: DS.Space.s2) {
-                    Text(verbatim: HomeHeadShape.figure).dsText(.price104).monospacedDigit()
+                    DSMoneyText(words: HomeHeadShape.figure, style: .price104)
                         .lineLimit(1).minimumScaleFactor(0.35)
                         .frame(maxHeight: HomeArrivalBalance.tallest)
                     Spacer(minLength: 0)
@@ -467,9 +469,7 @@ extension FeedScreen {
     /// second door on a card that is one figure; Settings is the list's.
     func homeZeroBalance(mask: String?) -> some View {
         let hidden = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
-        return Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
-            .dsText(.price104)
-            .monospacedDigit()
+        return DSMoneyText(words: mask ?? WalletValue.exactMoney(hidden), style: .price104)
             // The balance's own ink and height, so nothing changes as the
             // first read lands (owner, 2026-12-21: it loaded "in white large
             // then shrinks and turns green").
@@ -1560,7 +1560,7 @@ struct HomeArrivalBalance: View {
     /// do as you see fit").** A short figure stopped at the card's width, so
     /// "$5,284" took a sixth of the screen; it stops at this height too.
     private static func sized(_ words: String) -> some View {
-        Text(verbatim: words).dsText(.price104).monospacedDigit().lineLimit(1).minimumScaleFactor(0.35)
+        DSMoneyText(words: words, style: .price104).lineLimit(1).minimumScaleFactor(0.35)
             .frame(maxHeight: tallest)
     }
     static let tallest: CGFloat = 96

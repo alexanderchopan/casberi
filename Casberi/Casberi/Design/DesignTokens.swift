@@ -278,17 +278,14 @@ enum DS {
     /// 2026-12-06: "same color as the account plates"), a step off the page
     /// in either theme, so its torn end reads.
     ///
-    /// **LIGHT IS A STEP UNDER WHITE (design pass D19, 2026-12-10):** at
-    /// `#ffffff` the paper was the Move sheet itself and its plate and torn
-    /// edge vanished. `#e5e5ea` (the system's grey 5) stands off the white
-    /// sheet as the dark paper stands off black, and off the light page
-    /// (`#f2f2f7`) as far as the white toast did. Account's plates
-    /// (`SectionPanel.fill`) keep white in light.
+    /// **LIGHT IS A STEP UNDER WHITE:** at `#ffffff` the paper was the Move
+    /// sheet itself and its plate and torn edge vanished. It is a list's pale
+    /// grey, and its shade and torn end tell it from the white under it.
     ///
     /// **`#1c1c1e` IN DARK (user, 2026-12-12: "do you think our slips are
     /// too dark").** At `#111113` the paper and its torn edge nearly left the
     /// black page.
-    static let receiptPaper = Color.adaptive(dark: DSGrey.card, light: "#e5e5ea")
+    static let receiptPaper = Color.adaptive(dark: DSGrey.card, light: DSPale.well)
 
     /// The lift under a `surfaceRaised` container. **Transparent in DARK on
     /// purpose** — `cardShadow` is calibrated for a card on the BLACK page,

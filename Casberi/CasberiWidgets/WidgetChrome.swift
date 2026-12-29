@@ -21,10 +21,10 @@ enum WidgetChrome {
     static let gain = adaptive(dark: (48, 209, 88), light: (31, 121, 54))
     static let loss = adaptive(dark: (255, 69, 58), light: (198, 46, 37))
 
-    /// The page a tile's things stand on: Home's black, and its light grey.
-    static let page = adaptive(dark: (0, 0, 0), light: (242, 242, 247))
+    /// The page a tile's things stand on: Home's black, and its white.
+    static let page = adaptive(dark: (0, 0, 0), light: (255, 255, 255))
     /// What is said to you, and a card that holds slips (`DSGrey.card`).
-    static let card = adaptive(dark: (28, 28, 30), light: (255, 255, 255))
+    static let card = adaptive(dark: (28, 28, 30), light: (240, 240, 243))
     /// The words on a bright card, in both themes (`DSGrey.well`).
     static let darkInk = Color(red: 18 / 255, green: 18 / 255, blue: 20 / 255)
 

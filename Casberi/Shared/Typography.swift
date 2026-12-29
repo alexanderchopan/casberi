@@ -427,6 +427,40 @@ private struct DSTextModifier: ViewModifier {
     }
 }
 
+/// **A BALANCE'S SIGN STEPS BACK.** The dollar sign said nothing the digits
+/// did not, and at the digits' size it was the first and widest thing read.
+/// It stands at about half their size with its top at theirs, so the number
+/// leads. One text, so a figure too long for its line still steps down whole,
+/// and a figure with no sign (a hidden balance's dots) is drawn as it was.
+struct DSMoneyText: View {
+    let words: String
+    let style: DSTextStyle
+    @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.legibilityWeight) private var legibilityWeight
+
+    /// The sign's size, of the digits'.
+    static let sign: CGFloat = 0.54
+    /// How far the sign is raised, of the digits' size: its top at theirs.
+    static let rise: CGFloat = 0.28
+
+    var body: some View {
+        let scaled = UIFontMetrics(forTextStyle: style.relative)
+            .scaledValue(for: style.platformSize,
+                         compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(sizeCategory)))
+        let weight = legibilityWeight == .bold ? DSFont.bolder(style.weight) : style.weight
+        let digits = DSFont.font(size: scaled, weight: weight, monospaced: false)
+        if let first = words.first, first.isCurrencySymbol, words.count > 1 {
+            (Text(verbatim: String(first))
+                .font(DSFont.font(size: scaled * Self.sign, weight: weight, monospaced: false))
+                .baselineOffset(scaled * Self.rise)
+             + Text(verbatim: String(words.dropFirst())).font(digits))
+                .monospacedDigit()
+        } else {
+            Text(verbatim: words).font(digits).monospacedDigit()
+        }
+    }
+}
+
 extension EnvironmentValues {
     /// Text in this subtree is words the person wrote (a note of yours), so
     /// `dsText` draws it in New York instead of Figtree.

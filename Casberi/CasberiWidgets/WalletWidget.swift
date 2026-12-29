@@ -122,7 +122,7 @@ struct WalletWidgetView: View {
     private func stack(_ cards: [WidgetWalletHome.Card], room: Int, tall: CGFloat) -> some View {
         // Home's own grey for what is left over (`HomePlaceBand.rest`).
         let drawn = WidgetWalletHome.fit(cards, room: room,
-                                         rest: .init(usd: 0, mark: nil, dark: "#121214", light: "#e6e6ea"))
+                                         rest: .init(usd: 0, mark: nil, dark: "#121214", light: "#f5f5f7"))
         return VStack(spacing: 0) {
             ForEach(Array(drawn.enumerated()), id: \.offset) { n, card in
                 WalletTileCard(card: card, tall: tall, lead: Self.lead, first: n == 0, last: n == drawn.count - 1)

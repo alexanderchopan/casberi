@@ -37,8 +37,9 @@ final class ThemeStore {
         var id: String { name }
     }
 
-    /// Default is the system's own pair: true black in dark, Apple's
-    /// grouped-background gray (#f2f2f7) in light. The rest are BRIGHT primaries
+    /// Default is black in dark and white in light. Light was Apple's
+    /// grouped grey, and on it every surface was a grey too, which read as
+    /// stock; on white each one is a breath off the page. The rest are BRIGHT primaries
     /// (user ruling 2026-07-06 — "bright primary colors, not muted tints"): the
     /// dark treatment wears the vivid color at full voice, the light treatment a
     /// paler wash of the same hue. Content floats on the dark surface cards, so
@@ -47,7 +48,7 @@ final class ThemeStore {
     /// makes the blue-tinted treemap and eyebrows collide (blue-on-blue). Every
     /// other primary contrasts with the accent and stays crisp.
     static let backgrounds: [Background] = [
-        Background(name: "Default", darkHex: "#000000", lightHex: "#f2f2f7"),
+        Background(name: "Default", darkHex: "#000000", lightHex: "#ffffff"),
         Background(name: "Purple",  darkHex: "#8a3ffc", lightHex: "#c9a8ff"),
         Background(name: "Pink",    darkHex: "#ff2d78", lightHex: "#ffa5c4"),
         Background(name: "Red",     darkHex: "#ff3b30", lightHex: "#ff9f99"),

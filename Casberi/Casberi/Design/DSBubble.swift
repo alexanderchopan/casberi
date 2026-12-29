@@ -11,30 +11,30 @@ import SwiftUI
 /// for Move alone:** Home, Activity and every room keep their bare rows.
 enum DSBubble {
     /// A bubble you are told, or one at rest: a step up from the page.
-    /// Light is a real step under the page's `#f2f2f7`: at `#ebebf0` the two
-    /// were 1.06 apart and the bubble could not be seen (2026-12-15).
-    static let quiet = Color.adaptive(dark: DSGrey.card, light: "#e3e3e8")
+    /// Light is a real step under the white page: a bubble is flat, with no
+    /// edge or shade to find it by, so it is the darkest of the pale greys
+    /// but one.
+    static let quiet = Color.adaptive(dark: DSGrey.card, light: DSPale.card)
     /// **WHAT YOUR APPS SAY IS A STEP DARKER (owner, 2026-12-15: "the darker
     /// gray … makes it more easy to scan, and gives the vibe of bubbles and
     /// no bubbles").** The feed's own bubbles, a list's grey in dark: still a
     /// bubble, quiet enough that the words lead. What asks something of you
     /// keeps `quiet`, so it stands out from the news; Home's money took this
     /// one later that day (`HomeSlipPaper.fill`).
-    /// **WHITE IN LIGHT (2026-12-15),** as every list is (`SectionPanel.fill`):
-    /// `#ebebf0` vanished on the grouped page, and an opening and the list
-    /// under it are one paper in either theme.
-    static let news = Color.adaptive(dark: DSGrey.well, light: "#ffffff")
-    /// Move's shut fields and lists: `news` in dark, and in light a grey,
-    /// because Move's sheet is white itself.
-    static let field = Color.adaptive(dark: DSGrey.well, light: "#ebebf0")
+    /// In light it is a list's grey (`SectionPanel.fill`): an opening and the
+    /// list under it are one paper in either theme.
+    static let news = Color.adaptive(dark: DSGrey.well, light: DSPale.well)
+    /// Move's shut fields and lists: `news` in both themes, since Home's page
+    /// and Move's sheet are the same white.
+    static let field = Color.adaptive(dark: DSGrey.well, light: DSPale.well)
     /// **A PAGE STARTS AT THE DARKEST GREY (owner, 2026-12-15, canvas
     /// "Casberi: darker grays": "i like the second row too the darker one").**
     /// A page's opening, Move's fields and its lists take `news`, as Home's
     /// money does; this is the one step up, for the field you are in and
     /// Statement's doors. Light keeps `lifted`'s own.
-    static let step = Color.adaptive(dark: DSGrey.card, light: "#dedee3")
+    static let step = Color.adaptive(dark: DSGrey.card, light: DSPale.lifted)
     /// The open field, and a grey reply: the Move button's own grey.
-    static let lifted = Color.adaptive(dark: DSGrey.lifted, light: "#dedee3")
+    static let lifted = Color.adaptive(dark: DSGrey.lifted, light: DSPale.lifted)
     /// A field's and a list's corner.
     static let radius: CGFloat = 22
     /// The air between two bubbles on a page.

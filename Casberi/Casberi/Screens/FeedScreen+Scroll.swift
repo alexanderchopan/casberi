@@ -1438,8 +1438,7 @@ struct SectionPanel: View {
     /// A shade under the boxes and tiles (theirs is `fillFaint`), so they
     /// keep their own wells on the panel.
     ///
-    /// White in light: the default page there is the grouped grey `#f2f2f7`
-    /// (`ThemeStore`), and a plate of that same grey could not be seen.
+    /// In light the page is white, and a plate is the first grey off it.
     ///
     /// **THE SLIP'S GREY IN DARK (owner, 2026-12-10: "our receipts are
     /// different colors than our bubbles … darker is probably more calming";
@@ -1451,9 +1450,9 @@ struct SectionPanel: View {
     /// "should we use darker gray for any of our bubbles?").** Three greys,
     /// one order: your replies `DSBubble.lifted`, the page's answer
     /// `DSBubble.quiet`, the list under it this one.
-    static let fill = Color.adaptive(dark: DSGrey.well, light: "#ffffff")
+    static let fill = Color.adaptive(dark: DSGrey.well, light: DSPale.well)
     /// Something said on a page of lists (a risk, a move under way).
-    static let said = Color.adaptive(dark: DSGrey.card, light: "#ffffff")
+    static let said = Color.adaptive(dark: DSGrey.card, light: DSPale.card)
 
     /// **ONE BUBBLE PER SECTION (owner, 2026-12-10: "home w/o bubbles doesn't
     /// necessarily look cohesive"; "did transactions change?").** Move's pages

@@ -225,14 +225,14 @@ struct KeyFace: ViewModifier {
     /// card it stands by. Lighter, the keys were the brightest things on the
     /// page and led the eye before the balance did. It is a bubble's grey,
     /// and its lit edge and its base are what say it is pressed, not read.
-    static let face = Color.adaptive(dark: DSGrey.card, light: "#dadadf")
+    static let face = Color.adaptive(dark: DSGrey.card, light: DSPale.card)
     /// A key down, and the picked one of a bar: a step up from a key's face.
-    static let pushed = Color.adaptive(dark: DSGrey.lifted, light: "#00000047")
+    static let pushed = Color.adaptive(dark: DSGrey.lifted, light: DSPale.key)
     /// A key on a card (`keyInside`), which shows through it: Copy. In dark
     /// it comes out at a key's own grey on the card's.
-    static let grey = Color.adaptive(dark: "#ffffff0b", light: "#0000001f")
+    static let grey = Color.adaptive(dark: "#ffffff0b", light: "#0000000a")
     /// The base, a shade under the face.
-    static let base = Color.adaptive(dark: DSGrey.base, light: "#b0b0b8")
+    static let base = Color.adaptive(dark: DSGrey.base, light: DSPale.base)
     /// The grey that fills a hold as it is held. It is watched, so it stays
     /// well above the door it fills.
     static let holdFill = Color.adaptive(dark: DSGrey.key, light: "#dadadf")

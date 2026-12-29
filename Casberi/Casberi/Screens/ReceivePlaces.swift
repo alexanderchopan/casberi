@@ -397,7 +397,7 @@ struct MoveHomeBalance: View {
     var whole: Double? = nil
 
     private func sized(_ words: String) -> some View {
-        Text(verbatim: words).dsText(.price104).monospacedDigit().lineLimit(1).minimumScaleFactor(0.35)
+        DSMoneyText(words: words, style: .price104).lineLimit(1).minimumScaleFactor(0.35)
             .frame(maxHeight: HomeArrivalBalance.tallest)
     }
 

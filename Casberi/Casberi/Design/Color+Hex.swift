@@ -53,8 +53,8 @@ extension Color {
 
 /// The greys of the dark theme, darkest first. A surface takes one of these
 /// six and never a hex of its own: eleven had gathered, several a step
-/// apart, because each card brought its own. Light keeps a value per use,
-/// since its page is grey and its cards white.
+/// apart, because each card brought its own. Light has its own five
+/// (`DSPale`).
 enum DSGrey {
     /// Under a key, and the farthest strip of a pocket.
     static let base = "#0e0e10"
@@ -68,4 +68,22 @@ enum DSGrey {
     static let lifted = "#2c2c2e"
     /// A button that stands among bubbles, a step over your reply's grey.
     static let key = "#3a3a3c"
+}
+
+/// The greys of the light theme, lightest first. The page is white and every
+/// surface is a breath off it: on a grey page with grey cards the theme read
+/// as stock. What has thickness (a card, a key) is found by its shade and its
+/// base, so it can stand nearest to white; what is flat (a bubble) takes the
+/// step after.
+enum DSPale {
+    /// A list's card, a card you hold, a page's opening, paper.
+    static let well = "#f5f5f7"
+    /// A key's face, what is said to you.
+    static let card = "#f0f0f3"
+    /// Your reply, the field you're in.
+    static let lifted = "#e9e9ec"
+    /// The picked key of a bar.
+    static let key = "#e2e2e7"
+    /// A key's base.
+    static let base = "#d6d6dc"
 }
