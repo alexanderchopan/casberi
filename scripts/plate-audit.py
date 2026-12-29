@@ -86,7 +86,6 @@ LIFT_ALLOWED = {
 # file name → (ink fills it may draw, why).
 INK_ALLOWED = {
     "Glass.swift": (0, "the definition itself"),
-    "RootShell.swift": (1, "a landing's flight crossing the feed — the floating layer, not content"),
 }
 
 # file name → (wells it may draw, why). Counted, like ds-template-audit's ratchet.
@@ -254,7 +253,8 @@ def self_test() -> int:
             ("the definitions' own file is not flagged",
              f"{TREE}/Design/Glass.swift" not in flagged),
             ("an ink fill on a row is caught", f"{TREE}/Screens/InkedRow.swift" in flagged),
-            ("the flight's ink fill is allowed", f"{TREE}/Shell/RootShell.swift" not in flagged),
+            ("an ink fill on the shell is caught, now nothing flies across it",
+             f"{TREE}/Shell/RootShell.swift" in flagged),
             ("a well around a row is caught", f"{TREE}/Screens/WelledRow.swift" in flagged),
             ("a second well in an allowed file is caught",
              said(f"{TREE}/Screens/ThingContent.swift", "2 drawn, 1 allowed")),
