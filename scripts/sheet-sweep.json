@@ -852,7 +852,9 @@
    "launch": [
     "demo",
     "-openRoom",
-    "Your notes"
+    "Your notes",
+    "-demoNotes",
+    "YES"
    ],
    "steps": [
     {

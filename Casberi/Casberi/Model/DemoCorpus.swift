@@ -25,13 +25,27 @@ enum DemoCorpus {
     static func seedIfNeeded(_ context: ModelContext) {
         let count = (try? context.fetchCount(FetchDescriptor<Thing>())) ?? 0
         if count == 0 {
-            let seeds = things()
+            let seeds = things().filter(pours)
             stampDeadlines(seeds)
             stampPhotoThumbnails(seeds)
             for thing in seeds { context.insert(thing) }
             context.saveHonestly()
         }
         DemoSeedAll.seedIfNeeded(context)
+    }
+
+    /// **THE DEMO HOLDS NO NOTES OF YOURS.** Note writing is gone, so a new
+    /// account can hold none, and a demo that poured sixteen drew a Notes row
+    /// on Home that no new account sees. The notes pages still ship for an
+    /// account that kept some, so their checks ask for the seeds
+    /// (`-demoNotes YES`, debug builds only).
+    static func pours(_ thing: Thing) -> Bool {
+        guard Pinboard.isNote(thing) else { return true }
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "demoNotes")
+        #else
+        return false
+        #endif
     }
 
     /// Gives a few seeds real deadlines so the "Coming up" card has something to

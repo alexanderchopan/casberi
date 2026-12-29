@@ -165,7 +165,7 @@ ENTRIES = [
   rises("markets-follow-company", [FS+"watchAdd"], [D], MARKETS+[{"tap": "button:=Follow"}], GRAB),
   rises("markets-company", [FS+"company"], [D], MARKETS+[{"tap": "button:=Work"}, {"tap": "button:^Amazon, AMZN"}], GRAB),
   # ---- Notes, a page ----
-  dict(id="notes-trash", covers=["Screens/FeedScreen.swift:open"], launch=[D, "-openRoom", "Your notes"],
+  dict(id="notes-trash", covers=["Screens/FeedScreen.swift:open"], launch=[D, "-openRoom", "Your notes", "-demoNotes", "YES"],
        steps=[{"hold": "button:^Note, Composer grammar notes"}, {"tap": "button:=Delete"}, {"tap": "button:=Delete note"},
               {"tap": "button:^Folders, What you filed"}, {"tap": "button:^Recently deleted"}], anchor="text:=Composer grammar notes"),
 ]

@@ -240,7 +240,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-earnedSample none|small|new` — on the demo, Earned with nothing, four cents, or a phone that began counting this month
 - `-homeAtRest YES` — Home with nothing waiting and nothing under way, to see that it is one screen
 - `-homeOneAsk YES` — Home's Needs you with one thing waiting, as most people have it
-- `-homeNoNotes YES` — Home with no notes kept, as a new account has it; the demo keeps sixteen (`HomeChat.readKept`)
+- `-demoNotes YES` — the demo pours its own notes too (eight written, three spoken, five in the first corpus), for the checks that walk the notes pages; without it the demo holds none, as a new account does (`DemoCorpus.pours`)
 - `-homeWidgetsSample "roundUps,spending,watchlist"` — Home's list with those rows alone
 - `-homeJumpWidgets YES` — 4s after mount, scroll Home to its places (the money card's widgets), as a finished move lands there
 - `-homeFeedless YES` — Home as someone with only a wallet has it: no feed, its three latest transactions large (`homeFeedless`)

@@ -23,3 +23,27 @@ struct DemoTeardownTests {
         #expect(stray.isEmpty, "demo rows Exit would leave behind:\n\(stray.prefix(20).joined(separator: "\n"))")
     }
 }
+
+/// **The demo pours no notes of yours.** Note writing is gone, so a new
+/// account can hold none; a demo that poured sixteen drew a Notes row on Home
+/// that no new account sees. Every pour goes through `DemoCorpus.pours`.
+@MainActor
+struct DemoNotesTests {
+
+    @Test func noNoteOfYoursIsPoured() {
+        UserDefaults.standard.removeObject(forKey: "demoNotes")
+        let table = DemoSeedAll.rooms()
+        // The table still holds them, for the checks that walk the notes pages.
+        #expect(table.contains { Pinboard.isNote($0) })
+        let poured = table.filter(DemoCorpus.pours)
+        #expect(!poured.contains { Pinboard.isNote($0) })
+        #expect(poured.count == table.count - table.filter { Pinboard.isNote($0) }.count)
+    }
+
+    @Test func aCheckCanAskForThem() {
+        UserDefaults.standard.set(true, forKey: "demoNotes")
+        defer { UserDefaults.standard.removeObject(forKey: "demoNotes") }
+        let table = DemoSeedAll.rooms()
+        #expect(table.filter(DemoCorpus.pours).count == table.count)
+    }
+}

@@ -119,14 +119,7 @@ final class HomeChat {
         let mine = NoteSheetSource.keptSource
         let ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.source == mine },
                                          sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        let kept = ((try? context.fetch(ask)) ?? []).live.filter { Pinboard.isNote($0) }
-        #if DEBUG
-        // `-homeNoNotes YES`: Home as an account with no notes kept has it,
-        // which the demo, with its sixteen, cannot show.
-        let found = UserDefaults.standard.bool(forKey: "homeNoNotes") ? [] : kept
-        #else
-        let found = kept
-        #endif
+        let found = ((try? context.fetch(ask)) ?? []).live.filter { Pinboard.isNote($0) }
         if found.count != notes { notes = found.count }
         // Never your own accounts, nor one you follow: Following says those.
         let own = WalletStore.shared.addresses.map(\.address) + [YourAccountDemo.shownAddress].compactMap { $0 }

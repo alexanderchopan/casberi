@@ -509,7 +509,7 @@ enum DemoSeedAll {
         let stored = (try? context.fetch(FetchDescriptor<Thing>())) ?? []
         dropExportShapedChats(stored, context)
         let landed = Set(stored.compactMap(\.sourceRef))
-        for thing in rooms() where !landed.contains(thing.sourceRef ?? "") {
+        for thing in rooms() where !landed.contains(thing.sourceRef ?? "") && DemoCorpus.pours(thing) {
             context.insert(thing)
         }
         context.saveHonestly()

@@ -197,7 +197,7 @@ enum DemoMode {
 
         let landed = Set(((try? context.fetch(FetchDescriptor<Thing>())) ?? [])
             .compactMap(\.sourceRef))
-        let rows = DemoSeedAll.rooms().filter { !landed.contains($0.sourceRef ?? "") }
+        let rows = DemoSeedAll.rooms().filter { !landed.contains($0.sourceRef ?? "") && DemoCorpus.pours($0) }
         // Topping up a store that already holds an earlier day's demo: the
         // few new rows are dated today, so the re-stamp's newest-row test
         // reads the whole store as fresh while every older row keeps its old

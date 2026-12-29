@@ -2108,9 +2108,10 @@ struct MoveRailgunSentence<Head: View>: View {
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready where move.toPrivate && move.recipient == nil:
             MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
-        case .ready where !DemoMode.isActive && move.amount.isEmpty:
+        case .ready where move.amount.isEmpty:
             // **THE FOOT NAMES WHAT IS MISSING, as public Send's
-            // does:** never a grey act that says nothing.
+            // does:** never a grey act that says nothing. The demo too:
+            // "Not in the demo" waits until there is an amount to hold on.
             MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")

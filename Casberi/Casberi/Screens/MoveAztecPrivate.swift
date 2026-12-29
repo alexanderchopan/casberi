@@ -1873,9 +1873,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             EmptyView()
         case _ where blocked != nil:
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
-        case .ready where !DemoMode.isActive && move.units == nil:
+        case .ready where move.units == nil:
             // **THE FOOT NAMES WHAT IS MISSING, as public Send's
-            // does:** never a grey Hold to send that says nothing.
+            // does:** never a grey Hold to send that says nothing. The demo
+            // too, as Privacy Pools' page does: "Not in the demo" is the
+            // hold's answer, so it waits until there is an amount to hold on.
             MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         case .ready where !DemoMode.isActive && move.mode != .deposit && !move.toAztec && !move.toEthereum:
             MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
