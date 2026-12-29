@@ -25,7 +25,7 @@ enum MainnetPrices {
         "eth": "ethereum", "weth": "ethereum", "steth": "staked-ether",
         "wsteth": "wrapped-steth", "btc": "bitcoin", "wbtc": "wrapped-bitcoin",
         "cbbtc": "coinbase-wrapped-btc",
-        "usdc": "usd-coin", "usdt": "tether", "dai": "dai", "usds": "usds",
+        "usdc": "usd-coin", "usdt": "tether", "dai": "dai", "usds": "usds", "usde": "ethena-usde",
         "eurc": "euro-coin", "pyusd": "paypal-usd",
         "pepe": "pepe", "shib": "shiba-inu", "doge": "dogecoin",
         "link": "chainlink", "uni": "uniswap", "aave": "aave", "ens": "ethereum-name-service",
@@ -75,7 +75,7 @@ extension MainnetPrices {
     static let demoPrices: [String: Double] = [
         "ethereum": 2_600, "staked-ether": 2_600, "wrapped-steth": 3_100,
         "bitcoin": 64_000, "wrapped-bitcoin": 64_000, "coinbase-wrapped-btc": 64_000,
-        "usd-coin": 1, "tether": 1, "dai": 1, "usds": 1, "euro-coin": 1.08, "paypal-usd": 1,
+        "usd-coin": 1, "tether": 1, "dai": 1, "usds": 1, "ethena-usde": 1, "euro-coin": 1.08, "paypal-usd": 1,
         "pepe": 0.000_01, "shiba-inu": 0.000_02, "dogecoin": 0.12,
         "chainlink": 14, "uniswap": 8, "aave": 160, "ethereum-name-service": 20,
         "matic-network": 0.4, "optimism": 1.6, "arbitrum": 0.6, "worldcoin-wld": 1.2, "solana": 150,

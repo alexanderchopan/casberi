@@ -35,7 +35,7 @@ final class RailgunMove {
         var id: String { contract.lowercased() }
     }
 
-    static let buyable: [Buy] = FreshTx.railgunTokens.map { Buy(contract: $0.contract, symbol: $0.symbol, decimals: $0.decimals) }
+    static let buyable: [Buy] = FreshTx.railgunSwapBuys.map { Buy(contract: $0.contract, symbol: $0.symbol, decimals: $0.decimals) }
 
     /// What opened the sentence: a token, and which way.
     struct Opening: Equatable {

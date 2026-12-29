@@ -1138,6 +1138,14 @@ signed by this phone's key with a recovery key and an optional co-signer.
   address of yours" choice (2026-12-10) is gone: it made one address per
   exit that Move could not spend from; one already made keeps its key in
   Export keys. Move warns when an exit's amount or timing matches a deposit.
+- A one-time Receive address moves more than ETH and USDC. DAI, USDT, USDe,
+  WBTC or WETH paid to it on Ethereum, $10 worth or more, goes into Railgun,
+  its gas paid from your private ETH. The list is the dollars and wrapped
+  coins people are paid in, and it is short because a node cannot list what
+  an address holds: each token is a question asked of every address. LINK,
+  UNI and AAVE left it; an address already seen holding one still moves it,
+  so nothing that arrived is left behind. Any other token paid there is not
+  moved. What a private swap inside Railgun buys is its own list.
 - Railgun never pays your own one-time Receive address (2026-12-15): what
   reaches it goes into Privacy Pools, which does not take Railgun's money.
   Send leaves Railgun out of From for it, and the send itself refuses.

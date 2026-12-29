@@ -64,7 +64,7 @@ enum FreshTx {
                 }
                 return d.hasPrefix(railgunRelay) && carried.isEmpty
             }
-            if railgunTokens.contains(where: { $0.contract.lowercased() == t }) {
+            if (railgunTokens + railgunRetired).contains(where: { $0.contract.lowercased() == t }) {
                 guard d.hasPrefix(approve), d.count == 2 + 8 + 128, carried.isEmpty else { return false }
                 return String(d.dropFirst(10).prefix(64)) == String(repeating: "0", count: 24) + railgunProxy.dropFirst(2)
             }
@@ -186,8 +186,10 @@ enum FreshTx {
     static let railgunShieldGas = 600_000
 
     /// A token a fresh address is watched for, to move into Railgun: the
-    /// common Ethereum tokens, each asked by `balanceOf` (a node cannot list
-    /// what an address holds). ETH and USDC stay Privacy Pools'.
+    /// dollars and wrapped coins people are paid in, each asked by
+    /// `balanceOf` (a node cannot list what an address holds, so every
+    /// token here is a question asked of every address). ETH and USDC stay
+    /// Privacy Pools'.
     struct RailgunToken: Equatable {
         let symbol: String
         let contract: String
@@ -197,16 +199,30 @@ enum FreshTx {
     static let railgunTokens: [RailgunToken] = [
         .init(symbol: "DAI", contract: "0x6b175474e89094c44da98b954eedeac495271d0f", decimals: 18),
         .init(symbol: "USDT", contract: "0xdac17f958d2ee523a2206206994597c13d831ec7", decimals: 6),
+        // Ethena's dollar (`symbol()` and `decimals()` read off Ethereum).
+        .init(symbol: "USDe", contract: "0x4c9edd5852cd905f086c759e8383e09bff1e68b3", decimals: 18),
         .init(symbol: "WBTC", contract: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", decimals: 8),
         .init(symbol: "WETH", contract: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", decimals: 18),
+    ]
+
+    /// Watched once and no longer: nobody is paid in them, and each was a
+    /// question asked of every address. An address already seen holding
+    /// one still moves it (`FreshReceive.lookRailgunTokens`), so nothing
+    /// that arrived is left behind, and what it moved still reads as
+    /// Railgun's.
+    static let railgunRetired: [RailgunToken] = [
         .init(symbol: "LINK", contract: "0x514910771af9ca656af840dff83e8264ecf986ca", decimals: 18),
         .init(symbol: "UNI", contract: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984", decimals: 18),
         .init(symbol: "AAVE", contract: "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9", decimals: 18),
     ]
 
+    /// What a private swap inside Railgun buys: its own list, so what a
+    /// fresh address is watched for can change without changing it.
+    static let railgunSwapBuys: [RailgunToken] = railgunTokens.filter { $0.symbol != "USDe" } + railgunRetired
+
     static func railgunToken(symbol: String?) -> RailgunToken? {
         guard let symbol else { return nil }
-        return railgunTokens.first { $0.symbol == symbol }
+        return (railgunTokens + railgunRetired).first { $0.symbol == symbol }
     }
 
     /// A listed token's approval of Railgun's proxy for `amount` (base units, decimal).

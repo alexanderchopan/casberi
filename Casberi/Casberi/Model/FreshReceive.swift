@@ -579,7 +579,8 @@ final class FreshReceive {
     }
 
     /// **ANY OTHER TOKEN AT A FRESH ADDRESS MOVES INTO RAILGUN (Railgun ruling,
-    /// item 7).** The listed tokens (`FreshTx.railgunTokens`) are each
+    /// item 7).** The listed tokens (`FreshTx.railgunTokens`: DAI, USDT,
+    /// USDe, WBTC, WETH) are each
     /// asked by `balanceOf`; the first paid $10 worth or more moves. Your
     /// private ETH pays its gas, relayed, as USDC's does (no link to your
     /// account); then the address approves Railgun's proxy for exactly what
@@ -588,7 +589,9 @@ final class FreshReceive {
     private func lookRailgunTokens(_ entry: FreshAddress.Entry, eth: String, network: PrivacyNetwork,
                                    interactive: Bool, context: ModelContext) async {
         guard RailgunPocket.available, network.chainId == FreshTx.railgunChain else { return }
-        for token in FreshTx.railgunTokens {
+        // A token no longer watched is still asked after at the address
+        // that was seen holding it, and nowhere else.
+        for token in FreshTx.railgunTokens + FreshTx.railgunRetired.filter({ $0.symbol == entry.symbol }) {
             guard let held = try? await PrivateRPC.tokenBalance(network, token: token.contract, of: entry.address),
                   (Decimal(string: held) ?? 0) > 0 else { continue }
             privateLog("privateWatch| fresh | %@ | %@ | %@ %@ units", network.name, YourAccount.short(entry.address), held, token.symbol)
