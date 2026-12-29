@@ -215,7 +215,8 @@ extension FeedScreen {
                 // thread opens with what arrived answered, on the network it
                 // arrived on, and says what that token can do from there.
                 guard YourAccountDemo.shownAddress != nil else { return }
-                chrome.moveDraft = MoveSentence.arrivalDraft(ask)
+                // The thread routes it: how much each private place gets.
+                chrome.moveDraft = MoveSentence.routeDraft(ask)
                 chrome.moveTray = true
             }
             VStack(spacing: HomeThread.close) {
@@ -228,7 +229,7 @@ extension FeedScreen {
                 }
                 .padding(.leading, HomeThread.lead)
             } reply: {
-                DSAskButton(word: String(localized: "Make private"), action: act)
+                DSAskButton(word: MakePrivateChat.routeTitle, action: act)
             }
             }
             .listRowInsets(.init(top: 0, leading: HomeThread.edge,

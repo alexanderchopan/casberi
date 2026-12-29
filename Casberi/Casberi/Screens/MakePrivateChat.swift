@@ -24,6 +24,13 @@ import SwiftUI
 /// that lends it where it is, under the same four words with Earns first
 /// (`EarnPlaces`). One template, so the two never drift apart.
 ///
+/// **ROUTE IT IS THIS PAGE, ASKING HOW MUCH GOES WHERE (`routes`).** Money
+/// that arrives in public waits for somewhere to go, and one place is seldom
+/// the whole answer. Gets stands first: a tap on a place picks it, the
+/// amount keys every page has give it its share from the foot, and the
+/// question's bubble then says what stays in public. Each place's own page
+/// sends its part (`RoutePlan`).
+///
 /// No model writes these figures: they are `PrivatePlaces`' facts and the
 /// rates read live. Nothing is picked; places stand A–Z, and the figure
 /// strictly ahead in its column is heavier (`PrivatePlaces.best`).
@@ -44,6 +51,10 @@ struct MakePrivateChat: View {
         /// Its dollars, which a place's fee is worked out on; nil with no
         /// price, or while balances are hidden.
         var usd: Double? = nil
+        /// How much of it can be moved, in whole tokens; nil while balances
+        /// are hidden, so nothing here can be worked back to a holding.
+        var amount: Double? = nil
+        var decimals = 6
     }
 
     let tokens: [Token]
@@ -88,6 +99,31 @@ struct MakePrivateChat: View {
     /// The page's name while it asks where a token earns.
     static var earnTitle: String { String(localized: "Make it earn") }
 
+    /// **ROUTE IT.** The same page, asking how much each place gets. Nil is
+    /// Make private.
+    var routes: Routes? = nil
+
+    struct Routes {
+        /// A place's own page, its part filled in.
+        let go: (PrivatePlaces.Place, Token, String) -> Void
+    }
+
+    /// The page's name while it routes.
+    static var routeTitle: String { String(localized: "Route it") }
+
+    /// The token being routed and how much of it there is: only with a
+    /// figure to split and a place to take it.
+    private var routed: (Routes, Token, Double)? {
+        guard let routes, let token, let whole = token.amount, whole > 0, !routable.isEmpty else { return nil }
+        return (routes, token, whole)
+    }
+
+    /// The places a part can be sent to from here. ETH into Tacit is a plain
+    /// Send to its pool, which has no page of its own to take a part.
+    private var routable: [PrivatePlaces.Place] {
+        shown.filter { !($0 == .tacit && token?.symbol.uppercased() == "ETH") }
+    }
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
 
@@ -100,7 +136,7 @@ struct MakePrivateChat: View {
     }
 
     var body: some View {
-        MoveReceiptDeck(title: earns == nil ? Self.title : Self.earnTitle, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
+        MoveReceiptDeck(title: earns != nil ? Self.earnTitle : routed != nil ? Self.routeTitle : Self.title, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
             // Nothing here scrolls by itself: the card holds its place
             // through the answer, as it does from Home to Move.
             MoveDeckScroll { VStack(alignment: .leading, spacing: DSBubble.gap) {
@@ -131,6 +167,9 @@ struct MakePrivateChat: View {
                     }
                     if let earns {
                         earnAnswer(token, earns)
+                    } else if let (_, _, whole) = routed {
+                        after(token)
+                        routeAnswer(token, whole: whole)
                     } else {
                     after(token)
                     if !shown.isEmpty {
@@ -155,7 +194,7 @@ struct MakePrivateChat: View {
                 }
             }
             .padding(.horizontal, MovePlaceCards.out) }
-        }, word: { EmptyView() })
+        }, word: { routeWord })
         .animation(reduceMotion ? nil : ReceiveDeck.open, value: chosen)
     }
 
@@ -266,6 +305,122 @@ struct MakePrivateChat: View {
         }
         .padding(.horizontal, -MovePlaceCards.out)
         .task(id: token.id) { await landed(places.count) }
+    }
+
+    // MARK: - Where it goes
+
+    @ViewBuilder private func routeAnswer(_ token: Token, whole: Double) -> some View {
+        let desk = RouteDesk.shared
+        let places = routable
+        let plan = desk.current(token: token.id, whole: whole, decimals: token.decimals)
+        // The question, and once a part is given, what the answer leaves: in
+        // one bubble over the cards, so it is never under the foot and the
+        // cards never move for it.
+        told(plan.gets.isEmpty ? String(localized: "Where should it go?")
+             : plan.stays > 0 ? String(localized: "\(routeFigure(plan.stays, token)) stays in public.")
+             : String(localized: "Nothing stays in public."))
+            .padding(.top, DS.Space.s1)
+        routeMatrix(token, places, plan, whole: whole).padding(.top, DS.Space.s2)
+    }
+
+    /// What so much of the token is worth, at what the holding is worth
+    /// now: a part keeps its dollars after another has gone.
+    private func routeDollars(_ amount: Double, _ token: Token) -> Double? {
+        guard let usd = token.usd, let have = token.amount, have > 0 else { return nil }
+        return usd / have * amount
+    }
+
+    /// A part of the token as the page says it: its dollars, or its amount
+    /// where there is no price.
+    private func routeFigure(_ amount: Double, _ token: Token) -> String {
+        routeDollars(amount, token).map { MoveSentence.money($0, whole: true) } ?? "\(RoutePlan.plain(amount, min(token.decimals, 4))) \(token.symbol)"
+    }
+
+    /// Make private's matrix, Gets first. Nothing leads a column here: you
+    /// are dividing, not comparing, and the heavy line is the place in hand.
+    private func routeMatrix(_ token: Token, _ places: [PrivatePlaces.Place], _ plan: RoutePlan, whole: Double) -> some View {
+        let desk = RouteDesk.shared
+        return VStack(spacing: 0) {
+            PrivateMatrixHead(words: PrivateMatrix.routeWords, widths: PrivateMatrix.routeWidths).padding(.bottom, DS.Space.s2)
+            ForEach(Array(places.enumerated()), id: \.element) { i, place in
+                let own = plan.gets[place]
+                let sent = plan.sent.contains(place)
+                let inHand = desk.picked == place && !sent
+                // A fee is a share of what the place gets; before it gets
+                // anything, of the whole.
+                let fee: Double? = own.flatMap { routeDollars($0, token) } ?? token.usd
+                let gets: String = own.map { routeFigure($0, token) } ?? ""
+                let getsSaid: String? = sent ? String(localized: "Sent") : own == nil ? String(localized: "Nothing yet") : nil
+                PrivatePlaceCard(name: place.name, said: place == .tacit ? "Tacit V1" : place.name, mark: place.mark,
+                                 band: Self.band(place, twin: places.contains(.tacit)), cells: [
+                    .init(word: PrivateMatrix.gets, figure: gets, leads: inHand, said: getsSaid),
+                    .init(word: PrivateMatrix.hides, figure: PrivatePlaces.hides(place), leads: inHand),
+                    .init(word: PrivateMatrix.ready, figure: PrivatePlaces.ready(place, symbol: token.symbol), leads: inHand,
+                          said: PrivatePlaces.answer(.soon, place, symbol: token.symbol, read: read)),
+                    .init(word: PrivateMatrix.cost, figure: PrivatePlaces.cost(place, symbol: token.symbol, read: read, usd: fee, crosses: token.rides),
+                          leads: inHand, said: token.rides ? String(localized: "Shown before you send") : later(.cost, place, token)),
+                ], widths: PrivateMatrix.routeWidths,
+                                 unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
+                                 held: held[place], first: i == 0, last: i == places.count - 1,
+                                 air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
+                                 hint: sent ? nil : String(localized: "Chooses how much it gets"), travels: false,
+                                 tap: {
+                                     guard !sent else { return }
+                                     DSHaptic.selection()
+                                     withAnimation(DS.Motion.standard) {
+                                         // The place in hand, tapped again, is let go.
+                                         desk.picked = inHand ? nil : place
+                                     }
+                                 })
+                    // A part that has gone steps back: its figure no longer changes.
+                    .opacity(sent ? 0.45 : 1)
+                    .modifier(PrivateDealt(after: Self.leaves + Self.beat * Double(i)))
+            }
+        }
+        .padding(.horizontal, -MovePlaceCards.out)
+        .task(id: token.id) { await landed(places.count) }
+        .onAppear { desk.settle(held: whole, back: true) }
+        .onChange(of: PrivateSendSteps.shared.run) { desk.settle(held: whole) }
+        .onChange(of: whole) { desk.settle(held: whole) }
+        .onDisappear { desk.leave() }
+    }
+
+    /// The foot while routing. A place in hand: the shares every amount page
+    /// offers, where the thumb is and with nothing on the page moving for
+    /// them; the lit one, tapped again, gives the part
+    /// back. Otherwise its word: the step still to take, the next place's
+    /// page with its part filled in, or Done.
+    @ViewBuilder private var routeWord: some View {
+        if let (routes, token, whole) = routed {
+            let desk = RouteDesk.shared
+            let plan = desk.current(token: token.id, whole: whole, decimals: token.decimals)
+            if let picked = desk.picked, routable.contains(picked), !plan.sent.contains(picked) {
+                MoveQuickKeys(keys: MoveQuickKeys.shares.map { percent in
+                    let part = Double(percent) / 100
+                    let lit = plan.holds(picked, part: part)
+                    return .share(percent, on: lit) {
+                        withAnimation(DS.Motion.standard) {
+                            if lit { desk.clear(picked, in: plan) } else { desk.give(picked, part: part, in: plan) }
+                            desk.picked = nil
+                        }
+                    }
+                })
+            } else if plan.done {
+                MoveFootWord(word: String(localized: "Done"), action: leave)
+            } else if let next = plan.next(in: routable), let amount = plan.fill(next, held: whole) {
+                // One private send at a time: the next waits for the last to end.
+                let busy = PrivateSendSteps.shared.run?.isRunning == true
+                MoveFootWord(word: String(localized: "Next"), waits: busy, action: busy ? nil : {
+                    desk.go(next, amount: amount, symbol: token.symbol, held: whole, in: plan)
+                    routes.go(next, token, amount)
+                })
+            } else {
+                MoveFootWord(word: String(localized: "Choose amounts"), asks: true) {
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) { desk.picked = routable.first { !plan.sent.contains($0) } }
+                }
+            }
+        }
     }
 
     private static func hidden(_ place: EarnPlaces.Place) -> PrivatePlaces.Place? {
@@ -393,6 +548,11 @@ private enum PrivateMatrix {
     static var earnWords: [String] { [earns, hides, ready, cost] }
     /// "Varies", "Nothing", "Minutes" and "$6.00" each in its column.
     static let earnWidths: [CGFloat] = [60, 86, 80, 60]
+    /// Route it's order: Gets, Hides, Ready, Cost.
+    static var gets: String { String(localized: "Gets") }
+    static var routeWords: [String] { [gets, hides, ready, cost] }
+    /// "$1,200" beside "Sender", "15 min" and "$6.00".
+    static let routeWidths: [CGFloat] = [72, 80, 76, 58]
 
     struct Cell {
         let word: String
@@ -483,6 +643,11 @@ private struct PrivatePlaceCard: View {
     /// Over and under its figures: less where five places stand, so the last
     /// card shows whole over the foot.
     let air: CGFloat
+    /// What a tap does, said aloud; nil says it opens the place.
+    var hint: String? = nil
+    /// The card goes up into the To of the page it opens. Not where a tap
+    /// only picks it.
+    var travels = true
     let tap: () -> Void
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -493,7 +658,7 @@ private struct PrivatePlaceCard: View {
         HomePlaceCard(band: band, open: false, last: last, shades: !first) {
             Button {
                 // It goes up into the To of the page it opens.
-                CardTravel.shared.carry(spot.mark, to: String(localized: "To"))
+                if travels { CardTravel.shared.carry(spot.mark, to: String(localized: "To")) }
                 tap()
             } label: {
                 row
@@ -506,7 +671,7 @@ private struct PrivatePlaceCard: View {
             .cardScheme(band.scheme)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spoken))
-            .accessibilityHint(Text("Opens \(name)"))
+            .accessibilityHint(hint.map { Text(verbatim: $0) } ?? Text("Opens \(name)"))
             .accessibilityAddTraits(.isButton)
         } rows: { EmptyView() }
         .background { TravelSpot(spot: spot) }

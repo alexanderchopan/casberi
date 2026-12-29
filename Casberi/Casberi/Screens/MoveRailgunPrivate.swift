@@ -1268,6 +1268,12 @@ struct MoveRailgunSentence<Head: View>: View {
         // failed, never read over.
         .task(id: move.mode) {
             if RailgunMove.kept !== move { await move.read() }
+            // A route's part.
+            if move.mode == .deposit, let part = RouteDesk.shared.take(.railgun, symbol: move.holding?.symbol ?? "") {
+                move.amount = part
+                move.amountChanged()
+                open = nil
+            }
             #if DEBUG || TESTS
             if let d = PhoneTests.take()?.dollars, let p = move.holding?.price, p > 0 {
                 move.amount = PhoneTests.plain(d / p)

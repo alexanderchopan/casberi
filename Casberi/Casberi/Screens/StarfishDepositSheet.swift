@@ -113,6 +113,8 @@ struct StarfishDepositSheet: View {
             if let pay { await starfish.sampleStable(pay, amount: n) } else { starfish.sampleQuote(takeOut: nil, amount: n, adding: symbol) }
         }
         #endif
+        // A route's part.
+        .task { if let part = RouteDesk.shared.take(.starfish, symbol: typedSymbol) { amount = part; open = nil } }
         #if DEBUG || TESTS
         .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; open = nil } }
         #endif

@@ -210,6 +210,17 @@ struct MoveTrayPresenter: ViewModifier {
             chrome.moveDraft = draft
             MoveMenu.pick(.send, chrome)
         }
+        // `-routeIt <SYMBOL>[:<network>]` opens Route it with that token
+        // answered, as Home's ask does when money arrives.
+        .task {
+            guard let raw = UserDefaults.standard.string(forKey: "routeIt"), !raw.isEmpty else { return }
+            try? await Task.sleep(for: .seconds(1))
+            NSLog("[Casberi] routeIt: raised %@", raw)
+            let parts = raw.split(separator: ":").map(String.init)
+            chrome.moveDraft = MoveSentence.routeDraft(MoneyArrival(symbol: parts[0], usd: 0, newest: .now, first: false,
+                                                                    from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
+            MoveMenu.pick(.send, chrome)
+        }
         // `-moveRailgun in|back` raises Railgun's sentence: `in`
         // as a non-ETH/USDC token sent to your private balance on Ethereum,
         // `back` as a Railgun row in Holdings, `swap` as a private token

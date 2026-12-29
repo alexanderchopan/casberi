@@ -182,6 +182,11 @@ struct MovePrivateSentence<Head: View>: View {
                 NSLog("[Casberi] movePrivate: link %@", move.symbol)
             }
             #endif
+            // A route's part, in the token the page opened on.
+            if move.mode == .deposit, let part = RouteDesk.shared.take(.pools, symbol: move.symbol) {
+                move.pick(part, of: move.symbol)
+                open = nil
+            }
             #if DEBUG || TESTS
             if let f = PhoneTests.take(), let a = f.amount, let t = f.token {
                 if f.link { try? move.payLink() } else if let to = f.to { move.recipient = to; await move.checkRecipient() }

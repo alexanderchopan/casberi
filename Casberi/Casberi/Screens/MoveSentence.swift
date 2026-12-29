@@ -334,6 +334,9 @@ struct MoveSentence: View, Equatable {
     /// The thread asks where the token earns, not where it hides: Make it
     /// earn. Read only while `privateOnly` is on.
     @State private var chatEarns = false
+    /// The thread routes: how much of the token each place gets. Only while
+    /// `privateOnly`, and never with `chatEarns`.
+    @State private var chatRoutes = false
     /// The token the thread was answered with, by `chatTokens`' id.
     @State private var chatToken: String?
     /// What Send's Private rows answer once a token is picked: nil is
@@ -846,6 +849,8 @@ struct MoveSentence: View, Equatable {
         var privateOnly = false
         /// The thread asks where the token earns (`earnAskDraft`).
         var earns = false
+        /// The thread asks how much each place gets (`routeDraft`).
+        var routes = false
     }
 
     /// **PAY A zk.money REQUEST.** The saved row Pay opened Send
@@ -1066,6 +1071,14 @@ struct MoveSentence: View, Equatable {
         return d
     }
 
+    /// **ROUTE WHAT ARRIVED (Home's ask).** Make private's thread with the
+    /// token answered where it arrived, asking how much each place gets.
+    static func routeDraft(_ a: MoneyArrival) -> Draft {
+        var d = arrivalDraft(a)
+        d.routes = true
+        return d
+    }
+
     /// Make it earn, asking which token.
     static func makeEarnDraft() -> Draft {
         var d = makePrivateDraft()
@@ -1283,6 +1296,9 @@ struct MoveSentence: View, Equatable {
         payingRequest = d.request
         privateOnly = d.privateOnly
         chatEarns = d.earns
+        // A plan under way is picked up again by any of Make private's
+        // doors, so it is never left where nothing opens it.
+        chatRoutes = d.privateOnly && !d.earns && (d.routes || RouteDesk.shared.underway)
         chatToken = nil
         if d.verb == .buy, d.buyGroup != nil || d.buyProduct != nil {
             buyGroup = d.buyGroup
@@ -2064,7 +2080,8 @@ struct MoveSentence: View, Equatable {
                                     chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
                                 },
                                 ratesReading: chatRatesReading,
-                                earns: chatEarns ? .init(lends: chatLends, go: chatGoPublic) : nil)
+                                earns: chatEarns ? .init(lends: chatLends, go: chatGoPublic) : nil,
+                                routes: chatRoutes ? .init(go: chatRouteGo) : nil)
                     .transition(.opacity)
                     .task(id: chatEarns) {
                         // What Aave and Olla pay today, as Earn reads it.
@@ -3808,7 +3825,7 @@ struct MoveSentence: View, Equatable {
         // answer (`.task(id: verb)`).
         if v != verb, focus != nil { focus = nil }
         // Make private's thread is Send's alone: another verb, and Send after it, is whole.
-        if v != .send { privateOnly = false; chatEarns = false; chatToken = nil }
+        if v != .send { privateOnly = false; chatEarns = false; chatRoutes = false; chatToken = nil }
         if v != .swap { privateAfterSwap = nil }
         PrivateCompare.shared.send = nil
         var turn = Transaction(animation: still ? nil : DS.Motion.standard)
@@ -3971,7 +3988,9 @@ struct MoveSentence: View, Equatable {
             MakePrivateChat.Token(id: "\(n.chainId)|\(h.id)", symbol: h.token.symbol, network: n.name, onEthereum: n == Op.ethereum,
                                   rides: Self.rides(h.token, from: n, account: account), // Large over the matrix, so it goes with your other balances.
                                   figure: BalancePrivacy.shared.value(h.usd.map { Self.money($0, whole: true) } ?? Op.spoken(left(h), decimals: h.token.decimals)),
-                                  usd: BalancePrivacy.shared.hidden ? nil : h.usd)
+                                  usd: BalancePrivacy.shared.hidden ? nil : h.usd,
+                                  amount: BalancePrivacy.shared.hidden ? nil : Double(left(h)).map { $0 / pow(10, Double(h.token.decimals)) },
+                                  decimals: h.token.decimals)
         }
     }
 
@@ -4077,6 +4096,12 @@ struct MoveSentence: View, Equatable {
             DSHaptic.selection()
             withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
         }
+    }
+
+    /// A place's page from a route: the page reads its part as it opens
+    /// (`RouteDesk.take`).
+    private func chatRouteGo(_ place: PrivatePlaces.Place, _ t: MakePrivateChat.Token, _ part: String) {
+        chatGo(place, t)
     }
 
     /// The public place that lends a thread token on the network it is on,
@@ -4220,6 +4245,7 @@ struct MoveSentence: View, Equatable {
             buyOn = nil
             privateOnly = true
             chatEarns = false
+            chatRoutes = false
             let named = (heldBy[Op.ethereum.chainId] ?? []).filter { $0.token.symbol.caseInsensitiveCompare(symbol) == .orderedSame }
             with = named.count == 1 ? named[0] : nil
             chatToken = with.map { "\(Op.ethereum.chainId)|\($0.id)" }
@@ -4230,6 +4256,7 @@ struct MoveSentence: View, Equatable {
     private func chatLeave() {
         privateOnly = false
         chatEarns = false
+        chatRoutes = false
         chatToken = nil
         backToMenu()
     }

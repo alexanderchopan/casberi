@@ -178,8 +178,9 @@ One scroll and the only root.
   own come back after a week, or once money arrives, because until then losing
   the phone loses the money; Settings keeps saying "Not backed up". Any other
   stays away until it has something new to say.
-- **Make private** is asked once, the same way, when public money arrives,
-  and opens the thread with that token answered on the network it arrived on. It
+- **Route it** is asked once, the same way, when public money arrives,
+  and opens Make private's thread with that token answered on the network it
+  arrived on, asking how much each private place gets (below). It
   stays until you put it off, swipe it away, or that token goes private or is
   spent, across launches (2026-12-23: it was lost at the next launch, and by a
   tap that only looked).
@@ -377,6 +378,27 @@ Make private and Bridge live inside those pages.
   richest public tokens stand under the keys beside Make private. Hold one,
   carry it up onto a private card and let go, or just tap it: the thread opens
   with it answered. Nothing moves until you hold to send.
+- **Route it is the same page, asking how much goes where.** Money that
+  arrives in public is waiting for somewhere to go, and one place is seldom
+  the whole answer: some where it is ready in minutes, some where it earns.
+  Home's ask when money arrives opens it. The columns are Gets, Hides, Ready
+  and Cost. A tap on a place picks it; 25%, 50% and Max, the keys every
+  amount page has, give it that share of the whole, or all that is still free, never more
+  than is free, so nothing is taken from another place; the lit key again gives its part back. The keys stand
+  in the foot while a place is in hand, so nothing on the page moves for them. Once a part is given the question's bubble says
+  what stays in public. Next opens the first place's own page with its part
+  filled in, where it is sent with that page's checks and its hold: a plan
+  never moves money, so a figure that is wrong can only be a figure the page
+  then judges, it is never more than is held now, and a page that came up
+  on another token stays empty. A part that has gone (its send began on that page, or the holding fell by
+  it)
+  steps back and no longer changes; one whose send moved nothing is to do
+  again. A plan under way, one part gone and one to go, is picked up by any
+  of Make private's doors. ETH into Tacit is a plain Send to its pool, so
+  Tacit is not offered for ETH here. Only private places are offered: a send from the public
+  account to another address of yours ties the two together in public.
+  Nothing is routed while balances are hidden, since a part could be worked
+  back to a holding; the page is Make private's then.
 - **Make it earn is the same page, asking the other question.** Someone
   with idle USDC wants to know what it would earn and where, for that token;
   Earn's Deposit asks for a place first, so each place could only say a range

@@ -118,6 +118,8 @@ struct TacitShieldSheet: View {
             takeWanted()
         }
         .onChange(of: accountHeld) { takeWanted() }
+        // A route's part, from your account.
+        .task { if let part = RouteDesk.shared.take(.tacit, symbol: "TAC") { amount = part; source = .account; open = nil } }
         #if DEBUG || TESTS
         .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; source = .account; open = nil } }
         #endif

@@ -1082,6 +1082,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             if let to = fill?.to { move.recipient = to }
             #endif
             if AztecMove.kept !== move { await move.read() }
+            // A route's part.
+            if move.mode == .deposit, let part = RouteDesk.shared.take(.aztec, symbol: move.symbol) {
+                move.amount = part
+                open = nil
+            }
             #if DEBUG || TESTS
             // Only onto the token it names: a page that lacks it stays empty.
             if let fill, let a = fill.amount, fill.token == nil || move.holdings.contains(where: { $0.symbol == fill.token }) {
