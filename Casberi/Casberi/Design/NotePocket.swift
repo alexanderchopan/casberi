@@ -139,11 +139,10 @@ struct NoteSlipRow: View {
 }
 
 /// The card's foot: the last slip runs on into it and ends square, then the
-/// card's own grey with what the page can do, in pink as what is new is.
-struct NotePocketFoot<Acts: View>: View {
+/// card's own grey closes the pocket. It holds no act.
+struct NotePocketFoot: View {
     /// How many slips stand over it; none leaves the run out.
     let slips: Int
-    @ViewBuilder let acts: Acts
 
     var body: some View {
         VStack(spacing: 0) {
@@ -152,44 +151,13 @@ struct NotePocketFoot<Acts: View>: View {
                     .frame(height: HomePlaceBand.run)
                     .padding(.horizontal, HomePlaceBand.inset)
             }
-            HStack(spacing: DS.Space.s6) {
-                acts
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, HomePlaceBand.inset + DS.Space.s4)
-            .frame(minHeight: HomePlaceBand.foot)
-            // The pocket's lip over the last slip, where there is one.
-            .background { if slips > 0 { CardPocketLip(fill: NotePocket.card) } }
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: HomePlaceBand.foot)
+                // The pocket's lip over the last slip, where there is one.
+                .background { if slips > 0 { CardPocketLip(fill: NotePocket.card) } }
         }
         .background(NotePocket.card, in: NotePocket.bottom)
-    }
-}
-
-/// A word on the pocket's foot.
-struct NotePocketAct: View {
-    let word: String
-    var ink: Color = DS.newInk
-    var opens = false
-    let act: () -> Void
-
-    var body: some View {
-        Button {
-            DSHaptic.selection()
-            act()
-        } label: {
-            HStack(spacing: DS.Space.s2) {
-                Text(verbatim: word)
-                    .dsText(.body20)
-                    .foregroundStyle(ink)
-                if opens {
-                    Spacer(minLength: 0)
-                    HomeOpens()
-                }
-            }
-            .frame(minHeight: HomePlaceBand.foot)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
     }
 }
 

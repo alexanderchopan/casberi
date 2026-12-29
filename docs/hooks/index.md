@@ -79,7 +79,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **The page is not clipped at rest and the bottom band paints no plate** (`dock-selftest.sh`) → docs/hooks/design.md
 - **The dock's folder touches the dock, a face rail sits above it, and the band's scrim ramps over a fixed 24pt** → docs/hooks/design.md
 - **First run: the cover lifts into one page in Move's tray ("A wallet that shows you all of it and moves it privately."), then Home at $0; the account comes with its recovery key and round-ups on (`YourAccountFirstOpen`); a co-signer is Account's; the demo is `-demoEnter` only**
-- **Notes, its sheet, voice, checklists, highlights, folders and sketches** (`-openNote` `-noteVoice` `-notePicture` `-noteDraft` `-notesScope` `-voiceNoteFile` `-voiceHealProbe`); `Pinboard.room` is `"Your notes"`, never the drawn word → docs/hooks/notes.md
+- **Notes, its sheet, voice, checklists, highlights, folders and sketches** (`-notesScope` `-voiceNoteFile` `-voiceHealProbe`; nothing writes a note any more); `Pinboard.room` is `"Your notes"`, never the drawn word → docs/hooks/notes.md
 - `-oembedProbe` — ask an allowlisted host what a saved link IS, keylessly (Model/OEmbed.swift), and NSLog every field → docs/hooks/bridges.md
 - **The keyed agent got tools, a receipt, a model choice and a librarian** → docs/hooks/agent.md
 - **The keyed agent stopped re-paying for its own prompt, learned to read a saved page, and got a ceiling** → docs/hooks/agent.md
@@ -212,7 +212,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-homeChat "earned,roundUps,following,watchlist,risks"` — open these rows of Home's list in order, 8s after launch (`FeedScreen+HomeChat.swift`)
 - `-monthPick 1` — with `-openRoom Wallet -openSection activity`, the month page turns to last month 6s after it opens (`FeedScreen+Month.swift`)
 - `-homeAddPastSample YES` — Home's + opens over three earlier adds, to see the thread it keeps (`Model/HomeAddPast.swift`; NSLogs `homeAddPastSample:`)
-- `-homeAddPick contact|follow|link|subscription|watch|savings|goal|roundUps|coSigner|tacit|note|settings` — Home's + opens with that reply given (`Screens/HomeAddChat.swift`); `tacit` stands even where a sample has added it
+- `-homeAddPick contact|follow|link|subscription|watch|savings|goal|roundUps|coSigner|tacit|settings` — Home's + opens with that reply given (`Screens/HomeAddChat.swift`); `tacit` stands even where a sample has added it
 - `-homeAddSetting you|name|security|exportKeys|privacy|nodes|node|data|export|delete|wipe|app|language` — with `-homeAddOpen YES -homeAddPick settings`, that step of Settings (`Screens/HomeAddSettings.swift`)
 - `-phoneTests YES` — opens Settings › Tests at launch: every way money moves, each opening its page filled in and stopping at the slip (`Shell/PhoneTests.swift`, `docs/specs/phone-test-checklist.md`); `-phoneTestsWalk <s>` opens each in turn, its id in `tmp/phone-test.txt` (`-phoneTestsWalkAfter <s>` starts it once the account's holdings are read, `-phoneTestsWalkReady YES` leaves a page as soon as its slip can be held), and writes how far each page got (`ready`, `waiting`, `asks`, `none`, `missing`, with the foot's word) to `tmp/phone-test-slips.txt` (`scripts/money-dry-run.sh`)
 - `-moneyForks YES` — DEBUG simulator only: Base and Ethereum are this Mac's own copies (`scripts/money-forks.sh up`), read from and sent to, so a throwaway account sends pretend money; `-moneyForksRun YES` opens the test named in `tmp/fork-next.txt` and holds it once by itself (`scripts/money-forks-check.sh`); `-moneyRealRun YES` does the same on the real networks, for the test account alone (`scripts/money-real-run.sh`, `PhoneTests.realRun`)
@@ -248,6 +248,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-moveStampSample <word>` — press a stamp ("Sent") on any private or Earn slip on the demo, since those moves need real money to end (`MoveReceiptDeck`).
 - `-awayReceiptSample send|swap|private|long` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears; `long` lands a line long enough to wrap (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
 
-Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it), `casberi://account`, `casberi://settings`, `casberi://note` (a new note), `casberi://transactions` (its widget's door), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
+Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it), `casberi://account`, `casberi://settings`, `casberi://transactions` (its widget's door), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
 
-- **Four widgets, each a small tile: Notes, Wallet, Transactions, Watchlist (`-widgetProbe YES`; `-widgetDemo YES` lets the demo fill them)** → docs/hooks/system.md
+- **Three widgets, each a small tile: Wallet, Transactions, Watchlist (`-widgetProbe YES`; `-widgetDemo YES` lets the demo fill them)** → docs/hooks/system.md

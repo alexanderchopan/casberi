@@ -226,7 +226,7 @@ extension FeedScreen {
                 // Never drawn: On things stands only while something has a
                 // note.
                 return ""
-            case .text, .new:
+            case .text:
                 return String(localized: "Nothing written yet.")
             }
         }

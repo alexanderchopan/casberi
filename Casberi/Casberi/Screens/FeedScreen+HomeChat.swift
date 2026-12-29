@@ -224,9 +224,14 @@ extension FeedScreen {
                             act: { homeOpenKept(.contact) }) { HomePairFace(addresses: chat.people.map(\.address)) }
                 .background { PageRow(id: Self.homeKeptRow(HomeAddItem.contact.label)) }
         case .notes:
-            HomeHoldingLine(name: HomeAddItem.note.label, figure: "\(chat.notes)", figureInk: DS.textSecondary,
-                            act: { homeOpenKept(.note) }) { HomeSlipFace() }
-                .background { PageRow(id: Self.homeKeptRow(HomeAddItem.note.label)) }
+            // Only while you still have notes written in an earlier build:
+            // the page lists them, and nothing here writes a new one.
+            HomeHoldingLine(name: String(localized: "Notes"), figure: "\(chat.notes)", figureInk: DS.textSecondary,
+                            act: {
+                                DSHaptic.selection()
+                                ActivitySeen.shared.leavingForPage()
+                                route.push(.notes)
+                            }) { HomeSlipFace() }
         case .settings:
             HomeHoldingLine(name: HomeAddItem.settings.label, act: { homeOpenKept(.settings) }) {
                 DSGlyphLead(glyph: "gearshape.fill")

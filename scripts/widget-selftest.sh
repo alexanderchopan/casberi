@@ -168,22 +168,23 @@ grep -q 'if BalancePrivacy.shared.hidden { return .withheld(asOf: asOf) }' "$TMP
 
 # Every tile the bundle declares must actually be in the bundle. A widget
 # struct that compiles and is never listed is invisible with no error anywhere.
-for w in NotesWidget WalletWidget FeedWidget WatchlistWidget ComposeControl NoteControl; do
+for w in WalletWidget FeedWidget WatchlistWidget; do
   grep -q "        $w()" "$TMP/bundle.nc" \
     || { print -u2 "✗ $w is not in the widget bundle — it would never appear in the gallery"; exit 1; }
 done
 # Three widgets, each a small tile. The Category widget went with it.
 grep -q "        CategoryWidget()" "$TMP/bundle.nc" \
   && { print -u2 "✗ CategoryWidget is back in the bundle — it was replaced with Notes and the day's tile"; exit 1; }
-for wf in WalletWidget NotesWidget FeedWidget WatchlistWidget; do
+for wf in WalletWidget FeedWidget WatchlistWidget; do
   f="Casberi/CasberiWidgets/$wf.swift"
   [[ -f "$f" ]] || { print -u2 "missing $f"; exit 1; }
   strip_comments "$f" > "$TMP/$wf.nc"
   grep -q '.supportedFamilies(\[.systemSmall\])' "$TMP/$wf.nc" \
     || { print -u2 "✗ $wf offers a size other than the small tile"; exit 1; }
 done
-grep -q 'kind: WidgetNotes.kind' "$TMP/NotesWidget.nc" \
-  || { print -u2 "✗ the Notes widget no longer uses WidgetNotes.kind"; exit 1; }
+# The Notes tile and the two note buttons went when Casberi stopped taking notes.
+grep -qE "        (NotesWidget|NoteControl|ComposeControl)\(\)" "$TMP/bundle.nc" \
+  && { print -u2 "✗ a note tile or button is back in the bundle — nothing writes a note"; exit 1; }
 grep -q 'kind: WidgetFeedTile.kind' "$TMP/FeedWidget.nc" \
   || { print -u2 "✗ the Transactions widget no longer uses WidgetFeedTile.kind"; exit 1; }
 grep -q 'kind: WidgetWatchlist.kind' "$TMP/WatchlistWidget.nc" \

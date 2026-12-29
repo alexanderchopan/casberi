@@ -1989,7 +1989,7 @@ struct ThingSheetView: View {
     }
 
     /// A written note of yours is a PAGE: no dial, the words
-    /// under the title, and three keys at the sheet's foot. Copy and
+    /// under the title, and its keys at the sheet's foot. Copy and
     /// Translate are the system's, on selected words; Pin, Move and Delete
     /// are the room's long press. A voice note keeps its dial and player.
     private var pagedNote: Bool {
@@ -1997,7 +1997,7 @@ struct ThingSheetView: View {
     }
 
     /// The note's keys as the pane's row: what `keptNoteBand`
-    /// draws as discs, one pill each, Edit the note's own act.
+    /// draws as discs, one pill each.
     private func publishNoteKeys() {
         var verbs: [ShellChrome.PaneVerb] = []
         if NoteLock.isLocked(thing) {
@@ -2022,26 +2022,22 @@ struct ThingSheetView: View {
                 })
             }
         } else {
-            let id = thing.id
-            verbs.append(.init(id: "edit", label: String(localized: "Edit"), glyph: "pencil", primary: true) {
-                chrome.editNote(id)
+            verbs.append(.init(id: "share", label: String(localized: "Share"), glyph: "square.and.arrow.up", primary: true) {
+                paneNoteSharing = true
             })
             verbs.append(.init(id: "lock", label: String(localized: "Lock"), glyph: "lock") {
                 chrome.lockNote(thing, context: modelContext)
-            })
-            verbs.append(.init(id: "share", label: String(localized: "Share"), glyph: "square.and.arrow.up") {
-                paneNoteSharing = true
             })
         }
         chrome.publishPaneVerbs(verbs, owner: thing.id.uuidString)
     }
 
-    /// The note's three keys — the composer's foot: Share and Lock
-    /// as discs, Edit as the wide key. Locked, the one key opens it (Face ID,
-    /// Touch ID or the passcode), and once open it is Remove lock; nothing
-    /// sealed is shared or edited.
+    /// The note's keys at the foot: Share and Lock as discs, on the side
+    /// that acts. Locked, the one key opens it (Face ID, Touch ID or the
+    /// passcode), and once open it is Remove lock; nothing sealed is shared.
     @ViewBuilder private var keptNoteBand: some View {
         HStack(spacing: DS.Space.s3) {
+            if !NoteLock.isLocked(thing) { Spacer(minLength: 0) }
             if NoteLock.isLocked(thing) {
                 if let opened = openedLock {
                     AgentWideKey(title: String(localized: "Remove lock"), glyph: "lock.open") {
@@ -2093,11 +2089,6 @@ struct ThingSheetView: View {
                 }
                 .buttonStyle(PressSpring())
                 .accessibilityLabel(Text("Lock note"))
-                AgentWideKey(title: String(localized: "Edit"), glyph: "pencil") {
-                    DSHaptic.tap()
-                    let id = thing.id
-                    dismissWhenSettled { chrome.editNote(id) }
-                }
             }
         }
         .padding(.horizontal, DS.Space.s4)
@@ -4503,12 +4494,6 @@ struct ThingSheetView: View {
             // destination is now in front of the person.
             verbResult = nil
             openAddressCard(address)
-        case .edit:
-            // The note sheet is the shell's layer, under this sheet, so this
-            // one leaves and the editor rises in its place.
-            verbResult = nil
-            let id = thing.id
-            dismissWhenSettled { chrome.editNote(id) }
         case .approve:
             // Demo bridge: the decision lands locally; the gateway wire is M5.
             thing.mark = .done

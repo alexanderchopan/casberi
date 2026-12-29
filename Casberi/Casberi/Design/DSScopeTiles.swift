@@ -82,11 +82,10 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// longer than four scrolls sideways, the next tile peeking at the edge
     /// as Apple's shelves show there is more. Never wraps to a second row.
     var scrollsColumns: Bool = false
-    /// The tiles that are VERBS, not scopes (the Notes room's New): drawn in tint, never lit, and every tap fires — a verb has no
+    /// The tiles that are VERBS, not scopes: drawn in tint, never lit, and every tap fires — a verb has no
     /// "already picked".
     var verbs: Set<Scope> = []
-    /// A verb tile's SECOND verb, reached by holding it: the
-    /// Notes room's New, held, opens the note sheet recording. Nil, and a hold
+    /// A verb tile's SECOND verb, reached by holding it. Nil, and a hold
     /// is a tap. Only a verb tile takes it — a scope has nothing a hold could
     /// mean.
     ///
@@ -128,9 +127,6 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// and never counted as the tap. Cleared by that release, or by a short
     /// window if no release reaches the button.
     @State private var held: Scope? = nil
-    /// Where each verb tile stands on screen, so what it opens can grow out
-    /// of it (`DSTileOrigin`).
-    @State private var verbFrames: [Scope: CGRect] = [:]
     /// A plus turns a quarter each time it is pressed.
     @State private var plusTurn: Double = 0
     /// Each tile's taps, so every tap bounces its glyph once:
@@ -294,11 +290,8 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
             guard !isOn else { return }
             DSHaptic.selection()
             if !reduceMotion, section.glyph != "plus" { taps[section, default: 0] += 1 }
-            if isVerb, let frame = verbFrames[section] {
-                DSTileOrigin.mark(CGPoint(x: frame.midX, y: frame.midY))
-                if section.glyph == "plus", !reduceMotion {
-                    withAnimation(DS.Motion.press) { plusTurn += 90 }
-                }
+            if isVerb, section.glyph == "plus", !reduceMotion {
+                withAnimation(DS.Motion.press) { plusTurn += 90 }
             }
             onPick(section)
         } label: {
@@ -351,9 +344,6 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
             }
         }
         .buttonStyle(PressSpring())
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
-            if isVerb { verbFrames[section] = frame }
-        }
         .disabled(isInert)
         .simultaneousGesture(
             LongPressGesture(minimumDuration: 0.45)

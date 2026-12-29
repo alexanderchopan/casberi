@@ -93,7 +93,6 @@ enum ScopeTileGlyph {
     static let folders      = "folder"
     /// Notes' Voice: the voice note's own row mark.
     static let voice        = "waveform"
-    static let new          = "plus"
     /// The Wallet's Coming up: a calendar with a clock — what
     /// is still ahead. NOT the bare `calendar`, which is the dock's Life glyph
     /// and the event kind's: one glyph carries one meaning.
@@ -158,7 +157,6 @@ extension NotesScope: DSTileScope {
         case .folders: return ScopeTileGlyph.folders
         case .voice:   return ScopeTileGlyph.voice
         case .things:  return ScopeTileGlyph.things
-        case .new:     return ScopeTileGlyph.new
         }
     }
 }

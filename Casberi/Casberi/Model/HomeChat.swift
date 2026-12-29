@@ -108,9 +108,8 @@ final class HomeChat {
         }
     }
 
-    /// Your newest note's first line, and the two people you named last, read
-    /// off the body. A locked note says nothing here.
-    private(set) var note: String?
+    /// How many notes you still keep, and the two people you named last, read
+    /// off the body.
     private(set) var notes = 0
     private(set) var people: [Person] = []
     private(set) var peopleCount = 0
@@ -121,8 +120,6 @@ final class HomeChat {
         let ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.source == mine },
                                          sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         let found = ((try? context.fetch(ask)) ?? []).live.filter { Pinboard.isNote($0) }
-        let newest = found.first { !NoteLock.isLocked($0) && !$0.title.isEmpty }?.title
-        if newest != note { note = newest }
         if found.count != notes { notes = found.count }
         // Never your own accounts, nor one you follow: Following says those.
         let own = WalletStore.shared.addresses.map(\.address) + [YourAccountDemo.shownAddress].compactMap { $0 }

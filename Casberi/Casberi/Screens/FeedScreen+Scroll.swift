@@ -1716,23 +1716,6 @@ extension FeedScreen {
                 feedSheet = .subscriptionAdd
             }]
         }
-        // **NOTES WRITES FROM ITS HEADER (user: "the plus button
-        // just opens notes, same way calendar plus button opens new").** A
-        // note, or one spoken, as the Notes page's New and its hold do.
-        if category == HomeScope.notesSection {
-            adds = [
-                SectionAdd(label: String(localized: "New note"), glyph: ScopeTileGlyph.new) { chrome.newNote += 1 },
-                SectionAdd(label: String(localized: "Voice note"), glyph: "waveform") { chrome.newNoteByVoice() },
-                // **EVERY NOTE, FROM THE FEED (2026-10-16, user: "maybe the
-                // plus button should also offer an 'all notes' in its
-                // menu").** The Notes page Library's folder opens, on All.
-                SectionAdd(label: String(localized: "All notes"), apart: true, glyph: ScopeTileGlyph.all) {
-                    chrome.notesScope = .text
-                    chrome.notesFolder = nil
-                    route.push(.notes)
-                },
-            ]
-        }
         // **THE WALLET'S ACCOUNTS LIST ADDS FROM ITS HEADER:**
         // Follow a wallet, Connect an app. The Feed's Wallet section that
         // shared the menu is deleted.

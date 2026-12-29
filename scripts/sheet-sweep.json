@@ -874,55 +874,6 @@
    "anchor": "text:=Composer grammar notes"
   },
   {
-   "id": "note-page",
-   "covers": [
-    "Shell/NoteCaptureSheet.swift:hosted&&chrome.noteOpen"
-   ],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Your notes"
-   ],
-   "steps": [
-    {
-     "tap": "button:=New note"
-    },
-    {
-     "wait": 2
-    },
-    {
-     "type": "Buy film"
-    }
-   ],
-   "anchor": "button:=Format",
-   "swipe": false,
-   "control": "button:=Done"
-  },
-  {
-   "id": "note-link",
-   "covers": [
-    "Shell/NoteCaptureSheet.swift:linkPickerOpen"
-   ],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Your notes"
-   ],
-   "steps": [
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:=New note"
-    },
-    {
-     "tap": "button:=Link something"
-    }
-   ],
-   "anchor": "text:=Link something",
-   "afterSwipe": "button:=Format"
-  },
-  {
    "id": "your-account-co-signer",
    "covers": [
     "Screens/MoveSecurity.swift:coSignerTray"
@@ -1132,7 +1083,7 @@
    "covers": [
     "Screens/ThingSheetView.swift:faceTarget#remind"
    ],
-   "why": "the thing sheet's Remind me needs a kept note shown as a thing sheet, and on the phone a note of yours always opens as its page (FeedScreen.opensAsPage), whose own hold raises NoteRemindTray"
+   "why": "NOT WALKED YET: a kept note opens on the thing sheet again, and the hold on a list item that raises Remind me has no journey written"
   },
   {
    "covers": [
@@ -1168,22 +1119,10 @@
   },
   {
    "covers": [
-    "Shell/NoteCaptureSheet.swift:scanOpen"
-   ],
-   "why": "the document camera needs a camera; the simulator has none, so Attach offers no Scan there"
-  },
-  {
-   "covers": [
     "Shell/RootShell.swift:safeAsk",
     "Screens/SafeScreen.swift:pastedAsk"
    ],
    "why": "raised by a live Safe pairing (SafePeer) or a pasted ask from it; there is no Safe on the simulator to ask"
-  },
-  {
-   "covers": [
-    "Shell/NoteCaptureSheet.swift:sketchOpen"
-   ],
-   "why": "NOT WALKED YET (note-sketch): a pull from the grabber left it open twice (the canvas takes the drag); the ruling is that a pull keeps the drawing and closes, so a person should check it"
   },
   {
    "covers": [

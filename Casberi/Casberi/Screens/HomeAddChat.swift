@@ -19,7 +19,7 @@ import SwiftData
 /// over "Prices"). A name that could not stand alone was made to: Linked
 /// accounts, Followed wallets, Round-ups.
 enum HomeAddItem: String, CaseIterable, Identifiable {
-    case contact, follow, link, subscription, watch, savings, coSigner, tacit, note, settings
+    case contact, follow, link, subscription, watch, savings, coSigner, tacit, settings
     var id: String { rawValue }
 
     /// Its name, alone on its row.
@@ -33,7 +33,6 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .savings: String(localized: "Round-ups")
         case .coSigner: String(localized: "Co-signer")
         case .tacit: String(localized: "Tacit")
-        case .note: String(localized: "Notes")
         case .settings: String(localized: "Settings")
         }
     }
@@ -50,7 +49,6 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .savings: "target"
         case .coSigner: "key.fill"
         case .tacit, .settings: "" // Tacit's logo and your own face, never a glyph
-        case .note: "note.text"
         }
     }
 
@@ -74,7 +72,6 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .tacit: YourAccountFacts.coSigners.first
             .map { String(localized: "Connect with your co-signer, \(AddressTail.short($0))?") }
             ?? String(localized: "Your account needs a co-signer first")
-        case .note: String(localized: "What's the note?")
         }
     }
 }
@@ -212,14 +209,14 @@ struct HomeAddChat: View {
         case contact, follow
         case link, linking(app: String), wallet(app: String), simplefin
         case subscription, price(SubscriptionAddTray.Pick)
-        case watch, savings, goal, goalBy(Double), roundUps, coSigner, tacit, note
+        case watch, savings, goal, goalBy(Double), roundUps, coSigner, tacit
         case settings, setting(SettingsAsk)
         case done(HomeAddFace?, Text)
 
         /// Casberi speaks on under its own question: the same side, no air.
         var speaks: Bool {
             switch self {
-            case .done, .note, .menu, .settings, .setting: true
+            case .done, .menu, .settings, .setting: true
             default: false
             }
         }
@@ -257,7 +254,6 @@ struct HomeAddChat: View {
     @State private var roundUps = HomeSavings.roundUps
     /// Aave's USDC rate on Base; read as Round-ups is asked, nil until then.
     @State private var baseRate: Double?
-    @State private var notes: [Thing] = []
     /// The site an account is made on, raised over the thread: Tacit's, SimpleFIN's.
     @State private var site: Site?
     private enum Site: Hashable, Identifiable { case tacit, simplefin, read(SettingsRead); var id: Self { self } }
@@ -294,7 +290,6 @@ struct HomeAddChat: View {
         case .subscription: .subscription
         case .link: .link
         case .contact: .contact
-        case .note: .note
         default: .settings
         }
         var lines = Self.opening(at, tapped: !adding.fromBubble)
@@ -412,12 +407,6 @@ struct HomeAddChat: View {
             guard gone, case .linking = stage, !linkedNow else { return }
             back(to: .link)
         }
-        // What the list's own tap reads, for a thread opened at Notes.
-        .onAppear {
-            guard adding.at == .note else { return }
-            notes = recentNotes()
-            typed = chrome.homeNoteDraft
-        }
         #if DEBUG
         .task {
             // `-homeAddPick tacit`: that reply given as the thread opens;
@@ -453,11 +442,6 @@ struct HomeAddChat: View {
         #endif
     }
 
-    /// A note not sent yet waits for you, until the app is quit.
-    private func holdNote() {
-        if stage == .note { chrome.homeNoteDraft = typed }
-    }
-
     private func rise() {
         rose = .now
         alive = Set(HomeAddPastStore.shared.shown.filter { $0.page.map(stands) ?? false }.map(\.id))
@@ -472,7 +456,6 @@ struct HomeAddChat: View {
         // Once: a second tap while it sinks would open the next page twice.
         guard !leaving else { return }
         leaving = true
-        holdNote()
         focused = false
         // It rose out of a row of Home's: back onto it.
         if then == nil, PageGrow.shared.lower(adding.id, { gone(nil) }) { return }
@@ -693,10 +676,9 @@ struct HomeAddChat: View {
         case .wallet, .plans, .contact: return true
         case .app(let name): return isYours(name)
         case .token(let id): return Watchlist.shared.contains(id)
-        case .note(let id):
-            var ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.id == id })
-            ask.fetchLimit = 1
-            return ((try? modelContext.fetch(ask)) ?? []).live.isEmpty == false
+        // A note kept from here in an earlier build: said, and no longer
+        // opened from the thread. Notes lists it.
+        case .note: return false
         }
     }
 
@@ -721,8 +703,7 @@ struct HomeAddChat: View {
                 }
             }
         case .contact(let name): return { close { route.push(.contacts(name)) } }
-        // Over the thread, as the notes under the question open.
-        case .note(let id): return { chrome.editNote(id, typing: false) }
+        case .note: return {}
         }
     }
 
@@ -921,7 +902,6 @@ struct HomeAddChat: View {
         case .roundUps: roundUpsAsk
         case .tacit: tacit
         case .simplefin: simplefin
-        case .note: recent
         case .done(let face, let words): done(face, words)
         default: EmptyView()
         }
@@ -953,16 +933,8 @@ struct HomeAddChat: View {
     }
 
     @ViewBuilder private var after: some View {
-        if let item, [.contact, .follow, .link, .subscription, .watch, .note].contains(item) {
+        if let item, [.contact, .follow, .link, .subscription, .watch].contains(item) {
             quiet(String(localized: "Add another")) { choose(item) }
-        }
-        if item == .note {
-            quiet(String(localized: "All notes")) {
-                close {
-                    ActivitySeen.shared.leavingForPage()
-                    route.push(.notes)
-                }
-            }
         }
         if !adding.items.isEmpty {
             quiet(String(localized: "Something else")) { withAnimation(DS.Motion.standard) { restart() } }
@@ -1003,11 +975,8 @@ struct HomeAddChat: View {
         case .settings: .settings
         case .coSigner: .coSigner
         case .tacit: .tacit
-        case .note: .note
         }
-        if item == .note { notes = recentNotes() }
         ask(item.ask, next, beat: beat)
-        if item == .note { typed = chrome.homeNoteDraft }
     }
 
     /// **THE QUESTION COMES A BEAT AFTER YOUR REPLY (owner, 2026-12-22),** as
@@ -1075,7 +1044,6 @@ struct HomeAddChat: View {
     }
 
     private func restart() {
-        holdNote()
         typed = ""
         focused = false
         lines = []
@@ -1119,13 +1087,11 @@ struct HomeAddChat: View {
         let placeholder: String
         var keyboard: UIKeyboardType = .default
         var capitals: TextInputAutocapitalization = .never
-        var long = false
     }
 
     private var field: Field? {
         switch stage {
         case .goal: Field(placeholder: String(localized: "Amount"), keyboard: .decimalPad)
-        case .note: Field(placeholder: String(localized: "Note"), capitals: .sentences, long: true)
         case .simplefin where !claiming: Field(placeholder: String(localized: "Setup Token"))
         case .setting(.name): Field(placeholder: String(localized: "Name"), capitals: .words)
         case .setting(.node(let key)):
@@ -1146,13 +1112,13 @@ struct HomeAddChat: View {
     private func composer(_ field: Field) -> some View {
         HStack(alignment: .bottom, spacing: DS.Space.s2) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                TextField(field.placeholder, text: $typed, axis: field.long ? .vertical : .horizontal)
+                TextField(field.placeholder, text: $typed)
                     .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .tint(DS.pickInk)
-                    .lineLimit(field.long ? 1...6 : 1...1)
+                    .lineLimit(1)
                     .textInputAutocapitalization(field.capitals)
-                    .autocorrectionDisabled(!field.long)
+                    .autocorrectionDisabled()
                     .keyboardType(field.keyboard)
                     .submitLabel(.send)
                     .onSubmit { if ready { send() } }
@@ -1204,8 +1170,6 @@ struct HomeAddChat: View {
             answer(WalletValue.money(sum))
             ask(String(localized: "By when?"), .goalBy(sum))
             return
-        case .note:
-            keepNote(words)
         case .simplefin:
             claim(words)
             return
@@ -1565,65 +1529,6 @@ struct HomeAddChat: View {
             bubble(String(localized: "Send the link to your computer"))
         }
         .buttonStyle(PressSpring())
-    }
-
-    // MARK: A note
-
-    /// Your last few as slips in the pocket Notes keeps them in
-    /// (`NotePocket`, owner, 2026-12-23), each a tap from opening, and the
-    /// pocket's foot opens them all: Add is where notes live. They were
-    /// plain rows, and All notes stood only after you had kept one.
-    @ViewBuilder private var recent: some View {
-        if !notes.isEmpty {
-            let rows = notes.keyed
-            VStack(alignment: .leading, spacing: 0) {
-                // Keyed by the row's own key, never the note's (docs/liveness.md).
-                ForEach(Array(rows.enumerated()), id: \.element.id) { at, row in
-                    if let note = row.live {
-                        Button {
-                            DSHaptic.selection()
-                            focused = false
-                            chrome.editNote(note.id, typing: false)
-                        } label: { NoteSlipRow(thing: note, index: at) }
-                        .buttonStyle(RowPress())
-                    }
-                }
-                NotePocketFoot(slips: rows.count) {
-                    NotePocketAct(word: String(localized: "All notes"), ink: DS.textPrimary, opens: true) {
-                        close {
-                            ActivitySeen.shared.leavingForPage()
-                            route.push(.notes)
-                        }
-                    }
-                }
-            }
-            .padding(.top, HomePlaceBand.inset)
-            .background(NotePocket.card, in: WalletCardFace.shape)
-            .cardEdge(WalletCardFace.shape)
-        }
-    }
-
-    private func recentNotes() -> [Thing] {
-        let mine = NoteSheetSource.keptSource
-        var ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.source == mine },
-                                         sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        ask.fetchLimit = 24
-        let found = ((try? modelContext.fetch(ask)) ?? []).live
-        return Array(found.filter { Pinboard.isNote($0) && !NoteLock.isLocked($0) && !$0.title.isEmpty }.prefix(3))
-    }
-
-    private func keepNote(_ words: String) {
-        guard let note = NoteCaptureSheet.keep(words, in: modelContext) else { return }
-        chrome.homeNoteDraft = ""
-        answer(words)
-        let id = note.id
-        // Over the thread, as the notes above it open.
-        finish(nil, Text("Kept in Notes"), said: String(localized: "Kept in Notes"), page: .note(id))
-        // **YOU LAND IN THE NOTE (owner, 2026-12-24: "it creates one and
-        // just leaves me in the lists but not inside the note").** The first
-        // line is its title; the page opens over the thread, typing, so the
-        // rest follows without a second tap.
-        chrome.editNote(id, typing: true)
     }
 
     // MARK: The parts

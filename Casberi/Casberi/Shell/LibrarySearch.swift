@@ -518,7 +518,10 @@ struct LibrarySearch: View {
     private var nameHits: [Hit] {
         // A door that is a category is found as its category:
         // "wallet" was Wallet under your name and again under Wallet.
-        var hits = youDoors.filter { !categories.contains($0.word) }.map { door in
+        // Notes is found only while you still have notes: nothing writes one,
+        // so with none its page would be a door onto nothing.
+        let places = youDoors.filter { $0.key != Pinboard.room || HomeChat.shared.notes > 0 }
+        var hits = places.filter { !categories.contains($0.word) }.map { door in
             Hit(id: "you:" + door.key, group: TraySearch.you,
                 name: door.word, mark: .face(.place(door.glyph)), act: door.act)
         }

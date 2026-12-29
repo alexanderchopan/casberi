@@ -263,48 +263,6 @@ enum WidgetWatchlist {
     }
 }
 
-// MARK: - Notes
-
-/// Your newest notes, for the Notes widget. Small tile only.
-///
-/// A row is not a READING: "the newest note" stays true until a newer one
-/// lands. So the window is a week, not a day and a half, and past it the tile
-/// asks you to open the app rather than listing what was newest a week ago.
-struct WidgetShelf: Codable, Equatable {
-    /// The room the tile opens (`casberi://room/<room>`): `Pinboard.room`.
-    let room: String
-    /// The word the tile draws ("Notes").
-    let name: String
-    let glyph: String
-    let rows: [Row]
-
-    struct Row: Codable, Equatable {
-        /// `Thing.id`, for `casberi://thing/<id>`.
-        let id: String
-        let title: String
-        let source: String
-        let at: Date
-    }
-}
-
-enum WidgetNotes {
-    static let kind = "casberi.notes"
-    static let key = "widget.notes"
-    static let stampKey = "widget.notesAt"
-    static let freshness: TimeInterval = 7 * 24 * 3600
-    /// The small tile's two rows.
-    static let rowCap = 2
-    /// Notes' room name, spelled here because `Pinboard` is app-side.
-    static let notesRoom = "Your notes"
-
-    static func published(now: Date = .now,
-                          defaults: UserDefaults? = UserDefaults(suiteName: SharedStore.appGroup))
-    -> WidgetShelf? {
-        WidgetPayload.read(WidgetShelf.self, key: key, stampKey: stampKey,
-                           freshness: freshness, now: now, defaults: defaults)
-    }
-}
-
 // MARK: - Transactions
 
 /// Today's transactions, newest first, as the Transactions page lists them: who

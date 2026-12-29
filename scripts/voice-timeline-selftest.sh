@@ -110,8 +110,6 @@ swiftc -O -o "$TMP/run" "$TL" "$TMP/main.swift" 2>"$TMP/build.log" \
 "$TMP/run"
 
 # --- drift guards --------------------------------------------------------------
-grep -q 'await VoiceHeal.settle(thing, in: context)' Casberi/Casberi/Shell/NoteCaptureSheet.swift \
-  || { echo "✗ a kept recording is never read back — no times, no length heal"; exit 1; }
 grep -q 'await VoiceHeal.run(context:' Casberi/Casberi/Shell/RootShell.swift \
   || { echo "✗ the launch heal is not scheduled — older and synced notes are never read"; exit 1; }
 grep -q '\\\.endAt' <(awk '/static let lightColumns/,/^    \]/' Casberi/Casberi/Screens/FeedScreen.swift) \

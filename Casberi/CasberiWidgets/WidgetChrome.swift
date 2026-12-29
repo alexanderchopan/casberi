@@ -11,11 +11,6 @@ import WidgetKit
 /// is the widget's design system: `dsText`/`dsGlyph` out of `Shared/Typography`
 /// and these.
 enum WidgetChrome {
-    /// The recording tone, and the only red a tile draws: the app's
-    /// `DS.destructive` on a dark ground (`#ff453a`), spelled here because
-    /// `Design/` is app-side. It marks one state — a voice note recording.
-    static let recording = Color(red: 255 / 255, green: 69 / 255, blue: 58 / 255)
-
     /// A change's direction, the app's `DS.confirm` / `DS.destructive` on a dark
     /// ground (`#30d158`, `#ff453a`), spelled once so no tile picks its own
     /// green or red. A flat change takes neither.
@@ -30,8 +25,6 @@ enum WidgetChrome {
     static let page = adaptive(dark: (0, 0, 0), light: (242, 242, 247))
     /// What is said to you, and a card that holds slips (`DSGrey.card`).
     static let card = adaptive(dark: (28, 28, 30), light: (255, 255, 255))
-    /// A slip in that card (`NotePocket.slip`).
-    static let slip = adaptive(dark: (44, 44, 46), light: (242, 242, 247))
     /// The words on a bright card, in both themes (`DSGrey.well`).
     static let darkInk = Color(red: 18 / 255, green: 18 / 255, blue: 20 / 255)
 

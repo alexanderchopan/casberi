@@ -93,7 +93,6 @@ INK_ALLOWED = {
 WELL_ALLOWED = {
     # No box draws a well now: the top box keeps its size and place, no fill.
     "Glass.swift": (0, "the definition itself"),
-    "VoiceListeningBand.swift": (1, "the live transcript, one band for the composer and the note sheet — the floating layer"),
     "AgentChatView.swift": (1, "the agent room's entry field — the one thing the other-spellings pass "
                                "leaves a well for, and the same shape the composer's "
                                "own draft field takes"),

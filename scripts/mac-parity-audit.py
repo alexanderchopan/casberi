@@ -78,11 +78,6 @@ KNOWN_UNSWEPT = {
         "Everything with… door), the same `PivotPage` the `-pivot` hook "
         "raises; a link shot would photograph that page a second time."
     ),
-    "note": (
-        "raises the note sheet (the Quick Note door), the same layer "
-        "`-openNote YES` raises in the sweep; a link shot would photograph "
-        "that screen a second time."
-    ),
     "pair": (
         "needs a LIVE `wc:` pairing URI, minted by a dapp's relay session "
         ". A made-up one fails in `SafePeer.pair` and flashes a "

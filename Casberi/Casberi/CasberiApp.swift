@@ -109,9 +109,6 @@ struct CasberiApp: App {
         // answers; the catalogue asks through a closure so its
         // harnesses can compile it alone.
         BridgeCatalog.privateCloudAvailable = { AskModel.cloudAvailable }
-        // No recording outlives its process: a recording Live Activity still
-        // standing at launch was left by a crash, counting with no Stop.
-        VoiceCapture.endStrayActivities()
         // The store lives in the app group so the share extension writes to
         // the same corpus (S3: every capture surface routes here).
         // `containerWithFallback` degrades (CloudKit off, then in-memory)
@@ -297,14 +294,7 @@ struct CasberiApp: App {
         // without a touchscreen.
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("New Thing…") {
-                    focusedChrome?.newNote += 1
-                }
-                .keyboardShortcut("n", modifiers: .command)
-                // A second window (multi-window, 2026-08-02). ⇧⌘N rather than
-                // the Mac-conventional ⌘N because ⌘N was already spent on the
-                // app's own primary verb, and moving it would retrain the one
-                // shortcut people already use to capture something.
+                // A second window (multi-window, 2026-08-02), on ⇧⌘N.
                 //
                 // `requestSceneSessionActivation` is the Catalyst door.
                 // SwiftUI's `openWindow` addresses a WindowGroup by id, which

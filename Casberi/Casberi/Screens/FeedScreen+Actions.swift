@@ -155,9 +155,6 @@ extension FeedScreen {
             // sheet that can. The address card is a `FaceTarget` on
             // `ThingSheetView`, which is where this row's tap already goes.
             openThing(thing)
-        case .edit:
-            // A note of yours, reopened in the note sheet.
-            chrome.editNote(thing.id)
         case .approve:
             // The MCP door's save requests went with the door
             // (2026-10-01) and their rows with it (`SourceRename.sweepRetiredAsk`), so an

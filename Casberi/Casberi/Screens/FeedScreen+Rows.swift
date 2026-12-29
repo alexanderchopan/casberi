@@ -627,8 +627,8 @@ struct RowVerbMenu: View {
 
     @ViewBuilder private var menu: some View {
         // A NOTE OF YOURS HOLDS FIVE: Pin, Move to folder, Lock,
-        // Share, Delete — the note's own sheet keeps only Share, Lock and
-        // Edit, and Copy and Translate are the system's on selected words.
+        // Share, Delete — the note's own sheet keeps only Share and Lock,
+        // and Copy and Translate are the system's on selected words.
         // Nothing to open in another app, so no Open in app either.
         let note = Pinboard.isNote(thing)
         standardMenu(note: note)

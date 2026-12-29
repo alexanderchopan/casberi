@@ -739,12 +739,6 @@ struct MainSurface: View {
                     .dsSheetDismiss { route.closeSheet() }
                     .navigationDestination(for: HomeRoute.Node.self) { leafRoom($0).dsSheetStep() }
             }
-            // A note opened in here (a thing's Edit) rises over the sheet.
-            .noteCover(chrome, when: true) { page in
-                page.environment(\.modelContext, modelContext)
-                    .environment(store)
-                    .environment(\.locale, LanguageStore.shared.locale)
-            }
             .environment(\.dsInSheetStack, true)
             .dsNavSheet()
         }
@@ -3248,14 +3242,9 @@ struct MainSurface: View {
         // `HomeRoute.openSetup`, so a tile, a peek preview and a product page
         // can't drift into three different presentations of one act.
         .modifier(HomeAddCover { adding, onCancel in
-            // An account's own page, or a note, rises over the thread.
+            // An account's own page rises over the thread.
             HomeAddChat(adding: adding, onCancel: onCancel)
                 .sheet(item: $route.sheet) { dressedSheet($0) }
-                .noteCover(chrome, when: true) { page in
-                    page.environment(\.modelContext, modelContext)
-                        .environment(store)
-                        .environment(\.locale, LanguageStore.shared.locale)
-                }
                 .environment(store)
                 .environment(chrome)
                 .environment(route)

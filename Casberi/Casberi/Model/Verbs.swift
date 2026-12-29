@@ -22,10 +22,6 @@ struct Verb: Identifiable {
         /// row comes from is a screen Casberi draws, not a page anyone
         /// publishes.
         case openAddress(String)
-        /// Reopen a note of yours in the note sheet, its words and picture in
-        /// the field. In-app, like `.openAddress`: the sheet is
-        /// the editor, and closing it keeps the change.
-        case edit
         /// Open a saved zk.money payment link WHOLE. A case, not
         /// `.openURL`, because the secret must not sit in a derived verb: it
         /// is read from this device's Keychain on tap (`ZkMoneyClaims`).
@@ -66,7 +62,6 @@ struct Verb: Identifiable {
         case .deny:           return "Deny"
         case .translate:      return "Translate"
         case .openAddress:    return "Wallet"
-        case .edit:           return "Edit"
         case .claimZkMoney:   return "zk.money"
         case .claimZkMoneyHere: return "Claim"
         case .payZkMoney:     return "Pay"
@@ -312,14 +307,9 @@ enum VerbDerivation {
             // list of its own: that set already means exactly "rows that came
             // in by the archive-load door", and it is what every other
             // aggregate over these rooms narrows by.
-            // A note you wrote EDITS (user: "that should be the
-            // button instead of reminders"): the first disc reopens the note
-            // sheet with its words, and Reminders gives up its seat — a note
-            // of yours is yours to change, not to send away. Every other
-            // captured note keeps the hand-off.
-            if thing.source == NoteSheetSource.keptSource {
-                out.append(Verb(label: "Edit", icon: "pencil", action: .edit))
-            } else if !Corpus.bulkImportSources.contains(thing.source) {
+            // A note you wrote is read, shared or deleted, never sent away
+            // to Reminders. Every other captured note keeps the hand-off.
+            if thing.source != NoteSheetSource.keptSource, !Corpus.bulkImportSources.contains(thing.source) {
                 // A note is not a task (sheet sweep, 2026-10-16): a journal
                 // entry, a vault note, a highlight or a Notion page has no
                 // due, and "Send to Reminders" turned prose into a to-do.

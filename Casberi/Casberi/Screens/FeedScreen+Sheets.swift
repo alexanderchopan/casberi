@@ -364,23 +364,9 @@ extension FeedScreen {
     func openThing(_ thing: Thing) {
         // Opened is seen, by whichever door below takes it.
         if thing.isLive { ActivitySeen.shared.mark(thing.id) }
-        // A NOTE OF YOURS IS ITS PAGE: it opens where it is
-        // written, read until a tap on the words, never on a reading sheet
-        // whose Edit then opened the page. A locked note keeps the sheet's
-        // Face ID door, and a highlight its "from <the page> ›".
-        if Self.opensAsPage(thing) {
-            chrome.editNote(thing.id, typing: false)
-            return
-        }
         let walk = rowWalk
         guard !detail.present(thing, walk: walk) else { return }
         feedSheet = .thing(thing, walk: walk)
-    }
-
-    /// Whether a tap opens this thing on the note page.
-    static func opensAsPage(_ thing: Thing) -> Bool {
-        thing.isLive && Pinboard.isNote(thing)
-            && !NoteLock.isLocked(thing) && !Highlight.isHighlight(thing)
     }
 
     /// The scope a row tap carries — the room and the kind

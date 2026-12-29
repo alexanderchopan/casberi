@@ -168,14 +168,6 @@ ENTRIES = [
   dict(id="notes-trash", covers=["Screens/FeedScreen.swift:open"], launch=[D, "-openRoom", "Your notes"],
        steps=[{"hold": "button:^Note, Composer grammar notes"}, {"tap": "button:=Delete"}, {"tap": "button:=Delete note"},
               {"tap": "button:^Folders, What you filed"}, {"tap": "button:^Recently deleted"}], anchor="text:=Composer grammar notes"),
-  dict(id="note-page", covers=["Shell/NoteCaptureSheet.swift:hosted&&chrome.noteOpen"], launch=[D, "-openRoom", "Your notes"], steps=[{"tap": "button:^New, Write"}],
-       anchor="button:=Format", swipe=False, control="button:=All notes"),
-  dict(id="note-link", covers=["Shell/NoteCaptureSheet.swift:linkPickerOpen"], launch=[D, "-openRoom", "Your notes"],
-       steps=[{"tap": "button:^New, Write"}, {"tap": "button:=Attach"}, {"tap": "button:^Link"}], anchor="text:=Link something",
-       afterSwipe="button:=Format"),
-  dict(id="note-sketch", covers=["Shell/NoteCaptureSheet.swift:sketchOpen"], launch=[D, "-openRoom", "Your notes"],
-       steps=[{"tap": "button:^New, Write"}, {"tap": "button:=Attach"}, {"tap": "button:^Sketch"}], anchor=GRAB, swipeFrom=GRAB,
-       afterSwipe="button:=Format"),
 ]
 PENDING = []
 PHONE_PAGE = "on the phone a page (HomeRoute.present/stack push it on the pager's stack while no sheet is up); this root rises only on the iPad"
@@ -204,7 +196,7 @@ EXEMPT = [
        why="NOT WALKED YET: no demo thing found that draws Open profile, Every transfer with, or a linked-note row (-openThing on the transfer titles lands on nothing)"),
   dict(covers=[FS+"person"], why="the Social page draws no faces in the demo (measured 2026-10-15: Feed · Social lists notices only), so there is no face to tap twice"),
   dict(covers=["Screens/ThingSheetView.swift:faceTarget#remind"],
-       why="the thing sheet's Remind me needs a kept note shown as a thing sheet, and on the phone a note of yours always opens as its page (FeedScreen.opensAsPage), whose own hold raises NoteRemindTray"),
+       why="NOT WALKED YET: a kept note opens on the thing sheet again, and the hold on a list item that raises Remind me has no journey written"),
   dict(covers=["Screens/SocialPostViews.swift:followImport"], why="Who they follow draws only for a watched person; the demo's profile pages show Follow alone (measured @nils, @uma, @sam, 2026-10-15)"),
   dict(covers=["Screens/FeedScreen.swift:folderShare", "Screens/ThingSheetView.swift:sharingHighlight"],
        why="NOT WALKED YET: a hold on a Notes folder opened it rather than raising its menu, and no demo thing has a readable body to keep a highlight from (measured 2026-10-15)"),
@@ -213,10 +205,9 @@ EXEMPT = [
   dict(covers=[MS+"node.apps"], why="present(.apps) is rewritten to .casberi (HomeRoute.present), so this sheet is node.casberi's, which on the phone is the Sources page and rises only on the iPad"),
   dict(covers=["Screens/AddressesScreen.swift:composer#messages", "Screens/AddressesScreen.swift:composer#mail"],
        why="MessageCompose.canText and canMail are false on the simulator (no Messages or Mail account), so the rows that raise Apple's composers never draw there"),
-  dict(covers=["Shell/NoteCaptureSheet.swift:scanOpen"], why="the document camera needs a camera; the simulator has none, so Attach offers no Scan there"),
   dict(covers=["Screens/ThingContent.swift:tray#new", "Screens/ThingContent.swift:tray#edit"],
        why="NOT WALKED YET: a watched chart's Alert tile raises the same price-alert tray Markets does; the journey to a demo chart sheet is not written (2026-10-16)"),
-  dict(covers=["Screens/FileverseDocPage.swift:webDoor", "Shell/NoteCaptureSheet.swift:hosted&&chrome.docToRead"],
+  dict(covers=["Screens/FileverseDocPage.swift:webDoor"],
        why="NOT WALKED YET: a dDoc's page and a link inside it; the journey to a demo Fileverse doc is not written (2026-10-16)"),
   dict(covers=[RS+"safeAsk", "Screens/SafeScreen.swift:pastedAsk"], why="raised by a live Safe pairing (SafePeer) or a pasted ask from it; there is no Safe on the simulator to ask"),
 ]

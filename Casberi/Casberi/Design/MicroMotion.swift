@@ -529,22 +529,3 @@ extension View {
         modifier(StrikeDraw(on: on, ink: ink))
     }
 }
-
-// MARK: - Where a verb was pressed
-
-/// The centre of the verb tile last pressed, on screen, for a moment: what it
-/// opens grows out of it (the Notes New tile's page) instead of rising from
-/// the bottom edge. Read within a second or not at all, so a page opened any
-/// other way (Quick Note, a deep link) keeps its own way in.
-@MainActor
-enum DSTileOrigin {
-    private static var last: (point: CGPoint, at: Date)?
-
-    static func mark(_ point: CGPoint) { last = (point, .now) }
-
-    /// The pressed point as a unit point of `size`, if the press was just now.
-    static func recent(in size: CGSize) -> UnitPoint? {
-        guard let last, last.at.timeIntervalSinceNow > -1, size.width > 0, size.height > 0 else { return nil }
-        return UnitPoint(x: last.point.x / size.width, y: last.point.y / size.height)
-    }
-}

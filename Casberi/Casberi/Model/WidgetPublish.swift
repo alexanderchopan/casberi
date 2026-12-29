@@ -4,8 +4,7 @@ import WidgetKit
 import SwiftUI
 
 /// Fills the app group the widgets read from (2026-08-14): Home's
-/// balance (published by Home), your newest notes, today's transactions
-/// and the Watchlist.
+/// balance (published by Home), today's transactions and the Watchlist.
 ///
 /// Everything here already existed as a reading the app computes anyway —
 /// the figures Home prints, the Watchlist's prices — and was simply never
@@ -29,10 +28,6 @@ enum WidgetPublish {
         // draws them (`home(_:)`), never re-derived here.
         watchlist(group)
 
-        if WidgetPayload.write(notes(context: context), key: WidgetNotes.key,
-                               stampKey: WidgetNotes.stampKey, defaults: group) {
-            WidgetCenter.shared.reloadTimelines(ofKind: WidgetNotes.kind)
-        }
         transactions(context: context)
 
         sweepRetired(group)
@@ -64,7 +59,10 @@ enum WidgetPublish {
                               "widget.feedRows", "widget.feedRowsAt",
                               // The Daily Brief quick action's and the brief
                               // control's flag, left by an older build.
-                              "brief.request"]
+                              "brief.request",
+                              // The Notes tile, gone when Casberi stopped
+                              // taking notes.
+                              "widget.notes", "widget.notesAt"]
     static let retiredImageFolder = "WidgetLeads"
 
     private static func sweepRetired(_ group: UserDefaults) {
@@ -77,23 +75,6 @@ enum WidgetPublish {
            FileManager.default.fileExists(atPath: dir.path) {
             try? FileManager.default.removeItem(at: dir)
         }
-    }
-
-    /// The Notes widget's shelf: your two newest notes.
-    ///
-    /// Notes reads its own fetch — the room's `source == "You"` — because a
-    /// note from March is still the newest note, and the newest-600 slice of a
-    /// busy corpus has long since dropped it.
-    static func notes(context: ModelContext) -> WidgetShelf {
-        var d = FetchDescriptor<Thing>(
-            predicate: #Predicate { $0.source == "You" },
-            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        d.fetchLimit = 400
-        let notes = ((try? context.fetch(d)) ?? []).live
-            .filter(Pinboard.inRoom)
-            .sorted { $0.capturedAt > $1.capturedAt }
-        return WidgetShelf(room: Pinboard.room, name: String(localized: "Notes"),
-                           glyph: "note.text", rows: rows(notes, stamp: { $0.capturedAt }))
     }
 
     /// The Transactions tile, written and reloaded on a change. Home asks again
@@ -177,18 +158,6 @@ enum WidgetPublish {
     private static var marksFolder: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?
             .appendingPathComponent(WidgetFeedTile.marksFolder, isDirectory: true)
-    }
-
-    private static func rows(_ things: [Thing], stamp: (Thing) -> Date) -> [WidgetShelf.Row] {
-        things.prefix(WidgetNotes.rowCap).map { thing in
-            let words = SecretScan.redacted(thing.title).split(whereSeparator: \.isNewline)
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-            return WidgetShelf.Row(id: thing.id.uuidString,
-                                   title: String((words.isEmpty ? thing.source : words).prefix(140)),
-                                   source: thing.source, at: stamp(thing))
-        }
     }
 
     /// One picture, once a week unless `always`: a group's marks change with
@@ -302,12 +271,6 @@ enum WidgetPublish {
             NSLog("[Casberi] widgetWatchlist| none")
         }
 
-        if let shelf = WidgetNotes.published(defaults: group) {
-            NSLog("[Casberi] widgetNotes| rows=%d newest=%@",
-                  shelf.rows.count, shelf.rows.first?.title ?? "none")
-        } else {
-            NSLog("[Casberi] widgetNotes| none")
-        }
         if let feed = WidgetFeedTile.published(defaults: group) {
             NSLog("[Casberi] widgetFeed| current=%@ rows=%d more=%d hidden=%@",
                   feed.isCurrent() ? "YES" : "no", feed.rows.count, feed.more, feed.hidden ? "YES" : "no")

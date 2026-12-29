@@ -59,7 +59,7 @@ enum Pinboard {
 
     // MARK: - Membership
 
-    /// A note you wrote — or shared in, or dictated as text — or SPOKE (a voice thing the note sheet recorded): your own source, the
+    /// A note you wrote — or shared in, or dictated as text — or SPOKE (a voice thing recorded while Casberi still took them): your own source, the
     /// note or voice kind. The room's one membership since Pin went.
     static func isNote(_ thing: Thing) -> Bool {
         thing.source == "You" && (thing.kind == .note || thing.kind == .voice)
@@ -108,16 +108,9 @@ enum Pinboard {
     }
 }
 
-/// The Notes room's tiles: All · Folders ·
-/// New · Search. All is lit by default and first, as in every room; New and
-/// Search are VERBS — they never light, and they stand last, A–Z among
-/// themselves. New raises the note page; Search raises the find
-/// tray over your notes.
-///
-/// **Pinned left the row.** An earlier ruling put Pinned at the head of All
-/// under its own name, so the tile showed a list All already led with — the
-/// slot went to Search, the one verb a notes app is for that this room did
-/// not have (Reading, Social and Markets got theirs in the Markets pass).
+/// The Notes room's picks: Text · Voice · On things · Folders. Every one
+/// narrows the list of notes you already wrote; none makes a note, since
+/// Casberi takes no new ones.
 ///
 /// **Folders is back, with folders behind it.** An earlier ruling deleted the
 /// tile because it was drawn before the feature: it lit and showed the same
@@ -145,7 +138,7 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
     /// **Folders last (owner, 2026-12-23, of Text · Folders · Voice: "this
     /// order is weird").** It holds the kinds, so it never stands between
     /// them; Notes opens on the first, Text.
-    case text, voice, things, folders, new
+    case text, voice, things, folders
 
     var id: String { rawValue }
 
@@ -155,7 +148,6 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .folders: return String(localized: "Folders")
         case .voice:   return String(localized: "Voice")
         case .things:  return String(localized: "On things")
-        case .new:     return String(localized: "New")
         }
     }
 
@@ -166,15 +158,8 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .folders: return String(localized: "What you filed")
         case .voice:   return String(localized: "What you recorded")
         case .things:  return String(localized: "Your notes on things")
-        case .new:     return String(localized: "Write or record a note")
         }
     }
-
-    /// The tiles that SCOPE the list; New is a verb and never stands.
-    var isVerb: Bool { self == .new }
-
-    /// Where a note just kept is listed, so it is never kept out of sight.
-    static func holding(voice: Bool) -> NotesScope { voice ? .voice : .text }
 
     /// A scope that lists notes written on things, never notes of their own.
     var isAbout: Bool { self == .things }

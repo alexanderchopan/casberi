@@ -186,10 +186,12 @@ One scroll and the only root.
 - **The list** stands under the keys on three plates, each row a name and its
   figure: what your money did this month (the month, Rounded up, Earned), what
   you keep an eye on (Following, Watchlist, Risks), and what you keep
-  (Contacts, Notes, Settings and Add something, which becomes Link an account
+  (Contacts, Settings and Add something, which becomes Link an account
   and Follow a wallet once those are all there is left to add: both show money
   you keep elsewhere, so they stand as a pair). What needs you is a
   bubble over it, the only one there, so a Home with no bubble needs nothing.
+  Notes stands with what you keep only while you still have notes written
+  before Casberi stopped taking them.
   The month goes by its name and says what you spent in it, "December, $1,770".
   A row opens where it
   stands, one at a time, and holds what its page held, so you never leave your
@@ -210,7 +212,7 @@ One scroll and the only root.
   offers to create an account that exists.
 
 ### Add (its thread, opened from the last row of Home's list)
-What you keep has a row of its own there (Contacts, Notes, Settings), and "Add
+What you keep has a row of its own there (Contacts, Settings), and "Add
 something" offers what has none yet. Each leaves that list once you have the
 first; Linked accounts and Followed wallets always stand, since this is the one
 place on Home that adds another.
@@ -226,7 +228,7 @@ swipe right does the same, and nothing on the screen said so). A toast is glass
 (owner, 2026-12-21: "Make it glass") that comes up from the foot: one word, its
 detail small under it.
 - **What it lists, in this order:** Contacts, Followed wallets, Linked accounts,
-  Subscriptions, Watchlist, Round-ups, Co-signer, Tacit, Notes, each only until it stands in Home's list, each with what it is in
+  Subscriptions, Watchlist, Round-ups, Co-signer, Tacit, each only until it stands in Home's list, each with what it is in
   grey. One that cannot be answered yet is not offered: Round-ups waits until
   you have an account, Co-signer stands while you have none, and Tacit takes its
   place until yours is added.
@@ -265,8 +267,7 @@ detail small under it.
   said back. It is how a bank with no row of its own is linked, so the list
   opens on "Don't see yours? Add SimpleFIN", and so does a search that finds
   nothing.
-- **Add a note** shows your last three and opens them there; All notes leads to
-  Notes. Backup stays in Settings.
+- **Backup stays in Settings.**
 - **Settings is a row at the foot of Home's list,** and opens in the chat as
   the others do: one thing, not a page of its own.
 - **Money is not in Add something:** it comes in through Buy and Receive.
@@ -1243,24 +1244,32 @@ Olla, Nymis) and the apps Send cashes out to (Venmo, Cash App, Revolut, Zelle,
 PayPal). Each list is data on the Wallet offer, and `catalog-sync.sh` pins it.
 
 ### Notes
-A row on Home's plate, with how many you have. Your own notes: Text · Voice · Folders (Folders is last, since it holds the other two; Text was All until 2026-12-23: Text is what you wrote, Voice what you recorded, a folder holds both, and a note just kept turns the bar to its own pick), with what the pick lists as the reply under the bar: New note, Record, or both in Folders. Notes opens on Text, or on Voice when recordings are all you have. The bar holds one place in every pick: what an empty pick says stands under it (owner, 2026-12-23, "the bar moves"). A note is one page you
-read and write in place, on black (paper is a receipt's; tried and declined 2026-12-23); a voice note is its player over its words. Checklists,
-a sketch, a lock. Typed text in the composer never saves; notes are the one
-place you write.
+Casberi does not take notes. A wallet is no place to write, and Apple Notes
+does it better: the page you wrote on, voice notes, checklists, the sketch,
+the scanner, the Notes widget, the New note button in Control Center and the
+shortcut are all gone. What you say about your money is the one line on the
+thing it is about, below.
+
+**Notes you already wrote stay yours.** While you have any, Notes keeps its
+row on Home's plate with how many, and its page lists them: Text · Voice ·
+On things · Folders, opening on Text, or on Voice when recordings are all you
+have. A note opens to be read, with Share and Lock at its foot; a voice note
+is its player over its words. A long press still moves, locks or deletes one,
+and a kept list still ticks. Nothing there writes a new one, and the row goes
+with your last note. Typed text never saves anywhere.
 
 **A note on a thing (owner, 2026-12-23).** A transaction, a contact and an app
 each take one note, written in place on its own sheet or page: one line, "Add
 a note" until you write it. It is a field on the thing, kept on this device,
 never sent and never on the chain; it is not a memo. A token, your own account
-and a subscription follow the same way. Notes lists them
+and a subscription follow the same way. While Notes has its page, it lists them
 under one pick, On things (it was Transactions, People and Apps until later that
 day: six picks made the bar scroll, and it holds four at most), a
 bubble of yours with the thing's name under it, opening the thing. It stands
 only while something has a note, before Folders, and Text lists them after the
 notes written in Notes. Search finds a thing by its note: "plumber" finds the
-payment. A token's note joins them when a token takes one. Folders stay,
-for the notes written in Notes (owner, 2026-12-23, reversing "about not
-folders" the same day): a note on a thing is sorted by what it is on, and a
+payment. A token's note joins them when a token takes one. Folders stay
+for the notes you wrote: a note on a thing is sorted by what it is on, and a
 note of its own has only the folder you file it in.
 
 ### Things
@@ -1286,9 +1295,8 @@ under a thing is a guess.
   arrival. Your own moves ending are said only while you are away.
   A public send, swap or crossing you leave keeps running in the background
   and says when it lands (2026-12-08).
-- **Four widgets:** Notes, Wallet (the balance and Home's cards),
-  Transactions (today's, withheld under Hide balances), Watchlist, each a small tile made of Home's own pieces, and
-  two Control Center buttons, capture and New note.
+- **Three widgets:** Wallet (the balance and Home's cards),
+  Transactions (today's, withheld under Hide balances), Watchlist, each a small tile made of Home's own pieces.
 
 ## iPad
 
@@ -1299,8 +1307,8 @@ spacing together, to fill the screen less a 20pt margin a side (at most
 pane, no card grid; Move is the one circle, pages push. Every phone rule
 holds.
 
-The Add thread and a note over it are the same scaled column (2026-12-23): a cover
-raised past the shell scales itself.
+The Add thread is the same scaled column: a cover raised past the shell scales
+itself.
 What a page calls "this iPhone" is "this iPad" there, in every language (the
 string catalog's own device variants).
 
@@ -1319,7 +1327,11 @@ Declined or removed, and not coming back without a new decision:
   Face, Linear, PostHog, Slack, Trello, Jira, Cloudflare, Sentry, Vercel,
   PagerDuty, npm, PyPI, AWS), NerdWallet (a news feed, not your money) and every keyed agent (ChatGPT, Claude, Claude
   Code, Gemini, Venice, OpenRouter, Grok, NEAR AI, Muse, your own model). The
-  Day section went with Calendar and Reminders. Casberi's own Notes stay.
+  Day section went with Calendar and Reminders.
+- **Writing notes** (the note page, voice notes, the sketch, the scanner, the
+  Notes widget and the New note button): a wallet is no place to write. The
+  one line on a transaction, a contact, an app or an account stays, and notes
+  already written stay readable until you delete them.
 - **Markets** (prices, alerts, market search) beyond the watchlist.
 - **Devnets and testnets** (Frames, Vibenet, Hegotá, Altana, Logos, Aztec's
   testnet).

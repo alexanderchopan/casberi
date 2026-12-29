@@ -27,11 +27,10 @@ PINBOARD="Casberi/Casberi/Model/Pinboard.swift"
 FEED_DIR="$(mktemp -d)"
 FEED="$FEED_DIR/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
-SHEET="Casberi/Casberi/Shell/NoteCaptureSheet.swift"
 GLYPHS="Casberi/Casberi/Screens/ScopeTileGlyphs.swift"
 THING="Casberi/Shared/Thing.swift"
 CKDB="docs/cloudkit-schema.ckdb"
-for f in "$FOLDERS" "$STORE" "$PINBOARD" "$FEED" "$SHEET" "$GLYPHS" "$THING" "$CKDB"; do
+for f in "$FOLDERS" "$STORE" "$PINBOARD" "$FEED" "$GLYPHS" "$THING" "$CKDB"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -46,8 +45,8 @@ guard() {  # name, pattern, file
 echo "Drift guards"
 guard "Thing carries its folder"                    'var folder: String\? = nil'                "$THING"
 guard "CD_folder is in the checked-in schema"       'CD_folder +STRING'                         "$CKDB"
-guard "the tile row has a Folders case"             'case text, voice, things, folders, new$' "$PINBOARD"
-guard "Text leaves the recordings to Voice"         'case \.text, \.new: return thing\.kind != \.voice' "$FEED"
+guard "the tile row has a Folders case"             'case text, voice, things, folders$' "$PINBOARD"
+guard "Text leaves the recordings to Voice"         'case \.text: return thing\.kind != \.voice' "$FEED"
 # Nothing conditional stands over the bar: an empty pick's line once did, and
 # the bar moved with every pick.
 guard "an empty pick's line stands under the bar"   'if saysEmpty, !folderList \{ notesEmptyRow \}' "$FEED"
@@ -59,9 +58,13 @@ guard "the room scopes on the open folder"          'NoteFolderName\.key\(filed\
 guard "the folder list reads the store and the rows" 'NoteFolderStore\.shared\.list\(with: filed\)' "$FEED"
 guard "the row menu files through the screen"      'onFile: fileThing, onNewFolder:'           "$FEED"
 guard "the row menu offers any row in the room"     'if let onFile, Pinboard\.inRoom\(thing\)'  "$FEED"
-guard "a typed note is filed in the open folder"    'thing\.folder = filingFolder'              "$SHEET"
-guard "a spoken note is filed in the open folder"   'thing\.folder = folder'                    "$SHEET"
-guard "New files only under the Folders tile"       'chrome\.notesScope == \.folders \? chrome\.notesFolder : nil' "$SHEET"
+# Casberi keeps the notes you wrote and takes no new ones: no door raises a
+# page to write on, from the app, a widget, a control or a shortcut.
+if grep -rqE 'chrome\.newNote|NewNoteIntent|NoteCaptureSheet\(|struct NoteEditor' Casberi --include='*.swift'; then
+  echo "  ✗ something writes a new note again"; fail=1
+else
+  echo "  ✓ nothing writes a new note"
+fi
 guard "deleting a folder unfiles, never deletes"    'for thing in members\(of: name, in: context\) \{ thing\.folder = nil \}' "$STORE"
 [[ $fail -eq 0 ]] || { echo "note-folders-selftest: ✗ drift guard(s) failed"; exit 1; }
 

@@ -153,26 +153,10 @@ enum IntentCorpus {
     }
 }
 
-/// A new note — the app's half of the Quick Note. The widget
-/// extension declares the same intent for its Control Center control; both
-/// write `note.request` into the app group, which `RootShell` drains on
-/// activation by raising the note sheet.
-struct NewNoteIntent: AppIntent {
-    static let title: LocalizedStringResource = "New note"
-    static let description = IntentDescription("Opens a new note in Casberi.")
-    static let openAppWhenRun = true
-
-    func perform() async throws -> some IntentResult {
-        UserDefaults(suiteName: SharedStore.appGroup)?
-            .set(true, forKey: "note.request")
-        return .result()
-    }
-}
-
 /// Everything with… from Shortcuts and Siri: the words
 /// become the page search would make — a person, an app, a span or the words
-/// — composed in the app. A flag, like the Quick Note's, because a cold
-/// launch has no live router yet.
+/// — composed in the app. A flag, because a cold launch has no live router
+/// yet.
 struct EverythingIntent: AppIntent {
     static let title: LocalizedStringResource = "Everything with…"
     static let description = IntentDescription("Opens a page in Casberi of everything with a person, from an app, or from a time.")
@@ -209,17 +193,6 @@ struct CasberiShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Things with someone",
             systemImageName: "person.crop.circle"
-        )
-        // A Quick Note by voice or the Action button: the same
-        // flag the Control Center note control writes.
-        AppShortcut(
-            intent: NewNoteIntent(),
-            phrases: [
-                "New note in \(.applicationName)",
-                "Write a note in \(.applicationName)",
-            ],
-            shortTitle: "New note",
-            systemImageName: "square.and.pencil"
         )
         AppShortcut(
             intent: EverythingIntent(),

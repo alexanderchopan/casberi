@@ -42,23 +42,8 @@ extension FeedScreen {
         case .things:
             // A note on a thing is that thing's field, never a row here.
             return false
-        case .text, .new: return thing.kind != .voice
+        case .text: return thing.kind != .voice
         }
-    }
-
-    /// The Notes room's tiles: Text · Folders ·
-    /// Voice · New, on the same template as every room's. New is a VERB in
-    /// the row — it never lights. New raises the note
-    /// page; held, it raises the page with the mic live, and
-    /// under Voice a plain tap records too, because that is the only note
-    /// that tile lists. Its plus arms into the voice kind's waveform as
-    /// the hold builds. Search is the tray's.
-    /// Notes' held New: raises the page with the mic live.
-    var notesHold: DSScopeTiles<NotesScope>.Hold {
-        DSScopeTiles<NotesScope>.Hold(
-            glyph: "waveform",
-            label: String(localized: "Record a note"),
-            act: { _ in chrome.newNoteByVoice() })
     }
 
     /// A Notes tile's act, wherever the tile stands: the bottom bar on the
@@ -67,22 +52,16 @@ extension FeedScreen {
     var notesAsThread: Bool { DSScopeDock<NotesScope>.atBottom(roomSizeClass) }
 
     func pickNotesScope(_ picked: NotesScope) {
-        if picked == .new {
-            if chrome.notesScope == .voice { chrome.newNoteByVoice() } else { chrome.newNote += 1 }
-        } else {
-            // Any pick closes an open folder — Folders tapped again is
-            // the way back to the folder list.
-            withAnimation(DS.Motion.standard) {
-                chrome.notesScope = picked
-                chrome.notesFolder = nil
-            }
+        // Any pick closes an open folder — Folders tapped again is
+        // the way back to the folder list.
+        withAnimation(DS.Motion.standard) {
+            chrome.notesScope = picked
+            chrome.notesFolder = nil
         }
     }
 
     /// **NOTES OPENS AS THE OTHER PAGES DO (2026-12-15).** Your newest note,
-    /// then what you can do as replies on the right, then the chips that
-    /// narrow the list, as Home's do. Record was the New tile's hold, which
-    /// nobody could see; now it says so.
+    /// then the picks that narrow the list, as Home's do.
     @ViewBuilder
     private func notesOpening(cover: Thing?) -> some View {
         if let cover {
@@ -93,7 +72,7 @@ extension FeedScreen {
             // are (`NotePocket`, 2026-12-23; it was the bar, then Record and
             // New note as replies). On things stands only while something
             // has a note, so nothing lights onto an empty list.
-            NotePocketHead(scopes: NotesScope.allCases.filter { !$0.isVerb && (!$0.isAbout || !attached.notes.isEmpty) },
+            NotePocketHead(scopes: NotesScope.allCases.filter { !$0.isAbout || !attached.notes.isEmpty },
                            active: chrome.notesScope) { pickNotesScope($0) }
             .onAppear {
                 attached.refresh(in: modelContext, seats: bridges.bridges.map { ($0.id, $0.name) })
@@ -110,13 +89,12 @@ extension FeedScreen {
         }
     }
 
-    /// The pocket's foot: each pick offers what it lists; a folder takes
-    /// either. A note on a thing is written on the thing.
+    /// The pocket's foot. It holds no act: Casberi keeps the notes you
+    /// wrote and takes no new ones, since a wallet is no place to write, and
+    /// a note on a thing is written on the thing.
     private func notesFoot(slips: Int) -> some View {
         Section {
-            NotePocketFoot(slips: slips) {
-                ForEach(notesActs) { act in NotePocketAct(word: act.word, act: act.act) }
-            }
+            NotePocketFoot(slips: slips)
             .feedRowBackground()
             .listRowSeparator(.hidden)
             // The page's last row is its one act, at the edge the back disc
@@ -124,17 +102,6 @@ extension FeedScreen {
             .listRowInsets(EdgeInsets(top: 0, leading: HomeSlipPaper.margin,
                                       bottom: DS.Space.s4 + DSDock.agentSize(minimized: false),
                                       trailing: HomeSlipPaper.margin))
-        }
-    }
-
-    private var notesActs: [DSReplyActs.Act] {
-        let record = DSReplyActs.Act(String(localized: "Record"), id: "record") { chrome.newNoteByVoice() }
-        let write = DSReplyActs.Act(String(localized: "New note"), id: "new") { chrome.newNote += 1 }
-        switch chrome.notesScope {
-        case .text, .new: return [write]
-        case .voice:      return [record]
-        case .folders:    return [record, write]
-        case .things:     return []
         }
     }
 
@@ -171,7 +138,7 @@ extension FeedScreen {
             Section {
                 DSScopeTiles(sections: NotesScope.allCases.filter { !$0.isAbout || !attached.notes.isEmpty },
                              active: chrome.notesScope,
-                             strip: true, verbs: [.new], hold: notesHold) { pickNotesScope($0) }
+                             strip: true) { pickNotesScope($0) }
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.inset,
@@ -268,7 +235,7 @@ extension FeedScreen {
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: "notesScope"), let scope = NotesScope(rawValue: raw) {
             NSLog("[Casberi] notesProbe: scope %@", raw)
-            if !scope.isVerb { chrome.notesScope = scope }
+            chrome.notesScope = scope
         }
     }
     #endif

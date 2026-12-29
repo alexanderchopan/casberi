@@ -31,23 +31,17 @@ struct RootShell: View {
     /// modifier chain: six `||` operands there put `RootShell`'s body past
     /// the type-checker's limit the day the note sheet joined them.
     private var modalUp: Bool {
-        chrome.noteOpen || deepLinkThing != nil
+        deepLinkThing != nil
             || safeAsk != nil || !onboarded || ClaimReceived.shared.opened != nil
     }
     @State private var deepLinkThing: Thing?
     /// Open a thing by one of the shell's own doors — Spotlight,
-    /// `casberi://thing/<id>`, the pane handing one back, `-openThing`. A
-    /// NOTE OF YOURS opens on its page, as a row's tap does; the
-    /// rest in the shell's sheet. Decided once, here, so a note whose lock
-    /// comes off inside the sheet is not pulled out from under it.
+    /// `casberi://thing/<id>`, the pane handing one back, `-openThing`: in
+    /// the shell's sheet.
     private func openFromShell(_ thing: Thing?) {
         guard let thing else { return }
         if thing.isLive { ActivitySeen.shared.mark(thing.id) }
-        if FeedScreen.opensAsPage(thing) {
-            chrome.editNote(thing.id, typing: false)
-        } else {
-            deepLinkThing = thing
-        }
+        deepLinkThing = thing
     }
     /// The claim link that opened the app, bound by name so the sheet
     /// audit can read its presentation.
@@ -265,9 +259,6 @@ struct RootShell: View {
             // The Mac carries no wallet: no ask rises there.
             safeAsk = WalletHere.isOn ? SafePeer.state.asks.first : nil
         }
-        // The note sheet's two triggers — ONE modifier, because this
-        // chain is at the type-checker's edge and two more tipped it over.
-        .modifier(NoteSheetHooks(newNote: chrome.newNote, chrome: chrome))
         .modifier(TacitBitcoinArrival(chrome: chrome))
         #if targetEnvironment(macCatalyst)
         // THE MAC'S OWN SWEEP CLOCK. Everywhere else, alarms ride
@@ -1741,12 +1732,8 @@ struct RootShell: View {
             bridges.bridges.filter { $0.status == .connected }
                 .map { $0.name.lowercased() }))
         let group = UserDefaults(suiteName: SharedStore.appGroup)
-        // A Quick Note — the note control or the Siri shortcut
-        // left a flag: raise the note sheet, the New tile's own door.
-        if group?.bool(forKey: "note.request") == true {
-            group?.removeObject(forKey: "note.request")
-            chrome.newNote += 1
-        }
+        // A flag a retired Control Center button may have left.
+        group?.removeObject(forKey: "note.request")
         // Everything with… from Shortcuts: the words'
         // page, through the same door as its link.
         if let words = group?.string(forKey: "everything.request") {
@@ -2181,37 +2168,9 @@ struct RootShell: View {
                 .zIndex(10)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
-
-            // THE NOTE SHEET — its own view, one identifier here.
-            noteLayer
         }
     }
 
-
-    /// THE NOTE SHEET: the composer's shape with the ask's parts
-    /// gone, hosted as the agent is — a layer, never a system sheet — so it
-    /// rises over the room and the dock alike. Built fresh on every raise,
-    /// like the composer, so a kept note's draft never leaks into the next.
-    /// While a sheet stands (Notes rises as one) a layer here would
-    /// open UNDER it, so the sheet raises the page instead (`noteCover`).
-    @ViewBuilder private var noteLayer: some View {
-        if chrome.noteOpen && !NoteHost.sheetStands(chrome: chrome, route: sceneState.route) {
-            NotePageLayer(chrome: chrome)
-            // From the New tile, the page grows out of the tile;
-            // any other way in rises from the bottom as before.
-            .transition(noteEntrance)
-            .zIndex(3)
-        }
-    }
-
-    private var noteEntrance: AnyTransition {
-        let screen = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.size ?? .zero
-        guard !UIAccessibility.isReduceMotionEnabled, let anchor = DSTileOrigin.recent(in: screen) else {
-            return .move(edge: .bottom).combined(with: .opacity)
-        }
-        return .asymmetric(insertion: .scale(scale: 0.08, anchor: anchor).combined(with: .opacity),
-                           removal: .move(edge: .bottom).combined(with: .opacity))
-    }
 
     // `toggleDoors` is DELETED with the octopus's folder (
     // 2026-09-11): there is nothing left to toggle. Settings and Accounts are
@@ -2332,10 +2291,6 @@ struct RootShell: View {
                     chrome.sourceRequest = room
                 }
             }
-        // casberi://note — a new note, the Quick Note's door by
-        // link: the New tile's own raise, wherever the shell stands.
-        case "note":
-            chrome.newNote += 1
         // casberi://transactions — the Transactions tile's door, by the quick
         // action's own landing, which waits for the shell on a cold launch.
         case "transactions":

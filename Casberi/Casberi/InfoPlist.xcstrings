@@ -73,41 +73,6 @@
         }
       }
     },
-    "NSCameraUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi scans a document into a note."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi escanea un documento en una nota."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi は書類をスキャンしてメモに残します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi는 문서를 스캔해 메모에 담아요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi 会把文档扫描进笔记。"
-          }
-        }
-      }
-    },
     "NSContactsUsageDescription": {
       "extractionState": "manual",
       "localizations": {
@@ -246,41 +211,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "当你自己的节点在你的网络上时，Casberi 会在你提供的地址连接它。"
-          }
-        }
-      }
-    },
-    "NSMicrophoneUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi records your voice notes when you tap the mic."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi graba tus notas de voz cuando tocas el micrófono."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "マイクをタップすると、Casberi がボイスノートを録音します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마이크를 탭하면 Casberi가 음성 메모를 녹음해요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点击麦克风时，Casberi 会录制你的语音备忘录。"
           }
         }
       }

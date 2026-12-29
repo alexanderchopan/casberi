@@ -615,8 +615,6 @@ final class ShellChrome {
         }
     }
 
-    /// What was typed in Add's note and not sent. Never observed.
-    @ObservationIgnored var homeNoteDraft = ""
     /// The foot's right-hand seat, where a thread over Home puts its ✕
     /// (`ShellFoot`). Never observed.
     @ObservationIgnored var footSeat: CGRect = .zero
@@ -879,38 +877,6 @@ final class ShellChrome {
     /// Which of the Tokens room's tiles is standing — the Watchlist, or one
     /// catalogue category's company pack (`CompanyPacks`). Cleared on every
     /// source change.
-
-    /// The Notes room's New tile, pressed — a counter `RootShell`
-    /// answers by raising the note sheet, the way `pinPulse` is felt. Bumped
-    /// only; whoever raises the sheet reads it.
-    var newNote = 0
-    /// The note page stands. On the chrome, not `RootShell`'s
-    /// state, because a sheet raises the page over itself (`NoteHost`).
-    var noteOpen = false
-    /// Hold the Notes room's New tile → the note sheet rises with the mic
-    /// already live — hold-to-speak, on the one tile that
-    /// makes a note. The same verb the sheet's own mic key starts, reached in
-    /// one gesture. Consumed on read by the sheet, like `voiceOnOpen`, so a
-    /// later tap of New never inherits a live microphone.
-    var noteVoiceOnOpen = false
-    func newNoteByVoice() {
-        noteVoiceOnOpen = true
-        newNote += 1
-    }
-    /// The note the sheet opens ON, for the Edit disc: its id,
-    /// consumed on read by the sheet like `noteVoiceOnOpen`, so the next New
-    /// arrives empty.
-    var noteToEdit: UUID? = nil
-    /// Whether that note opens TYPING (the long press's Edit) or READ (a
-    /// row's tap: the note is its page, and the keyboard waits
-    /// for a tap on the words). Consumed on read, back to typing.
-    var noteFocusOnOpen = true
-    func editNote(_ id: UUID, typing: Bool = true) {
-        noteVoiceOnOpen = false
-        noteToEdit = id
-        noteFocusOnOpen = typing
-        newNote += 1
-    }
 
     /// The Work room's standing tile, All or Coming up; cleared
     /// on every source change like `notesScope`.

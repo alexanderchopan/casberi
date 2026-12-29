@@ -1,163 +1,25 @@
 import WidgetKit
 import SwiftUI
-import SwiftData
-import AppIntents
-#if !targetEnvironment(macCatalyst)
-import ActivityKit
-#endif
 
-/// Casberi's tiles (P8: awareness lands; the corpus speaks without being
-/// asked). Every one of them reads the shared store or the app group — none
-/// computes anything, none reaches the network, and none can (see
-/// `WidgetPayload`).
+/// Casberi's tiles. Every one of them reads the shared store or the app
+/// group — none computes anything, none reaches the network, and none can
+/// (see `WidgetPayload`).
 ///
-/// Four widgets, each a small tile: your newest notes,
-/// Home's balance with Public and Private, today's Feed as Home's Activity
-/// rows, and the Watchlist (back with the Wallet's watchlist; the pinned price went with
-/// Markets). The Today widget went with the
-/// ask (2026-10-01) and the Category widget with the three-tile widgets. Plus two Control
-/// Center buttons (capture and a Quick Note) and the Live Activities below.
+/// Three widgets, each a small tile: Home's balance with Public and Private,
+/// today's transactions as Home's rows, and the Watchlist. Plus the money
+/// Live Activity. The Notes tile, the two Control Center note buttons and the
+/// recording Live Activity went when Casberi stopped taking notes.
 @main
 struct CasberiWidgets: WidgetBundle {
     var body: some Widget {
-        NotesWidget()
-        // The Mac carries no wallet: Notes and Feed only there.
+        // The Mac carries no wallet: Feed only there.
         #if !targetEnvironment(macCatalyst)
         WalletWidget()
         #endif
         FeedWidget()
         #if !targetEnvironment(macCatalyst)
         WatchlistWidget()
-        #endif
-        ComposeControl()
-        // A QUICK NOTE from anywhere: Control Center, the Lock
-        // Screen and the Action button, onto the note sheet.
-        NoteControl()
-        #if !targetEnvironment(macCatalyst)
-        VoiceRecordingActivity()
         MoneyActivity()
         #endif
-    }
-}
-
-/// While a voice note records, the lock screen and Dynamic Island show the
-/// recording state — waveform, elapsed time — and tapping returns to the
-/// composer. Recording state only; the words stay in the app (goal 6).
-/// Unavailable on Mac Catalyst (no Live Activities/Dynamic Island there).
-#if !targetEnvironment(macCatalyst)
-struct VoiceRecordingActivity: Widget {
-    var body: some WidgetConfiguration {
-        ActivityConfiguration(for: VoiceRecordingAttributes.self) { context in
-            // Lock screen band.
-            HStack(spacing: 10) {
-                Image(systemName: "waveform")
-                    .dsGlyph(.title, weight: .medium)
-                    .foregroundStyle(WidgetChrome.recording)
-                Text("Recording")
-                    .dsText(.widgetChrome15)
-                Spacer()
-                Text(timerInterval: context.state.startedAt...Date(
-                    timeInterval: 60 * 60, since: context.state.startedAt))
-                    .dsText(.widgetChrome15)
-                    .monospacedDigit()
-                    .frame(maxWidth: 56)
-                Button(intent: StopVoiceRecordingIntent()) {
-                    Image(systemName: "stop.circle.fill")
-                        .dsGlyph(.title)
-                        .foregroundStyle(WidgetChrome.recording)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Stop recording"))
-            }
-            .padding(14)
-            .activityBackgroundTint(.black.opacity(0.8))
-            .widgetURL(URL(string: "casberi://home"))
-        } dynamicIsland: { context in
-            DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    Image(systemName: "waveform")
-                        .dsGlyph(.title, weight: .medium)
-                        .foregroundStyle(WidgetChrome.recording)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    Text(timerInterval: context.state.startedAt...Date(
-                        timeInterval: 60 * 60, since: context.state.startedAt))
-                        .dsText(.heading20)
-                        .monospacedDigit()
-                        .frame(maxWidth: 60)
-                }
-                DynamicIslandExpandedRegion(.center) {
-                    Text("Recording")
-                        .dsText(.widgetChrome15)
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    Button(intent: StopVoiceRecordingIntent()) {
-                        Label("Stop", systemImage: "stop.circle.fill")
-                            .dsText(.widgetChrome15)
-                            .foregroundStyle(WidgetChrome.recording)
-                    }
-                    .buttonStyle(.plain)
-                }
-            } compactLeading: {
-                Image(systemName: "waveform")
-                    .foregroundStyle(WidgetChrome.recording)
-            } compactTrailing: {
-                Text(timerInterval: context.state.startedAt...Date(
-                    timeInterval: 60 * 60, since: context.state.startedAt))
-                    .dsText(.widgetTimer13)
-                    .monospacedDigit()
-                    .frame(maxWidth: 44)
-            } minimal: {
-                Image(systemName: "waveform")
-                    .foregroundStyle(WidgetChrome.recording)
-            }
-            .widgetURL(URL(string: "casberi://home"))
-        }
-    }
-}
-#endif
-
-/// Control Center's capture button: one press anywhere and a new note is
-/// up, as `NoteControl` does. It opened the old composer, which is retired;
-/// the kind is kept so a button already placed still works.
-struct ComposeControl: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "casberi.compose") {
-            ControlWidgetButton(action: NewNoteIntent()) {
-                Label("New note", systemImage: "plus.circle.fill")
-            }
-        }
-        .displayName("Save to Casberi")
-        .description("Opens a new note.")
-    }
-}
-
-/// A QUICK NOTE — Apple Notes' Quick Note, for Casberi: one press
-/// in Control Center, on the Lock Screen or on the Action button, and the note
-/// sheet is up with the keyboard. The same flag-and-activation door as
-/// `OpenComposerIntent` (`note.request`, drained by `RootShell` on
-/// activation), because a control's intent cannot reach the running shell
-/// directly and a cold launch has no shell yet.
-struct NewNoteIntent: AppIntent {
-    static let title: LocalizedStringResource = "New note"
-    static let description = IntentDescription("Opens a new note in Casberi.")
-    static let openAppWhenRun = true
-
-    func perform() async throws -> some IntentResult {
-        UserDefaults(suiteName: SharedStore.appGroup)?
-            .set(true, forKey: "note.request")
-        return .result()
-    }
-}
-
-struct NoteControl: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "casberi.note") {
-            ControlWidgetButton(action: NewNoteIntent()) {
-                Label("New note", systemImage: "square.and.pencil")
-            }
-        }
-        .displayName("Casberi note")
-        .description("Writes a new note from anywhere.")
     }
 }

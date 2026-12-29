@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// **THE PHONE'S HOME IS ONE SCROLL.** What you have, then what
 /// is new: the Wallet stands at the head of the feed's page, on the page's
@@ -193,7 +194,10 @@ extension FeedScreen {
             chrome.openWallet()
             chrome.walletSection = .subscriptions
         case .contact(let name): route.push(.contacts(name))
-        case .note(let id): chrome.editNote(id, typing: false)
+        case .note(let id):
+            var ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.id == id })
+            ask.fetchLimit = 1
+            if let note = ((try? modelContext.fetch(ask)) ?? []).live.first { openThing(note) }
         }
     }
 
@@ -1106,13 +1110,11 @@ extension FeedScreen {
             // and following is the same act for money at an address.
             case .link, .follow: true
             case .subscription: SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty
-            case .note: HomeChat.shared.note == nil
             case .settings: false
             case .watch: Watchlist.shared.tokens.isEmpty
             case .savings: account && !(RoundUps.setting.on && !homeZero)
             // While you have none; then Tacit takes its place.
             case .coSigner: account && YourAccountFacts.coSigners.isEmpty
-            default: true
             }
         }
     }
