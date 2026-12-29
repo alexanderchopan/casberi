@@ -16,7 +16,7 @@ Casberi is a wallet. It shows all your money in one place. Use it to buy, earn, 
 
 |  |  |
 | --- | --- |
-| Home | Your balance, your cards, what needs you, watchlist, risks and notes. |
+| Home | Your balance, your cards, what needs you, watchlist and risks. |
 | Statement | What you spent this month, subscriptions, fees and every transaction. |
 | Round-ups | Save the change from every buy, send and swap. |
 | Your accounts | Your public account and your private ones. |
@@ -154,9 +154,7 @@ The price of any token, and how it moved today. You don't need to own it.
 
 Everyone you deal with. Press Send on anyone with a wallet, or Pay on anyone with a zk.money tag. Casberi doesn't know an address? Press Save and name it.
 
-### Notes
-
-Write, record, add a picture or a sketch, make a checklist, use folders, lock a note. You can also add one note to a transaction, a contact or an app. It's never sent with a payment.
+You can add one note to a contact, a transaction or an app. It's never sent with a payment.
 
 ### If you use DeFi
 
@@ -178,7 +176,6 @@ Your holdings also show:
 | Wallet | Your balance and biggest holdings |
 | Transactions | Money in and out today |
 | Watchlist | Your tokens and their day |
-| Notes | Your two newest notes |
 
 
 ## Statement
@@ -1117,7 +1114,7 @@ Your keys are made on your device. Casberi never has them.
 3. Use Face ID, Touch ID or your passcode to move your account to the new device.
 4. If you require a co-signer, approve it in that wallet. Match the code Casberi shows.
 
-Your money comes back. Notes and other data come back only if iCloud sync was on. Link your other accounts again.
+Your money comes back. Other data comes back only if iCloud sync was on. Link your other accounts again.
 
 ### Who can move your money
 
