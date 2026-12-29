@@ -58,7 +58,7 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (next version, drafted 2026-12-29, awaiting the owner's yes)
+### iOS What's New (next version, APPROVED by the owner 2026-12-29, not yet on App Store Connect)
 
 Grouped by where a change lives in the app, so the list shows how the app is laid out. It repeats 5.0.13's news,
 which went out the same day ungrouped and can't be edited on a released version.
