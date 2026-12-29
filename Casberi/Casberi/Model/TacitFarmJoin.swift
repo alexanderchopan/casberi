@@ -174,7 +174,7 @@ final class TacitFarmJoin {
                     : error)
                 return
             }
-            try await Task.sleep(for: .seconds(5))
+            try await Task.sleep(for: followWait(5))
         }
         step = .away
     }

@@ -403,7 +403,7 @@ final class StarfishSwap {
             if s.lateAt == nil { starfish.update(m.id) { $0.swap?.lateAt = .now } }
             if let row = starfish.moves.first(where: { $0.id == m.id }), row.toldStuck != true, Self.canSendBack(row) {
                 starfish.update(m.id) { $0.toldStuck = true }
-                await tell(.needsYou, m, String(localized: "Your \(TacitStarfish.amountText(m.amount, m.symbol)) wasn't swapped. Open Casberi to get it back"))
+                await tell(.needsYou, m, String(localized: "Your \(TacitStarfish.amountText(s.sold ?? m.amount, m.symbol)) wasn't swapped. Open Casberi to get it back"))
             }
             return false
         default:

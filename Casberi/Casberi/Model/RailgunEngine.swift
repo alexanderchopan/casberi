@@ -199,6 +199,9 @@ final class RailgunEngine: NSObject {
 
     func call<Params: Encodable, Value: Decodable>(_ method: Wire.Method, _ params: Params,
                                                   as type: Value.Type) async throws -> Value {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return try MoneyRehearsal.shared.railgun(method, params, as: type) }
+        #endif
         try await start()
         guard let webView else { throw Wire.Failure(name: "Stopped", message: "engine stopped") }
         let sent = try Wire.encode(params)
@@ -229,7 +232,7 @@ final class RailgunEngine: NSObject {
               creationBlock: Int? = nil, persist: Bool = true) async throws -> Wire.Opened {
         // Tor up before the page asks: the SDK's 60 s for the node's block
         // starts with the ask, and Tor's own connect ate most of it.
-        if !isOpen, TorRoute.available {
+        if !isOpen, TorRoute.available, !followRehearsed {
             try await start()
             let node = URL(string: PrivacyNetwork.ethereum.rpcUrl)?.host ?? ""
             guard await TorClient.shared.session(isolation: node) != nil else {
@@ -288,6 +291,7 @@ final class RailgunEngine: NSObject {
     /// simulator), so dials made while it connects time out and are not
     /// retried. Throws when Tor does not connect: nothing is sent another way.
     private func relaysReady() async throws {
+        if followRehearsed { return }
         try await start()
         guard let sockets, await sockets.ready() else {
             throw Wire.Failure(name: "NoTor", message: "Tor did not connect")

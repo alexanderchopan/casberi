@@ -237,6 +237,7 @@ enum TacitPocket {
     /// the Ethereum node the engine already reads, through the same funnel.
     /// nil when the node did not answer.
     static func publicTAC(of wallet: String) async -> Double? {
+        if followRehearsed { return 5 }
         let hex = wallet.lowercased().dropFirst(wallet.hasPrefix("0x") || wallet.hasPrefix("0X") ? 2 : 0)
         guard hex.count == 40, hex.allSatisfy(\.isHexDigit),
               let url = URL(string: TacitNetwork.ethereum.yours.rpcUrl) else { return nil }

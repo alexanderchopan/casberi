@@ -333,7 +333,7 @@ extension FeedScreen {
                 // a box from Tacit offers Finish.
                 ForEach(starfish.moves.filter(starfish.shown)) { m in
                     let figure = m.kind == .paidIn ? m.ready.map { TacitStarfish.amountText($0, StarfishReceive.unit(m.symbol)) }
-                        : m.kind == .combine ? nil : m.amount > 0 ? "\(TacitAccountRows.amount(m.amount)) \(m.symbol)" : nil
+                        : m.kind == .combine ? nil : m.moved > 0 ? "\(TacitAccountRows.amount(m.moved)) \(m.symbol)" : nil
                     let item = m.kind == .add || m.kind == .tacIn || m.kind == .paidIn
                         ? OnItsWay.tacitIn(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil)
                         : OnItsWay.tacitOut(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil, collecting: false, paid: m.kind == .send || m.kind == .swap)

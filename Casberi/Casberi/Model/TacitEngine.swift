@@ -41,7 +41,13 @@ final class TacitEngine: NSObject {
     private var webView: WKWebView?
     private var readyWaiters: [CheckedContinuation<Void, Error>] = []
     private var isReady = false
-    private(set) var isOpen = false
+    private(set) var isOpen: Bool = {
+        #if DEBUG && targetEnvironment(simulator)
+        MoneyRehearsal.isOn
+        #else
+        false
+        #endif
+    }()
 
     /// The page's Content-Security-Policy: its own scheme for script and
     /// data, and no host at all.
@@ -108,6 +114,9 @@ final class TacitEngine: NSObject {
 
     /// Drops the page, and the key and notes with it.
     func stop() {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return }
+        #endif
         webView?.configuration.userContentController.removeAllScriptMessageHandlers()
         webView?.removeFromSuperview()
         webView = nil
@@ -142,6 +151,9 @@ final class TacitEngine: NSObject {
 
     private func call<Params: Encodable, Value: Decodable>(_ method: Wire.Method, _ params: Params,
                                                           as type: Value.Type) async throws -> Value {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return try MoneyRehearsal.shared.answer(method, params, as: type) }
+        #endif
         try await start()
         guard let webView else { throw Wire.Failure(name: "Stopped", message: "engine stopped") }
         let reply = try await webView.callAsyncJavaScript(

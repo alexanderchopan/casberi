@@ -158,6 +158,9 @@ struct TacitOutSheet: View {
             out.onAway = nil
         }
         .onAppear {
+            // A finished send keeps its receipt for its own page. On another
+            // person's it would say they were paid.
+            if out.step == .done, out.payTo != payTo || out.elseTo?.lowercased() != elseTo?.lowercased() { out.finish() }
             // Reset while it still knows who the last one paid.
             out.reset()
             // A send under way keeps who it pays.

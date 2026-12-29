@@ -1217,7 +1217,7 @@ struct MoveHoldWord: View {
         // The pretend-money run holds for itself, once a test (`forkRun`).
         .task(id: enabled ? word : "") {
             guard enabled, PhoneTests.runs else { return }
-            try? await Task.sleep(for: .seconds(6))
+            try? await Task.sleep(for: followWait(6))
             let holds = !Task.isCancelled && enabled && PhoneTests.takeHold()
             // Says which hold took the test's one turn, or why this did not.
             NSLog("forkRun| hold %@ | %@ | cancelled=%d enabled=%d", String(holdID.uuidString.prefix(4)), holds ? "held" : "passed", Task.isCancelled ? 1 : 0, enabled ? 1 : 0)
@@ -1313,6 +1313,17 @@ struct MoveFootWord: View {
         foot
             .onChange(of: word, initial: true) { _, _ in PhoneTests.footNow = (footID, word) }
             .onDisappear { if PhoneTests.footNow?.id == footID { PhoneTests.footNow = nil } }
+            #if targetEnvironment(simulator)
+            // A rehearsal taps Review for itself, once a test, as it holds.
+            .task(id: word) {
+                guard PhoneTests.runs, MoneyRehearsal.isOn else { return }
+                if word == "Done" { PhoneTests.rehearsed(nil) }
+                if word == "Try again" { PhoneTests.rehearsed("the page says Try again") }
+                guard let action, PhoneTests.taps(word) else { return }
+                try? await Task.sleep(for: .seconds(2))
+                if !Task.isCancelled { action() }
+            }
+            #endif
         #else
         foot
         #endif

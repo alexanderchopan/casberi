@@ -40,11 +40,15 @@ A way in is listed even where the nightly covers it, because the row under it
 spends that money. Round-ups has no row: it goes with your next send.
 
 **Run every night with pretend money instead, so not in the list**
-(`scripts/money-forks-check.sh`, on private copies of Ethereum and Base): send on
-Base, send on Ethereum, swap, sweep, lend, take back, stake AZTEC and ask it
-back, ETH and USDC into Privacy Pools, USDC into Aztec, and a move into Railgun.
-Its self-test fails if a test is left off the phone's list and not run there. It
-can't answer for Pimlico, a bridge or a private place's servers.
+(`scripts/money-forks-check.sh`, on private copies of Ethereum, Base and
+Robinhood): send on each, swap, swap across networks, limit order, sweep, lend,
+take back, stake AZTEC and ask it back, ETH and USDC into Privacy Pools, USDC
+into Aztec, and a move into Railgun. It can't answer for Pimlico or a bridge.
+**Rehearsed every night too, and still in the list:** every private move, in
+Starfish, the Tide Pool, Tacit, Privacy Pools, Railgun and Aztec, held and
+followed in the app with a stand-in for the place's servers. That says Casberi's
+side works. Only a small real move says the place's does.
+The self-test fails if any kind of transaction has no line in that run.
 The same run then opens every test's page on the copies and checks the one no
 move makes, the limit order, reaches a slip.
 Last come Tacit's own moves on the copy of Ethereum: Starfish deposits from an

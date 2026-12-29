@@ -243,6 +243,7 @@ enum FreshSigner {
     /// Waits for `hash` at most `seconds`: true landed, false still out (a
     /// wait that ends says nothing); a reverted one throws.
     static func landed(_ hash: String, on network: PrivacyNetwork, seconds: Int = 240) async throws -> Bool {
+        if followRehearsed { return true }
         do {
             try await PrivateRPC.waitFor(hash, on: network, seconds: seconds)
             return true

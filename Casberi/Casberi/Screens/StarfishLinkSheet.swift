@@ -29,6 +29,13 @@ struct StarfishLinkSheet: View {
             gift = starfish.myGifts.first { $0.n == n }
         }
         .onDisappear { starfish.endGift() }
+        #if DEBUG && targetEnvironment(simulator)
+        // The confirmation is the system's: a rehearsal answers it here.
+        .task {
+            guard MoneyRehearsal.isOn, PhoneTests.takeHold(), let gift, let coSigner else { return }
+            await starfish.takeGiftBack(gift, coSigner: coSigner)
+        }
+        #endif
         .confirmationDialog(String(localized: "Take back \(figure)?"), isPresented: $confirming, titleVisibility: .visible) {
             Button(String(localized: "Take it back")) {
                 if let gift, let coSigner { Task { await starfish.takeGiftBack(gift, coSigner: coSigner) } }

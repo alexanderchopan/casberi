@@ -19,7 +19,7 @@ enum MoveFailure {
     /// English markers: a reason that already says it is left as written.
     /// A backstop only; a flow whose every sentence says it passes
     /// `complete` (`PrivateSendSteps.fail`), which no language can miss.
-    static let markers = ["nothing was sent", "nothing was signed", "nothing was swapped", "nothing moved",
+    static let markers = ["nothing was sent", "nothing sent", "nothing was signed", "nothing was swapped", "nothing moved",
                           "nothing left", "did not move", "not sent", "not swapped",
                           "check activity", "check transactions", "may have gone through", "on its way"]
 

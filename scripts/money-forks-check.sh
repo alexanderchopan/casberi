@@ -1,13 +1,16 @@
 #!/bin/zsh
-# money-forks-check.sh — the public account's moves, made for real on private
-# copies of Ethereum and Base with pretend money, nobody holding the phone:
-# two sends, a swap, a sweep, a lend and a stake with their take-backs, and
-# deposits into Privacy Pools, Aztec and Railgun; then Tacit's own moves, in
-# the Tide Pool and Starfish. Each passes only when the copy's own balances say
-# the money moved.
+# money-forks-check.sh — every kind of transaction on the Tests page, nobody
+# holding the phone, no real money. Three ways, the strongest each can have:
+#   moved      on private copies of Ethereum, Base and Robinhood: it passes only
+#              when the copy's own balances say the money moved
+#   rehearsed  in the app, filled, held and followed to its last words, with a
+#              stand-in for a private place's servers (`MoneyRehearsal`)
+#   opened     its page alone, by the walk: what follows is another company's
+# Then Tacit's own contracts, in the Tide Pool and Starfish, on a copy.
 #
 #   money-forks-check.sh [<simulator udid> [<Casberi.app>]]   the shared simulator, the newest build
 #   ONLY=tacit money-forks-check.sh    Tacit's moves alone, no simulator
+#   ONLY=rehearse money-forks-check.sh   the rehearsed ones alone
 #   money-forks-check.sh --self-test
 #
 # It can't answer for Pimlico, a bridge or a private place's servers: those
@@ -15,11 +18,16 @@
 # run, because opening it reads Alchemy.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-ETH=http://127.0.0.1:8545 BASE=http://127.0.0.1:8546
+ETH=http://127.0.0.1:8545 BASE=http://127.0.0.1:8546 ROBIN=http://127.0.0.1:8548
 USDC=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913   # Base
 DAI=0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb    # Base
 AUSDC=0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB  # Aave's USDC on Base
+TAC=0xa1313eb9f3a445606d9583bcac3ebeb56a858279    # Ethereum
 OTHER=0x7de2a10054fc3AAD8e352a84C2e95a45Ae6C6A66   # nobody's: made from a phrase. anvil's own accounts have forwarders on Ethereum
+
+# Another company takes these from here (Peer, Bitrefill): the walk opens their
+# pages, and an order or a payment to a stranger is made by hand.
+OPENED="handle gift-card"
 
 # moved <before> <after> up|down <at least>: whether a balance changed enough.
 moved() { python3 -c 'import sys; b,a,w,n=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],int(sys.argv[4]); sys.exit(0 if (a-b if w=="up" else b-a)>=n else 1)' "$@"; }
@@ -46,7 +54,8 @@ engine() {
 # Tacit's money moved on the copy of Ethereum by its real contracts, then two
 # reads of what is live. No proof, payment or link reaches Tacit's servers.
 # What only those servers can do is not here: TAC made private or sent back, a
-# farm, a private send, a link claimed. Settings › Tests has those.
+# farm, a private send, a link claimed. Those are rehearsed in the app below,
+# and done for real from Settings › Tests.
 tacit_all() {
   [[ -d tools/tacit-engine/node_modules ]] || { echo "✗ Tacit's moves not run: tools/tacit-engine has no node_modules (npm ci there)"; fail=1; return; }
   PASSED=0
@@ -59,6 +68,9 @@ tacit_all() {
   engine "TAC on Bitcoin live: Tacit's set is the one Ethereum attests" test/btc-tac.mjs --live
   echo "Tacit: $PASSED of 7"
 }
+
+# A backup worth putting back: the app keeps hundreds of settings, never a few.
+whole() { (( $(plutil -p "$1" 2>/dev/null | grep -c '^  "') > 5 )) }
 
 if [[ "${1:-}" == --self-test ]]; then
   bad=0
@@ -94,6 +106,29 @@ PY
   unmoved $L scripts/money-forks-check.sh || { echo "✗ a test left off the phone's list is not run here"; bad=1; }
   grep -v 'try send-eth up' scripts/money-forks-check.sh > $P
   unmoved $L $P 2>/dev/null && { echo "✗ a move dropped from this run was not missed"; bad=1; }
+  # Every kind on the Tests page has its line here, by one of the three ways.
+  uncovered() { python3 - "$1" "$2" <<'PY'
+import re, sys
+kinds = set(re.findall(r'Test\(id: "([a-z-]+)"', open(sys.argv[1]).read()))
+if len(kinds) < 40: sys.exit("the Tests page could not be read")
+script = open(sys.argv[2]).read()
+has = set(re.findall(r'\btry ([a-z-]+) (?:up|down)', script)) | set(re.findall(r'^\s*rehearsed ([a-z-]+) "', script, re.M))
+for ids in re.findall(r'^\s*for id in ([a-z -]+); do rehearsed', script, re.M): has |= set(ids.split())
+opened = re.search(r'^OPENED="([a-z -]+)"', script, re.M)
+has |= set(opened.group(1).split()) if opened else set()
+left = sorted(kinds - has)
+if left: sys.exit("no line for: " + ", ".join(left))
+PY
+  }
+  uncovered $L scripts/money-forks-check.sh || { echo "✗ a kind of transaction has no line here"; bad=1; }
+  grep -v 'rehearsed sf-pay' scripts/money-forks-check.sh > $P
+  uncovered $L $P 2>/dev/null && { echo "✗ a rehearsed kind dropped from this run was not missed"; bad=1; }
+  grep -v '^OPENED=' scripts/money-forks-check.sh > $P
+  uncovered $L $P 2>/dev/null && { echo "✗ a kind only opened, dropped, was not missed"; bad=1; }
+  rm -f $P; P=$(mktemp)
+  plutil -create xml1 $P >/dev/null; whole $P && { echo "✗ an empty backup of the app's settings would be put back"; bad=1; }
+  for k in a b c d e f; do plutil -insert $k -string x $P; done
+  whole $P || { echo "✗ a real backup of the app's settings was refused"; bad=1; }
   rm -f $P
   (( bad )) || echo "✓ money-forks-check: every planted case caught"
   exit $bad
@@ -120,12 +155,26 @@ indemo() {
   local d; d=$(xcrun simctl get_app_container "$U" com.casberi.app data 2>/dev/null) || return 1
   [[ $(plutil -extract 'demo\.mode\.active' raw "$d/Library/Preferences/com.casberi.app.plist" 2>/dev/null) == true ]]
 }
-forget() { for k in "$@"; do xcrun simctl spawn "$U" defaults delete com.casberi.app "$k" >/dev/null 2>&1; done; }
-SAID=""
+# The app's own settings, by path: the bare name is the simulator's domain,
+# which the app never writes to. A backup read there was empty.
+own() { echo "$(xcrun simctl get_app_container "$U" com.casberi.app data)/Library/Preferences/com.casberi.app"; }
+forget() { local o=$(own); for k in "$@"; do xcrun simctl spawn "$U" defaults delete "$o" "$k" >/dev/null 2>&1; done; }
+SAID="" KEPT=""
+# A rehearsal leaves balances, contacts and moves that never were: what the app
+# kept before it is written down, and put back after.
+put_back() {
+  [[ -n $KEPT ]] || return
+  local o=$(own)
+  xcrun simctl spawn "$U" defaults delete "$o" >/dev/null 2>&1
+  xcrun simctl spawn "$U" defaults import "$o" "$KEPT" || echo "✗ the simulator's own settings were not put back ($KEPT)"
+  rm -rf "$D/Library/Application Support/StarfishSpends/localrehearsal"
+  KEPT=""
+}
 finish() {
   [[ -n $SAID ]] && kill "$SAID" 2>/dev/null
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
-  forget moneyForks moneyForksRun privateNetwork phoneTests phoneTests.other phoneTestsWalk phoneTestsWalkAfter phoneTestsWalkReady
+  put_back
+  forget moneyForks moneyForksRun moneyRehearse privateNetwork phoneTests phoneTests.other phoneTestsWalk phoneTestsWalkAfter phoneTestsWalkReady
   scripts/money-forks.sh down
   if (( WAS_DEMO )); then
     xcrun simctl launch "$U" com.casberi.app -onboarded YES -demoEnter YES >/dev/null 2>&1
@@ -152,7 +201,7 @@ fi
 SHOTS="${MONEY_FORKS_DIR:-${TMPDIR:-/tmp}/money-forks}"
 # What the app says of each hold and send, printed for a move that failed:
 # without it a hold that was never made and one that led nowhere look the same.
-xcrun simctl spawn "$U" log stream --style compact --predicate 'process == "Casberi" AND (eventMessage BEGINSWITH "forkRun|" OR eventMessage BEGINSWITH "moveSign" OR eventMessage BEGINSWITH "moveSendDraft" OR eventMessage BEGINSWITH "movePreview|" OR eventMessage BEGINSWITH "moveClock|")' \
+xcrun simctl spawn "$U" log stream --style compact --predicate 'process == "Casberi" AND (eventMessage BEGINSWITH "forkRun|" OR eventMessage BEGINSWITH "phoneTests|" OR eventMessage BEGINSWITH "moneyRehearsal|" OR eventMessage BEGINSWITH "moveSign" OR eventMessage BEGINSWITH "moveSendDraft" OR eventMessage BEGINSWITH "movePreview|" OR eventMessage BEGINSWITH "moveClock|")' \
   > "$SHOTS/said.log" 2>/dev/null &
 SAID=$!
 open_app() {
@@ -183,6 +232,7 @@ fail=0
 # try <test id> <up|down> <at least> <the balance's command...>
 # A move the copy's node refused is tried once more, and says so; any other
 # failure stands the first time.
+MOVED=0
 try() {
   local id=$1 way=$2 least=$3 again=${AGAIN:-0}; shift 3
   # A read that got no answer is no balance: asked again, never counted.
@@ -194,7 +244,7 @@ try() {
   echo "$id" > "$D/tmp/fork-next.txt"
   for i in {1..240}; do   # a cold copy can take a minute to check a move, a proof another
     sleep 1; after=$(read_ "$@") || continue
-    moved "$before" "$after" "$way" "$least" && { echo "✓ $id (${i}s)"; sleep 4; return; }
+    moved "$before" "$after" "$way" "$least" && { echo "✓ $id (${i}s)"; (( ++MOVED )); sleep 4; return; }
   done
   if (( ! again )) && node_refused "$(tail -n "+$from" "$SHOTS/said.log")"; then
     echo "  $id: the node behind the copy refused it; once more"
@@ -217,6 +267,7 @@ for t in $USDC $DAI $AUSDC; do token $t "$A" >/dev/null; done
 sleep 8
 usdc1() { cast call 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "balanceOf(address)(uint256)" "$1" --rpc-url $ETH | awk '{print $1}'; }
 if [[ "${ONLY:-}" == pools ]]; then try pools-usdc down 10190000 usdc1 "$A"; exit $fail; fi
+allowed() { cast call "$1" "allowance(address,address)(uint256)" "$2" "$3" --rpc-url $BASE | awk '{print $1}'; }
 eth1() { cast balance "$1" --rpc-url $ETH; }
 # Railgun's page picks the token: what the account holds in all, in hundredths of a cent, ETH at about 3,000 dollars.
 spent1() { local e u; e=$(eth1 "$1") && u=$(usdc1 "$1") && python3 -c 'import sys; print(int(sys.argv[1])*3000//10**14 + int(sys.argv[2])//100)' "$e" "$u"; }
@@ -233,15 +284,89 @@ if [[ -n "${ONLY_LEND:-}" ]]; then   # `ONLY_LEND=5`: Earn alone, that many time
   for n in {1..$ONLY_LEND}; do try lend up 99000 token $AUSDC "$A"; try lend-back down 49000 token $AUSDC "$A"; (( fail )) && break; done
   exit $fail
 fi
+# **REHEARSED: WHAT ONLY LIVE SERVERS CAN DO.** The app's own pages, holds,
+# rows and notices, with a stand-in answering for the private place's servers
+# (`MoneyRehearsal`). It says the app works; it says nothing of the place.
+# rehearsed <test id> <words the app must say>
+rehearsed() {
+  local id=$1 want=$2 from=$(( $(wc -l < "$SHOTS/said.log") + 1 )) line=""
+  echo "$id" > "$D/tmp/fork-next.txt"
+  for i in {1..60}; do
+    sleep 1
+    # The words looked for may come before the page's own last ones.
+    line=$(tail -n "+$from" "$SHOTS/said.log" | grep -oE "phoneTests\| $id \| (opened|failed) \| .*" | grep -v '| -$')
+    line=$({ grep -F -- "$want" <<< "$line"; grep "| failed |" <<< "$line" } | tail -1 || true)
+    [[ -n $line ]] && break
+  done
+  if [[ $line == *"| opened |"*"$want"* ]]; then echo "✓ $id, rehearsed (${i}s): ${line##*| }"; (( ++REHEARSED )); sleep 4; return; fi
+  echo "✗ $id, rehearsed: ${line:-the app never said how it went}"; fail=1
+  tail -n "+$from" "$SHOTS/said.log" | grep Casberi | sed -E 's/^[^)]*\) /  the app: /; s/0x[0-9a-fA-F]{36}([0-9a-fA-F]{4})/...\1/g' | cut -c1-200 | tail -12
+  xcrun simctl io "$U" screenshot "$SHOTS/$id.png" >/dev/null 2>&1
+  rm -f "$D/tmp/fork-next.txt"
+  xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; open_rehearsal
+}
+REHEARSED=0
+SIGNER=0x2c7536e3605d9c16a7a3d7b1898e529396a65c23   # nobody's: the sample co-signer
+open_rehearsal() {
+  local from=$(( $(wc -l < "$SHOTS/said.log") + 1 ))
+  PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -moneyForks YES -moneyForksRun YES -moneyRehearse YES -privateNetwork ethereum \
+    -yourAccount.coSigners "($SIGNER)" -phoneTests YES -phoneTests.other $OTHER | awk '{print $2}')
+  for i in {1..90}; do sleep 1; tail -n "+$from" "$SHOTS/said.log" | grep -q "moneyRehearsal| ready" && { sleep 20; return; }; done
+  echo "✗ the rehearsal did not open"; fail=1
+}
+rehearse_all() {
+  xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; sleep 1
+  local k="$SHOTS/before-rehearsal.plist" o=$(own)
+  xcrun simctl spawn "$U" defaults export "$o" "$k"
+  # An empty backup put back would wipe the app's settings: nothing starts on one.
+  whole "$k" || { echo "✗ the app's settings could not be kept, so nothing was rehearsed"; fail=1; return; }
+  KEPT="$k"
+  # Nothing an earlier run left may stand in for this one's moves.
+  forget $(plutil -p "$k" | sed -n 's/^  "\(tacit\.[^"]*\)" =>.*/\1/p')
+  # TAC goes in as a plain send, so that half is made for real on the copy.
+  cast rpc anvil_dealERC20 "$A" $TAC 0x8ac7230489e80000 --rpc-url $ETH >/dev/null || echo "  no pretend TAC could be made"
+  open_rehearsal
+  rehearsed sf-usdc "is in Starfish"
+  rehearsed sf-eth "is in Starfish"
+  rehearsed sf-buy "is in Starfish"
+  rehearsed sf-out "left Starfish for your account"
+  rehearsed sf-out-as "as USDC"
+  rehearsed sf-out-to "left Starfish for"
+  rehearsed sf-pay "sent privately"
+  rehearsed sf-name "sent privately"
+  rehearsed sf-link "link can be claimed"
+  rehearsed sf-back "page finished"
+  rehearsed sf-force "page finished"
+  rehearsed sf-swap "Swapped"
+  rehearsed sf-in "is in Starfish"
+  rehearsed sf-move "moved into Starfish"
+  rehearsed tide-in "is in the Tide Pool"
+  rehearsed tide-out "is back in your account"
+  rehearsed tacit-in "TAC is private"
+  rehearsed tacit-out "TAC is public again"
+  rehearsed tacit-pay "TAC sent privately"
+  rehearsed tacit-swap "page finished"
+  rehearsed tacit-join "page finished"
+  rehearsed tacit-claim "page finished"
+  rehearsed tacit-leave "page finished"
+  for id in pools-link pools-send pools-swap rail-send rail-pay rail-swap rail-back aztec-out aztec-pay; do rehearsed $id "page finished"; done
+  echo "Rehearsed: $REHEARSED of 32"
+  xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; put_back
+}
+if [[ "${ONLY:-}" == rehearse ]]; then rehearse_all; exit $fail; fi
 try send-base up 100000 token $USDC $OTHER
 try send-eth up 70000000000000 cast balance $OTHER --rpc-url $ETH
 try swap up 1000 token $USDC "$A"
+try swap-across down 300000000000000 cast balance "$A" --rpc-url $BASE
+try limit up 99000 allowed $USDC "$A" 0xC92E8bdf79f0507f65a392b0ab4667716BFE0110   # CoW's relayer may take it; no order reaches CoW
+try send-robinhood up 70000000000000 cast balance $OTHER --rpc-url $ROBIN
 try sweep down 400000000000000000 token $DAI "$A"
 try lend up 99000 token $AUSDC "$A"
 try lend-back down 49000 token $AUSDC "$A"
 earn_olla
 private_in
 try pools-usdc down 10190000 usdc1 "$A"   # last: its proof takes about a minute
+echo "Money moves: $MOVED of 15"
 
 # **THE WALK (2026-12-23).** Every test in Settings › Tests opened in turn on
 # the copies, nobody holding: here the account holds ETH, USDC and DAI on
@@ -266,6 +391,8 @@ if [[ "${WALK:-1}" != 0 ]]; then
     echo "✗ the walk wrote nothing down"; fail=1
   fi
 fi
+
+rehearse_all
 
 # New copies: the walk leaves the old ones an hour behind, and Tacit's prices are good for less.
 scripts/money-forks.sh up || exit 1

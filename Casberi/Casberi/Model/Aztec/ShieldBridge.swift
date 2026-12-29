@@ -7,6 +7,9 @@ extension ShieldBridge {
     // MARK: - Where you stand (public, no sign-in)
 
     static func eligibility(_ address: String) async -> Eligibility? {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn { return Eligibility(eligible: true, sanctioned: false, score: 25, threshold: 20, maxUSD: 1000, reason: nil, screeningUSD: 100) }
+        #endif
         let url = "\(base)/api/attestation/l1-eligibility?address=\(address)"
         let (json, status) = await IngestSupport.requestJSON(url, service: service)
         guard status == 200, let o = json as? [String: Any] else { return nil }
@@ -76,6 +79,11 @@ extension ShieldBridge {
     @MainActor
     static func limit(_ direction: Direction, asset: Asset, units: String, account: String, aztec: String,
                       coSigner: Bool = false) async throws -> Limit {
+        #if DEBUG && targetEnvironment(simulator)
+        if MoneyRehearsal.isOn {
+            return Limit(maxAmount: units, nonce: "1", deadline: String(Int(Date.now.timeIntervalSince1970) + 1800), signature: "", aztecSignature: Array(repeating: 1, count: 64))
+        }
+        #endif
         // **A LIMIT ASKED IS HELD.** Shield reserves the amount for
         // 35 minutes when it signs a limit, so a send out that stopped after
         // it (Face ID let go, a proof that failed) tries again with the limit

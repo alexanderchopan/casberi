@@ -951,7 +951,7 @@ final class AztecMove {
                     AztecPaid.record(every.map(\.to))
                     stage = .done(out?["tx"] as? String ?? "")
                 } else if toEthereum {
-                    steps.begin(.move, plan: .send(.ethereum))
+                    steps.begin(.move, plan: .send(.ethereum), from: .aztec)
                     stage = .working(String(localized: "Sending…"))
                     // **OUT TO ETHEREUM GOES BEHIND ITS SHEET TOO (2026-11-27,
                     // user: "shouldn't this sheet close", amends the send-behind-its-sheet rule):**

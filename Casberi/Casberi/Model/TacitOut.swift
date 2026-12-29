@@ -191,7 +191,7 @@ final class TacitOut {
             }
             // The leader may have forgotten the ticket: owed says it landed.
             if l.yours, let owed = await Self.owed(l.to), owed > 0 { landed = true; break }
-            try? await Task.sleep(for: .seconds(10))
+            try? await Task.sleep(for: followWait(10))
         }
         guard landed else { return }
         if let i = leaving.firstIndex(where: { $0.id == l.id }), !leaving[i].landed { leaving[i].landed = true; keepLeaving() }
@@ -208,7 +208,7 @@ final class TacitOut {
             if let owed = await Self.owed(l.to) {
                 if owed > 0 { wasOwed = true } else if wasOwed { break }
             }
-            try? await Task.sleep(for: .seconds(10))
+            try? await Task.sleep(for: followWait(10))
         }
         let owed = await Self.owed(l.to)
         if let owed, owed <= 0 {
@@ -467,7 +467,7 @@ final class TacitOut {
             owed = await Self.owed(to)
             if let owed, owed > 0 { wasOwed = true } else if owed != nil, wasOwed { return true }
             if let before, let now = await TacitPocket.publicTAC(of: to), now - before >= tac * 0.999 { return true }
-            try? await Task.sleep(for: .seconds(6))
+            try? await Task.sleep(for: followWait(6))
         }
         // A node that never answered is not a payout (2026-12-14).
         return owed.map { $0 <= 0 } ?? false
@@ -560,7 +560,7 @@ final class TacitOut {
         let paid = paidTAC
         Task { @MainActor [weak self] in
             for _ in 0..<40 {
-                try? await Task.sleep(for: .seconds(15))
+                try? await Task.sleep(for: followWait(15))
                 guard let self, self.paidPending else { return }
                 guard let wei = await Self.owed(to), wei <= 0 else { continue }
                 self.paidPending = false
@@ -583,7 +583,7 @@ final class TacitOut {
     private func land(_ id: String) async throws {
         let began = Date()
         while Date().timeIntervalSince(began) < 30 * 60 {
-            try await Task.sleep(for: .seconds(5))
+            try await Task.sleep(for: followWait(5))
             guard let s = try? await TacitEngine.shared.shieldStatus(id: id) else { continue }
             if s.ok, s.status == "landed" { return }
             // Not taken, so nothing is owed: Try again, never Claim.

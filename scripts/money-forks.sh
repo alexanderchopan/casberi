@@ -1,6 +1,6 @@
 #!/bin/zsh
-# money-forks.sh — pretend money: private copies of Ethereum and Base on this
-# Mac, and a bundler that speaks only to them. The simulator app started with
+# money-forks.sh — pretend money: private copies of Ethereum, Base and Robinhood
+# on this Mac, and a bundler that speaks only to them. The simulator app started with
 # `-moneyForks YES` reads and sends there, so a throwaway account can hold and
 # send with nothing real moving.
 #
@@ -14,7 +14,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 D="${MONEY_FORKS_DIR:-${TMPDIR:-/tmp}/money-forks}"; mkdir -p "$D"
-ETH=http://127.0.0.1:8545 BASE=http://127.0.0.1:8546
+ETH=http://127.0.0.1:8545 BASE=http://127.0.0.1:8546 ROBIN=http://127.0.0.1:8548
 
 start() { nohup "${@:2}" > "$D/$1.log" 2>&1 & echo $! > "$D/$1.pid"; }
 
@@ -37,8 +37,16 @@ up)
   B=$(cast block-number --rpc-url https://base-rpc.publicnode.com)
   start ethereum anvil --fork-url $N --fork-block-number $((E / 300 * 300)) --chain-id 1 --port 8545 --block-time 2 --hardfork osaka --silent --retries 8
   start base anvil --fork-url https://base-rpc.publicnode.com --fork-block-number $((B / 1800 * 1800)) --chain-id 8453 --port 8546 --block-time 2 --hardfork osaka --silent --retries 8
-  start bundler python3 scripts/money-forks-bundler.py 8547 1=8545 8453=8546
-  for u in $ETH $BASE; do
+  # One small network's node being down must not stop the rest: its own move
+  # then fails by name.
+  RN="" R=50
+  for n in https://rpc.mainnet.chain.robinhood.com https://robinhood-rpc.publicnode.com; do
+    R=$(cast block-number --rpc-url $n 2>/dev/null) && { RN=$n; break; } || R=50
+  done
+  [[ -n $RN ]] || { echo "Robinhood's nodes did not answer: no copy of it" >&2; ROBIN=""; }
+  [[ -z $RN ]] || start robinhood anvil --fork-url $RN --fork-block-number $((R - 50)) --chain-id 4663 --port 8548 --block-time 2 --hardfork osaka --silent --retries 8
+  start bundler python3 scripts/money-forks-bundler.py 8547 1=8545 8453=8546 4663=8548
+  for u in $ETH $BASE $ROBIN; do
     for i in {1..30}; do cast block-number --rpc-url $u >/dev/null 2>&1 && break; sleep 1; done
     # Its clock starts at the block it was made from, up to an hour ago, and
     # a move's time limit counts from the real one.
@@ -48,9 +56,10 @@ up)
 fund)
   a="${2:?an address}"
   for u in $ETH $BASE; do cast rpc anvil_setBalance "$a" 0x16345785D8A0000 --rpc-url $u >/dev/null; done
+  cast rpc anvil_setBalance "$a" 0x16345785D8A0000 --rpc-url $ROBIN >/dev/null 2>&1 || echo "no pretend ETH on Robinhood"
   cast rpc anvil_dealERC20 "$a" 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 0x2faf080 --rpc-url $ETH >/dev/null
   cast rpc anvil_dealERC20 "$a" 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 0x2faf080 --rpc-url $BASE >/dev/null
-  echo "0.1 pretend ETH and 50 pretend USDC on each" ;;
+  echo "0.1 pretend ETH on each, and 50 pretend USDC on Ethereum and Base" ;;
 down)
   # A copy busy with a long read ignores the first word, and one left alive
   # keeps its port: the next run would be reading yesterday's stuck copy.
