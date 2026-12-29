@@ -45,7 +45,7 @@
 <tr><th><code>.wei</code> name</th><td><code>alice.wei</code></td><td>From Tacit, if the name has a Tacit address</td></tr>
 </tbody></table>
 <p><b>Add another</b> puts a second send or swap in the same transaction, on the same network. A swap to another network, a payment-app send, and a tag paid from another token or network go alone.</p>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/ChainAddress.swift">ChainAddress.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/ChainAddress.swift">ChainAddress.swift</a></p>
 
 <h2 id="fees">Fees</h2>
 <table class="wide">
@@ -62,7 +62,7 @@
 </tbody></table>
 <p>Casberi takes nothing. The receipt shows the most you can pay.</p>
 <p><b>No ETH for the fee?</b> On Base and Ethereum, Casberi pays it from your USDC, up to 5 USDC before it asks again. On Base, that takes a second Face ID the first time. Robinhood Chain needs ETH.</p>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/YourAccountGas.swift">YourAccountGas.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/YourAccountChain.swift">YourAccountChain.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/YourAccountGas.swift">YourAccountGas.swift</a>, <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/YourAccountChain.swift">YourAccountChain.swift</a></p>
 
 <h2 id="visible">What others see</h2>
 <table class="wide">
@@ -96,7 +96,7 @@
 <tr><th>Railgun</th><td>Wait about an hour after a deposit. Hold some WETH or USDC there for the broadcaster</td></tr>
 <tr><th>Aztec, to Ethereum</th><td>Up to $100 a day, this device signs. Above that, your co-signer signs and needs a Human Passport score of 20. About an hour later, press <b>Finish</b> under Needs you</td></tr>
 </tbody></table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/PrivateSendAway.swift">PrivateSendAway.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/RailgunPocket.swift">RailgunPocket.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/Aztec/ShieldBridge.swift">ShieldBridge.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/PrivateSendAway.swift">PrivateSendAway.swift</a>, <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/RailgunPocket.swift">RailgunPocket.swift</a>, <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/Aztec/ShieldBridge.swift">ShieldBridge.swift</a></p>
 
 <h2 id="checks">Checks before you sign</h2>
 <p>Casberi runs a public send on the network first (<code>eth_simulateV1</code>). If a node won’t run it, the receipt doesn’t say it was checked.</p>
@@ -112,7 +112,7 @@
 </tbody></table>
 <p>You can still send past a warning. The button then says <b>Hold to send anyway</b>.</p>
 <p>A private send to an Ethereum address checks for a sanctioned address, a lookalike and a first send, all on your device. It doesn’t ask GoPlus, which would learn who you’re about to pay.</p>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/MoveWarnings.swift">MoveWarnings.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/MoveChecks.swift">MoveChecks.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/MoveWarnings.swift">MoveWarnings.swift</a>, <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/MoveChecks.swift">MoveChecks.swift</a></p>
 
 <h2 id="signing">How it’s signed</h2>
 <table class="spec">
@@ -122,7 +122,7 @@
 <tr><th>Hash</th><td>Worked out on your device and compared with the Safe module’s. If they differ, nothing is signed</td></tr>
 <tr><th>Co-signer</th><td>Signs too, if you require it</td></tr>
 </table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/YourAccountKey.swift">YourAccountKey.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/YourAccountOp.swift">YourAccountOp.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/YourAccountKey.swift">YourAccountKey.swift</a>, <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/YourAccountOp.swift">YourAccountOp.swift</a></p>
 
 <h2 id="errors">If it doesn’t work</h2>
 <table class="wide">

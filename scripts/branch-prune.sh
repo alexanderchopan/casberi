@@ -29,7 +29,7 @@ $G fetch --prune origin -q 2>/dev/null || { print -r -- "branches: fetch failed,
 
 CUTOFF=$(( $(date +%s) - 2 * 86400 ))
 typeset -a GONE
-if PRHEADS=$(gh pr list --repo alexanderchopan/casberi --state open --limit 200 \
+if PRHEADS=$(gh pr list --repo casberi-app/casberi --state open --limit 200 \
       --json headRefName --jq '.[].headRefName' 2>/dev/null); then
   for b in $($G for-each-ref refs/remotes/origin --format='%(refname:lstrip=3)'); do
     [[ "$b" == main || "$b" == HEAD ]] && continue

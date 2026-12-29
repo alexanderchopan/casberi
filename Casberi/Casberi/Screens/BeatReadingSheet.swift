@@ -114,7 +114,7 @@ struct BeatReadingSheet: View {
         .padding(DS.Space.s4)
     }
 
-    static let casberiCode = URL(string: "https://github.com/alexanderchopan/casberi")!
+    static let casberiCode = URL(string: "https://github.com/casberi-app/casberi")!
     static let casberiInReview = URL(string: "https://github.com/walletbeat/walletbeat/pulls?q=is%3Apr+is%3Aopen+Casberi")!
 
     /// This reading's posts, by place id.

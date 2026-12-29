@@ -1,4 +1,4 @@
-Casberi is free software under the GNU General Public License, version 3 or any later version, with an added permission to link Reown's SDK. Its source is at github.com/alexanderchopan/casberi.
+Casberi is free software under the GNU General Public License, version 3 or any later version, with an added permission to link Reown's SDK. Its source is at github.com/casberi-app/casberi.
 
 Casberi uses the software below. Each is under its own license.
 

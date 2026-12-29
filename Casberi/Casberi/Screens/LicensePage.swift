@@ -38,10 +38,10 @@ enum Licenses {
     /// their own notice.
     static let underApache: Set<String> = ["Aztec engine", "Coinbase Wallet Mobile SDK", "Helios", "Tor", "Yttrium"]
 
-    static let source = URL(string: "https://github.com/alexanderchopan/casberi")!
+    static let source = URL(string: "https://github.com/casberi-app/casberi")!
     /// The GPL as the repository holds it, the README's section 7
     /// permission for Reown's SDK beside it.
-    static let gpl = URL(string: "https://github.com/alexanderchopan/casberi/blob/main/LICENSE")!
+    static let gpl = URL(string: "https://github.com/casberi-app/casberi/blob/main/LICENSE")!
 
     /// The words verbatim (inline markdown only, so Reown's bold stays bold
     /// and nothing is reflowed). Read on appear, never in a body.

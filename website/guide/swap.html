@@ -78,7 +78,7 @@
 <tr><th>Less than the limit</th><td>The swap fails. You keep your tokens</td></tr>
 <tr><th>Expires</th><td>After 30 minutes</td></tr>
 </table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/YourAccountSwap.swift">YourAccountSwap.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/YourAccountSwap.swift">YourAccountSwap.swift</a></p>
 
 <h2 id="checks">Checks before you sign</h2>
 <table class="wide">
@@ -91,7 +91,7 @@
 <tr><th>New token</th><td>Contract under 30 days old</td><td>Warning</td></tr>
 </tbody></table>
 <p>No DeFiLlama price means no market check.</p>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/SwapPriceCheck.swift">SwapPriceCheck.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/MoveWarnings.swift">MoveWarnings.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/SwapPriceCheck.swift">SwapPriceCheck.swift</a>, <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/MoveWarnings.swift">MoveWarnings.swift</a></p>
 
 <h2 id="later">Swap at a price</h2>
 <p>Tap <b>When</b>. Set your price. The order fills if the market reaches it.</p>
@@ -103,7 +103,7 @@
 <tr><th>Cancel</th><td>Costs a network fee</td></tr>
 <tr><th>Goes alone</th><td>You can’t use <b>Add another</b></td></tr>
 </table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/YourAccountOrder.swift">YourAccountOrder.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/YourAccountOrder.swift">YourAccountOrder.swift</a></p>
 
 <h2 id="across">Swap to another network</h2>
 <p>In <b>To</b>, pick a token on another network.</p>
@@ -119,7 +119,7 @@
 <tr><th>Nobody fills it</th><td>You’re refunded on the network it left. ETH comes back as WETH. The deadline is six hours at most</td></tr>
 <tr><th>Goes alone</th><td>It can’t share a transaction</td></tr>
 </table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/YourAccountAcross.swift">YourAccountAcross.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/YourAccountAcross.swift">YourAccountAcross.swift</a></p>
 
 <h2 id="private">Swap privately</h2>
 <table class="wide">
@@ -131,7 +131,7 @@
 <tr><th>Tacit</th><td>ETH in your public account</td><td>TAC</td><td>Held in Tacit</td></tr>
 <tr><th>Aztec</th><td>No swaps</td><td>—</td><td>—</td></tr>
 </tbody></table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/RailgunSwap.swift">RailgunSwap.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/PoolsSwap.swift">PoolsSwap.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/RailgunSwap.swift">RailgunSwap.swift</a>, <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/PoolsSwap.swift">PoolsSwap.swift</a></p>
 
 <h2 id="sweep">Turn small tokens into ETH</h2>
 <p>In <b>From</b>, pick <b>Sweep small tokens</b>. It swaps every token under $1, or $5, in one transaction.</p>
@@ -140,7 +140,7 @@
 <tr><th>Skipped</th><td>No price. Not on Uniswap’s list, unless you bought it here. Would return under half its value</td></tr>
 <tr><th>Refused</th><td>If the network fee is more than the ETH you’d get</td></tr>
 </table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/DustSweep.swift">DustSweep.swift</a></p>
+<p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/DustSweep.swift">DustSweep.swift</a></p>
 
 <!-- next: written by scripts/website-docs-audit.py --write from docs.html -->
 <nav class="turn" aria-label="Next and back"><a class="back" href="payment-apps.html"><span>Back</span>Payment apps</a><a class="next" href="make-private.html"><span>Next</span>Make private</a></nav>
