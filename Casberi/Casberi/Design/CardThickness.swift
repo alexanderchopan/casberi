@@ -11,12 +11,10 @@ import SwiftUI
 /// to clay. Bubbles stay flat: cards are yours and the thread is the feed,
 /// and a bubble alone on black has nothing behind it to shade.
 enum CardThickness {
-    /// The light on a grey card's edge, and on a brand colour, which is
-    /// brighter and needs more to show.
+    /// The light on a grey surface's edge.
     static let greyEdge = 0.10
-    static let brandEdge = 0.45
-    /// A grey card that stands in a stack of coloured ones: at `greyEdge` its
-    /// top was lost on the black, and the stack seemed to start a card lower.
+    /// The light on a card's: at `greyEdge` a dark card's top was lost on the
+    /// black, and in a stack each one ran into the card behind it.
     static let groupEdge = 0.32
     /// How far down its corners the lit edge runs before it is gone.
     static let fall: CGFloat = 12
@@ -155,7 +153,7 @@ extension View {
     func cardEdge<S: InsettableShape>(_ shape: S, brand: Bool = false, light: Double? = nil, on: Bool = true) -> some View {
         overlay {
             if on {
-                shape.strokeBorder(DS.overArtInk.opacity(light ?? (brand ? CardThickness.brandEdge : CardThickness.greyEdge)),
+                shape.strokeBorder(DS.overArtInk.opacity(light ?? (brand ? CardThickness.groupEdge : CardThickness.greyEdge)),
                                    lineWidth: 1)
                     .mask(alignment: .top) {
                         LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)

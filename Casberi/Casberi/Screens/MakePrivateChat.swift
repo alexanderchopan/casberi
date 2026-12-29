@@ -400,7 +400,7 @@ private struct PrivatePlaceCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
-            .environment(\.colorScheme, band.ink == .white ? .dark : .light)
+            .cardScheme(band.scheme)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spoken))
             .accessibilityHint(Text("Opens \(place.name)"))

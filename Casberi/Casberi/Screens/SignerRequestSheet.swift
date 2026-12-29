@@ -103,7 +103,7 @@ struct SignerRequestSheet: View {
                                                   : AnyLayout(HStackLayout(spacing: DS.Space.s2))
         return across {
             if ask.keySigned {
-                card(HomePlaceBand.group, name: String(localized: "You"), state: String(localized: "Signed"), stateInk: DS.confirmInk) {
+                card(name: String(localized: "You"), state: String(localized: "Signed"), stateInk: DS.confirmInk) {
                     Image(systemName: "faceid").dsGlyph(.hero).foregroundStyle(DS.textPrimary)
                 }
                 .accessibilityElement(children: .combine)
@@ -120,13 +120,10 @@ struct SignerRequestSheet: View {
     private var theirName: String { ask.wallet?.name ?? String(localized: "Co-signer") }
 
     @ViewBuilder private var theirs: some View {
-        let tint = ask.wallet.flatMap { HomePlaceBand.wallet($0.name) }
         let asked = ask.kept || ask.wallet != nil
-        // On a brand's colour every word is one ink; on the grey the state
-        // wears its own.
-        card(tint ?? HomePlaceBand.group, name: theirName,
+        card(name: theirName,
              state: asked ? String(localized: "Waiting") : String(localized: "Not asked yet"),
-             stateInk: tint?.ink ?? (asked ? DS.attentionInk : DS.textSecondary), brand: tint != nil) {
+             stateInk: asked ? DS.attentionInk : DS.textSecondary) {
             if let wallet = ask.wallet {
                 icon(wallet, DS.Mark.hero)
             } else {
@@ -135,21 +132,22 @@ struct SignerRequestSheet: View {
         }
     }
 
-    private func card(_ tint: HomePlaceBand.Tint, name: String, state: String, stateInk: Color, brand: Bool = false,
+    /// A signer's card. The sheet is a card's grey, so it stands a step lighter.
+    private func card(name: String, state: String, stateInk: Color,
                       @ViewBuilder mark: () -> some View) -> some View {
         let shape = RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
             mark().frame(height: DS.Mark.hero)
             Spacer(minLength: DS.Space.s6)
-            Text(verbatim: name).dsText(.heading24).foregroundStyle(tint.ink)
+            Text(verbatim: name).dsText(.heading24).foregroundStyle(DS.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(verbatim: state).dsText(.body20).foregroundStyle(stateInk)
                 .contentTransition(.opacity)
         }
         .frame(maxWidth: .infinity, minHeight: Self.cardHeight, alignment: .leading)
         .padding(DS.Space.s4)
-        .background(tint.fill, in: shape)
-        .cardEdge(shape, brand: brand)
+        .background(DSBubble.lifted, in: shape)
+        .cardEdge(shape, brand: true)
         .contentShape(shape)
     }
 

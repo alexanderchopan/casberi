@@ -212,11 +212,11 @@ enum WidgetPublish {
         drawMark(mark, face, always: mark == "linked" || mark == "rest")
         func hex(_ style: UIUserInterfaceStyle) -> String {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
-            UIColor(style == .light ? band.onLight ?? band.fill : band.fill)
+            UIColor(band.fill)
                 .resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: nil)
             return String(format: "#%02x%02x%02x", Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
         }
-        // A word's ink is fixed on a colour and the theme's on the app's grey.
+        // A card's words are the theme's own, as its face is.
         let ink: Bool? = band.ink == DS.textPrimary ? nil : band.ink != .white
         return WidgetWalletHome.Card(name: name, usd: usd, count: count, mark: mark,
                                      dark: hex(.dark), light: hex(.light), darkInk: ink)

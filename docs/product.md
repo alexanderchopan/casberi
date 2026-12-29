@@ -149,8 +149,9 @@ One scroll and the only root.
   tap hides it. "as of 15m ago" shows once the reading is over ten minutes old.
   After your own send or swap lands it is read again at 30 and 150 seconds.
 - **What you hold is on Home; there is no Holdings page.**
-  - All: your biggest tokens, a card each in its token's colour, then "8 more",
-    one dark grey card, shut or open, that opens into rows. Linked leads (by the app's own name
+  - All: your biggest tokens, a card each, then "8 more",
+    one card, shut or open, that opens into rows. Every card is the same dark
+    (light grey on the light theme) and its logo is its colour. Linked leads (by the app's own name
     when one app holds it all) while it is one of the biggest; smaller, "8 more"
     counts it. The rows add up to the balance. A private token with no price
     is left out of it and named ("Not counted: TAC in Railgun"); the rest of
@@ -309,8 +310,7 @@ Make private and Bridge live inside those pages.
   you). The tokens stand on Safe's one green card by network, as Send lists
   them, your biggest network open: a grey list one tap from Home's cards read
   as another app. **Answered, the page is a small matrix, like offers:** how
-  much, the token on a card of its own colour (USDC blue, as on Home; the
-  list before it is Safe's green), "It can go to 3 places.", and the places as Home's cards
+  much, the token on its card, as on Home, "It can go to 3 places.", and the places as Home's cards
   under four words: Hides, Ready, Cost, Earns. It asks nothing more. Five
   choices that changed a line on each card were a lot to read, and made you
   ask five times to compare once. Each cell is a word or a number:
@@ -397,8 +397,8 @@ Make private and Bridge live inside those pages.
   made the link still holds its key, so ETH sent to it is theirs too until the
   claim spends it. Your own link opens
   its own sheet. Private by default: From's list leads with Private's places.
-  On Send and Swap the list is Home's cards: each private place in its
-  brand's colour, then Safe in one green card with its networks. Swap's To is
+  On Send and Swap the list is Home's cards: each private place, then
+  Safe in one card with its networks. Swap's To is
   the same cards. No Private or Public to pick first: the cards say it. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a
   pre-picked private send opened filled in, and the tokens were never
   seen). To lists your private places as cards under the word Private, then your public account as Safe's card under Public, each with

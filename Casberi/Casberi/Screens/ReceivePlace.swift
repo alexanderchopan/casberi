@@ -398,8 +398,7 @@ struct ReceiveWithoutAccount: View {
                 VStack(alignment: .leading, spacing: 0) {
                     MoveGroupWord(String(localized: "Private"))
                     ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
-                                line: ReceiveWords.line(.pools), tint: ReceiveCardTint.pools,
-                                lightPageTint: ReceiveCardTint.poolsOnLight, light: true, first: true, covered: false,
+                                line: ReceiveWords.line(.pools), first: true, covered: false,
                                 copy: copy, copied: copied) {
                         ReceivePoolsPlace(facts: facts)
                     }

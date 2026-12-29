@@ -91,7 +91,7 @@ struct MakePrivateMoment {
     static var holdWord: String { String(localized: "Hold to make private") }
 
     /// The theme whose words read on the place's colour.
-    var scheme: ColorScheme { tint.ink == .white ? .dark : .light }
+    var scheme: ColorScheme { tint.hueInk == .white ? .dark : .light }
 
     /// What a place holds in dollars, as Make private's cards say it.
     @MainActor static func held(_ place: PrivatePlaces.Place) -> Double? {
@@ -168,7 +168,6 @@ struct MakePrivateStage<Echo: View>: View {
     @ViewBuilder let echo: () -> Echo
 
     @Environment(\.accessibilityReduceMotion) private var still
-    @Environment(\.colorScheme) private var scheme
     private var hold: MoveHoldState { .shared }
 
     @State private var grown: CGFloat = 0
@@ -192,12 +191,14 @@ struct MakePrivateStage<Echo: View>: View {
     /// The receipt's air over its title (`MoveReadyPaper`).
     private static var top: CGFloat { DS.Space.s3 }
 
-    private var fill: Color { scheme == .light ? moment.tint.onLight ?? moment.tint.fill : moment.tint.fill }
+    /// The place's own colour: what spreads over the receipt and pours into
+    /// its card, which is dark as it is on Home.
+    private var fill: Color { moment.tint.hue ?? moment.tint.fill }
 
     var body: some View {
         ZStack(alignment: .top) {
             if stands {
-                MakePrivatePocket(moment: moment, title: title, at: at, fill: fill, settled: settled, risen: risen, before: before) { card = $0 }
+                MakePrivatePocket(moment: moment, title: title, at: at, fill: moment.tint.fill, settled: settled, risen: risen, before: before) { card = $0 }
                     // Behind the colour until it moves, so none of its paper
                     // shows round the receipt.
                     .opacity(drawn || settled ? 1 : 0)
@@ -244,7 +245,7 @@ struct MakePrivateStage<Echo: View>: View {
                     echo()
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                         .environment(\.colorScheme, moment.scheme)
-                        .environment(\.cardInk, moment.tint.ink)
+                        .environment(\.cardInk, moment.tint.hueInk)
                         .environment(\.moveEcho, true)
                         .opacity(landed > 0 ? 0 : 1)
                         .padding(.top, top)

@@ -64,7 +64,7 @@ struct FootGround: ViewModifier {
     func body(content: Content) -> some View {
         if onCard {
             let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
-            content.background { shape.fill(HomePlaceBand.group.fill) }.cardEdge(shape)
+            content.background { shape.fill(DSBubble.lifted) }.cardEdge(shape)
         } else {
             content.dsGlass(cornerRadius: corner, tint: PlaceTabBar.lens)
         }

@@ -251,10 +251,10 @@ extension FeedScreen {
                         .modifier(HomeCardTurn(place: privately.count))
                 }
             case .publicly:
-                // One address, one card: Safe's, its networks on its own green
-                // as a private place's tokens are on theirs. They start shut
-                // and one opens at a time, so the green stays a card.
-                let green = HomeStack(rows: publicly.count + 1, lines: lines)
+                // One address, one card: Safe's, its networks on it as a
+                // private place's tokens are on theirs. They start shut and
+                // one opens at a time, so it stays a card.
+                let safe = HomeStack(rows: publicly.count + 1, lines: lines)
                 VStack(spacing: 0) {
                     HomeHoldingLine(name: "Safe", act: nil) {
                         DSPlaceMark(mark: "brand-safe")
@@ -264,10 +264,9 @@ extension FeedScreen {
                             homeNetworkRows(group, lent: lent, mask: mask)
                         }
                     }
-                    .environment(\.colorScheme, .light)
-                    HomeStackRun(rows: green.run)
+                    HomeStackRun(rows: safe.run)
                 }
-                .environment(\.homeHoldingTall, green.tall)
+                .environment(\.homeHoldingTall, safe.tall)
                 .padding(.horizontal, DS.Space.s4)
                 .modifier(HomeCardWords())
                 .background { Rectangle().fill(HomePlaceBand.safe.fill) }
@@ -1027,7 +1026,6 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
     @ViewBuilder let line: () -> Line
     @ViewBuilder let rows: () -> Rows
 
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.homeStack) private var stack
     private var shape: UnevenRoundedRectangle { HomePlaceBand.shape(last: last) }
 
@@ -1043,19 +1041,18 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
                     .transition(.homeHoldingOpens)
             } else if open {
                 VStack(spacing: FeedScreen.rowAir * 2) { rows() }.homeHoldingNest()
-                    // The rows' words take the ink that reads on it.
-                    .environment(\.colorScheme, band.ink == .white ? .dark : .light)
                     .padding(.horizontal, DS.Space.s4).padding(.top, DS.Space.s1)
             }
             // Under the next card's top, or on past its row to its foot.
             if last { HomeStackRun(rows: stack.run) } else { Color.clear.frame(height: HomePlaceBand.corner) }
         }
-        // The words over the colour, never the colour (`HomeCardsPick`).
+        // The words over the card, never the card (`HomeCardsPick`).
         .modifier(HomeCardWords())
-        .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
+        .cardScheme(band.scheme)
+        .background { Rectangle().fill(band.fill) }
         .clipShape(shape)
         .background { TravelMark(kind: .card, name: named) }
-        .cardEdge(shape, light: group ? CardThickness.groupEdge : CardThickness.brandEdge)
+        .cardEdge(shape, brand: true)
         .cardShade(on: shades)
         .environment(\.cardInk, band.ink)
         // What opens in it travels with it: when one opens as another

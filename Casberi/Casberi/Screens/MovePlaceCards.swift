@@ -111,8 +111,6 @@ struct MovePlaceCards: View {
                 .geometryGroup()
             }
         }
-        // The green is the same in both themes, so its words are too.
-        .environment(\.colorScheme, .light)
     }
 
     /// The front card's second line, under its name: what gives it a card's

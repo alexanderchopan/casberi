@@ -24,12 +24,6 @@ struct ReceiveCard<Content: View>: View {
     /// What a shut card says under its name: who can pay it, or what it takes.
     let line: String
     var tail: String? = nil
-    let tint: Color
-    /// The card's colour on the light theme's page, where `tint` stands too
-    /// near the page's grey (Privacy Pools' pale card, spec item 6).
-    var lightPageTint: Color? = nil
-    /// A pale card: its words take the light theme's inks.
-    var light = false
     /// The page's open private card. Nil: the card is always open, Public's
     /// or one alone (owner, 2026-12-10: Public never shuts to a sliver).
     var front: Binding<String>? = nil
@@ -61,20 +55,18 @@ struct ReceiveCard<Content: View>: View {
     @ScaledMetric(relativeTo: .title3) private var homePitch: CGFloat = HomeHoldingPitch.line
     @Environment(\.homeStack) private var stack
     private var roomy: Double { covered || stack.least > 0 ? stack.tall : 1 }
-    /// The page's theme, read before the card sets its own.
-    @Environment(\.colorScheme) private var pageScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The page that keeps an opening card in view, when one holds the deck.
     @Environment(\.receiveFollow) private var follow
     /// A finger is on the card: the WHOLE card dips, its colour with its words.
     @State private var pressed = false
 
-    init(id: String, name: String, mark: String, line: String, tail: String? = nil, tint: Color,
-         lightPageTint: Color? = nil, light: Bool = false, front: Binding<String>? = nil, first: Bool = true, covered: Bool = true,
+    init(id: String, name: String, mark: String, line: String, tail: String? = nil,
+         front: Binding<String>? = nil, first: Bool = true, covered: Bool = true,
          position: (index: Int, count: Int)? = nil, news: ReceiveCardNews? = nil, arrival: ReceiveCardNews? = nil,
          address: String? = nil, copy: (() -> Void)? = nil, copied: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.id = id; self.name = name; self.mark = mark; self.line = line; self.tail = tail
-        self.tint = tint; self.lightPageTint = lightPageTint; self.light = light; self.front = front
+        self.front = front
         self.first = first; self.covered = covered; self.position = position; self.news = news; self.arrival = arrival
         self.address = address; self.copy = copy; self.copied = copied; self.content = content
     }
@@ -110,8 +102,6 @@ struct ReceiveCard<Content: View>: View {
         withAnimation(reduceMotion ? nil : follow == nil ? DS.Motion.standard : ReceiveDeck.open) { front?.wrappedValue = open ? "" : id }
         DSHaptic.card()
     }
-
-    private var fill: Color { pageScheme == .light ? (lightPageTint ?? tint) : tint }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -160,7 +150,7 @@ struct ReceiveCard<Content: View>: View {
         .frame(maxWidth: .infinity, minHeight: homePitch * stack.least + (stack.least > 0 ? HomePlaceBand.run : 0), alignment: .topLeading)
         // Home's cards are cut from a filled rectangle; drawn the same
         // way here, their corners match Home's to the pixel.
-        .background { Rectangle().fill(fill) }
+        .background { Rectangle().fill(HomePlaceBand.face) }
         .clipShape(shape)
         .cardEdge(shape, brand: true)
         .scaleEffect(pressed && acts ? 0.97 : 1)
@@ -172,11 +162,7 @@ struct ReceiveCard<Content: View>: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(front != nil && open ? .isSelected : [])
         .contextMenu { if address != nil || copy != nil { menu } }
-        .environment(\.colorScheme, light ? .light : .dark)
         .environment(\.receiveOnCard, true)
-        // Outside the card's own scheme: a bright card reads as light for its
-        // ink, and took the light page's paler shade with it, so these stood
-        // flatter than the same cards on Home.
         .cardShade()
         // As drawn, before its overlap; its foot is where the next card lies
         // over it.
@@ -466,19 +452,13 @@ struct ReceiveCardNews: Equatable {
     let ink: Color
 }
 
-/// A card's colour, from its place's own mark. Fixed in both themes: the
-/// card sets its words' theme itself (`light`).
+/// The colour a place is known by, from its own mark. No card is filled with
+/// it (`HomePlaceBand`): it is what the place's logo and its key's glyph wear.
 enum ReceiveCardTint {
-    /// **EVERY PLACE IN ITS OWN BRAND'S COLOUR (owner, 2026-12-15: "those are
-    /// the actual colors").** Aztec's lime is its brand page's
-    /// (aztec.network/brand); it was a purple of nobody's. Tacit's orange and
-    /// Safe's green are their marks' own.
+    /// Aztec's lime is its brand page's (aztec.network/brand). Tacit's orange
+    /// and Safe's green are their marks' own.
     static let aztec = Color(hex: "#c8fa00")
     static let pools = Color(hex: "#f2f1ec")
-    /// Privacy Pools on the light theme's page: `pools` stood within a step
-    /// of the page's `#f2f2f7` and lost its edge (spec item 6). Grey words
-    /// (`#3c3c43d6`) still read at about 5.6:1 on it.
-    static let poolsOnLight = Color(hex: "#e6e3d8")
     /// One grey on Home and in Move (owner, 2026-12-23), light enough to be
     /// a card on Home's grey; its words are white.
     static let railgun = Color(hex: "#62626c")

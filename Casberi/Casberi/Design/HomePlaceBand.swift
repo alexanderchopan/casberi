@@ -1,24 +1,45 @@
 import SwiftUI
 
-/// **HOME AND MOVE SHARE ONE CARD (owner, 2026-12-23: the same four places
-/// drawn two ways "made the app feel like two apps").** Home's Private lists
-/// the places Move draws as cards, so it wears those cards: each a whole card
-/// in its brand's colour, in balance order, the next one's rounded top over
-/// its foot. Public is Safe's card, its networks on its own green;
-/// All's biggest three are cards too, each in its token's colour, and what
-/// stands for several (Linked, "8 more") is one grey card that opens into
-/// rows: a colour is one token and grey is a group, so a dozen tokens are
-/// never a dozen cards. (One black card for all of them read as a hole.)
-/// (A band of colour on a neutral card was drawn the same day and passed
-/// over for whole cards once both were seen.)
+/// **HOME AND MOVE SHARE ONE CARD.** Home's Private lists the places Move
+/// draws as cards, so it wears those cards, in balance order, the next one's
+/// rounded top over its foot. Public is Safe's card with its networks on it;
+/// All's biggest three are cards too, and what stands for several (Linked,
+/// "8 more") is one card that opens into rows, so a dozen tokens are never a
+/// dozen cards.
+///
+/// **EVERY CARD IS ONE DARK, AND ITS LOGO IS ITS COLOUR.** Each card was
+/// filled with its brand's or its token's colour. Side by side they were a
+/// lot of colour, All's hues had nothing to do with Private's, and the words
+/// went from black on lime to white on purple from one card to the next. On
+/// one dark every name and figure is white in the same place, the logo is
+/// what you know a card by, and the lit edge and the shade keep each one a
+/// card. On the light theme's page it is the same card in light grey. (One
+/// black card for all of them read as a hole; a band of colour over a dark
+/// body left the closed cards as loud as before.)
 enum HomePlaceBand {
     struct Tint {
         let fill: Color
-        /// The words on it: fixed, because the card is in both themes.
+        /// The words on it: the theme's own, as its face is.
         let ink: Color
-        /// Its fill on the light theme's page, where a pale card loses its edge.
-        var onLight: Color? = nil
+        /// The brand's or the token's own colour. No card is filled with it:
+        /// it is what spreads over the receipt while money is made private.
+        var hue: Color? = nil
+        /// The words that read on `hue`.
+        var hueInk: Color = .white
+        /// The theme its words are read in, for a face that is the same in
+        /// both; nil is the page's own.
+        var scheme: ColorScheme? = nil
+
+        /// A card: the face, the theme's words, and the colour it is known by.
+        static func card(_ hue: Color? = nil, darkWords: Bool = false) -> Tint {
+            Tint(fill: HomePlaceBand.face, ink: DS.textPrimary, hue: hue, hueInk: darkWords ? Color(hex: DSGrey.well) : .white)
+        }
     }
+
+    /// The one face every card has: dark on the dark page, a light grey on
+    /// the light. White was the better card on Home's grey page and was lost
+    /// on Move's, which is white, and a card is the same on both.
+    static let face = Color.adaptive(dark: DSGrey.card, light: "#e2e2e7")
 
     static let corner: CGFloat = 18
     /// How far the cards stand in from the thread's edge.
@@ -30,57 +51,49 @@ enum HomePlaceBand {
     static let foot: CGFloat = 46
     /// A Copy chip on a place, on Home's card and under it.
     static let chip: CGFloat = 30
-    private static let dark = Color(hex: DSGrey.well)
+    static let safe: Tint = .card(ReceiveCardTint.account)
+    static let aave: Tint = .card(ReceiveCardTint.aave)
+    static let olla: Tint = .card(ReceiveCardTint.olla)
+    /// Tacit's second chain. It wears Tacit's logo and Make private's rows
+    /// carry no names, so its card alone keeps a colour: Tacit's orange burnt
+    /// nearly black, in both themes. In the cards' one dark, the two were the
+    /// same row twice.
+    static let starfish = Tint(fill: ReceiveCardTint.starfish, ink: .white, hue: ReceiveCardTint.starfish, scheme: .dark)
 
-    static let safe = Tint(fill: ReceiveCardTint.account, ink: dark)
-    static let aave = Tint(fill: ReceiveCardTint.aave, ink: dark)
-    static let olla = Tint(fill: ReceiveCardTint.olla, ink: dark)
-    /// The dark one of Tacit's two, since they wear one logo.
-    static let starfish = Tint(fill: ReceiveCardTint.starfish, ink: .white)
-
-    /// What stands for several things: Linked. Dark, since it opens onto
-    /// a dozen accounts and fills the screen, but never so dark that it is lost on
-    /// the black: the eye then starts the stack at the card under it, and the
-    /// cards seem to move from view to view. Its edge is lit for the same reason
-    /// (`CardThickness.groupEdge`). Its words
-    /// are the app's own, since it is light on a light page.
-    static let group = Tint(fill: Color.adaptive(dark: DSGrey.lifted, light: "#dadadf"), ink: DS.textPrimary)
-    /// What is left over, "8 more": a step nearer the page than Linked, which
-    /// can be most of your money. In one grey the two read as one kind of thing.
-    static let rest = Tint(fill: Color.adaptive(dark: DSGrey.card, light: "#e6e6ea"), ink: DS.textPrimary)
-    /// A token's card. Its own hue, as deep as white words need (6:1) unless
-    /// the hue is a bright one, which takes dark words. Two tokens of one
-    /// family stand a step apart, so they never read as one card. A token
-    /// with no hue here is a plain dark card, not the group's grey.
+    /// What stands for several things: Linked.
+    static let group: Tint = .card()
+    /// What is left over, "8 more".
+    static let rest: Tint = .card()
+    /// A token's card, and the hue the token is known by.
     static func token(_ symbol: String) -> Tint {
         switch symbol.uppercased() {
-        case "ETH": Tint(fill: Color(hex: "#5b4fd0"), ink: .white)
-        case "WETH": Tint(fill: Color(hex: "#473bb0"), ink: .white)
-        case "STETH", "WSTETH": Tint(fill: Color(hex: "#1f6283"), ink: .white)
-        case "USDC": Tint(fill: Color(hex: "#2063b0"), ink: .white)
-        case "EURC": Tint(fill: Color(hex: "#17508f"), ink: .white)
-        case "USDT": Tint(fill: Color(hex: "#186a51"), ink: .white)
-        case "USDG": Tint(fill: Color(hex: "#3f5c14"), ink: .white)
-        case "DAI": Tint(fill: Color(hex: "#f5ac37"), ink: dark)
-        case "WBTC", "CBBTC": Tint(fill: Color(hex: "#f0a95c"), ink: dark)
-        case "TAC": Tint(fill: ReceiveCardTint.tacit, ink: dark)
-        case "UNI": Tint(fill: Color(hex: "#b3126a"), ink: .white)
-        case "LINK": Tint(fill: Color(hex: "#2a4fc4"), ink: .white)
-        case "ARB": Tint(fill: Color(hex: "#1b4a7a"), ink: .white)
-        default: Tint(fill: Color.adaptive(dark: DSGrey.lifted, light: "#ffffff"), ink: DS.textPrimary)
+        case "ETH": .card(Color(hex: "#5b4fd0"))
+        case "WETH": .card(Color(hex: "#473bb0"))
+        case "STETH", "WSTETH": .card(Color(hex: "#1f6283"))
+        case "USDC": .card(Color(hex: "#2063b0"))
+        case "EURC": .card(Color(hex: "#17508f"))
+        case "USDT": .card(Color(hex: "#186a51"))
+        case "USDG": .card(Color(hex: "#3f5c14"))
+        case "DAI": .card(Color(hex: "#f5ac37"))
+        case "WBTC", "CBBTC": .card(Color(hex: "#f0a95c"))
+        case "TAC": .card(ReceiveCardTint.tacit)
+        case "UNI": .card(Color(hex: "#b3126a"))
+        case "LINK": .card(Color(hex: "#2a4fc4"))
+        case "ARB": .card(Color(hex: "#1b4a7a"))
+        default: .card()
         }
     }
 
-    /// A gift card category: the colour and the mark of a brand it is known by.
+    /// A gift card category: the mark of a brand it is known by, and that brand's colour.
     static func goods(_ group: BitrefillBuy.Group) -> (tint: Tint, mark: String) {
         switch group {
-        case .shopping: (Tint(fill: Color(hex: "#ecb97f"), ink: dark), "brand-amazon")
-        case .food: (Tint(fill: Color(hex: "#016143"), ink: .white), "brand-starbucks")
-        case .travel: (Tint(fill: Color(hex: "#c9294b"), ink: .white), "brand-airbnb")
-        case .games: (Tint(fill: Color(hex: "#0a5fc4"), ink: .white), "brand-playstation")
-        case .entertainment: (Tint(fill: Color(hex: "#1db954"), ink: dark), "brand-spotify")
-        case .phone: (Tint(fill: Color(hex: "#17aee0"), ink: dark), "brand-att")
-        case .money: (Tint(fill: Color(hex: "#2a319b"), ink: .white), "brand-visa")
+        case .shopping: (.card(Color(hex: "#ecb97f")), "brand-amazon")
+        case .food: (.card(Color(hex: "#016143")), "brand-starbucks")
+        case .travel: (.card(Color(hex: "#c9294b")), "brand-airbnb")
+        case .games: (.card(Color(hex: "#0a5fc4")), "brand-playstation")
+        case .entertainment: (.card(Color(hex: "#1db954")), "brand-spotify")
+        case .phone: (.card(Color(hex: "#17aee0")), "brand-att")
+        case .money: (.card(Color(hex: "#2a319b")), "brand-visa")
         }
     }
 
@@ -120,28 +133,13 @@ enum HomePlaceBand {
         }
     }
 
-    /// A co-signer's wallet, in its own colour, each deep enough for white
-    /// words. OKX's is its green in shade, since the bright one takes none.
-    static func wallet(_ name: String) -> Tint? {
-        switch name {
-        case "Base": Tint(fill: Color(hex: "#0a3a9e"), ink: .white)
-        case "Ambire": Tint(fill: Color(hex: "#3d188c"), ink: .white)
-        case "MetaMask": Tint(fill: Color(hex: "#6b2c06"), ink: .white)
-        case "Rabby": Tint(fill: Color(hex: "#333c86"), ink: .white)
-        case "Zerion": Tint(fill: Color(hex: "#123c98"), ink: .white)
-        case "Rainbow": Tint(fill: Color(hex: "#143a8c"), ink: .white)
-        case "OKX": Tint(fill: Color(hex: "#33480a"), ink: .white)
-        default: nil
-        }
-    }
-
-    /// A private place's card, as Move's card for it is coloured.
+    /// A private place's card.
     static func tint(_ id: String) -> Tint? {
         switch id {
-        case FeedScreen.homeAztecPlace: Tint(fill: ReceiveCardTint.aztec, ink: dark)
-        case FeedScreen.homePoolsPlace: Tint(fill: ReceiveCardTint.pools, ink: dark, onLight: ReceiveCardTint.poolsOnLight)
-        case FeedScreen.homeRailgunPlace: Tint(fill: ReceiveCardTint.railgun, ink: .white)
-        case FeedScreen.homeTacitPlace: Tint(fill: ReceiveCardTint.tacit, ink: dark)
+        case FeedScreen.homeAztecPlace: .card(ReceiveCardTint.aztec, darkWords: true)
+        case FeedScreen.homePoolsPlace: .card(ReceiveCardTint.pools, darkWords: true)
+        case FeedScreen.homeRailgunPlace: .card(ReceiveCardTint.railgun)
+        case FeedScreen.homeTacitPlace: .card(ReceiveCardTint.tacit, darkWords: true)
         default: nil
         }
     }
@@ -161,6 +159,13 @@ extension View {
     func homePlaceCards() -> some View {
         padding(.horizontal, HomePlaceBand.inset - DS.Space.s4)
             .padding(.top, DS.Space.s2)
+    }
+
+    /// A card's words in the theme its face needs (`HomePlaceBand.Tint.scheme`).
+    func cardScheme(_ scheme: ColorScheme?) -> some View {
+        transformEnvironment(\.colorScheme) { now in
+            if let scheme { now = scheme }
+        }
     }
 
     /// A warning in a group's rows keeps its amber: grey is the app's own

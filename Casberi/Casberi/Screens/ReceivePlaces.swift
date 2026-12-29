@@ -127,7 +127,6 @@ struct ReceivePlaces: View {
                         line: nowhere ? String(localized: "Not on any network from this \(ThisDevice.name) yet")
                             : ReceiveWords.line(.public),
                         tail: nowhere ? nil : AddressTail.short(account),
-                        tint: ReceiveCardTint.account, light: true,
                         first: true, covered: false, position: at("public"), arrival: arrived("public"),
                         address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
                         copy: nowhere ? nil : copyPublic, copied: copied == "public") {
@@ -179,7 +178,7 @@ struct ReceivePlaces: View {
             if let aztec = AztecProver.isAvailable ? AztecAccountStore.shared.shown.address : nil {
                 ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",
                             line: ReceiveWords.line(.aztec), tail: AddressTail.short(aztec),
-                            tint: ReceiveCardTint.aztec, light: true, front: shared, first: first, covered: covered,
+                            front: shared, first: first, covered: covered,
                             position: position, arrival: arrived("aztec"),
                             address: DemoMode.isActive ? nil : aztec, copy: { copyAztec(aztec) },
                             copied: copied == "aztec") {
@@ -191,8 +190,7 @@ struct ReceivePlaces: View {
             // A shut card says its newest Status (spec item 4). Its Copy
             // makes or finds an address never used, open or shut.
             ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
-                        line: ReceiveWords.line(.pools), tint: ReceiveCardTint.pools,
-                        lightPageTint: ReceiveCardTint.poolsOnLight, light: true,
+                        line: ReceiveWords.line(.pools),
                         front: shared, first: first, covered: covered, position: position,
                         news: ReceivePoolsPlace.news(FreshReceive.shared), arrival: arrived("pools"),
                         copy: { if ReceivePoolsPlace.copyNew(chrome) { markCopied("pools") } },
@@ -205,7 +203,6 @@ struct ReceivePlaces: View {
             // been read, never an engine opened for it.
             ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
                         line: ReceiveWords.line(.railgun), tail: railgunAddress.map { AddressTail.short($0) },
-                        tint: ReceiveCardTint.railgun,
                         front: shared, first: first, covered: covered, position: position,
                         arrival: arrived("railgun"), copy: copyRailgun, copied: copied == "railgun") {
                 ReceivePlace(facts: facts(.railgun), about: .railgun)
@@ -237,7 +234,6 @@ struct ReceivePlaces: View {
                 ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
                             line: paid == nil ? "TAC, ETH" : ReceiveWords.line(.tacitDeposit, tacitNetwork: tacit.receiveNetwork),
                             tail: paid.map { AddressTail.short($0.address) },
-                            tint: ReceiveCardTint.tacit, light: true,
                             front: shared, first: first, covered: covered, position: position,
                             arrival: arrived("tacit"), copy: paid.map { item in { copyTacit(item) } },
                             copied: copied == ReceiveWords.Place.tacitDeposit.rawValue) {
@@ -265,7 +261,6 @@ struct ReceivePlaces: View {
                         line: nowhere ? String(localized: "Not on any network from this \(ThisDevice.name) yet")
                             : ReceiveWords.line(.public),
                         tail: nowhere ? nil : AddressTail.short(account),
-                        tint: ReceiveCardTint.account, light: true,
                         // Alone, it stands open: there is nothing else to see.
                         front: ids.count == 1 ? nil : shared, first: first, covered: covered, position: position, arrival: arrived("public"),
                         address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
