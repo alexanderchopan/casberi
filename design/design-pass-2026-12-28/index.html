@@ -110,6 +110,61 @@ ol.plain li { margin-bottom: 6px; }
   <p class="quiet">Not recorded in motion yet: Notes, Contacts, the Add and Settings threads, Swap, Buy, Earn and the first run. The simulator was shared with another session for part of the pass.</p>
 </header>
 
+<section id="built">
+  <h2>Built and shipped</h2>
+  <p>All ten changes below are built, with the handed paper, the stack's depth and the hold key from the three that go further. They are in build 1261, version 5.0.10: on TestFlight, and waiting for App Store review in place of 5.0.9. Sound is the one thing left as a sketch.</p>
+  <div class="item">
+    <div>
+      <div class="rank">Make private</div>
+      <h3>The matrix, and what follows the hold</h3>
+      <p>What makes the matrix good is that it asks for one thing at a time and every answer is already on the table. So it stays a matrix: Hides, Ready, Cost, Earns, logos only, no questions and no sublines.</p>
+      <ul>
+        <li>The places are dealt top first, and the last one is felt as it seats.</li>
+        <li>A figure that arrives late rolls into its cell. The cards do not move for it.</li>
+        <li>The card you tap is lifted out of the matrix and carried into To. Nothing else on the page changes place.</li>
+        <li>The hold goes down under the thumb. The colour pours into the card's pocket, the paper goes in as each step finishes, the stamp lands, and the last of it is tucked.</li>
+      </ul>
+      <p class="small">Reduce Motion: the places appear together, the card fades into To, each state of the move fades.</p>
+    </div>
+    <div class="shots">
+      <figure class="after"><div class="phone"><video muted loop playsinline preload="metadata" src="clips/built_matrix.mp4"></video></div><figcaption><b>Recorded on build 1261.</b> The places dealt, then Aztec carried into To.</figcaption></figure>
+      <figure class="after"><div class="phone"><video muted loop playsinline preload="metadata" data-slow="2" src="clips/built_hold.mp4"></video></div><figcaption><b>Recorded on build 1261.</b> The hold, the pour, the pocket and the stamp. The wait is the sample's.</figcaption></figure>
+      <figure class="after"><div class="phone"><video muted loop playsinline preload="metadata" src="clips/built_tuck.mp4"></video></div><figcaption><b>Recorded on build 1261.</b> The last of the paper goes in and the card's figure rolls.</figcaption></figure>
+    </div>
+  </div>
+  <div class="item">
+    <div>
+      <div class="rank">Home</div>
+      <h3>A payment lands on its card</h3>
+      <p>The card gives, its figure rolls, and the balance rolls only the digits that changed. The amount stands over the balance in green for two seconds.</p>
+    </div>
+    <div class="shots"><figure class="after"><div class="phone"><video muted loop playsinline preload="metadata" src="clips/built_arrival.mp4"></video></div><figcaption><b>Recorded on build 1261.</b> $120 of USDC arriving.</figcaption></figure></div>
+  </div>
+  <div class="item">
+    <div>
+      <div class="rank">Number pads</div>
+      <h3>Four small things, none built yet</h3>
+      <ul>
+        <li>A quick tap's dip is over before the eye sees it. Hold it for 80 ms.</li>
+        <li>Typed digits roll in on the amount line and the dollars line, as Home's balance does.</li>
+        <li>One soft tick when the amount passes what you have. Today only the colour says so.</li>
+        <li>25%, 50% and Max lead straight into the paper coming up, since nothing is left to choose.</li>
+      </ul>
+      <p class="small">The pad itself stays flat: no keys drawn round the digits, no texture.</p>
+    </div>
+    <div class="shots"></div>
+  </div>
+  <div class="item">
+    <div>
+      <div class="rank">Thickness and glass</div>
+      <h3>Where more was worth it, and where it was not</h3>
+      <p>Worth it, and built: the hold key travels, the lifted paper has a shade and gives when stamped, and the cards behind the front one shift with the phone's lean. Glass: nothing more. It is on what floats and should stay there. Left flat on purpose: bubbles, the number pad, the switch and the month's bars.</p>
+    </div>
+    <div class="shots"></div>
+  </div>
+  <p class="quiet">Not checked yet: the haptics, the lean and Reduce Motion on a phone. Found while recording: a month's row (Places, Subscriptions) opens its page in one frame. It is second on the moments list.</p>
+</section>
+
 <section id="fixed">
   <h2>Fixed in this pass</h2>
   <ol class="plain">
@@ -118,7 +173,7 @@ ol.plain li { margin-bottom: 6px; }
     <li>A printed receipt's stamp is felt under Reduce Motion, as a slip's already was.</li>
     <li>Done folds the receipt on one curve. Two Move files used two.</li>
   </ol>
-  <p class="small">Four files, built, not committed yet: another session has uncommitted work in the same checkout and asked to land first.</p>
+  <p class="small">In build 1261.</p>
 </section>
 
 <section id="ten">
@@ -353,21 +408,21 @@ ol.plain li { margin-bottom: 6px; }
 
 <section id="list">
   <h2>The moments list</h2>
-  <p class="quiet">One a release, from the top. Each marks something real, is under a second unless it covers a wait, never slows a repeated act, and has a Reduce Motion form. The same list is in docs/moments.md.</p>
+  <p class="quiet">One a release, from the top. Each marks something real, is under a second unless it covers a wait, never slows a repeated act, and has a Reduce Motion form. The ten first drawn here shipped in build 1261, all but sound. The same list is in docs/moments.md.</p>
   <div class="scroll"><table>
     <tr><th></th><th>Moment</th><th>Marks</th><th>Length</th><th>Reduce Motion</th></tr>
-    <tr><td>1</td><td>Make private: pour, notches, tuck, home</td><td>Your money going private, step by step</td><td>0.5 s, the wait, 0.5 s, 0.4 s</td><td>States fade</td></tr>
-    <tr><td>2</td><td>Ready: the paper rises</td><td>Nothing left to choose</td><td>0.42 s</td><td>Fade</td></tr>
-    <tr><td>3</td><td>Send: the paper is handed over</td><td>Your send leaving, then sent</td><td>0.26 s, 0.14 s</td><td>Stamp appears</td></tr>
-    <tr><td>4</td><td>A payment lands on its card</td><td>Money in</td><td>0.42 s</td><td>Figures fade</td></tr>
-    <tr><td>5</td><td>Receive: one turn, no gap</td><td>The cards' backs</td><td>0.54 s</td><td>Fade</td></tr>
-    <tr><td>6</td><td>A page out of its row and back</td><td>Where the page came from</td><td>0.32 s</td><td>Cut</td></tr>
-    <tr><td>7</td><td>A finished move lands in the month</td><td>The month's figure changing</td><td>0.32 s, circle 0.7 s</td><td>Figure changes</td></tr>
-    <tr><td>8</td><td>Sound for card, key and paper</td><td>The moments that already have a feel</td><td>Under 0.35 s each</td><td>Unchanged</td></tr>
-    <tr><td>9</td><td>Depth in the stack</td><td>The phone's lean</td><td>Follows the hand</td><td>Still</td></tr>
-    <tr><td>10</td><td>A pick's words change at the middle</td><td>The view picked</td><td>0.18 s</td><td>Unchanged</td></tr>
-    <tr><td>Next</td><td colspan="4">To record and draw before they join the list: the Notes pocket changing cards, a note crumpling on delete, Swap's two tokens changing seats, a deposit dropping into Earn's card, the wallet stepping aside for Buy, your first money.</td></tr>
+    <tr><td>1</td><td>Sound for card, key and paper</td><td>The moments that already have a feel</td><td>Under 0.35 s each</td><td>Unchanged</td></tr>
+    <tr><td>2</td><td>A month's row opens its page out of the row</td><td>Where the page came from</td><td>0.32 s</td><td>Cut</td></tr>
+    <tr><td>3</td><td>Swap: the two tokens change seats</td><td>Which is From and which is To</td><td>0.3 s</td><td>Fade</td></tr>
+    <tr><td>4</td><td>A deposit goes into Earn's card</td><td>Money starting to earn</td><td>0.42 s</td><td>Figures fade</td></tr>
+    <tr><td>5</td><td>Your first money: the first card comes up</td><td>The first balance</td><td>0.5 s, once</td><td>Fade</td></tr>
+    <tr><td>6</td><td>The Notes pocket changing cards</td><td>The folder picked</td><td>0.3 s</td><td>Fade</td></tr>
+    <tr><td>7</td><td>A note deleted: its paper leaves the pocket</td><td>The note gone</td><td>0.3 s</td><td>Fade</td></tr>
+    <tr><td>8</td><td>Buy: the wallet steps aside for the shop</td><td>Leaving your money for a shop</td><td>0.32 s</td><td>Fade</td></tr>
+    <tr><td>9</td><td>Round-ups: the change lands on its heap</td><td>Change saved</td><td>0.4 s</td><td>Figure changes</td></tr>
+    <tr><td>10</td><td>The receipt at the end of a send, printed once</td><td>The send finished</td><td>0.5 s</td><td>Appears</td></tr>
   </table></div>
+  <p class="small">3 to 10 need a recording of today and a drawing before they are built.</p>
 </section>
 </main>
 <script src="proto.js"></script>
