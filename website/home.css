@@ -1,4 +1,4 @@
-/* The home page (2026-12-23; the wallet in the hero and the dark cards, 2026-12-28). docs.html has its own sheet, styles.css. An app added to the catalog needs its .ai-<name> here. */
+/* The home page (2026-12-23; the dark cards, 2026-12-28). docs.html has its own sheet, styles.css. An app added to the catalog needs its .ai-<name> here. */
 @font-face{font-family:Figtree;src:url(figtree-20261223.woff2) format('woff2');font-weight:300 900;font-display:swap}
 :root{--card:#1c1c1e;--lit:inset 0 1px 0 rgba(255,255,255,.17);--shade:0 -3px 8px rgba(0,0,0,.45);--ink:#f4f6f9;--quiet:#8f95a1;--pink:#FA2D48;--up:#30d158;--chip:#1c1d21;--pad:clamp(22px,5vw,72px)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -12,14 +12,14 @@ nav{display:flex;justify-content:space-between;align-items:center;padding-block:
 nav .brand img{display:block;width:150px;height:auto}nav div{display:flex;gap:26px;color:var(--quiet)}nav div a:hover,nav .on{color:var(--ink)}
 h1,h2{font-weight:800;line-height:.98;letter-spacing:-.035em;text-wrap:balance}
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34vw,500px);gap:clamp(24px,5vw,96px);align-items:center;min-height:calc(100svh - 84px);padding-bottom:clamp(20px,4svh,48px)}
+.hero{display:grid;--fh:min(max(480px,calc(100svh - 84px)),960px,68vw);--fw:calc(var(--fh)*.5625);grid-template-columns:minmax(0,1fr) var(--fw);gap:clamp(24px,4vw,72px);align-items:center;}
 h1{font-size:clamp(56px,8.3vw,122px)}
 .line{font-size:clamp(20px,1.9vw,27px);line-height:1.3;color:var(--quiet);max-width:22em;margin-top:28px;text-wrap:balance}.line b{color:var(--ink);font-weight:600}
 .go{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:34px}
 .cta{background:var(--ink);color:#000;font-weight:700;font-size:18px;padding:17px 27px;border-radius:26px 26px 26px 8px;transition:transform .18s}
 .cta:active,.chips button:active{transform:scale(.96)}
 .facts{color:var(--quiet);font-size:16px;margin-top:26px}
-.reel{position:relative;--fh:min(calc(100svh - 96px),900px);--fw:calc(var(--fh)*.5625);width:var(--fw);height:var(--fh)}
+.reel{position:relative;width:var(--fw);height:var(--fh)}
 .reel video{display:block;width:100%;height:100%}
 .discs{position:absolute;right:calc(100% + 18px);bottom:34px;display:flex;gap:8px}
 .discs button{width:46px;height:46px;border-radius:50%;background:var(--chip);display:grid;place-items:center;transition:transform .18s}.discs button:active{transform:scale(.92)}
@@ -91,7 +91,7 @@ h2{font-size:clamp(50px,8.3vw,122px)}
 .ask{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.ask button{background:var(--chip);color:var(--quiet);font-size:16px;font-weight:600;padding:10px 15px;border-radius:19px 19px 19px 6px;transition:transform .18s}.ask button:active{transform:scale(.96)}.ask button[aria-pressed=true]{color:var(--ink);background:#36373c}
 .send{display:block;margin-left:auto;background:var(--pink);color:#fff;font-weight:600;font-size:21px;padding:14px 22px;border-radius:26px 26px 8px 26px;animation:in .4s cubic-bezier(.2,.9,.3,1.2)}.send:active{transform:scale(.96)}.send[hidden],.slip[hidden]{display:none}
 .slip{position:relative;overflow:hidden;box-shadow:var(--lit);background:#1c1c1e;border-radius:28px;padding:22px 24px;animation:in .45s cubic-bezier(.2,.9,.3,1.2)}.slip .to{display:flex;align-items:center;gap:13px;font-size:22px}.slip .ai{--t:46px;border-radius:50%}.big{font-size:76px;font-weight:700;letter-spacing:-.03em;line-height:1.15}.sub{color:var(--quiet);font-size:18px}
-.stamp,.stmp{font-size:23px;font-weight:700;border:3px solid;border-radius:12px;padding:5px 14px 6px;transform:rotate(-5deg)}.stamp{position:absolute;right:22px;bottom:24px;animation:stamp .22s .72s both}@keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-5deg)}}
+.stamp{font-size:23px;font-weight:700;border:3px solid;border-radius:12px;padding:5px 14px 6px;transform:rotate(-5deg)}.stamp{position:absolute;right:22px;bottom:24px;animation:stamp .22s .72s both}@keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-5deg)}}
 .lab{font-size:23px;font-weight:600;color:var(--quiet)}
 .led{margin-top:14px}.led li{display:flex;align-items:baseline;justify-content:space-between;gap:20px;font-size:clamp(25px,3.1vw,45px);font-weight:700;letter-spacing:-.03em;line-height:1.15;padding:clamp(9px,1vw,14px) 0}.led li>span{color:var(--quiet)}.led b{font-weight:700}
 .r{position:relative;display:inline-block;white-space:nowrap;min-width:2.9em;text-align:right}
@@ -109,7 +109,7 @@ footer{color:var(--quiet);font-size:15.5px;padding-block:44px 60px}footer p{marg
  body{font-size:17px}nav{padding-block:18px}nav div{gap:18px}
  .hero{grid-template-columns:minmax(0,1fr);height:auto;max-height:none;padding-top:44px;gap:52px}
  h1{font-size:clamp(50px,15.4vw,104px)}h2{font-size:clamp(36px,11.2vw,100px)}section{padding-top:96px}
- .hero{min-height:0;padding-bottom:0}.reel{--fw:min(100vw,480px);--fh:calc(var(--fw)*1.7778);margin:0 0 60px;position:relative;left:50%;transform:translateX(-50%)}.film{padding-inline:0}.discs{right:50%;transform:translateX(50%);bottom:-62px}
+ .hero{--fw:min(100vw,480px);--fh:calc(var(--fw)*1.7778)}.reel{margin:0 0 60px;position:relative;left:50%;transform:translateX(-50%)}.discs{right:50%;transform:translateX(50%);bottom:-62px}
  .shelf{grid-template-columns:repeat(4,1fr);gap:26px 6px}.shelf li{font-size:12.5px}.ai{--t:60px}
  .fig{font-size:clamp(64px,21vw,180px);margin-top:22px}.chips{margin-top:22px}
  h3{margin-top:64px}
@@ -137,34 +137,11 @@ footer{color:var(--quiet);font-size:15.5px;padding-block:44px 60px}footer p{marg
  .led{margin-top:clamp(4px,1svh,14px)}.led li{font-size:clamp(24px,min(3.1vw,4.7svh),45px);padding:clamp(4px,.9svh,12px) 0}
  .cap{margin-top:clamp(8px,1.8svh,20px);font-size:clamp(16px,min(1.5vw,2.4svh),20px);min-height:2.9em}
  .slip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 20px;padding:14px 20px}.big{font-size:44px;line-height:1.1}.stamp{position:static}
- .film{align-items:center}
  .scr>h3:first-child{margin-top:0}h3{margin-top:clamp(36px,8svh,84px)}
  .close{margin-top:0;min-height:calc(100svh - 150px)}.close{padding-block:clamp(28px,5svh,56px) 0}.wmbig{width:min(100%,calc((100svh - 150px)*1.85));margin-top:clamp(28px,6svh,72px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.slip::after{display:none}}
 @media(max-width:600px){nav .brand img{width:118px}}
-/* The wallet in the hero (2026-12-28): the app's own cards, one dark, each known by its logo. Hold the key and the
-   place's colour spreads from it over the page, then sinks into the card the money went to. */
-.wal{--rh:clamp(58px,9.8svh,86px);user-select:none;-webkit-user-select:none}
-.bal{font-size:clamp(54px,min(6.6vw,11.5svh),100px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
-.stack{margin-top:clamp(16px,3svh,30px)}
-.cd{position:relative;display:flex;align-items:center;gap:16px;height:var(--rh);padding:0 22px 10px;margin-top:-10px;background:var(--card);border-radius:20px 20px 0 0;font-size:clamp(18px,2.7svh,23px);font-weight:600;box-shadow:var(--lit),var(--shade)}
-.cd:first-child{margin-top:0}.cd:last-child{height:calc(var(--rh) - 10px);padding-bottom:0;border-radius:20px}
-.cd b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
-.cd .tok,.cd .four,.bdg{width:var(--t);height:var(--t);--t:clamp(32px,5.2svh,44px);flex:none}.cd .tok svg{display:block}
-.four{display:grid;grid-template-columns:1fr 1fr;gap:2px}.four .ai{width:auto;height:auto;aspect-ratio:1;border-radius:30%;font-size:9px}
-.bdg{position:relative}.bdg .ai{position:absolute;right:-6px;bottom:-5px;width:50%;height:50%;border-radius:50%;box-shadow:0 0 0 2.5px var(--card);display:none}
-.cd .nm i{display:none;font-style:normal;font-weight:500;font-size:.68em;line-height:1.15;color:var(--quiet)}
-.priv .bdg .ai{display:flex}.cd.priv .nm i{display:block}
-.ft{display:flex;align-items:center;justify-content:flex-end;height:clamp(52px,8.2svh,66px);margin-top:clamp(14px,2.4svh,22px)}
-.key{display:block;width:100%;height:100%;border-radius:20px;background:#2c2c2e;font-weight:700;font-size:clamp(17px,2.5svh,21px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 0 #0c0c0d;transition:transform .12s,box-shadow .12s;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.key.down{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 #0c0c0d}
-.key[hidden],.stmp[hidden]{display:none}
-.stmp{display:block;margin-right:4px;animation:stamp .22s .7s both;transition:transform .18s}.stmp:active{transform:rotate(-5deg) scale(.94)}
-#flood{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;background:#c8fa00;color:#0b0e00;pointer-events:none;visibility:hidden;clip-path:circle(0 at 50% 50%)}
-#flood p{font-size:clamp(56px,11vw,176px);font-weight:800;letter-spacing:-.04em;line-height:.95}
-#flood span{display:inline-flex;align-items:center;gap:12px;font-size:clamp(20px,2.4vw,32px);font-weight:700}#flood div>span{margin-top:clamp(12px,2vw,26px)}
-#flood .tok,#flood .ai{width:1.5em;height:1.5em;border-radius:50%}#flood div{transition:opacity .16s}#flood.sink div{opacity:0}
 /* The receipt takes its place's colour as it prints, and the colour sinks in. */
 .slip::after{content:"";position:absolute;inset:0;background:var(--hue,#c8fa00);pointer-events:none;animation:pour .42s cubic-bezier(.3,.75,.25,1) both,sink .22s .47s forwards}
 @keyframes pour{from{clip-path:circle(0 at 100% 100%)}to{clip-path:circle(150% at 100% 100%)}}@keyframes sink{to{opacity:0}}
@@ -172,4 +149,3 @@ footer{color:var(--quiet);font-size:15.5px;padding-block:44px 60px}footer p{marg
 #links li{transition:transform .46s cubic-bezier(.2,.9,.3,1.1),opacity .18s;transition-delay:calc(var(--i,0)*15ms)}
 #links.deal li{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) rotate(-9deg) scale(.72)}
 .feed li{background:var(--card);border-radius:16px;box-shadow:var(--lit);margin-bottom:6px}
-@media(max-width:900px){.wal{--rh:64px;max-width:520px}.bal{font-size:clamp(54px,16vw,88px)}.cd{font-size:20px}.cd .tok,.cd .four,.bdg{--t:36px}.ft{height:58px}.key{font-size:19px}}
