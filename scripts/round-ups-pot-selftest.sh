@@ -207,8 +207,13 @@ grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Mo
   || { echo "✗ Round-ups turned off cannot be withdrawn"; exit 1; }
 # Its page takes it out: Withdraw is the pot's own, never what you lent beside it, and its count comes down.
 L="Casberi/Casberi/Model/LendMove.swift"; H="Casberi/Casberi/Screens/FeedScreen+WalletLent.swift"; N="Casberi/Casberi/Screens/RoundUpsMoveNow.swift"
-grep -qF 'verbs: [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPrivate] : []),' "$H" \
+grep -qF 'return [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPrivate] : [])' "$H" \
+  && grep -qF 'DSReplyActs(acts: walletRoundUpsVerbs.map { verb in .init(verb.word) { walletDo(verb) } }, line: true)' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
   || { echo "✗ Round-ups' page has no way out"; exit 1; }
+# Its row in the card opens the Round-ups page, never a token page of its own.
+grep -qF 'return Button { walletOpenRoundUps() } label: {' "$H" && grep -qF 'opens: { walletOpenRoundUps() })' Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift \
+  && ! grep -qF 'walletOpenHolding(walletRoundUpsHolding' "$H" Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift \
+  || { echo "✗ Round-ups' row opens a token page, not the Round-ups page"; exit 1; }
 grep -qF 'if pot { return roundUps }' "$L" && grep -qF 'case .takeBack where pot: AaveLend.takeBack(units, all: all && lent[Self.key(m)] == "0", in: m, account: account)' "$L" \
   || { echo "✗ withdrawing Round-ups can take what you lent"; exit 1; }
 grep -qF 'RoundUpsPot.pot = RoundUpsPot.difference(RoundUpsPot.pot, units)' "$L" \

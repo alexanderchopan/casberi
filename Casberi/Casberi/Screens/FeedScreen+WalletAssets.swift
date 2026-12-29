@@ -58,7 +58,7 @@ extension FeedScreen {
                 case .roundUps(let units):
                     add(Entry(symbol: "USDC", place: String(localized: "Round-ups"), fact: "Aave",
                               amount: Self.wholeUnits(units, decimals: RoundUpsPot.decimals), usd: usd),
-                        opens: { walletOpenHolding(walletRoundUpsHolding(units, mask: mask)) })
+                        opens: { walletOpenRoundUps() })
                 case .lentReading(let m, _, let rate):
                     // Aave's last reading: its market's token, as a lent row.
                     add(Entry(symbol: m.symbol, place: network, fact: Self.readingRate(m, rate: rate),

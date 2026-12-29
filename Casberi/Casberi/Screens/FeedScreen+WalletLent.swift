@@ -170,19 +170,35 @@ extension FeedScreen {
         // Under Base the row is one fact; its own page says the rest.
         let state = String(localized: "Round-ups")
         let holding = walletRoundUpsHolding(units, mask: mask)
-        return Button { walletOpenHolding(holding) } label: {
+        return Button { walletOpenRoundUps() } label: {
             walletRoundUpsLabel(figure: figure, state: state)
         }
         .buttonStyle(RowPress())
         .dsHover()
-        .modifier(WalletRowMenu(has: !holding.verbs.isEmpty, act: { walletOpenHolding(holding) }) { walletHoldingMenu(holding) })
+        .modifier(WalletRowMenu(has: !holding.verbs.isEmpty, act: { walletOpenRoundUps() }) { walletHoldingMenu(holding) })
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: ["USDC", state, figure].joined(separator: ". ")))
         .walletListRow()
     }
 
-    /// Round-ups' page, as its row under Base and All's opened USDC open it.
+    /// **THE ROW OPENS ROUND-UPS' OWN PAGE.** It opened a token page: a mark,
+    /// a figure and one grey line, while the page that draws the heap, says
+    /// what happens next and lists every round-up stood a tap away under
+    /// the month. Two pages for one pot, and the row chose the empty one.
+    func walletOpenRoundUps() {
+        // As Home's own rows open a page, so back returns to Home.
+        homeOpen(.roundUps)
+    }
+
+    /// What you can do with what is set aside: take it out at any time, or
+    /// start its move once there is enough. None while Aave holds none.
+    var walletRoundUpsVerbs: [WalletHolding.Verb] {
+        guard AaveLend.on, YourAccountDemo.shownAddress != nil, LendMove.holdings.roundUps != "0" else { return [] }
+        return [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPrivate] : [])
+    }
+
+    /// Round-ups as a holding: its long press reads the verbs from here.
     func walletRoundUpsHolding(_ units: String, mask: String?) -> WalletHolding {
         let usd = RoundUpsPot.dollars(units)
         let figure = mask ?? WalletValue.exactMoney(usd)
@@ -206,7 +222,7 @@ extension FeedScreen {
                                          masked: mask != nil) { AppleWalletRoom.money($0, "USD") }
         return WalletHolding(id: "roundups", symbol: "USDC", title: String(localized: "Round-ups"),
                              figure: figure, usd: mask == nil ? usd : nil, line: full,
-                             verbs: [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPrivate] : []),
+                             verbs: walletRoundUpsVerbs,
                              note: note)
     }
 

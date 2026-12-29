@@ -1033,6 +1033,14 @@ extension FeedScreen {
             // how it works (Account). The door to its buys in Transactions
             // went (owner, 2026-12-10): it sent you off the page to read
             // what the list above already names.
+            // What you can do with it, as your replies under the heap: its
+            // row in the card opens this page, so the verbs live here.
+            if !walletRoundUpsVerbs.isEmpty {
+                Section {
+                    DSReplyActs(acts: walletRoundUpsVerbs.map { verb in .init(verb.word) { walletDo(verb) } }, line: true)
+                        .walletRepliesRow()
+                }
+            }
             // Its first move, waiting for Face ID (2026-12-15).
             RoundUpsFinishAsk()
             walletRoundUpsFrom

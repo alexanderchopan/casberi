@@ -708,10 +708,13 @@ Make private and Bridge live inside those pages.
   at $10. You have $6.20, $3.80 to go."); set aside and still owed are one
   figure, and Aave is not in it (owner, 2026-12-22: "it needs to be eli5"). Turned off, what is set aside reads as lent, so Earn's
   Withdraw offers it; on again, it is Round-ups (2026-12-15).
-  It is yours to take out at any time, on or off: its page in Holdings has
+  It is yours to take out at any time, on or off: the Round-ups page has
   Withdraw, which pays your public account and leaves what you lent beside it
   alone. Past its figure the page has Make private too, the same move under one
-  Face ID, and says why the last try stayed. Only a send on Base started the
+  Face ID, and says why the last try stayed. Its row in the card opens that
+  page, not a token page: there were two pages for one pot, and the row chose
+  the one with a mark, a figure and nothing else (owner: "that's a
+  non-designed surface"). Only a send on Base started the
   move, so with none sent the money had no way out (owner, 2026-12-29: "it's
   impossible for me to take my money out").
   Its words (2026-12-23): the switch, the Add thread and the tray all say "every
