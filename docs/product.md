@@ -714,7 +714,10 @@ Make private and Bridge live inside those pages.
   whose proof fails is refused, never read from the node unproven: an outage
   falls back, a lie does not (2026-12-23).
 - After Face ID the sheet closes; a capsule says the step under way and a toast
-  the end. A failure reopens the page.
+  the end. A failure reopens the page. On Home the capsule alone says a move
+  running behind its sheet, and when the move ends it goes down into the
+  month's row, which takes the new figure: the same news in a bubble as well
+  pushed Home down and up for a frame each.
 
 ### Wallet pages
 Pages behind Home, each with the back disc at its foot, on the left, and the swipe right.

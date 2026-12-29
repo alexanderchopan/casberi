@@ -124,7 +124,12 @@ extension FeedScreen {
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
-            if !homeBare, merged, !HomeReceive.shared.on { homeUnderWay() }
+            if !homeBare, merged, !HomeReceive.shared.on {
+                // Your money stands first; what is said about it lands after,
+                // ahead of what needs you and the sections. Standing at once,
+                // its bubble was on the page before the balance was.
+                homeUnderWay().bubbleArrives(1, from: DSBubble.dealt, returns: true)
+            }
         }
         .environment(\.rowPressGlows, true)
     }
@@ -370,7 +375,7 @@ extension FeedScreen {
                 let checking = sending.flatMap { OwnSendPending.shown(read: homeBalanceUSD(shown), note: $0, now: .now) }
                 // Whole dollars: "$3,151", never "$3K", so the
                 // card under it adds up to it. Not a door (2026-12-16): what
-                // it opened is that card; a tap hides it (2026-12-18). Money that arrived drops into it
+                // it opened is that card; a tap hides it (2026-12-18). Money that arrived rolls it
                 // (`HomeArrivalBalance`).
                 let balance = checking ?? homeBalanceUSD(shown)
                 let side = homeSideUSD
@@ -1277,6 +1282,85 @@ final class HomeMoneyAsk {
     }
 }
 
+/// **A PAYMENT LANDS ON ITS CARD.** Money that arrived pushed the whole
+/// balance up and off, and no card answered: the figure said it, the wallet
+/// did not. The card it was paid to gives under it (`HomeCardGives`) as its
+/// figure and the balance roll to what they come to, the digits that changed
+/// alone. A payment whose card does not stand on the view showing (a private
+/// place while All lists tokens, a token inside the grey card) moves no card:
+/// the balance rolls, and that is all.
+@MainActor @Observable
+final class HomeLanding {
+    static let shared = HomeLanding()
+    /// Safe's card on Public, where money on any public network lands.
+    static let safe = "safe"
+
+    /// The payment on its way down: its card keeps the figure it had.
+    private(set) var held: MoneyArrival?
+    /// The card giving under it.
+    private(set) var gives: String?
+    /// The cards a payment can land on, as Home draws them now. Written by
+    /// the list as it stands; nothing is drawn from it.
+    @ObservationIgnored var stands: [String] = []
+    @ObservationIgnored private var holds = 0
+
+    private init() {}
+
+    /// The card `a` lands on, where it stands on the view showing.
+    private func card(for a: MoneyArrival) -> String? {
+        let token = a.symbol.uppercased()
+        if stands.contains(token) { return token }
+        if stands.contains(Self.safe), YourAccountOp.networks.contains(where: { $0.name == a.network }) { return Self.safe }
+        return nil
+    }
+
+    /// The payment is seen and not yet shown: its card goes on saying what
+    /// it said, with nothing rolled back to get there.
+    func hold(_ a: MoneyArrival) {
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { held = a }
+        holds += 1
+        let mine = holds
+        Task { @MainActor in
+            // No show came for it (Home was left as it was read): the card
+            // says what it holds, and never keeps an old figure.
+            try? await Task.sleep(for: .seconds(Self.wait))
+            if holds == mine, held != nil { withAnimation(DS.Motion.standard) { held = nil } }
+        }
+    }
+    /// Longer than a show takes to reach its landing.
+    private static let wait: Double = 3
+
+    /// It landed, or Home was left first: the cards say what they hold.
+    func release() { held = nil }
+
+    /// A token's worth as it stood before the payment on its way.
+    func before(_ usd: Double, token: String) -> Double {
+        guard let held, held.symbol.uppercased() == token else { return usd }
+        return max(0, usd - held.usd)
+    }
+
+    /// A public network's sum as it stood before the payment on its way.
+    func before(_ usd: Double, network: String) -> Double {
+        guard let held, held.network == network else { return usd }
+        return max(0, usd - held.usd)
+    }
+
+    /// The card gives and comes back, with the one soft feel a card has.
+    /// False where no card of the payment's stands, or nothing may move.
+    func give(_ a: MoneyArrival, still: Bool) -> Bool {
+        guard !still, let landsOn = card(for: a) else { return false }
+        DSHaptic.card()
+        withAnimation(DS.Motion.press) { gives = landsOn }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(DS.Motion.giveHold))
+            withAnimation(DS.Motion.stamp) { gives = nil }
+        }
+        return true
+    }
+}
+
 struct HomeArrivalBalance: View {
     let balanceUSD: Double
     /// Private's or Public's sum while that is picked, in the balance's place.
@@ -1302,9 +1386,14 @@ struct HomeArrivalBalance: View {
     @State private var plus: String?
     /// The first money's line, which stays while Home does.
     @State private var firstLine: MoneyArrival?
-    /// One more for each arrival printed: the figure's identity.
-    @State private var prints = 0
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// What arrived stands over the figure, beside the keys, and takes no
+    /// room: in a line of its own Home moved when it came and again when it
+    /// left. At the largest type the keys fill that air, and it keeps a line
+    /// of its own.
+    private var hangs: Bool { typeSize <= .xLarge }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
@@ -1322,16 +1411,29 @@ struct HomeArrivalBalance: View {
                             Self.sized(mask ?? WalletValue.exactMoney(scrubbed?.usd ?? side ?? figure))
                                 .monospacedDigit()
                                 .foregroundStyle(DS.balanceInk)
-                                .contentTransition(.numericText())
+                                // Money that arrived rolls the digits it
+                                // changed, as a pick of a view does. Pushed
+                                // off whole, the balance read as replaced.
+                                .contentTransition(reduceMotion ? .opacity : .numericText())
                         }
-                        // A new print: the old figure leaves upward as this
-                        // one comes, only when money changed.
-                        .id("\(prints)|\(sendAt?.timeIntervalSince1970 ?? 0)")
+                        // Your own send being checked: the old figure leaves
+                        // upward as this one comes.
+                        .id("\(sendAt?.timeIntervalSince1970 ?? 0)")
                         .transition(reduceMotion ? .opacity : .push(from: .bottom))
                 }
                 // Padded round the clip, or the dollar sign loses its ends.
                 .padding(.vertical, DS.Space.s1)
                 .clipped()
+                // What arrived stands over the figure's first digits, in the
+                // air beside the keys: under the figure the cards begin, and
+                // beside it the figure fills the line. Hung from the line's
+                // own box, which the digits do not fill, so it clears them.
+                .overlay(alignment: .topLeading) {
+                    if let plus, hangs {
+                        plusWords(plus).fixedSize()
+                            .alignmentGuide(.top) { $0[.bottom] + DS.Space.s3 }
+                    }
+                }
                 // The figure's line height is taller than its digits: the air
                 // it leaves is taken back, so the line under it belongs to it.
                 .padding(.vertical, -DS.Space.s3 - DS.Space.s1)
@@ -1346,27 +1448,24 @@ struct HomeArrivalBalance: View {
                 .accessibilityHint(mask == nil ? Text("Hides your balances") : Text("Shows your balances"))
                 Spacer(minLength: 0)
             }
-            if let plus {
-                Text(verbatim: plus)
-                    .dsText(.body20)
-                    .fontWeight(.medium)
-                    .monospacedDigit()
-                    .foregroundStyle(DS.confirmInk)
-                    .transition(.opacity.combined(with: .offset(y: 6)))
-            } else if let scrubbed {
-                // The day under the finger, in the change's own place.
-                Text(verbatim: scrubbed.at.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
-                    .dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(1)
-            } else if let change {
-                stamped {
-                    Text(verbatim: change)
-                        .dsText(.subhead15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
-                        .contentTransition(.numericText())
-                        // It rolls whoever changed it (2026-12-22): a figure never jumps.
-                        .animation(DS.Motion.standard, value: change)
+            Group {
+                if let plus, !hangs {
+                    plusWords(plus)
+                } else if let scrubbed {
+                    // The day under the finger, in the change's own place.
+                    Text(verbatim: scrubbed.at.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                } else if let change {
+                    stamped {
+                        Text(verbatim: change)
+                            .dsText(.subhead15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
+                            .contentTransition(.numericText())
+                            // It rolls whoever changed it (2026-12-22): a figure never jumps.
+                            .animation(DS.Motion.standard, value: change)
+                    }
+                } else {
+                    stampWords
                 }
-            } else {
-                stampWords
             }
             // **NO LINE ON THE CARD (owner, 2026-12-23: "is it even really
             // useful… it looks so out of place").** What it did today is
@@ -1393,7 +1492,11 @@ struct HomeArrivalBalance: View {
         .onChange(of: balanceUSD) { was, _ in
             guard arrival == nil, mask == nil, MoneyArrivalSource.queued == nil else { return }
             MoneyArrivalSource.queueIfNeeded(context)
-            if MoneyArrivalSource.queued != nil { held = was }
+            if let queued = MoneyArrivalSource.queued {
+                held = was
+                // Its card keeps its figure too, from the same pass.
+                HomeLanding.shared.hold(queued)
+            }
         }
         .task(id: Int(balanceUSD)) {
             if mask == nil { HomeHeadShape.remember(figure: WalletValue.exactMoney(balanceUSD)) }
@@ -1403,6 +1506,17 @@ struct HomeArrivalBalance: View {
             await play(a)
             if !Task.isCancelled { MoneyArrivalSource.queued = nil }
         }
+    }
+
+    /// "+$120", in the ink of money that came in.
+    private func plusWords(_ plus: String) -> some View {
+        let comes: AnyTransition = reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 6))
+        return Text(verbatim: plus)
+            .dsText(.body20)
+            .fontWeight(.medium)
+            .monospacedDigit()
+            .foregroundStyle(DS.confirmInk)
+            .transition(comes)
     }
 
     /// What it moved, and across from it when it was read; under it where the
@@ -1472,16 +1586,31 @@ struct HomeArrivalBalance: View {
 
     private func play(_ a: MoneyArrival) async {
         NSLog("[Casberi] arrival: play %@ %.2f first=%d", a.symbol, a.usd, a.first ? 1 : 0)
-        // Home settles first: the print is seen, never mid-scroll.
+        // Home settles first: the landing is seen, never mid-scroll. Until
+        // then the balance and the payment's card keep the figures they had.
         if held == nil { held = max(0, balanceUSD - a.usd) }
         arrival = a
+        HomeLanding.shared.hold(a)
         try? await Task.sleep(for: .milliseconds(600))
-        guard !Task.isCancelled else { return }
-        AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(a.usd)) arrived")).post()
-        DSHaptic.selection()
-        withAnimation(DS.Motion.slip) {
+        guard !Task.isCancelled else {
+            // Home was left, or the balance moved again, before it landed.
+            // Nothing keeps an old figure: the arrival is still queued, and
+            // the balance that shows next plays it.
             held = nil
-            prints += 1
+            arrival = nil
+            HomeLanding.shared.release()
+            return
+        }
+        AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(a.usd)) arrived")).post()
+        // The card gives with its own soft feel; with no card of its own on
+        // this view, the tick the balance has always had.
+        if !HomeLanding.shared.give(a, still: reduceMotion) { DSHaptic.selection() }
+        // The balance and the card's figure roll together to what they come to.
+        withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.standard) {
+            held = nil
+            HomeLanding.shared.release()
+        }
+        withAnimation(DS.Motion.slip) {
             plus = MoneyArrival.plus(a.usd)
             if a.first { firstLine = a }
             HomeFirstSteps.shared.addDone = true

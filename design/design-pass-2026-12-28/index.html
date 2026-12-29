@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casberi design pass</title>
+<meta name="claude:search" content="A design review of the Casberi iOS wallet, judged as calm, polished and alive. It ranks ten changes, each with a slowed recording of the app today beside a moving prototype of the proposal, audits the app's existing moments of delight, takes Make private furthest, and ends with a ranked list of moments to ship one per release. Dark page with phone-sized looping animations and a speed and sound switch.">
+<style>
+/* One dark page in the app's own materials: black ground, grey cards, white words, pink for what is proposed. A column of items, each words beside two phones. */
+@font-face { font-family: Figtree; src: url(figtree.woff2) format("woff2"); font-weight: 300 900; }
+:root {
+  color-scheme: dark;
+  --ground: #000; --card: #1c1c1e; --well: #121214; --key: #3a3a3c;
+  --ink: #fff; --ink2: #a1a1a6; --ink3: #6e6e73; --pink: #ff375f; --green: #30d158; --amber: #ff9f0a;
+  --body: Figtree, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.45; }
+main { max-width: 1060px; margin: 0 auto; padding: 28px 20px 120px; display: flex; flex-direction: column; gap: 56px; }
+h1 { font-size: 40px; font-weight: 800; line-height: 1.05; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 28px; font-weight: 700; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-size: 20px; font-weight: 700; margin: 0 0 6px; text-wrap: balance; }
+p { margin: 0 0 10px; max-width: 62ch; }
+.quiet { color: var(--ink2); }
+.small { font-size: 15px; color: var(--ink2); }
+section { display: flex; flex-direction: column; gap: 22px; }
+.item { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; background: var(--well); border-radius: 22px; padding: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+.item .rank { font-size: 15px; color: var(--ink3); font-weight: 600; font-variant-numeric: tabular-nums; }
+.item ul { margin: 0 0 10px; padding-left: 18px; max-width: 60ch; }
+.item li { margin-bottom: 4px; }
+.shots { display: flex; gap: 14px; flex-wrap: wrap; }
+figure { margin: 0; width: 241px; }
+figcaption { font-size: 15px; color: var(--ink2); margin-top: 8px; }
+figcaption b { color: var(--ink); font-weight: 600; }
+figure.after figcaption b { color: var(--pink); }
+.phone { width: 241px; height: 524px; border-radius: 26px; overflow: hidden; background: #000; position: relative; outline: 1px solid #2c2c2e; cursor: pointer; }
+.phone video, .phone > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.stage { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform: scale(.6); transform-origin: 0 0; font-family: var(--body); overflow: hidden; }
+.crop { width: 241px; border-radius: 16px; overflow: hidden; outline: 1px solid #2c2c2e; position: relative; }
+.crop .stage { position: relative; height: auto; }
+.track { position: relative; height: 14px; margin-top: 8px; background: var(--card); border-radius: 7px; overflow: hidden; }
+.track .tick { position: absolute; top: 2px; width: 3px; height: 10px; margin-left: -1px; background: var(--ink); border-radius: 2px; }
+.track .span { position: absolute; top: 5px; height: 4px; background: var(--ink3); border-radius: 2px; }
+.track .head { position: absolute; top: 0; width: 2px; height: 14px; background: var(--pink); }
+.tracklist { font-size: 13px; color: var(--ink3); margin: 6px 0 0; min-height: 34px; }
+.bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 20px; background: rgba(0,0,0,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.bar span { color: var(--ink2); font-size: 15px; margin-right: 4px; }
+button { font: 600 15px var(--body); color: var(--ink); background: var(--key); border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+button[aria-pressed="true"] { background: var(--ink); color: #000; }
+button:focus-visible, .phone:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th { text-align: left; color: var(--ink3); font-weight: 600; padding: 6px 12px 6px 0; }
+td { vertical-align: top; padding: 9px 12px 9px 0; border-top: 1px solid #1c1c1e; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.tag { display: inline-block; font-size: 13px; font-weight: 600; color: var(--ink2); background: var(--card); border-radius: 999px; padding: 2px 9px; margin-left: 6px; }
+ol.plain { margin: 0; padding-left: 22px; max-width: 66ch; }
+ol.plain li { margin-bottom: 6px; }
+@media (max-width: 860px) { .item { grid-template-columns: 1fr; } }
+
+/* what the prototypes draw: the app's own cards, balance and foot, at 402pt */
+.card { position: absolute; left: 22px; width: 358px; height: 76px; border-radius: 18px 18px 0 0; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 -5px 9px rgba(0,0,0,.32); }
+.card.last { height: 60px; border-radius: 18px 18px 22px 22px; }
+.card.dark { color: #121214; }
+.seat { position: absolute; left: 22px; width: 358px; height: 76px; transform-style: preserve-3d; }
+.seat .card { left: 0; }
+.face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.backface { transform: rotateX(180deg); }
+.card .mark { position: absolute; left: 17px; top: 13.5px; width: 32px; height: 32px; clip-path: circle(15px); }
+.card .name, .card .fig { position: absolute; top: 16px; font: 500 20px/1.3 var(--body); white-space: nowrap; }
+.card .name { left: 66px; } .card .fig { right: 19px; font-variant-numeric: tabular-nums; }
+.card .quiet { color: #a1a1a6; }
+.card .copy { position: absolute; right: 16px; top: 13px; font: 600 17px/1 var(--body); padding: 7px 13px; border-radius: 999px; background: rgba(0,0,0,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 rgba(0,0,0,.25); }
+.card .glint { position: absolute; left: 0; right: 0; top: 0; height: 1.5px; border-radius: 18px; background: linear-gradient(90deg, transparent 20%, rgba(255,255,255,.95) 50%, transparent 80%); }
+.balance { position: absolute; left: 33px; top: 173px; font: 800 90px/1 var(--body); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ch { display: inline-block; position: relative; }
+.ch .in { position: absolute; left: 0; top: 0; }
+.plus { position: absolute; left: 36px; top: 262px; font: 600 15px/1 var(--body); color: var(--green); }
+.disc { position: absolute; width: 56px; height: 56px; border-radius: 50%; background: #1c1c1e; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); font: 500 34px/50px var(--body); text-align: center; color: #fff; }
+.pill { position: absolute; height: 52px; border-radius: 26px; background: #1c1c1e; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.pill .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #3a3a3c; }
+.pill .pinkfill { background: var(--pink); }
+.pill .label { position: absolute; inset: 0; font: 600 20px/52px var(--body); text-align: center; color: #fff; }
+.footword { position: absolute; right: 34px; top: 796px; font: 500 20px/1.3 var(--body); color: #8e8e93; }
+.footword.pink { color: var(--pink); font-weight: 600; }
+.rowfig { position: absolute; font: 500 20px/1.3 var(--body); text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+.ring { position: absolute; left: 268px; top: 812px; width: 104px; height: 46px; }
+.glassbar { position: absolute; left: 22px; right: 22px; top: 790px; height: 58px; border-radius: 26px; background: rgba(58,58,60,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); padding: 9px 20px; display: flex; flex-direction: column; justify-content: center; }
+.glassbar b { font: 600 17px/1.2 var(--body); } .glassbar span { font: 400 15px/1.2 var(--body); color: #c7c7cc; }
+.stampbox { position: absolute; right: 26px; top: 34px; font: 700 20px/1 var(--body); color: #fff; padding: 6px 12px; border: 2.5px solid #fff; border-radius: 9px; }
+.keybar { position: absolute; display: flex; gap: 2px; height: 44px; filter: drop-shadow(0 4px 0 #0e0e10); }
+.keybar div { flex: 1; background: #3a3a3c; font: 600 17px/44px var(--body); text-align: center; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+.keybar div:first-child { border-radius: 22px 6px 6px 22px; } .keybar div:last-child { border-radius: 6px 22px 22px 6px; }
+.keybar .in { background: #48484a; box-shadow: inset 0 3px 4px rgba(0,0,0,.35); transform: translateY(3px); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span>Prototypes and recordings play at</span>
+  <button data-speed="1" aria-pressed="true">Real speed</button>
+  <button data-speed="4" aria-pressed="false">4× slower</button>
+  <button id="sound" aria-pressed="false">Sound off</button>
+  <button id="playmotion">Play the motion</button>
+</div>
+<main>
+<header>
+  <h1>Casberi design pass</h1>
+  <p>28 December 2026, build 1261 on the iPhone 17 Pro simulator, in the demo. Judged by Crafted: calm, polished, alive.</p>
+  <p class="quiet">Thirteen transitions were recorded and read frame by frame: Home's views, a card opening, Receive, Send from its key to Ready, Make private from the hold to Done, a payment arriving, a move finishing while on Home, the month page and a transaction. Every other screen was checked as a still. Each "Recorded today" clip below is the app itself. Each "Proposed" clip is drawn from the app's own pixels. Tap a phone to play it again.</p>
+  <p class="quiet">Not recorded in motion yet: Notes, Contacts, the Add and Settings threads, Swap, Buy, Earn and the first run. The simulator was shared with another session for part of the pass.</p>
+</header>
+
+<section id="fixed">
+  <h2>Fixed in this pass</h2>
+  <ol class="plain">
+    <li>Buy, Earn, Send and Swap give the key's click when pressed, as Receive beside them does. They gave the lighter tick of a pick.</li>
+    <li>A slip's stamp is felt as it lands. It was felt 0.44 s earlier, when the slip appeared.</li>
+    <li>A printed receipt's stamp is felt under Reduce Motion, as a slip's already was.</li>
+    <li>Done folds the receipt on one curve. Two Move files used two.</li>
+  </ol>
+  <p class="small">Four files, built, not committed yet: another session has uncommitted work in the same checkout and asked to land first.</p>
+</section>
+
+<section id="ten">
+  <h2>Ten changes, ranked</h2>
+
+  <div class="item">
+    <div>
+      <div class="rank">1 · Make private</div>
+      <h3>The money you just made private falls off the screen</h3>
+      <p>The hold is good: the colour grows from under the thumb and the digits turn to dots. What follows it is where the moment is lost.</p>
+      <ul>
+        <li>After the hold the lime receipt stands still for the whole wait. Nothing says work is being done.</li>
+        <li>The receipt and card arrive by cross-fade in 0.29 s, a blank lime slab for four frames.</li>
+        <li>The receipt drops behind the card in 0.17 s, too fast to read as paper going into a pocket.</li>
+        <li>Done slides the card off the foot in 0.15 s and Home returns on All, where Aztec has no card.</li>
+      </ul>
+      <p><b>Proposed.</b> The hold stays as it is. On release the pocket comes up and the colour pours down into it. Each real step of the move draws the paper one notch in, so the wait shows progress. The stamp lands on what still shows, the last of the paper is tucked in 0.38 s, and the card takes the weight. On Done, Home's Private view comes in round the card: it is already 13 points from its seat.</p>
+      <p class="small">Reduce Motion: each state fades, nothing travels, as today. Landing on Private follows what Receive already does when pressed on All.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" data-slow="2" src="clips/mp_hold.mp4"></video></div><figcaption><b>Recorded today.</b> The hold, 1.3 s. Kept.</figcaption></figure>
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/mp_tuck.mp4"></video></div><figcaption><b>Recorded today.</b> The tuck, 0.17 s, then the count.</figcaption></figure>
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/mp_done.mp4"></video></div><figcaption><b>Recorded today.</b> Done: the card leaves by the foot.</figcaption></figure>
+      <figure class="after"><div class="phone" data-proto="mp" tabindex="0"><div class="stage"></div></div><div class="track"></div><p class="tracklist"></p><figcaption><b>Proposed.</b> Hold, pour, three notches, stamp, tuck, home. The wait is shortened here.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">2 · Move</div>
+      <h3>Ready fades in over the number pad</h3>
+      <p>The receipt is the page's one large thing, and it arrives as a 0.27 s cross-fade. For six frames the pad's digits show through the paper.</p>
+      <p><b>Proposed.</b> The paper comes up from the foot behind your three answers, which then lie down on it as its lines. Three ticks as it feeds, 0.42 s. The ruling of 9 December already says the paper comes up behind From and To; the build fades it.</p>
+      <p class="small">Reduce Motion: today's fade.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/ready.mp4"></video></div><figcaption><b>Recorded today.</b> 0.27 s cross-fade.</figcaption></figure>
+      <figure class="after"><div class="phone" data-proto="ready" tabindex="0"><div class="stage"></div></div><div class="track"></div><p class="tracklist"></p><figcaption><b>Proposed.</b> The paper rises.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">3 · Home</div>
+      <h3>Home opens out of order</h3>
+      <p>On all six launches recorded, the bubble for a move under way stood alone on black for 0.3 to 0.4 s before the balance. The cards then came in as the wallet alone ($4,028: ETH, USDC, DAI) and changed to All ($38,176, with Linked) 0.2 s later. A total that changes as you watch reads as a wrong number.</p>
+      <p><b>Proposed.</b> The balance, keys and cards stand first, from the last reading, in their final order. What is said lands after, one bubble at a time, as the rule already has it.</p>
+      <p class="small">Seen in the demo. Worth one check on the phone with a real account before it is built.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/launch.mp4"></video></div><figcaption><b>Recorded today.</b> Bubble first, cards change.</figcaption></figure>
+      <figure class="after"><div class="phone" data-proto="open" tabindex="0"><div class="stage"></div></div><figcaption><b>Proposed.</b> Money first, then what is said.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">4 · Pages</div>
+      <h3>A page opens as two pages on top of each other</h3>
+      <p>The month opens in 0.21 s and closes in 0.19 s. Both ways Home and the page are mixed for three or four frames: Home's balance over the month's rows, the page's rows under Home's cards. The design says a page grows out of its row and goes back onto it. In the frames, no row grows.</p>
+      <p><b>Proposed.</b> The row's own plate opens into the page, solid from its first frame, while Home dims under it. Back is the same shape closing onto the row. 0.32 s.</p>
+      <p class="small">Reduce Motion: a cut, as today.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/page_open.mp4"></video></div><figcaption><b>Recorded today.</b> Opening December.</figcaption></figure>
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/page_back.mp4"></video></div><figcaption><b>Recorded today.</b> Back.</figcaption></figure>
+      <figure class="after"><div class="phone" data-proto="page" tabindex="0"><div class="stage"></div></div><div class="track"></div><p class="tracklist"></p><figcaption><b>Proposed.</b> Out of its row, and back onto it.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">5 · Receive</div>
+      <h3>The turn leaves the stack empty</h3>
+      <p>Every card goes edge-on (0.15 s), then nothing stands where the cards were for 0.17 s, then the backs come round (0.24 s). A card turned in the hand never vanishes. The balance cuts from $38,176 to $4,028 in one frame, where a pick of Private rolls it.</p>
+      <p><b>Proposed.</b> Each card turns about its own middle in one move, 40 ms after the one above, so a back is showing as soon as a front is gone. The balance rolls as it does on a pick. Same length, 0.54 s. The flip stays Receive's alone.</p>
+      <p class="small">Reduce Motion: today's fade.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/receive.mp4"></video></div><figcaption><b>Recorded today.</b> Away, a gap, then toward.</figcaption></figure>
+      <figure class="after"><div class="phone" data-proto="receive" tabindex="0"><div class="stage"></div></div><div class="track"></div><p class="tracklist"></p><figcaption><b>Proposed.</b> One turn, no gap.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">6 · Home</div>
+      <h3>A payment lands on no card</h3>
+      <p>The balance slides up whole and "+$120" stands under it. That part works. But the card that received the money does nothing, and the whole figure slides where a pick rolls only the digits that change: two motions for one number.</p>
+      <p><b>Proposed.</b> The card that got it gives seven points and takes the weight, the same give Make private's card has, and its figure rolls. The balance rolls only what changed. Nothing new is shown.</p>
+      <p class="small">Reduce Motion: the figures change with a fade.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/arrival.mp4"></video></div><figcaption><b>Recorded today.</b> The figure slides, the cards hold still.</figcaption></figure>
+      <figure class="after"><div class="phone" data-proto="arrival" tabindex="0"><div class="stage"></div></div><div class="track"></div><p class="tracklist"></p><figcaption><b>Proposed.</b> USDC takes the weight.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">7 · Home</div>
+      <h3>A move finishing is said in two places, and cuts in</h3>
+      <p>"Checking" appears as a bubble at the head of the thread in one frame and pushes Home down. It leaves in one frame and Home jumps back. Then "Sent" rises as a glass bar at the foot and sinks 2.5 s later. The design says one place says a running move.</p>
+      <p><b>Proposed.</b> The bar at the foot alone, from first step to Sent. When it is done the bar goes down into the month's row, whose figure rolls and is circled once, with the marker Home already has.</p>
+      <p class="small">The machine was busy during this recording, so the one-frame cuts need a second look. Reduce Motion: the bar fades, the figure changes.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/away.mp4"></video></div><figcaption><b>Recorded today.</b> The bubble leaves, the bar rises.</figcaption></figure>
+      <figure class="after"><div class="phone" data-proto="away" tabindex="0"><div class="stage"></div></div><div class="track"></div><p class="tracklist"></p><figcaption><b>Proposed.</b> One bar, then the month.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">8 · Send</div>
+      <h3>From to To: a wrong bubble and doubled words</h3>
+      <p>The picked token lifts into From well. Then, for two frames, an "Amount $0" bubble stands where To's field is about to be. At the next step the foot draws "Choose an amount" and "Next" on top of each other for two or three frames.</p>
+      <p><b>Proposed.</b> No new design: To's field follows From directly, and the foot's words change one out, then one in.</p>
+      <p class="small">A defect, not fixed in this pass: the file is in another session's uncommitted work.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/pick.mp4"></video></div><figcaption><b>Recorded today.</b> Watch the third bubble near the end.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">9 · Home</div>
+      <h3>A pick shows two sets of words at once</h3>
+      <p>Picking Private cross-fades the cards in place, as ruled, in about 0.1 s. For three frames "Linked" and "Tacit" are both on the first card.</p>
+      <p><b>Proposed.</b> Still in place and no slower: the colours cross-fade while the words go out and come back at the middle. Nothing slides, nothing turns.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="phone"><video muted loop playsinline preload="metadata" src="clips/lens.mp4"></video></div><figcaption><b>Recorded today.</b> Doubled words.</figcaption></figure>
+      <figure class="after"><div class="phone" data-proto="lens" tabindex="0"><div class="stage"></div></div><div class="track"></div><p class="tracklist"></p><figcaption><b>Proposed.</b> Words change at the middle.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">10 · Buy and Earn</div>
+      <h3>Two controls that break their set</h3>
+      <p>Buy's Gift cards and Tokens are two bare words. Every other pick of one from a few is a bar of keys with the picked one pushed in. On Earn, "About $359 a year" is the only centred line on any Move page.</p>
+      <p><b>Proposed.</b> Buy's pick is the bar. Earn's line starts at the left edge with everything else.</p>
+    </div>
+    <div class="shots">
+      <figure><div class="crop" style="height:66px"><div class="stage" style="height:110px"><div style="position:absolute;left:0;top:-108px;width:402px;height:874px;background:url(img/buy.png) 0 0/402px auto"></div></div></div><figcaption><b>Today.</b> Buy.</figcaption>
+        <div class="crop" style="height:66px;margin-top:14px"><div class="stage" style="height:110px"><div style="position:absolute;left:0;top:-520px;width:402px;height:874px;background:url(img/earn.png) 0 0/402px auto"></div></div></div><figcaption><b>Today.</b> Earn.</figcaption></figure>
+      <figure class="after"><div class="crop" style="height:66px"><div class="stage" style="height:110px"><div style="position:absolute;left:0;top:-108px;width:402px;height:874px;background:url(img/buy.png) 0 0/402px auto"></div><div style="position:absolute;left:0;top:0;width:402px;height:52px;background:#000"></div><div class="keybar" style="left:22px;top:6px;width:358px"><div>Gift cards</div><div class="in">Tokens</div></div></div></div><figcaption><b>Proposed.</b> The bar.</figcaption>
+        <div class="crop" style="height:66px;margin-top:14px"><div class="stage" style="height:110px"><div style="position:absolute;left:0;top:-520px;width:402px;height:874px;background:url(img/earn.png) 0 0/402px auto"></div><div style="position:absolute;left:0;top:84px;width:402px;height:26px;background:#000"></div><div style="position:absolute;left:24px;top:86px;font:400 15px/1.3 Figtree;color:#8e8e93">About $359 a year · earned $5.51</div></div></div><figcaption><b>Proposed.</b> From the left.</figcaption></figure>
+    </div>
+  </div>
+
+  <div>
+    <h3>Smaller things noticed</h3>
+    <ul class="quiet" style="max-width:70ch;padding-left:18px;margin:0">
+      <li>A card opening on Home gives a pick's tick. A card opening on Receive gives the card's soft feel. The design system says a card coming forward is soft.</li>
+      <li>The design system says every page off Home has Move at the right of its foot. Contacts, Risks, Watchlist and the month draw the back disc alone. One of the two is out of date.</li>
+      <li>A network on Safe's card opens in two frames on Send and in 0.23 s on Home. Worth a second recording.</li>
+      <li>Home bobs about four points when "+$120" leaves.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="delight">
+  <h2>The moments there today</h2>
+  <div class="scroll"><table>
+    <tr><th>Moment</th><th>Does well</th><th>Falls short</th></tr>
+    <tr><td>Make private</td><td>The colour starts under the thumb, so the hold feels like your own push. The digits turn to dots one at a time with a tick each. The card gives when the money goes in.</td><td>Everything after the hold: a still wait, a cross-fade, a 0.17 s tuck, and a card that leaves by the foot. Item 1.</td></tr>
+    <tr><td>Receive's turn</td><td>It means something: you see a card's back, where it can be paid. Staggered, with the key's click.</td><td>An empty stack for 0.17 s mid-turn, and a balance that cuts. Item 5.</td></tr>
+    <tr><td>Hold to send</td><td>The hold is short (0.5 s) and the foot names it. A slip's stamp lands from large, and the paper has its torn foot.</td><td>The demo refuses the hold, so the end was not recorded. From the code, nothing happens to the paper between letting go and the stamp. Proposed below.</td></tr>
+    <tr><td>A payment landing</td><td>One pull of the figure, a green "+$120" for two seconds, a tick. It plays once, on Home, never as a banner.</td><td>No card receives it, and the figure slides whole. Item 6.</td></tr>
+    <tr><td>Cards travel into Send</td><td>Home's cards become Send's lists in 0.2 s and read as the same money. The picked token lifts into From as its own card.</td><td>The steps after it cross-fade, with the faults in items 2 and 8.</td></tr>
+    <tr><td>A card opening</td><td>Rows uncover in 0.23 s and nothing above moves. The keys take the card's colour.</td><td>The feel is a pick's tick, not a card's.</td></tr>
+    <tr><td>A transaction's receipt</td><td>Paper with a lifted, slightly turned foot and a stamp. It does not print each time it is opened, which is right.</td><td>Nothing. Three lines stand on a full-height black sheet, which is calm enough.</td></tr>
+    <tr><td>Keys</td><td>The pushed-in key reads at once on Home's views, the ranges and Earn.</td><td>Buy's pick is not one. Item 10.</td></tr>
+    <tr><td>Not seen</td><td colspan="2">The printed receipt at the end of a send (its sample drew an empty page), the month's circled figure, the Round-ups heap and stamp, the seen stamps on Risks, the card light. Each needs a recording before it is judged.</td></tr>
+  </table></div>
+</section>
+
+<section id="further">
+  <h2>Three things that go further</h2>
+
+  <div class="item">
+    <div>
+      <div class="rank">Send</div>
+      <h3>The paper is handed over</h3>
+      <p>From the code, the receipt holds still between the hold and its stamp. A receipt handed across a counter is lifted. As you let go the paper comes up seven points and turns one degree, and stays up while the money moves. The stamp comes down only when it has been sent, and the paper gives under it.</p>
+      <p class="small">Marks: your send leaving, then arriving. 0.26 s and 0.14 s. Reduce Motion: no lift, the stamp appears.</p>
+    </div>
+    <div class="shots">
+      <figure class="after"><div class="phone" data-proto="send" tabindex="0"><div class="stage"></div></div><div class="track"></div><p class="tracklist"></p><figcaption><b>Proposed.</b> Lifted on release, stamped on Sent.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">Sound</div>
+      <h3>One sound for each material</h3>
+      <p>The app is silent. The haptics already have a grammar of three: a card is soft, a key is small and crisp, paper is the heaviest. Give each the sound of what it is, quiet, and only at the moments that already have the feel. Glass says nothing.</p>
+      <p><button data-sound="card">Card seats</button> <button data-sound="key">Key</button> <button data-sound="slide">Paper slides</button> <button data-sound="stamp">Stamp</button></p>
+      <p class="small">These four are sketches made in the browser, to judge the idea. Real ones would be recorded. They follow the ringer switch, and Settings gets one Off | On. Turn sound on at the top to hear them in the prototypes.</p>
+    </div>
+    <div class="shots"></div>
+  </div>
+
+  <div class="item">
+    <div>
+      <div class="rank">Cards</div>
+      <h3>The stack has depth</h3>
+      <p>The lit edge already follows the phone's lean. Let the cards behind move with it by a point or two, the farthest most, as cards do in a wallet you tip. A phone lying still draws nothing, as now.</p>
+      <p class="small">This marks no event, so it bends the rule that motion marks one. It answers the hand instead. Reduce Motion, and a phone with no motion sensor: still.</p>
+    </div>
+    <div class="shots">
+      <figure class="after"><div class="phone" data-proto="lean" tabindex="0"><div class="stage"></div></div><figcaption><b>Proposed.</b> Shown larger than life: 1.4 points a card.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="rulings">
+  <h2>Past rulings checked</h2>
+  <ul style="max-width:72ch;padding-left:18px;margin:0">
+    <li>The flip stays Receive's. Nothing else here turns over.</li>
+    <li>A pick changes the cards where they stand. Item 9 keeps that.</li>
+    <li>No receipt, torn edge or drawn mark on Home. Item 7 uses the marker circle Home already has.</li>
+    <li>Make private's matrix, its words and its empty amount are untouched. Only what follows the hold changes.</li>
+    <li>The number pad stays flat. No texture, no stitching, no glows, no new colour, no new figures, no explaining lines.</li>
+    <li>A page never plays motion just for opening. Item 3 only puts the first frame in the right order.</li>
+  </ul>
+  <p class="quiet">None of these looks wrong to me. One thing to rule on: after Make private, Home lands on Private, not on the view you left. Receive already moves you from All to Private, and the money is there.</p>
+</section>
+
+<section id="list">
+  <h2>The moments list</h2>
+  <p class="quiet">One a release, from the top. Each marks something real, is under a second unless it covers a wait, never slows a repeated act, and has a Reduce Motion form. The same list is in docs/moments.md.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>Moment</th><th>Marks</th><th>Length</th><th>Reduce Motion</th></tr>
+    <tr><td>1</td><td>Make private: pour, notches, tuck, home</td><td>Your money going private, step by step</td><td>0.5 s, the wait, 0.5 s, 0.4 s</td><td>States fade</td></tr>
+    <tr><td>2</td><td>Ready: the paper rises</td><td>Nothing left to choose</td><td>0.42 s</td><td>Fade</td></tr>
+    <tr><td>3</td><td>Send: the paper is handed over</td><td>Your send leaving, then sent</td><td>0.26 s, 0.14 s</td><td>Stamp appears</td></tr>
+    <tr><td>4</td><td>A payment lands on its card</td><td>Money in</td><td>0.42 s</td><td>Figures fade</td></tr>
+    <tr><td>5</td><td>Receive: one turn, no gap</td><td>The cards' backs</td><td>0.54 s</td><td>Fade</td></tr>
+    <tr><td>6</td><td>A page out of its row and back</td><td>Where the page came from</td><td>0.32 s</td><td>Cut</td></tr>
+    <tr><td>7</td><td>A finished move lands in the month</td><td>The month's figure changing</td><td>0.32 s, circle 0.7 s</td><td>Figure changes</td></tr>
+    <tr><td>8</td><td>Sound for card, key and paper</td><td>The moments that already have a feel</td><td>Under 0.35 s each</td><td>Unchanged</td></tr>
+    <tr><td>9</td><td>Depth in the stack</td><td>The phone's lean</td><td>Follows the hand</td><td>Still</td></tr>
+    <tr><td>10</td><td>A pick's words change at the middle</td><td>The view picked</td><td>0.18 s</td><td>Unchanged</td></tr>
+    <tr><td>Next</td><td colspan="4">To record and draw before they join the list: the Notes pocket changing cards, a note crumpling on delete, Swap's two tokens changing seats, a deposit dropping into Earn's card, the wallet stepping aside for Buy, your first money.</td></tr>
+  </table></div>
+</section>
+</main>
+<script src="proto.js"></script>
+</body>
+</html>

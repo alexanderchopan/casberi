@@ -5,10 +5,13 @@ import SwiftUI
 /// paperwork. Now the act shows what it does. Held, the place's own colour
 /// spreads over the receipt from the edge by your thumb and the amount goes
 /// under dots; let go early and both come back. The page round it never
-/// changes: only the receipt is what is being hidden. While the money moves
-/// it stays that colour. Then it becomes the place's card and the receipt stands half in its
-/// pocket, and drops in once the money really is private. Hold the card and
-/// the receipt comes back up as everyone else sees it.
+/// changes: only the receipt is what is being hidden. Once the work starts the
+/// place's card comes up from the foot and the colour pours down into it, and
+/// the receipt stands in its pocket. Each step done draws it a notch further
+/// in, so the wait is seen to pass: the proof made, then the network having
+/// it, where it is stamped. It is tucked away once the money really is
+/// private. Hold the card and the receipt comes back up as everyone else sees
+/// it. If the work stops, the card goes back down and the page is as it was.
 ///
 /// It never says a deposit is hidden: the amount, who sent it and where it
 /// went are public at every one of these places, and that last receipt is
@@ -42,6 +45,21 @@ struct MakePrivateMoment {
     var stopped: String?
     /// What the place holds in dollars; nil is not known.
     var held: @MainActor () -> Double?
+    /// Where the proof stands, as the amount's line draws it.
+    var cover: MovePrivateCover?
+
+    /// The work has begun: past Face ID and the co-signer.
+    var under: Bool { phase == .working && (cover?.drawn ?? true) }
+
+    /// How far the receipt has been drawn into the pocket: once for the proof
+    /// made, once for the network having it.
+    var notch: Int {
+        switch phase {
+        case .rest: 0
+        case .working: cover?.proven == true ? 1 : 0
+        case .sent, .inside: 2
+        }
+    }
 
     var tint: HomePlaceBand.Tint {
         let own: HomePlaceBand.Tint? = switch place {
@@ -65,6 +83,7 @@ struct MakePrivateMoment {
         self.stopped = stopped
         from = .init(mark: steps.first { $0.id == "token" }?.mark)
         words = steps.first { $0.id == "amount" }?.slip
+        cover = steps.first { $0.id == "amount" }?.cover
         self.held = held ?? { Self.held(place) }
     }
 
@@ -143,6 +162,8 @@ struct MakePrivateStage<Echo: View>: View {
     let at: Date?
     /// Where the receipt's words end; 0 is a receipt as tall as the page.
     let end: CGFloat
+    /// The card stands where the page did: the page under it is put away.
+    @Binding var poured: Bool
     /// The receipt again, in the inks that read on the place's colour.
     @ViewBuilder let echo: () -> Echo
 
@@ -160,6 +181,8 @@ struct MakePrivateStage<Echo: View>: View {
     @State private var drawn = false
     /// The colour has drawn in and the card is all that is left of it.
     @State private var settled = false
+    /// The card is up from the foot.
+    @State private var risen = false
     @State private var card: CGRect = .zero
     /// What the place held as the hold began: read later, it may already
     /// count what is on its way.
@@ -174,7 +197,7 @@ struct MakePrivateStage<Echo: View>: View {
     var body: some View {
         ZStack(alignment: .top) {
             if stands {
-                MakePrivatePocket(moment: moment, title: title, at: at, fill: fill, settled: settled, before: before) { card = $0 }
+                MakePrivatePocket(moment: moment, title: title, at: at, fill: fill, settled: settled, risen: risen, before: before) { card = $0 }
                     // Behind the colour until it moves, so none of its paper
                     // shows round the receipt.
                     .opacity(drawn || settled ? 1 : 0)
@@ -187,6 +210,11 @@ struct MakePrivateStage<Echo: View>: View {
             if on { spread() } else if moment.phase == .rest { drain() }
         }
         .onChange(of: moment.phase, initial: true) { was, now in follow(was, now) }
+        // Face ID and the co-signer come first: the card waits for the work.
+        .onChange(of: moment.under) { _, now in if now { stand() } }
+        // Home is under this page: it shows where the money went when you are back.
+        .onChange(of: moment.phase.over) { _, over in if over { HoldingsFold.shared.show(.privately) } }
+        .onChange(of: moment.phase.over, initial: true) { _, over in hold.madePrivate = over }
         // Held to the end and nothing started: Face ID was put away, or it
         // failed at once. Tacit rests a moment between two of its steps.
         .task(id: Waits(held: hold.held, hides: hold.hides, phase: moment.phase)) {
@@ -195,7 +223,7 @@ struct MakePrivateStage<Echo: View>: View {
             guard !Task.isCancelled else { return }
             hold.hides = false
         }
-        .onDisappear { hold.hides = false }
+        .onDisappear { hold.hides = false; hold.madePrivate = false }
     }
 
     private struct Waits: Equatable { let held: Bool; let hides: Bool; let phase: MakePrivateMoment.Phase }
@@ -257,36 +285,72 @@ struct MakePrivateStage<Echo: View>: View {
     private func follow(_ was: MakePrivateMoment.Phase, _ now: MakePrivateMoment.Phase) {
         switch now {
         case .rest:
-            if was.over { stands = false; drawn = false; settled = false; landed = 0; grown = 0; echoes = false }
+            if was.over { stands = false; drawn = false; settled = false; risen = false; poured = false; landed = 0; grown = 0; echoes = false }
+            // It stopped part way: the card goes back down and the page is as it was.
+            else if stands { retreat() }
             // Else it goes back once the hold is done with (`Waits`).
             else if !hold.hides { drain() }
         case .working:
             hold.hides = true
             echoes = true
-            guard grown < 1 else { return }
-            withAnimation(still ? DS.Motion.swap : DS.Motion.slip) { grown = 1 }
+            if grown < 1 { withAnimation(still ? DS.Motion.swap : DS.Motion.slip) { grown = 1 } }
+            if moment.under { stand() }
         case .sent, .inside:
-            guard !stands else { return }
-            stands = true
-            // Opened on a move already gone: the card, and nothing to watch.
-            guard echoes else { hold.hides = false; settled = true; return }
-            Task { @MainActor in
-                // The digits come back first, so the amount is seen whole.
-                let count = Double(moment.words?.lead.count ?? 0)
-                try? await Task.sleep(for: .seconds(still ? 0.3 : count * MovePrivateDots.settle + 0.25))
-                drawn = true
-                withAnimation(still ? DS.Motion.swap : DS.Motion.slip) {
-                    landed = 1
-                    // Nothing travels, so the card fades in as the colour goes.
-                    if still { settled = true }
-                } completion: {
-                    settled = true
-                    echoes = false
-                    grown = 0
-                    landed = 0
-                    hold.hides = false
-                }
+            stand()
+        }
+    }
+
+    /// The card comes up from the foot and the colour pours down into it.
+    private func stand() {
+        let over = moment.phase.over
+        guard !stands else {
+            // Already in its pocket: the amount is seen whole again.
+            if over { hold.hides = false }
+            return
+        }
+        stands = true
+        // Opened on a move already gone: the card, and nothing to watch.
+        guard echoes else { hold.hides = false; settled = true; risen = true; poured = true; return }
+        Task { @MainActor in
+            // Gone already, the digits come back first, so the amount is seen whole.
+            let count = Double(moment.words?.lead.count ?? 0)
+            try? await Task.sleep(for: .seconds(still ? 0.3 : over ? count * MovePrivateDots.settle + 0.25 : 0.12))
+            drawn = true
+            poured = true
+            withAnimation(still ? DS.Motion.swap : DS.Motion.slip) {
+                landed = 1
+                risen = true
+                // Nothing travels, so the card fades in as the colour goes.
+                if still { settled = true }
             }
+            // Timed, not on the animation's end: while the money moves the
+            // amount's dots never rest, and the end waited for them, so the
+            // card stood with no words on it until the network had it.
+            try? await Task.sleep(for: .seconds(Self.pour))
+            // Stopped while the colour poured: the card is on its way back down.
+            guard stands, risen else { return }
+            settled = true
+            echoes = false
+            grown = 0
+            landed = 0
+            if moment.phase.over { hold.hides = false }
+        }
+    }
+
+    /// How long the colour takes to pour into the card: `DS.Motion.slip`'s time.
+    private static var pour: Double { 0.42 }
+
+    private func retreat() {
+        withAnimation(still ? DS.Motion.swap : DS.Motion.slip) {
+            risen = false
+            drawn = false
+            settled = false
+            poured = false
+        } completion: {
+            stands = false
+            landed = 0
+            grown = 0
+            echoes = false
         }
     }
 }
@@ -299,8 +363,10 @@ private struct MakePrivatePocket: View {
     let title: String
     let at: Date?
     let fill: Color
-    /// The colour has drawn in: the stamp can come down.
+    /// The colour has drawn in: the card's words come up on it.
     let settled: Bool
+    /// The card is up from the foot.
+    let risen: Bool
     /// What the place held before this; nil is not known.
     let before: Double?
     let placed: (CGRect) -> Void
@@ -323,11 +389,17 @@ private struct MakePrivatePocket: View {
     /// How much of the pocket's back shows over its lip while it is open.
     private static let mouth: CGFloat = 12
     private static let dip: CGFloat = 7
+    /// How far the receipt goes in at each step done.
+    private static let notch: CGFloat = 16
+    /// Where the card waits, under the foot.
+    private static let below: CGFloat = 360
     /// A card's row and the line under it.
     private static let cardHeight: CGFloat = 112
 
     private var drop: CGFloat {
-        peeks ? 0 : inside ? openHeight + HomePlaceBand.corner : max(0, openHeight - restHeight)
+        if peeks { return 0 }
+        if inside { return openHeight + HomePlaceBand.corner }
+        return max(0, openHeight - restHeight) + CGFloat(moment.notch) * Self.notch
     }
 
     var body: some View {
@@ -345,6 +417,10 @@ private struct MakePrivatePocket: View {
             if now, !inside { goIn() }
         }
         .sensoryRise(peeks)
+        // A step done is felt as the receipt goes in.
+        .onChange(of: moment.notch) { was, now in if now > was, settled, !inside { DSHaptic.selection() } }
+        // How long is left is counted from when the network had it.
+        .onChange(of: moment.phase) { _, now in if now == .sent { since = Date() } }
     }
 
     // MARK: The receipt
@@ -361,6 +437,7 @@ private struct MakePrivatePocket: View {
         }
         .geometryGroup()
         .offset(y: drop)
+        .animation(still ? DS.Motion.swap : DS.Motion.glide, value: moment.notch)
         // Behind the lip, and gone below it.
         .frame(height: openHeight + HomePlaceBand.corner, alignment: .top)
         .clipped()
@@ -370,9 +447,11 @@ private struct MakePrivatePocket: View {
 
     /// As it went: the page's own receipt, down to its dollars.
     private var rest: some View {
-        face(title: title, at: at, words: moment.words)
+        face(title: title, at: at, words: moment.words, cover: moment.cover)
+            // The page's own figure is the one felt.
+            .environment(\.moveEcho, true)
             .overlay(alignment: .topTrailing) {
-                if settled { MoveSlipStamp(word: String(localized: "Sent")).padding(.top, DS.Space.s6 + DS.Space.s3) }
+                if settled, moment.phase.over { MoveSlipStamp(word: String(localized: "Sent")).padding(.top, DS.Space.s6 + DS.Space.s3) }
             }
             .padding(.bottom, DS.Space.s3)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { restHeight = $0 }
@@ -403,10 +482,10 @@ private struct MakePrivatePocket: View {
             .accessibilityValue(Text("Hidden"))
     }
 
-    private func face(title: String, at: Date?, words: MoveSlipWords?) -> some View {
+    private func face(title: String, at: Date?, words: MoveSlipWords?, cover: MovePrivateCover? = nil) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             MoveSlipTitle(title: title, at: at)
-            MoveSlipFigure(from: moment.from, to: .init(mark: MoveRowMark(network: moment.place.mark)), words: words)
+            MoveSlipFigure(from: moment.from, to: .init(mark: MoveRowMark(network: moment.place.mark)), words: words, cover: cover)
         }
         .padding(.top, DS.Space.s3)
     }
@@ -447,6 +526,7 @@ private struct MakePrivatePocket: View {
                 HStack(spacing: DS.Space.s2) {
                     TimelineView(.everyMinute) { now in
                         Text(verbatim: moment.stopped ?? (inside ? String(localized: "Private")
+                            : proving ? String(localized: "Making the proof")
                             : PrivatePlaces.wait(moment.place, symbol: moment.symbol, waited: now.date.timeIntervalSince(since))))
                             .dsText(.label15)
                             .foregroundStyle(moment.tint.ink.opacity(0.8))
@@ -476,12 +556,19 @@ private struct MakePrivatePocket: View {
         }
         .buttonStyle(MakePrivatePeek { peek($0) })
         .geometryGroup()
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(MakePrivatePocketSpace.name)) } action: { if !gives { placed($0) } }
-        .offset(y: gives ? Self.dip : 0)
-        .opacity(settled ? 1 : 0)
+        // Home knows it for the place's own card, and takes it to its seat.
+        .background { TravelMark(kind: .card, name: moment.place == .starfish ? FeedScreen.homeTacitPlace : moment.place.rawValue) }
+        // Where it stands once it is up, wherever it is now.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(MakePrivatePocketSpace.name)) } action: {
+            if !gives { placed($0.offsetBy(dx: 0, dy: risen ? 0 : -Self.below)) }
+        }
+        .offset(y: (gives ? Self.dip : 0) + (risen ? 0 : Self.below))
         .accessibilityElement(children: .combine)
         .accessibilityHint(Text("Shows what everyone else sees"))
     }
+
+    /// The proof is being made, as the amount's line says it.
+    private var proving: Bool { moment.phase == .working && moment.cover?.working == true && moment.cover?.proven != true }
 
     private var figure: String? {
         guard !BalancePrivacy.shared.hidden else { return nil }
@@ -503,9 +590,9 @@ private struct MakePrivatePocket: View {
     private func goIn() {
         // Up in your hand, it goes in when you let it down.
         guard !still else { withAnimation(DS.Motion.swap) { inside = true; shut = true }; return }
-        withAnimation(DS.Motion.slip) { inside = true }
+        withAnimation(DS.Motion.tuck) { inside = true }
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(260))
+            try? await Task.sleep(for: .milliseconds(340))
             DSHaptic.card()
             withAnimation(DS.Motion.press) { gives = true; shut = true }
             try? await Task.sleep(for: .milliseconds(130))

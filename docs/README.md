@@ -10,6 +10,7 @@ Start with `product.md` (what Casberi is and what each surface does) and `design
 | `values.md` | What the team believes, and why Casberi is built on Ethereum. |
 | `design-system.md` | Tokens, the component for each need, the bans. |
 | `design-decisions.md` | The design system's dated rulings and what was declined, word for word; read the screen you change. |
+| `moments.md` | The ranked queue of moments of delight: every release ships one, and the rules each must meet. |
 | `glossary.md` | The words the code and docs use: thing, seat, bridge, room, door and the rest. |
 | `architecture.md` | Architecture and threat model: keys, the signing path, the network, trust assumptions. |
 | `verify-it-yourself.md` | One command per claim the repo makes, with the output to expect. |

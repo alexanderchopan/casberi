@@ -147,7 +147,8 @@ struct ReceivePlaces: View {
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
                     card(id, ids: ids, shared: shared, position: at(id))
-                        .modifier(HomeCardTurn(place: n))
+                        .modifier(HomeCardTurn(place: n, back: true))
+                        .modifier(CardDepth(ahead: ids.count - 1 - n))
                 }
             }
             // Where a carried token is let go.
@@ -157,7 +158,7 @@ struct ReceivePlaces: View {
                     // Never where a carried token goes: the private cards are lit.
                     // Darker, never see-through: the card over it showed in it.
                     .brightness(envelope.held == nil ? 0 : -0.5)
-                    .modifier(HomeCardTurn(place: order.count))
+                    .modifier(HomeCardTurn(place: order.count, back: true))
             }
         }
         .environment(\.homeStack, order.isEmpty ? HomeStack(aloneIn: lines, rows: safeRows) : HomeStack(cards: ids.count, lines: lines))

@@ -35,7 +35,8 @@ import UIKit
         }
         guard MoveMenu.ready else { MoveMenu.pick(v, chrome); return }
         MoveWarm.start()
-        DSHaptic.selection()
+        // A key went down, as Receive's does beside it.
+        DSHaptic.key()
         fromKey = true
         // What Buy lists is not your money: the wallet steps aside for it.
         MoveStage.shared.hold(way: v == .buy ? .aside : .across)
@@ -59,6 +60,11 @@ import UIKit
         }
         return true
     }
+
+    #if DEBUG
+    /// A sample page a launch argument raised goes back as a key's page does.
+    func sampled() { fromKey = true }
+    #endif
 
     /// Move's page is gone.
     func left() {

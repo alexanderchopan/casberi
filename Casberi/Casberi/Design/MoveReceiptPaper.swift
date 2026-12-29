@@ -39,6 +39,8 @@ struct MoveReceiptPaper<Content: View>: View {
     @State private var torn: Bool
     @State private var stamped: Bool
     @State private var started = false
+    /// The stamp came down: the paper gives under it once (`MovePaperGive`).
+    @State private var gave: CGFloat = 0
 
     init(stamp: String? = nil, prints: Bool = false, stampTop: CGFloat = MoveReceiptPaperMetrics.inset,
          travel: CGFloat = MoveReceiptPaperMetrics.travel, tilts: Bool = true,
@@ -79,6 +81,7 @@ struct MoveReceiptPaper<Content: View>: View {
             }
             .rotationEffect(.degrees(torn && tilts ? MoveReceiptPaperMetrics.tilt : 0))
             .modifier(MoveReceiptFeed(progress: fed, travel: travel))
+            .modifier(MovePaperGive(progress: gave))
             .onAppear(perform: print)
     }
 
@@ -89,6 +92,8 @@ struct MoveReceiptPaper<Content: View>: View {
             fed = 1
             torn = true
             stamped = true
+            // The stamp is still pressed, so it is still felt, as a slip's is.
+            if stamp != nil { DSHaptic.paper() }
             onPrinted()
             return
         }
@@ -104,7 +109,11 @@ struct MoveReceiptPaper<Content: View>: View {
             try? await Task.sleep(for: .milliseconds(320))
             withAnimation(.easeIn(duration: 0.14)) { stamped = true }
             try? await Task.sleep(for: .milliseconds(140))
-            if stamp != nil { DSHaptic.paper() }
+            if stamp != nil {
+                DSHaptic.paper()
+                // The paper gives under the stamp as it lands, and comes back.
+                withAnimation(DS.Motion.stamp) { gave = 1 }
+            }
             onPrinted()
         }
     }

@@ -8,6 +8,13 @@ import SwiftUI
 /// card made you ask five times to compare once. A tap on a place opens its
 /// page with the move filled in.
 ///
+/// **ONE THING AT A TIME, AND THE PICK IS CARRIED.** Your tokens leave before
+/// the answer comes, so two pages are never read through each other. The
+/// places are dealt one after another, top first, each laid over the last,
+/// and the last is felt as it lands. A figure read late rolls in where its
+/// dash stood. The card you tap goes up into the To of the page it opens: it
+/// is the card that takes the money, holds its receipt and comes home.
+///
 /// **ONE TAP FROM BASE (2026-12-23).** A token that can cross and go in with
 /// one signature (`Token.rides`) shows Privacy Pools at once; the other
 /// places take it on Ethereum, a reply away.
@@ -155,11 +162,22 @@ struct MakePrivateChat: View {
                                  held: held[place], first: i == 0, last: i == places.count - 1,
                                  air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
                                  tap: { go(place, token) })
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 48)))
+                    .modifier(PrivateDealt(after: Self.leaves + Self.beat * Double(i)))
             }
         }
         .padding(.horizontal, -MovePlaceCards.out)
+        // The last card laid down is the one felt.
+        .task(id: token.id) {
+            guard !reduceMotion, !places.isEmpty else { return }
+            try? await Task.sleep(for: .seconds(Self.leaves + Self.beat * Double(places.count - 1) + 0.22))
+            if !Task.isCancelled { DSHaptic.card() }
+        }
     }
+
+    /// How long your tokens take to leave before the answer comes.
+    private static let leaves: Double = 0.12
+    /// Between one place's card and the next.
+    private static let beat: Double = 0.05
 
     /// What a dash is said as aloud, where the place quotes it on its page.
     private func later(_ q: PrivatePlaces.Question, _ place: PrivatePlaces.Place, _ token: Token) -> String? {
@@ -173,7 +191,8 @@ struct MakePrivateChat: View {
     private var tokenReplies: some View {
         MovePlaceCards(places: places, opensFirst: true)
             .padding(.top, DS.Space.s2)
-            .transition(arrives)
+            // Gone before the answer arrives.
+            .transition(.asymmetric(insertion: arrives, removal: .opacity.animation(DS.Motion.handOver)))
     }
 
     @ViewBuilder private func after(_ token: Token) -> some View {
@@ -218,8 +237,12 @@ struct MakePrivateChat: View {
             .transition(arrives)
     }
 
+    /// What answers comes once what was asked has left.
     private var arrives: AnyTransition {
-        reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8))
+        guard !reduceMotion else { return .opacity }
+        return .asymmetric(
+            insertion: .opacity.combined(with: .offset(y: 8)).animation(ReceiveDeck.open.delay(Self.leaves)),
+            removal: .opacity.animation(DS.Motion.handOver))
     }
 }
 
@@ -294,6 +317,25 @@ private struct PrivateMatrixLine<Lead: View, Item: View>: View {
     }
 }
 
+/// A place's card, dealt in its turn over the one before it. Its own state,
+/// since a transition inside a group that arrives whole never runs.
+private struct PrivateDealt: ViewModifier {
+    /// How long after the answer its turn comes.
+    let after: Double
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(up || still ? 1 : 0)
+            .offset(y: up || still ? 0 : 48)
+            .onAppear {
+                guard !still else { up = true; return }
+                withAnimation(DS.Motion.slip.delay(after)) { up = true }
+            }
+    }
+}
+
 /// The four words over the cards. Each card says them aloud itself.
 private struct PrivateMatrixHead: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -330,6 +372,8 @@ private struct PrivatePlaceCard: View {
     let tap: () -> Void
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Where the card stands, for its way up into the page it opens.
+    @State private var spot = TravelSpot.Spot()
 
     private var band: HomePlaceBand.Tint {
         let own: HomePlaceBand.Tint? = switch place {
@@ -344,7 +388,11 @@ private struct PrivatePlaceCard: View {
 
     var body: some View {
         HomePlaceCard(band: band, open: false, last: last, shades: !first) {
-            Button(action: tap) {
+            Button {
+                // It goes up into the To of the page it opens.
+                CardTravel.shared.carry(spot.mark, to: String(localized: "To"))
+                tap()
+            } label: {
                 row
                     .padding(.top, air)
                     // The last card runs on past its row by itself.
@@ -358,6 +406,7 @@ private struct PrivatePlaceCard: View {
             .accessibilityHint(Text("Opens \(place.name)"))
             .accessibilityAddTraits(.isButton)
         } rows: { EmptyView() }
+        .background { TravelSpot(spot: spot) }
     }
 
     private var spoken: String {
@@ -390,6 +439,8 @@ private struct PrivatePlaceCard: View {
         Text(verbatim: c.figure ?? "–")
             .dsText(.heading20).fontWeight(c.leads ? .heavy : .medium).monospacedDigit()
             .foregroundStyle(DS.textPrimary)
-            .contentTransition(.opacity)
+            // A figure read late rolls in where its dash stood.
+            .contentTransition(.numericText())
+            .animation(DS.Motion.swap, value: c.figure)
     }
 }

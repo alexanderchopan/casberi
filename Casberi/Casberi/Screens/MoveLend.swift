@@ -1004,11 +1004,15 @@ struct MoveLendSentence<Head: View>: View {
                     VStack(spacing: HomeThread.gap) {
                         moneyCard
                         if move.readFor != nil {
+                            // From the leading edge, under the card's own
+                            // words: centred, it was the one line on a Move
+                            // page that began somewhere else.
                             Text(verbatim: pace)
                                 .dsText(.label15).monospacedDigit()
                                 .foregroundStyle(DS.textSecondary)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, DS.Space.s4)
                         }
                     }
                     .padding(.top, Self.cardTop)

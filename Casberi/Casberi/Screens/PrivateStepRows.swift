@@ -207,10 +207,17 @@ struct StepCardLabel: View {
 /// background actions complete"). A failure stays, and its tap opens the
 /// sentence again with the reason on its step and Try again.
 /// Mounted on the shell, and it ticks only while there is a send to draw.
+///
+/// **ON HOME IT IS THE ONE PLACE THAT SAYS THE MOVE,** from its first step
+/// to its last word. Home's thread once said the same move in a bubble at its
+/// head, which came in and went in a frame each and pushed Home down and up,
+/// and the bar came up only to say the end: two places for one move. When the
+/// bar has said how the move ended it goes into the month's row, which is
+/// where the move now counts (`leave`).
 struct MoveStepCapsule: View {
-    /// Home is in front: no pushed page, no Move menu. There a landed slip
-    /// stamps, tears and leaves at once, and Home's own slip takes the result
-    /// (2026-12-12).
+    /// Home is in front: no pushed page, no Move menu. There the bar stands
+    /// only long enough for its last word to be read (`homeHolds`), since the
+    /// month's row under it takes the result.
     var overHome = false
     /// No page is pushed over the shell's own.
     var onShell = false
@@ -234,16 +241,20 @@ struct MoveStepCapsule: View {
     @State private var stamped: Date?
     /// Torn off at the edge, lifting before it falls.
     @State private var torn: Date?
-    /// Falling away.
+    /// Leaving: into the month's row, or off the foot.
     @State private var dropped: Date?
+    /// Where the bar stands on the screen.
+    @State private var stands = CGRect.zero
+    /// The month's row as the bar left, where Home showed it.
+    @State private var into: CGRect?
     /// How long the stamped slip stands before it tears.
     static let holds: TimeInterval = 4
-    /// On Home the result is already on Home's slip: the move's slip stays
-    /// only long enough to read its stamp.
+    /// On Home the month's row takes the result: the bar stays only long
+    /// enough for its last word to be read, then goes into it.
     static let homeHolds: TimeInterval = 1.2
-    /// From landing until the slip has fallen away: its last line, the
-    /// stamp, the hold, the tear and the fall. A toast after it waits this.
-    static let lands: TimeInterval = 0.45 + 0.12 + 0.6 + holds + 0.45
+    /// From landing until the slip has gone: its last line, the stamp, the
+    /// hold and the way out. A toast after it waits this.
+    static let lands: TimeInterval = 0.45 + 0.12 + 0.6 + holds + DS.Motion.rowTrip
     /// Clear of the iPad's and the Mac's bar (62 pt and its gap). On the
     /// phone the bar's foot is the back disc's (`FootBarSeat`).
     static let overBand: CGFloat = 84
@@ -297,7 +308,13 @@ struct MoveStepCapsule: View {
             land(run.started)
         }
         .onChange(of: steps.away == nil) { _, gone in
-            if gone { stamped = nil; torn = nil; dropped = nil; kept = nil }
+            if gone { stamped = nil; torn = nil; dropped = nil; into = nil; kept = nil }
+        }
+        // The month's row says what it said as the bar came up until the bar
+        // reaches it (`HomeMonthHold`). A move that is over and did not land
+        // has nothing to bring it, and the row is let go at once.
+        .onChange(of: monthWaits, initial: true) { _, waits in
+            if waits { HomeMonthHold.shared.hold(HomeChat.shared.monthSpent) } else { HomeMonthHold.shared.release() }
         }
         .onChange(of: liveSubject, initial: true) { _, live in
             guard let live, let started = steps.away?.started else { return }
@@ -321,20 +338,30 @@ struct MoveStepCapsule: View {
     /// stands over the list. A failure leaves the row and comes back here,
     /// for its tap to try again.
     ///
-    /// Home too (owner, 2026-12-18, of a swap signing in Home's Under way
-    /// bubble and on the slip at once): Home's Under way bubble is
-    /// Transactions' own rows (2026-12-17), so there the slip stays down.
+    /// Home is the other way round: the bar says the move there and Home's
+    /// thread does not (`FeedScreen.homeUnderWay`), since a bubble for it
+    /// moved the whole of Home twice for news the foot can carry.
     private func rowSaysIt(_ run: PrivateSendSteps.Run) -> Bool {
         guard PhoneHome.isOn, onShell, chrome.walletScope == nil else { return false }
-        let home = overHome && (chrome.walletSection == nil || chrome.walletSection == .home)
         let transactions = chrome.walletStanding && chrome.walletSection == .activity
-        // On Home the bubble goes when the move lands, so the slip still
-        // comes up to stamp it (`homeHolds`); Transactions has its day's row.
-        if transactions { return run.isRunning || run.ok == true }
-        return home && run.isRunning
+        return transactions && (run.isRunning || run.ok == true)
     }
 
-    /// The stamp, the tear off its roll, a rest, the fall, then the run goes.
+    /// A move is behind its sheet and has not ended otherwise than landed.
+    private var monthWaits: Bool {
+        guard let run = steps.away else { return false }
+        return run.isRunning || run.ok == true
+    }
+
+    /// The month's row, where Home is in front with nothing over it and the
+    /// whole row is on the screen.
+    private func monthRow() -> CGRect? {
+        guard PhoneHome.isOn, overHome, chrome.homeInFront, !chrome.moveTray, chrome.homeAdding == nil else { return nil }
+        return PageRow.shown(HomeChat.Row.month.id)
+    }
+
+    /// The word that ends it, felt once, a rest to read it, the way out, then
+    /// the run goes.
     private func land(_ started: Date) {
         Task { @MainActor in
             // The last step's line prints first.
@@ -342,24 +369,43 @@ struct MoveStepCapsule: View {
             guard steps.away?.started == started else { return }
             withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.stamp) { stamped = started }
             try? await Task.sleep(for: .milliseconds(120))
-            DSHaptic.lift()
+            // The move's end is felt here and nowhere else on the bar.
+            DSHaptic.paper()
             NSLog("moveStepCapsule| stamped")
             try? await Task.sleep(for: .milliseconds(600))
             // A send that reverted meanwhile stays, amber, for its tap.
             guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; return }
-            if !reduceMotion {
-                DSHaptic.selection()
-                withAnimation(DS.Motion.folder) { torn = started }
-            }
+            if !reduceMotion { withAnimation(DS.Motion.folder) { torn = started } }
             try? await Task.sleep(for: .seconds(PhoneHome.isOn && overHome ? Self.homeHolds : Self.holds))
             guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; torn = nil; return }
-            if !reduceMotion {
-                withAnimation(DS.Motion.stamp) { dropped = started }
-                try? await Task.sleep(for: .milliseconds(450))
-            }
+            await leave(started)
             guard steps.away?.started == started, steps.away?.ok == true else { return }
-            withAnimation(DS.Motion.standard) { steps.clearAway() }
+            steps.clearAway()
         }
+    }
+
+    /// **THE BAR GOES INTO THE MONTH'S ROW.** Home's month is where a move
+    /// now counts, so the bar that said it shrinks down into that row, and as
+    /// it gets there the row's figure turns to what the month has come to and
+    /// is circled, once. With the row off the screen, or Home not in front,
+    /// the bar sinks off the foot on the same clock. Reduce Motion: it fades
+    /// where it stands and the figure changes.
+    private func leave(_ started: Date) async {
+        // Put away by hand as its rest ended: one way out, not two.
+        guard dropped != started else {
+            try? await Task.sleep(for: .seconds(DS.Motion.rowTrip))
+            return
+        }
+        let row = monthRow()
+        into = row
+        withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.sink) { dropped = started }
+        NSLog("moveStepCapsule| leaves %@", row == nil ? "off the foot" : "into the month")
+        try? await Task.sleep(for: .seconds(reduceMotion ? DS.Motion.duration : DS.Motion.rowTrip))
+        // The row's circle and its one tick start as the figure turns
+        // (`HomeFigureCircle`), with no beat after the bar.
+        if row != nil { HomeFigureCircle.barArrived = .now }
+        HomeMonthHold.shared.release()
+        HomeChat.shared.reread()
     }
 
     @ViewBuilder private func slip(_ run: PrivateSendSteps.Run, now: Date) -> some View {
@@ -371,15 +417,15 @@ struct MoveStepCapsule: View {
             MoveSlip(run: run, now: now, head: head, stamp: stamp, torn: isTorn)
         }
         .buttonStyle(PressSpring())
-        // Glass does not tear or tilt: it sinks away as the toast does.
-        .offset(y: isDropped ? 140 : 0)
-        .opacity(isDropped ? 0 : 1)
-        // A landed slip can be put away early: a pull down drops it.
+        // Where it stands before it is moved, so the way to the row is right.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { stands = $0 }
+        // Glass does not tear or tilt: it goes into the row, or sinks away.
+        .modifier(FootBarLeaves(gone: isDropped ? 1 : 0, own: stands, row: into, reduceMotion: reduceMotion))
+        // A landed slip can be put away early: a pull down sends it on its way.
         .simultaneousGesture(DragGesture(minimumDistance: 16).onEnded { drag in
-            guard run.ok == true, stamp != nil, drag.translation.height > 24 else { return }
-            withAnimation(reduceMotion ? nil : DS.Motion.stamp) { dropped = run.started }
+            guard run.ok == true, stamp != nil, !isDropped, drag.translation.height > 24 else { return }
             Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(300))
+                await leave(run.started)
                 if steps.away?.started == run.started { steps.clearAway() }
             }
         })
@@ -606,6 +652,9 @@ struct MoveStepCapsule: View {
     @MainActor private static func playSample() async {
         guard !sampled, let raw = UserDefaults.standard.string(forKey: "awayReceiptSample"), !raw.isEmpty else { return }
         sampled = true
+        // The sample moves no money, so the month's row starts under its
+        // figure and turns to it as the bar arrives.
+        HomeMonthHold.shared.sample(less: 120)
         try? await Task.sleep(for: .seconds(6))
         let steps = PrivateSendSteps.shared
         let swap = raw == "swap"

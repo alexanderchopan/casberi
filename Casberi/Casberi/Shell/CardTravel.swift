@@ -96,7 +96,7 @@ final class CardTravel {
                 }
             }
             if left.way == .across {
-                travel(from: left, to: Scene(picture: picture, cards: now), on: stage)
+                travel(from: left, to: Scene(picture: picture, cards: now, names: stood(in: window).map(\.name)), on: stage)
             } else {
                 let cards = stood(in: window)
                 step(from: left, to: Scene(picture: picture, cards: cards.map(\.rect), names: cards.map(\.name), aside: aside(in: window)), on: stage)
@@ -118,14 +118,24 @@ final class CardTravel {
         let was = UIImageView(image: Self.without(from.cards, from.picture))
         stage.addSubview(was)
 
+        // The one card a page leaves that Home knows by name (the place money
+        // was just made private in) goes to its own seat there, and Home's
+        // others come out from under it.
+        let seat: Int? = from.cards.count == 1 && to.names.count == to.cards.count
+            ? (from.names.first ?? nil).flatMap { name in to.names.firstIndex { $0 == name } } : nil
         let shared = min(from.cards.count, to.cards.count)
         let all = max(from.cards.count, to.cards.count)
         // One the page has and Home has not comes out from under the last that
         // has a partner. One the page has no place for stays on top, as it
         // lay, and is gone before it lands.
         let more = Array(shared..<all)
-        for i in to.cards.count > shared ? more + Array(0..<shared) : Array(0..<all) {
-            let start = from.cards[min(i, from.cards.count - 1)], end = to.cards[min(i, to.cards.count - 1)]
+        let order = seat.map { own in Array(0..<to.cards.count).filter { $0 != own } + [own] }
+            ?? (to.cards.count > shared ? more + Array(0..<shared) : Array(0..<all))
+        for i in order {
+            // Whether this one was a card on the page left.
+            let had = seat.map { $0 == i } ?? (i < from.cards.count)
+            let source = seat == nil ? min(i, from.cards.count - 1) : 0
+            let start = from.cards[source], end = to.cards[min(i, to.cards.count - 1)]
             let slab = UIView(frame: start)
             slab.clipsToBounds = true
             slab.layer.cornerRadius = DS.Radius.card
@@ -133,11 +143,11 @@ final class CardTravel {
             let foot = i + 1 < to.cards.count && to.cards[i + 1].minY < end.maxY
             slab.layer.maskedCorners = foot ? [.layerMinXMinYCorner, .layerMaxXMinYCorner]
                 : [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
-            if i < from.cards.count { slab.addSubview(Self.face(start, under: from.cards[(i + 1)...].first, from.picture)) }
+            if had { slab.addSubview(Self.face(start, under: from.cards[(source + 1)...].first, from.picture)) }
             var turned: UIView?
             if i < to.cards.count {
                 let face = Self.face(end, under: to.cards[(i + 1)...].first, to.picture)
-                face.alpha = i < from.cards.count ? 0 : 1
+                face.alpha = had ? 0 : 1
                 slab.addSubview(face)
                 turned = face
             }
@@ -414,6 +424,43 @@ final class CardTravel {
         }
     }
 
+    /// A card picked on one page goes up into the line it answers on the next:
+    /// the place chosen in Make private's matrix into its page's To. Asked
+    /// before the page changes; the line is found once it stands.
+    func carry(_ card: Mark?, to line: String) {
+        guard on, let card, let window = card.window else { return }
+        let from = card.convert(card.bounds, to: window)
+        guard from.height > 0,
+              let slab = window.resizableSnapshotView(from: from, afterScreenUpdates: false, withCapInsets: .zero) else { return }
+        let holder = UIView(frame: from)
+        holder.clipsToBounds = true
+        holder.layer.cornerRadius = DS.Radius.card
+        holder.layer.cornerCurve = .continuous
+        holder.isUserInteractionEnabled = false
+        holder.accessibilityElementsHidden = true
+        slab.frame = CGRect(origin: .zero, size: from.size)
+        holder.addSubview(slab)
+        window.addSubview(holder)
+        Task { @MainActor in
+            // The page it opens may be a few frames in arriving.
+            var to: CGRect?
+            for _ in 0..<24 {
+                try? await Task.sleep(for: .milliseconds(16))
+                guard let chip = chips.allObjects.first(where: { $0.name == line && $0.window === window }) else { continue }
+                let now = chip.convert(chip.bounds, to: window)
+                if now.height > 0, now == to { break }
+                to = now.height > 0 ? now : to
+            }
+            guard let to else { Self.fade(holder); return }
+            UIView.animate(withDuration: 0.36, delay: 0, usingSpringWithDamping: 0.95, initialSpringVelocity: 0) {
+                holder.frame = to
+                slab.center.y = to.height / 2
+            }
+            UIView.animate(withDuration: 0.16, delay: 0.2, options: .curveEaseIn, animations: { holder.alpha = 0 },
+                           completion: { _ in holder.removeFromSuperview() })
+        }
+    }
+
     // MARK: Where things stand
 
     fileprivate func stands(_ mark: Mark, as kind: Kind?) {
@@ -462,6 +509,20 @@ struct TravelMark: UIViewRepresentable {
         view.name = name
         view.place = place
     }
+}
+
+/// Where a card stands, for one that is carried to the next page (`carry`).
+struct TravelSpot: UIViewRepresentable {
+    @MainActor final class Spot { weak var mark: CardTravel.Mark? }
+    let spot: Spot
+
+    func makeUIView(context: Context) -> CardTravel.Mark {
+        let view = CardTravel.Mark()
+        view.isUserInteractionEnabled = false
+        spot.mark = view
+        return view
+    }
+    func updateUIView(_ view: CardTravel.Mark, context: Context) { spot.mark = view }
 }
 
 /// A row whose tap answers a question: its button's act goes through `go`.

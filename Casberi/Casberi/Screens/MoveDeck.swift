@@ -80,6 +80,8 @@ enum MoveDeck {
     static let privateHold: Double = 1.3
     /// The hold's well (round 3): a finger's height and some.
     static let holdHeight: CGFloat = 52
+    /// How far the hold's key goes down under the thumb: a disc's dip.
+    static let holdDown: CGFloat = 0.96
     /// The foot's one word: the act, Done, a stage. Not
     /// the sentence's size, which only the flow names.
     /// **20 SINCE THE THREE SIZES:** 30 for the sentence and the
@@ -439,8 +441,11 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
 
     var body: some View { deck.modifier(DSBubbleClock()) }
 
-    /// The money has gone: the card and its pocket stand where the page did.
-    private var gone: Bool { moment?.phase.over == true }
+    /// The money has gone.
+    private var over: Bool { moment?.phase.over == true }
+    /// The card and its pocket stand where the page did: gone, or on its way.
+    private var gone: Bool { over || (moment != nil && poured) }
+    @State private var poured = false
 
     @ViewBuilder private var deck: some View {
         page
@@ -462,7 +467,7 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
         .overlay(alignment: .bottom) {
             if let moment {
                 ZStack(alignment: .bottom) {
-                    MakePrivateStage(moment: moment, title: title, at: stampedAt, end: paperEnd) { echo }
+                    MakePrivateStage(moment: moment, title: title, at: stampedAt, end: paperEnd, poured: $poured) { echo }
                     foot
                 }
             }
@@ -470,9 +475,10 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
         .environment(\.moveHoldHides, moment != nil)
         .onChange(of: stamp) { _, now in stampedAt = now == nil ? nil : .now }
         // Tacit's page wears no stamp of its own.
-        .onChange(of: gone) { _, now in if now, stampedAt == nil { stampedAt = .now } }
+        .onChange(of: over) { _, now in if now, stampedAt == nil { stampedAt = .now } }
         .coordinateSpace(.named(MovePaperEndKey.space))
-        .animation(DS.Motion.standard, value: paper)
+        // The paper's coming and going, and its ticks (`MovePaperFeed`).
+        .movePaperFeed(paper)
         .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
         .opacity(folding ? 0 : 1)
         .padding(.horizontal, MoveSentence.sideInset(inTray))
@@ -570,7 +576,8 @@ struct MoveDeckKeys<Content: View>: View {
             Spacer(minLength: 0)
             content()
         }
-        .transition(.opacity)
+        // Out ahead of the Ready paper, in after it (`MoveKeysTransition`).
+        .moveKeysTransition()
     }
 }
 
@@ -656,20 +663,45 @@ struct MovePasteRow: View {
 /// page's space), then torn; public Send and Swap and every deck page lay it.
 struct MoveReadyPaper: View {
     let end: CGFloat
+    /// The hold is done and the move is on its way: the paper is picked up
+    /// off the page until it ends, and casts a shade while it is up. What
+    /// lies on it is lifted with it (`MovePaperHeld`).
+    var held = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The paper's air over the title, which keeps its place as it comes up.
-    private var top: CGFloat { -DS.Space.s3 }
+    static let top: CGFloat = -DS.Space.s3
 
     var body: some View {
+        let up = held && !reduceMotion
         MoveSlipEdge(torn: true)
             .fill(DS.receiptPaper)
             .overlay(MoveReceiptFoot(edge: MoveSlipEdge(torn: true)))
             // Its top edge catches the light, as the printed receipt's does.
             .cardEdge(outline: MoveSlipEdge(torn: true))
-            .frame(height: end > 0 ? end - top + DS.Space.s1 + MoveReceiptTornEdge.depth : nil)
+            .frame(height: end > 0 ? end - Self.top + DS.Space.s1 + MoveReceiptTornEdge.depth : nil)
+            .animation(DS.Motion.lift) { sheet in
+                sheet
+                    .cardShade(on: up)
+                    .rotationEffect(.degrees(up ? MovePaperHand.turn : 0), anchor: UnitPoint(x: MovePaperHand.grip, y: 0))
+                    .offset(y: up ? -MovePaperHand.rise : 0)
+            }
             // **THE PAPER STANDS IN THE BUBBLES' COLUMN (2026-12-10):** it
             // reached 12pt past them each side; its lines inset instead.
-            .padding(.top, top)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .padding(.top, Self.top)
+            .transition(feed)
+    }
+
+    /// **IT COMES UP FROM THE FOOT, BEHIND THE ANSWERS.** Solid all the way:
+    /// fading in as it crossed over with the keys, their digits were read
+    /// through it. It waits for the keys to have left, then rises as paper
+    /// feeds. Going back it goes down the way it came. Picked up, it is
+    /// taken, so it never falls back to the foot: it lets go to the receipt
+    /// that prints in its place. Reduce Motion keeps the fade.
+    private var feed: AnyTransition {
+        if reduceMotion { return AnyTransition.opacity }
+        let below = AnyTransition.offset(y: MoveReceiptPaperMetrics.travel)
+        return .asymmetric(insertion: below.animation(DS.Motion.slip.delay(DS.Motion.handOverTime)),
+                           removal: .modifier(active: MovePaperLeaves(gone: true), identity: MovePaperLeaves(gone: false)))
     }
 }
 
@@ -909,26 +941,10 @@ struct MoveDeckKinds: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MoveDeckName(title: title)
-            HStack(spacing: DS.Space.s4) {
-                ForEach(kinds) { k in
-                    Button {
-                        guard !k.on else { return }
-                        k.pick()
-                        DSHaptic.selection()
-                    } label: {
-                        Text(verbatim: k.word)
-                            .dsText(.heading20)
-                            .foregroundStyle(k.on ? DS.textPrimary : DS.textSecondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(minHeight: MoveDeck.kindsHeight)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    .disabled(disabled)
-                    .accessibilityAddTraits(k.on ? [.isSelected] : [])
-                }
-            }
+            // The bar of keys every pick of two wears: bare words read as a
+            // title, not as something to press.
+            MoveKindBar(kinds: kinds, disabled: disabled)
+                .frame(minHeight: MoveDeck.kindsHeight)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(DS.Motion.standard, value: kinds.map(\.on))
@@ -1133,6 +1149,9 @@ struct MoveHoldWord: View {
     /// (`DSHoldWell`), filling as it is held; two taps where a hold is hard.
     private var twoTaps: Bool { DSHold.twoTaps }
 
+    /// Down under the thumb, and until the act it filled for has begun.
+    private var down: Bool { enabled && (pressing || fired) }
+
     private var shown: String {
         if armedAt != nil { return DSHold.tapAgain(word) }
         if pressing && !fired { return String(localized: "Keep holding") }
@@ -1181,6 +1200,11 @@ struct MoveHoldWord: View {
                                      isEnabled: hides && enabled)
             }
         }
+        // A key with travel: it goes down under the thumb and stays down
+        // while it is held, then comes back up once it has acted or been let
+        // go. It filled before, and never moved.
+        .scaleEffect(down ? MoveDeck.holdDown : 1)
+        .animation(DS.Motion.press, value: down)
         // A word replaced mid-hold never hears the finger lift.
         .onDisappear { if !fired, fill > 0 { letGo() } }
         .onChange(of: word) { _, _ in disarm() }
@@ -1268,6 +1292,10 @@ struct MoveFootWord: View {
     var glyph: String?
     /// A step still to choose: drawn as the act's pill, empty (below).
     var asks = false
+    /// In its place before it can act ("Next" with no figure typed yet): it
+    /// presses nothing and is read as dimmed. The same view either way, so
+    /// the word is not taken out and put back as it turns on.
+    var waits = false
     var action: (() -> Void)?
 
     /// **A STEP STILL TO CHOOSE IS THE ACT'S PILL, EMPTY (review item 12,
@@ -1304,7 +1332,11 @@ struct MoveFootWord: View {
                     // act (Fable's review, 2026-12-09); the hold's word is
                     // white, so ready reads at arm's length.
                     .foregroundStyle(DS.textSecondary)
-                    .contentTransition(.interpolate)
+                    // The step's name leaves before the next one comes, in
+                    // the same well: turning one into the other, the two
+                    // were read as one word half-way.
+                    .id(word)
+                    .transition(.moveFootWord)
                     .padding(.horizontal, DS.Space.s4)
                     .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
                     .background { DSHoldWell(fill: 0, ink: DS.moveInk) }
@@ -1342,6 +1374,7 @@ struct MoveFootWord: View {
                 DSHaptic.selection()
             } label: { label }
             .buttonStyle(PressSpring())
+            .disabled(waits)
         } else {
             label.accessibilityAddTraits(.updatesFrequently)
         }
@@ -1358,6 +1391,12 @@ enum MoveDone {
         guard inTray, PhoneHome.isOn else {
             if inTray { chrome.moveTray = false } else { otherwise() }
             return
+        }
+        // Money just made private: its card goes to its seat on Home
+        // (`MakePrivateStage`, `CardTravel`), and nothing folds.
+        if MoveHoldState.shared.madePrivate {
+            chrome.feedJump = FeedScreen.homeWalletName
+            if MoveGrow.shared.close(chrome) { DSHaptic.card(); return }
         }
         DSHaptic.lift()
         withAnimation(reduceMotion ? nil : DS.Motion.standard) { folding.wrappedValue = true }
@@ -1406,7 +1445,8 @@ struct MoveDeckFoot<Word: View>: View {
             }
             if let lead { lead }
             Spacer(minLength: DS.Space.s2)
-            word()
+            // One word out, then the next: never two drawn over each other.
+            word().transition(.moveFootWord)
         }
         .frame(minHeight: MoveDeck.footHeight)
     }
@@ -1917,6 +1957,9 @@ struct MoveCaret: View {
     var hides = false
     /// Where the thumb came down, on the screen.
     var at: CGPoint?
+    /// The page up shows the card of a place money was just made private in:
+    /// Done takes it home.
+    @ObservationIgnored var madePrivate = false
 }
 
 /// **THE HOLD FILLS THE SENTENCE.** While the act is

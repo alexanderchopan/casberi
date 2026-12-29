@@ -124,6 +124,32 @@ struct CardLit: ViewModifier {
     }
 }
 
+/// **THE CARDS BEHIND MOVE WITH THE LIGHT.** A stack has depth: lean the
+/// phone and each card behind the front one shifts a little, the farthest the
+/// most, as cards standing in a real wallet do against the one nearest you.
+/// The front card never moves, so what you read and press holds still.
+///
+/// It follows the same reading as the lit edge and is its own view, so a lean
+/// moves the cards and redraws none of them. A phone lying still publishes
+/// nothing; Reduce Motion and a device with no motion sensor leave the lean
+/// nil, and the cards stand where they are drawn.
+struct CardDepth: ViewModifier {
+    /// How many cards of the stack stand in front of this one.
+    let ahead: Int
+    /// What a whole lean moves a card, for each card in front of it.
+    static let step: CGFloat = 1.4
+    /// The most any card moves: further, and a stack reads as coming apart.
+    static let most: CGFloat = 4
+
+    func body(content: Content) -> some View {
+        // The front card asks nothing, so a lean never reaches it.
+        let lean = ahead > 0 ? CardLight.shared.lean ?? 0 : 0
+        let shift = max(-Self.most, min(Self.most, lean * Self.step * CGFloat(ahead)))
+        // The reading comes ten times a second: eased, the steps are not seen.
+        content.animation(DS.Motion.swap) { $0.offset(y: shift) }
+    }
+}
+
 extension View {
     /// The lit top edge of a card cut to `shape`.
     func cardEdge<S: InsettableShape>(_ shape: S, brand: Bool = false, light: Double? = nil, on: Bool = true) -> some View {

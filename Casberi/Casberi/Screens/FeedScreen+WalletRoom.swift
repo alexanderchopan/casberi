@@ -2933,15 +2933,11 @@ extension FeedScreen {
     @ViewBuilder
     func homeUnderWay() -> some View {
         let moves = homeUnderWayMoves
-        let moving = MoveUnderWayRow.shown
-        if !Self.homeAtRest, moving || !moves.isEmpty {
+        // A move running behind its sheet is said by the bar at the foot
+        // (`MoveStepCapsule`) and not here as well: its bubble came in and
+        // went in a frame each, pushing Home down and up, for the same news.
+        if !Self.homeAtRest, !moves.isEmpty {
             Group {
-                if moving {
-                    MoveUnderWayRow()
-                        .padding(.leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
-                        .padding(.trailing, HomePlaceBand.inset)
-                        .walletListRow()
-                }
                 ForEach(Array(moves.prefix(3).enumerated()), id: \.element.id) { i, row in
                     if let thing = row.live { walletMoveRow(thing, index: i, told: true).padding(.trailing, HomePlaceBand.inset) }
                 }

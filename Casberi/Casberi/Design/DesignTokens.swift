@@ -1066,10 +1066,14 @@ enum DS {
         /// The dock's folder springing up out of its chip (2026-09-05) —
         /// livelier than `standard`, because the overshoot IS the personality.
         static let folder = Animation.spring(duration: 0.42, bounce: 0.32)
+        /// How long `handOver` takes. What takes the place waits this long
+        /// (the foot's next word, the Ready paper after the keys), so the two
+        /// are never drawn together.
+        static let handOverTime: Double = 0.12
         /// One thing letting go to what is already under it, a held picture
         /// (`MoveStage`) or a pick (`GlassPick`): quick, so the two never
         /// read as both.
-        static let handOver = Animation.easeOut(duration: 0.12)
+        static let handOver = Animation.easeOut(duration: handOverTime)
         /// Press feedback — faster and livelier than a transition, because a
         /// finger is on the glass and the response has to feel attached to
         /// it. One token so every pressed control dips on the same clock.
@@ -1086,6 +1090,21 @@ enum DS {
         static let turn = Animation.easeInOut(duration: turnDuration)
         /// Paper feeding up a line (`MoveSlip`, Home's figure as money lands).
         static let slip = Animation.spring(duration: 0.42, bounce: 0.1)
+        /// When a receipt's three lines are felt as its paper feeds up on
+        /// `slip`, in seconds from its start (`MovePaperFeed`).
+        static let slipTicks: [Double] = [0.04, 0.16, 0.28]
+        /// Paper picked up off the page as its move is committed
+        /// (`MovePaperHeld`): short and lively, as a hand takes it.
+        static let lift = Animation.spring(duration: 0.26, bounce: 0.3)
+        /// Paper put away in a pocket: slow to leave the hand, then gone.
+        static let tuck = Animation.easeIn(duration: 0.38)
+        /// How long a thing takes out of a row on Home or into one: a page
+        /// opening from its row and closing onto it (`PageGrow`, a spring that
+        /// arrives and stops, run by Core Animation), and the foot's bar.
+        static let rowTrip: Double = 0.32
+        /// The foot's bar leaving, into the row that takes its news or off the
+        /// edge: slow to let go, then gone.
+        static let sink = Animation.easeIn(duration: rowTrip)
         /// A stamp or a tick coming down on it.
         static let stamp = Animation.spring(duration: 0.3, bounce: 0.4)
         /// A highlight letting go, once it has been seen.
@@ -1096,9 +1115,22 @@ enum DS {
         /// chip, a veil lifting, a row's mark crossing over, a thing leaving
         /// ahead of the next, a level following a live reading.
         static let swap = Animation.easeOut(duration: 0.2)
-        /// A card turned away to its edge; the one in its place comes round on
-        /// `swap`.
-        static let turnAway = Animation.easeIn(duration: 0.15)
+        /// A card turned over in the hand (Receive): quicker than a disc's
+        /// `turn`, since it answers a key.
+        static let cardTurnDuration: Double = 0.42
+        /// Its first half, off the face to the edge, quickening.
+        static let cardTurnOut = Animation.easeIn(duration: cardTurnDuration / 2)
+        /// Its second half, the other face round from the edge, slowing. With
+        /// `cardTurnOut` the turn is slowest at its faces and never passes edge-on.
+        static let cardTurnIn = Animation.easeOut(duration: cardTurnDuration / 2)
+        /// How long after the card over it each card of a stack starts to turn.
+        static let cardTurnStep: Double = 0.04
+        /// A card's words changing as its colour does (a pick of Home's views):
+        /// out by the middle, the next ones in from it, so linear.
+        static let wordsSwap = Animation.linear(duration: 0.2)
+        /// How long a card stays down under what landed on it: down on
+        /// `press`, back on `stamp`.
+        static let giveHold: Double = 0.13
         /// One frame: what is replaced where it stood.
         static let gone = Animation.linear(duration: 0.01)
         /// A glyph swelling and settling to say it is there (Home's + hint).

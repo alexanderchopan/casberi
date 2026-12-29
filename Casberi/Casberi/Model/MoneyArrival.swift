@@ -3,11 +3,13 @@ import SwiftData
 
 /// **MONEY ARRIVING IS SEEN ON HOME (2026-12-06, user, of the mock: "build
 /// them").** When money lands in one of your accounts, the next time Home is
-/// in front its token's mark drops into the balance, the figure catches it
-/// and rolls only the digits that changed, and what arrived stands beside it
-/// in green for two seconds. It plays once per arrival; several arrivals
-/// while you were away play as one. The first money an account ever gets
-/// plays larger, once, and says so.
+/// in front it lands on its card: the card it was paid to gives under it and
+/// comes back, that card's figure and the balance roll only the digits that
+/// changed, and what arrived stands over the balance in green for two
+/// seconds (`HomeLanding`, `HomeArrivalBalance`). Where its card does not
+/// stand on the view showing, the balance rolls alone. It plays once per
+/// arrival; several arrivals while you were away play as one. The first
+/// money an account ever gets says so, once, on a line that stays.
 ///
 /// **WHAT COUNTS.** The notifier's own rule for money in (`NotifySweep`):
 /// `transferDirection == "received"`, never flagged, priced at or over the

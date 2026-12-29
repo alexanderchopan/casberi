@@ -28,6 +28,11 @@ struct HomeFigureCircle: ViewModifier {
     /// The figure last circled or taken as seen, across launches.
     static let seenKey = "home.figureCircle.seen"
 
+    /// A move's bar has just gone into the month's row (`MoveStepCapsule`).
+    /// The bar arriving is the moment, so the figure that turns then is
+    /// circled as it turns, with no beat between them.
+    @MainActor static var barArrived: Date?
+
     func body(content: Content) -> some View {
         content.overlay {
             HomeMarkerPath()
@@ -57,7 +62,10 @@ struct HomeFigureCircle: ViewModifier {
         DefaultsWrite.set(Data(now.utf8), forKey: seenKey)
         guard seen != now, seen != nil || always else { return }
         NSLog("figureCircle: %@ → %@", seen ?? "-", now)
-        play(after: 0.6)
+        // The month's own figure only: the bar goes into no other row.
+        let arrived = seenKey == Self.seenKey && Self.barArrived.map { Date.now.timeIntervalSince($0) < 1 } == true
+        if arrived { Self.barArrived = nil }
+        play(after: arrived ? 0 : 0.6)
     }
 
     private func play(after delay: Double) {

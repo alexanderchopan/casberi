@@ -49,10 +49,12 @@ struct MakePrivateSample: View {
             switch phase {
             case .rest: MoveHoldWord(word: MakePrivateMoment.holdWord, hides: true) { go() }
             case .working: MoveFootWord(word: String(localized: "Sending…"), ink: DS.textSecondary)
-            case .sent, .inside: MoveFootWord(word: String(localized: "Done")) { chrome.moveTray = false }
+            case .sent, .inside: MoveFootWord(word: String(localized: "Done")) {
+                if MoveGrow.shared.close(chrome) { DSHaptic.card() } else { chrome.moveTray = false }
+            }
             }
         })
-        .onAppear { chrome.moveTall = true }
+        .onAppear { chrome.moveTall = true; MoveGrow.shared.sampled() }
     }
 
     private func go() {

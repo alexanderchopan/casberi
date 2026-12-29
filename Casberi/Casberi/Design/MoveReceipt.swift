@@ -200,6 +200,27 @@ struct MoveKindTitle: View {
     }
 }
 
+/// **A PAGE'S KINDS ARE THE BAR OF KEYS.** Buy's Gift cards and Tokens, and
+/// Deposit and Withdraw over a pool, were two bare words, one white and one
+/// grey: the only pick of one from a few in the app that was not the bar
+/// (`DSRangeChips`), so it read as a title and a caption, not as a choice.
+/// This is that bar, with nothing drawn for it: the same keys, the picked one
+/// pushed in. The bar feels its own key go down and does nothing for the one
+/// already picked.
+struct MoveKindBar: View {
+    let kinds: [MoveKindTitle.Kind]
+    var disabled = false
+
+    var body: some View {
+        DSRangeChips(ranges: kinds.map(\.id),
+                     range: kinds.first(where: \.on)?.id ?? kinds.first?.id ?? "",
+                     label: { id in kinds.first { $0.id == id }?.word ?? "" },
+                     onPick: { id in kinds.first { $0.id == id }?.pick() })
+            .disabled(disabled)
+            .animation(DS.Motion.standard, value: kinds.map(\.on))
+    }
+}
+
 /// One line of the receipt: its word in the label column, then what answers it.
 struct MoveReceiptLine<Content: View>: View {
     let label: String

@@ -42,6 +42,7 @@ struct MoveSlip: View {
 
     var body: some View {
         let line = lines.first
+        let ends = line?.tone == .done
         HStack(alignment: .center, spacing: DS.Space.s2) {
             mark
             // One word large, the money small under it (owner, 2026-12-23):
@@ -75,8 +76,10 @@ struct MoveSlip: View {
             }
         }
         // Each line feeds the paper up in one smooth pull, a tick as it comes.
+        // The last one has none: the end is felt once, as its word lands
+        // (`MoveStepCapsule.land`), and a tick before it made that two.
         .animation(reduceMotion ? nil : DS.Motion.slip, value: (lines.first?.id ?? 0) + (stamp == nil ? 0 : 1000))
-        .sensoryFeedback(.selection, trigger: lines.first?.id)
+        .sensoryFeedback(trigger: lines.first?.id) { _, _ in ends ? nil : .selection }
         // **VOICEOVER HEARS EACH STEP AND THE LANDING (spec 2026-12-10 item
         // 34):** the slip is never focused, so each new line and the stamp
         // are said as they print.

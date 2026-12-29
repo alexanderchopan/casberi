@@ -441,6 +441,9 @@ struct MoveSentence: View, Equatable {
     /// A pick just closed its list: the next row still to be
     /// filled opens by itself, once. A list closed by hand sets nothing.
     @State private var advances = false
+    /// A pick has shut its list and the next question opens after
+    /// `nextStepAfter`. The pad holds the shape it had until then.
+    @State private var stepping = false
     @State private var search = ""
     @State private var pasted: [Int: Tokens.Listed] = [:]
     @State private var items: [Chain.Item] = []
@@ -2292,6 +2295,8 @@ struct MoveSentence: View, Equatable {
                 // The rows are read off the sentence, which draws the pick first.
                 try? await Task.sleep(for: Self.nextStepAfter)
                 advance()
+                // The pause is over, whatever it opened.
+                if stepping { withAnimation(DS.Motion.standard) { stepping = false } }
             }
         }
         .alert("Name this address", isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
@@ -5506,6 +5511,28 @@ struct MoveSentence: View, Equatable {
         case "signing": stage = .signing
         case "sending": stage = .sending
         case "landing": stage = .landing
+        // `-moveStageSample hand|refused`: a Ready page's hold taken three
+        // seconds in, nothing sent. The paper is picked up, then its receipt
+        // prints (hand) or it is put back down (refused).
+        case "hand", "refused":
+            let lands = UserDefaults.standard.string(forKey: "moveStageSample") == "hand"
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(3))
+                stage = .signing
+                try? await Task.sleep(for: .seconds(2))
+                stage = nil
+                if lands {
+                    withAnimation(DS.Motion.standard) {
+                        receipt = Receipt(past: String(localized: "Sent"),
+                                          lines: [.init(glue: nil, text: "20 USDC"), .init(glue: String(localized: "to"), text: "ana.eth"),
+                                                  .init(glue: String(localized: "on"), text: "Base.")],
+                                          detail: "Fee under $0.01 · Arrived in 4 seconds",
+                                          link: URL(string: "https://basescan.org"), linkName: "Basescan")
+                    }
+                } else {
+                    say(String(localized: "Not sent"), failure: true)
+                }
+            }
         default: break
         }
         // `-moveDoneSample YES`: a landed send's receipt, so the done page
@@ -8079,9 +8106,12 @@ struct MoveSentence: View, Equatable {
 
     private func pick(_ change: () -> Void) {
         advances = true
+        // Only a list that shuts here starts the pause its own end clears.
+        let shuts = open != nil
         withAnimation(DS.Motion.standard) {
             change()
             open = nil
+            if shuts { stepping = true }
         }
         search = ""
         DSHaptic.snap()
@@ -8694,6 +8724,7 @@ struct MoveSentence: View, Equatable {
             if paperOn {
                 MoveSlipTitle(title: pageTitle(verb))
                     .padding(.horizontal, DSBubble.outset)
+                    .movePaperHeld(paperHeld, in: Self.paperSpace)
                     .transition(.opacity)
             } else if kindsShown {
                 // One title, its two kinds under it, A–Z (design pass D22).
@@ -8712,6 +8743,7 @@ struct MoveSentence: View, Equatable {
                 .frame(minHeight: goodsOpen ? MoveDeck.cardsHead + MoveGroupWord.height - (kindsShown ? MoveDeck.kindsHeight : 0)
                        : cardsOpen || cardsInTo ? MoveDeck.cardsHead : nil, alignment: .topLeading)
                 .padding(.top, paperOn ? DS.Space.s3 : 0)
+                .movePaperHeld(paperHeld, in: Self.paperSpace)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
             // What the open line asks, down to the foot; a list runs under
             // the foot and fades there.
@@ -8731,6 +8763,8 @@ struct MoveSentence: View, Equatable {
                 }
                 .padding(.top, cardsOpen || cardsInTo ? MoveDeck.cardsGap : MoveReceipt.gap)
                 .deckUnderFoot()
+                // The receipt's lines go up with its paper; the foot stays.
+                .movePaperHeld(paperHeld, in: Self.paperSpace)
                 // Wide enough for the cards; what else is listed steps back in.
                 .padding(.horizontal, cardsOpen || cardsInTo || receivePlacesUp ? -MovePlaceCards.out : 0)
                 if walletAside {
@@ -8750,7 +8784,9 @@ struct MoveSentence: View, Equatable {
                 .environment(\.footOnCard, walletAside)
             }
             .frame(maxHeight: .infinity)            }
-            .environment(\.movePaper, paperOn)
+            // Done, the lines leaving are still the paper's: drawn as the
+            // pad's as they went, they were read through it for a few frames.
+            .environment(\.movePaper, paperOn || (receipt != nil && paperStood))
             // **READY IS THE PAPER (user, 2026-12-06, of the canvas's "Ready
             // as the slip"):** the same paper the slip and the receipt are,
             // come up from the foot once the move is answered; the hold is
@@ -8765,10 +8801,16 @@ struct MoveSentence: View, Equatable {
         // then what it costs, as the private pages print theirs. With the rows
         // over it, the paper held a few loose details and read as no receipt.
         .background(alignment: .top) {
-            if paperOn { MoveReadyPaper(end: paperEnd) }
+            if paperOn { MoveReadyPaper(end: paperEnd, held: paperHeld) }
         }
         .coordinateSpace(.named(Self.paperSpace))
-        .animation(DS.Motion.standard, value: paperOn)
+        // The paper's coming and going, and its ticks (`MovePaperFeed`).
+        .movePaperFeed(paperOn)
+        // The paper lies behind the deck, so it is told here why it leaves.
+        .environment(\.movePaperTaken, receipt != nil)
+        // Whether the paper was up when the move ended, for what is leaving.
+        .onChange(of: paperOn, initial: true) { _, up in if receipt == nil { paperStood = up } }
+        .onChange(of: receipt == nil) { _, none in if none { paperStood = paperOn } }
         // Done folds the page down into Activity.
         .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
         .opacity(folding ? 0 : 1)
@@ -8855,7 +8897,7 @@ struct MoveSentence: View, Equatable {
         } else if padShown {
             // Answered, the pad is the slip's head: the amount leads, and
             // every line is still a tap away from changing.
-            if paperOn { slipHead.transition(.opacity) } else { padHead.transition(.opacity) }
+            if paperOn { slipHead.transition(.movePaperWords) } else { padHead.transition(.movePadWords) }
         } else if verb == .sweep {
             if paperOn { sweepSlip } else { sweepWell }
         } else {
@@ -8985,10 +9027,13 @@ struct MoveSentence: View, Equatable {
     /// Ready, and while it is sent: the page under the title is the paper.
     /// Where the Ready paper's last line ends, in `paperSpace`.
     @State private var paperEnd: CGFloat = 0
+    /// The Ready paper was up when the receipt came.
+    @State private var paperStood = false
     /// The slip's figure as it was signed, which the receipt keeps.
     @State private var doneWords: MoveSlipWords?
 
-    private func notePaperEnd(_ end: CGFloat) { paperEnd = end }
+    /// Picked up, the paper keeps the length it had on the page.
+    private func notePaperEnd(_ end: CGFloat) { if stage == nil { paperEnd = end } }
     private static let paperSpace = "movePaper"
 
     /// Sweep's Ready is the paper too (user, 2026-12-07: "Yes, paper").
@@ -9000,6 +9045,13 @@ struct MoveSentence: View, Equatable {
         if verb == .deposit { return true }
         return sidesShown && with != nil && units != nil
     }
+
+    /// **THE PAPER IS HANDED OVER.** The hold is done and the move is on its
+    /// way: its paper is picked up off the page (`MovePaperHeld`) and stays
+    /// up while the money moves. It reads the stage the send already keeps,
+    /// so a move that fails or is refused puts it back down by itself. A
+    /// limit order's paper measures its own length as it stands, and stays.
+    private var paperHeld: Bool { paperOn && stage != nil && !limiting }
 
     private var sidesShown: Bool { padShown && (verb == .send || verb == .swap || (verb == .buy && buyProduct != nil)) }
 
@@ -9045,7 +9097,15 @@ struct MoveSentence: View, Equatable {
             let leadOpen = deckOpen.map { o in leads.contains { $0.opens == o } } ?? false
             // While a side's list is open, the list comes straight under its
             // pill: the amount and the other lines step aside until it shuts.
-            let listing = leadOpen || (deckOpen.map { o in sides.contains { $0.opens == o } } ?? false)
+            // **THE PAUSE BETWEEN TWO LISTS IS NOT THE PAD AT REST.** A pick
+            // shuts its list and the next opens `nextStepAfter` later. With
+            // nothing open in between, the amount began to come in, and was
+            // read for two frames where To's field was about to be. While the
+            // next question is a list, the pad stays as it was. The amount's
+            // own turn is no list: its row comes in at once, as it did.
+            let next = stepping && deckOpen == nil ? rows.first(where: { $0.value == Self.unpicked })?.opens : nil
+            let pausing = next.map { $0 != .amount || (with == nil && verb != .deposit) } ?? false
+            let listing = leadOpen || pausing || (deckOpen.map { o in sides.contains { $0.opens == o } } ?? false)
             if !leadOpen {
             let amountShown = !listing && rows.contains(where: { $0.opens == .amount })
             // **ONE WELL (user, 2026-12-05: "build B for all of move"):** the
@@ -9866,7 +9926,7 @@ struct MoveSentence: View, Equatable {
             return
         }
         DSHaptic.lift()
-        withAnimation(reduceMotion ? nil : DS.Motion.swap) { folding = true }
+        withAnimation(reduceMotion ? nil : DS.Motion.standard) { folding = true }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
             chrome.moveTray = false
@@ -9914,6 +9974,7 @@ struct MoveSentence: View, Equatable {
                 donePaper(receipt)
                 receiptRows(receipt)
             }
+            .environment(\.movePaper, false)
             .transition(.opacity)
         } else if let stage, stepRowsShown {
             // **READY, SENDING, DONE ON ONE PAGE:** the receipt
@@ -9978,7 +10039,8 @@ struct MoveSentence: View, Equatable {
                            keyHeight: Self.bigKeyHeight, big: true)
                 Spacer(minLength: 0)
             }
-            .transition(.opacity)
+            // Out ahead of the Ready paper, in after it (`MoveKeysTransition`).
+            .moveKeysTransition()
         } else if receivePlacesUp {
             // What a copy said stands over the places: the demo's "This
             // works once you leave the demo." was said and never drawn, so
@@ -10528,12 +10590,13 @@ struct MoveSentence: View, Equatable {
             // grey act; how much is over, in amber, and Use all on the row
             // over it.
             MoveFootWord(word: words, ink: DS.attentionInk)
-        } else if typingNotReady, !amountAboveZero {
+        } else if typingNotReady || keysNext {
             // **NO NEXT AT NOTHING (2026-12-05 walk, a dead control):**
             // at $0 Next is grey and does nothing until a figure is typed.
-            MoveFootWord(word: String(localized: "Next"), ink: DS.textTertiary)
-        } else if typingNotReady {
-            MoveFootWord(word: String(localized: "Next")) {
+            // One word for both: as two, the foot took Next out and put it
+            // back as the first figure landed.
+            MoveFootWord(word: String(localized: "Next"), ink: amountAboveZero ? DS.moveInk : DS.textTertiary,
+                         waits: !amountAboveZero) {
                 focus = nil
                 // The next step still to answer opens: Done never
                 // leaves the deck blank.
@@ -10583,6 +10646,10 @@ struct MoveSentence: View, Equatable {
     }
 
     private var typingNotReady: Bool { focus == .amount && (!footOn || missingRow != nil || limiting) }
+    /// The last list has shut and the keys are about to come up: the foot
+    /// says the keys' word already. "Choose an amount" stood there for a
+    /// tenth of a second on its way to "Next".
+    private var keysNext: Bool { stepping && deckOpen == nil && footAsk == .amount && focus == nil }
 
     /// The act's card, and Add's square beside it.
     static let actHeight: CGFloat = 76

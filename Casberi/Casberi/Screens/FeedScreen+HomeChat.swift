@@ -106,13 +106,7 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         switch row {
         case .month:
-            // The page's own figure, whatever the page last stood on.
-            let figure = SpendingReading.shared.read ? mask ?? Self.homeSmallMoney(HomeChat.shared.monthSpent) : nil
-            let month = Self.homeChatMonth(HomeChat.thisMonth())
-            HomeHoldingLine(name: month, figure: figure,
-                            // A month just begun has nothing to tell yet, or to circle.
-                            figureSaid: HomeChat.shared.monthSpent < 0.5 ? nil : figure.map { String(localized: "You spent \($0) in \(month)") },
-                            act: { homeOpenMonth() }) { HomeMonthFace() }
+            HomeMonthLine(mask: mask) { homeOpenMonth() }
         case .roundUps:
             let reading = SpendingReading.shared
             let month = reading.roundUpsMonth
@@ -689,6 +683,24 @@ struct TrailingFlow: Layout {
             }
             y += height + spacing
         }
+    }
+}
+
+/// The month's row, in a body of its own: its figure waits for a move's bar to
+/// go into it (`HomeMonthHold`), and Home is not drawn again for that.
+struct HomeMonthLine: View {
+    let mask: String?
+    let open: () -> Void
+
+    var body: some View {
+        // The page's own figure, whatever the page last stood on.
+        let spent = HomeMonthHold.shared.shown(HomeChat.shared.monthSpent)
+        let figure = SpendingReading.shared.read ? mask ?? FeedScreen.homeSmallMoney(spent) : nil
+        let month = HomeChat.thisMonth().formatted(.dateTime.month(.wide))
+        HomeHoldingLine(name: month, figure: figure,
+                        // A month just begun has nothing to tell yet, or to circle.
+                        figureSaid: spent < 0.5 ? nil : figure.map { String(localized: "You spent \($0) in \(month)") },
+                        act: open) { HomeMonthFace() }
     }
 }
 

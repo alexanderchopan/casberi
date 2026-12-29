@@ -42,12 +42,21 @@ final class HoldingsFold {
 
     /// A view picked; All pressed again while it is lit shuts its list.
     func pick(_ picked: HoldingsLens) {
+        shut()
+        lens = picked
+    }
+
+    /// Receive's turn changes the view and nothing else: what stood open
+    /// stays open on the cards turning away, and is shut once they are gone.
+    func turn(to picked: HoldingsLens) { lens = picked }
+
+    /// What stood open, shut, in the view picked.
+    func shut() {
         more = false
         linkedOpen = false
         openPlace = nil
         openToken = nil
         openSmall = []
-        lens = picked
     }
 
     /// A door's view, and the place it names open.
@@ -134,7 +143,7 @@ extension FeedScreen {
                     .padding(.top, DS.Space.s2)
             }
             Group {
-                if homePlated || HomeReceive.shared.drawn { homeHoldingList() } else { homeHoldingsPlaceholder }
+                if homePlated || HomeReceive.shared.backs { homeHoldingList() } else { homeHoldingsPlaceholder }
             }
             // The rows' own air makes up the rest; a card's edge is hard, so
             // the cards stand clear of the figure's comma.
@@ -152,7 +161,9 @@ extension FeedScreen {
         // Its own height whatever the row offers: offered less, the rows'
         // room gave way and the cards ran down into the foot.
         .fixedSize(horizontal: false, vertical: true)
-        .bubbleArrives(0, from: DSBubble.dealt)
+        // Your money stands from the first frame, from the last reading: it
+        // is not said, so it does not land. Dealt in with the thread, a
+        // bubble under it stood alone on the page before the balance did.
     }
 
     /// What you hold, by the view picked over it.
@@ -178,12 +189,22 @@ extension FeedScreen {
         // card when you pick it, never Home as it opens.
         let lines = rows.lines
 
-        let receives = HomeReceive.shared.drawn ? YourAccountDemo.shownAddress : nil
-        let list = HomeHoldingsCard(lines: lines, view: lens, plain: lensOn || receives != nil) {
-            if let receives {
-                HomeReceiveCards(account: receives, lines: lines, lens: lensOn ? lens : nil, safeRows: publicly.count + 1, front: HomeReceive.shared.front)
-            } else {
-            switch lens {
+        // **BOTH SIDES STAND THROUGH RECEIVE'S TURN.** The cards you hold and
+        // the cards you are paid at are each other's backs (`HomeCardTurn`).
+        // Swapped for one another at the cards' edge, the stack stood empty
+        // between them. Each side keeps the view it was drawn in until the
+        // turn is over, so All's cards are All's while they turn away.
+        let turn = HomeReceive.shared
+        let shown: HoldingsLens = lensOn ? turn.frontView ?? lens : .all
+        let paid: HoldingsLens = turn.backView ?? lens
+        let receives = turn.backs ? YourAccountDemo.shownAddress : nil
+        // The cards a payment can land on, as they stand (`HomeLanding`).
+        let stands: [String] = !lensOn || turn.on || turn.backs ? []
+            : shown == .all ? assets.prefix(rows.shown).map(\.id)
+            : shown == .publicly ? [HomeLanding.safe] : []
+        let list = HomeHoldingsCard(lines: lines, view: shown, plain: lensOn, fronts: turn.fronts || receives == nil,
+                                    backView: receives == nil ? nil : paid) {
+            switch shown {
             case .all:
                 if lensOn {
                     // "8 more" stands under the cards, so they share its height
@@ -203,7 +224,7 @@ extension FeedScreen {
                     }
                 }
             case .privately:
-                homeRestoring
+                homeRestoring.modifier(HomeCardWords()).modifier(HomeCardTurn(place: 0))
                 // Each place is its Move card, one stack (`HomePlaceBand`).
                 let adds = homeAddable.contains(.tacit) && !privately.contains(where: { $0.id == Self.homeTacitPlace })
                 VStack(spacing: 0) {
@@ -215,6 +236,7 @@ extension FeedScreen {
                             walletPrivateGroupRows(place, rows: PrivateMoneyStore.shared.rows, mask: mask)
                         }
                         .modifier(HomeCardTurn(place: privately.firstIndex { $0.id == place.id } ?? 0))
+                        .modifier(CardDepth(ahead: privately.count - 1 - (privately.firstIndex { $0.id == place.id } ?? 0)))
                         .zIndex(Double(privately.firstIndex { $0.id == place.id } ?? 0))
                     }
                 }
@@ -224,6 +246,9 @@ extension FeedScreen {
                 if adds {
                     HomeHoldingLine(name: String(localized: "Add your Tacit account"), nameInk: DS.textSecondary,
                                     quiet: true, act: { route.pushBridge(.tacit) })
+                        .modifier(HomeCardWords())
+                        // Loose on the page, it turns with the cards it stands under.
+                        .modifier(HomeCardTurn(place: privately.count))
                 }
             case .publicly:
                 // One address, one card: Safe's, its networks on its own green
@@ -244,15 +269,22 @@ extension FeedScreen {
                 }
                 .environment(\.homeHoldingTall, green.tall)
                 .padding(.horizontal, DS.Space.s4)
+                .modifier(HomeCardWords())
                 .background { Rectangle().fill(HomePlaceBand.safe.fill) }
                 .clipShape(HomePlaceBand.shape(last: true))
                 .cardEdge(HomePlaceBand.shape(last: true), brand: true)
                 .environment(\.cardInk, HomePlaceBand.safe.ink)
+                .modifier(HomeCardGives(name: HomeLanding.safe))
                 .modifier(HomeCardTurn(place: 0))
                 .homePlaceCards()
             }
+        } backs: {
+            if let receives {
+                HomeReceiveCards(account: receives, lines: lines, lens: lensOn ? paid : nil,
+                                 safeRows: publicly.count + 1, front: turn.front)
             }
         }
+        .onChange(of: stands, initial: true) { _, now in HomeLanding.shared.stands = now }
         .task(id: lines) { HomeHeadShape.remember(lines) }
         if lensOn { list.homeHoldingReads(self, lent: lent) } else { list }
     }
@@ -322,7 +354,9 @@ extension FeedScreen {
         let big = Array(assets.prefix(shown))
         let empties = assets.isEmpty ? Self.homeFirstTokens : []
         let cards = (leads ? 1 : 0) + big.count + empties.count
-        homeAllNotes
+        // How many cards lie over each one's foot: the last lies over them all.
+        let stood = cards + (more ? 1 : 0)
+        homeAllNotes.modifier(HomeCardWords()).modifier(HomeCardTurn(place: 0))
         VStack(spacing: 0) {
             if leads {
                 let holders = homeLinkedHolders
@@ -332,6 +366,7 @@ extension FeedScreen {
                     ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }
                 }
                 .modifier(HomeCardTurn(place: 0))
+                .modifier(CardDepth(ahead: stood - 1))
             }
             // Nothing held yet: what will fill it, empty, and the way in.
             ForEach(Array(empties.enumerated()), id: \.element) { n, symbol in
@@ -340,6 +375,7 @@ extension FeedScreen {
                     homeEmptyLine(symbol, mask: mask)
                 } rows: { EmptyView() }
                     .modifier(HomeCardTurn(place: n + (leads ? 1 : 0)))
+                    .modifier(CardDepth(ahead: stood - 1 - n - (leads ? 1 : 0)))
                     .zIndex(Double(n + 1))
             }
             ForEach(Array(big.enumerated()), id: \.element.id) { n, asset in
@@ -350,7 +386,10 @@ extension FeedScreen {
                 } rows: {
                     ForEach(asset.entries, id: \.key) { homeTokenPlaceRow($0, opens: opens, mask: mask) }
                 }
+                // A payment lands on its token's card, and the next one follows.
+                .modifier(HomeCardGives(name: asset.id, after: n > 0 ? big[n - 1].id : nil))
                 .modifier(HomeCardTurn(place: n + (leads ? 1 : 0)))
+                .modifier(CardDepth(ahead: stood - 1 - n - (leads ? 1 : 0)))
                 .zIndex(Double(n + 1))
             }
             if more {
@@ -360,6 +399,7 @@ extension FeedScreen {
                     if !apps.isEmpty, !leads { homeLinkedRows(mask: mask) }
                     homeRestRows(assets, opens: opens, tokens: tokens, moves: moves, shown: shown, extras: extras, mask: mask)
                 }
+                .modifier(HomeCardGives(name: nil, after: big.last?.id))
                 .modifier(HomeCardTurn(place: cards))
                 .zIndex(Double(cards + 1))
             }
@@ -568,7 +608,9 @@ extension FeedScreen {
             withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) }
         }
         let big = move.flatMap { abs($0) >= Self.homeMoveFloor ? $0 : nil }
-        let figure = asset.worth > 0 ? mask ?? WalletValue.exactMoney(asset.worth) : asset.amount.map(WalletValue.held)
+        // A payment on its way down has not landed: the figure it had (`HomeLanding`).
+        let worth = HomeLanding.shared.before(asset.worth, token: asset.id)
+        let figure = asset.worth > 0 ? mask ?? WalletValue.exactMoney(worth) : asset.amount.map(WalletValue.held)
         let row = HomeHoldingLine(name: asset.symbol,
                                   fact: asset.alert ?? big.map { WatchlistRules.change($0 * 100).words },
                                   factInk: asset.alert != nil ? DS.attentionInk : DS.textSecondary,
@@ -688,7 +730,8 @@ extension FeedScreen {
                                           @ViewBuilder rows: @escaping () -> Rows) -> some View {
         let fold = HoldingsFold.shared
         let open = fold.openPlace == place.id && !empty
-        let usd = place.usd
+        // A network's figure waits for the payment landing on Safe's card.
+        let usd = band == nil ? place.usd.map { HomeLanding.shared.before($0, network: place.name) } : place.usd
         let line = HomeHoldingLine(name: place.name,
                             fact: place.stale().map { String(localized: "as of \(AccountPageShape.ago($0))") },
                             figure: usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) },
@@ -707,7 +750,8 @@ extension FeedScreen {
                 }
             }
         if let band {
-            HomePlaceCard(band: band, open: open, last: last, shades: !first) { line } rows: { rows() }
+            // Named, so the one card a page leaves for this place lands on it.
+            HomePlaceCard(band: band, open: open, last: last, shades: !first, named: place.id) { line } rows: { rows() }
         } else {
             VStack(spacing: 0) {
                 line
@@ -857,6 +901,9 @@ extension EnvironmentValues {
     @Entry var homeHoldingTall = 1.0
     /// How a group's cards share the one height, on Home and Move alike.
     @Entry var homeStack = HomeStack()
+    /// How much of a card's words show while one view's cards give way to
+    /// another's (`HomeCardsPick`); 1 at rest and everywhere else.
+    @Entry var homeCardWords = 1.0
 }
 
 extension AnyTransition {
@@ -869,6 +916,13 @@ extension AnyTransition {
     static let homeCardsTurn = AnyTransition.asymmetric(
         insertion: .opacity.animation(DS.Motion.swap.speed(2)),
         removal: .opacity.animation(DS.Motion.gone.delay(0.1)))
+    /// One view's cards for another's on a pick: the colours cross where the
+    /// cards stand, and no two cards' words are read at once (`HomeCardsPick`).
+    static let homeCardsPick = AnyTransition.asymmetric(
+        insertion: .modifier(active: HomeCardsPick(phase: 0), identity: HomeCardsPick(phase: 1))
+            .animation(DS.Motion.wordsSwap),
+        removal: .modifier(active: HomeCardsPick(phase: 2), identity: HomeCardsPick(phase: 1))
+            .animation(DS.Motion.wordsSwap))
     /// Gone in one frame: a line replaced where it stood. (`.identity` kept
     /// it, whole, under what replaced it until the animation ended.)
     static let homeHoldingGone = AnyTransition.opacity.animation(DS.Motion.gone)
@@ -877,6 +931,60 @@ extension AnyTransition {
     /// blinked, and showed through the rows still crossing it.
     static let homeHoldingOpens = AnyTransition.modifier(
         active: HomeHoldingUncover(shown: 0), identity: HomeHoldingUncover(shown: 1))
+}
+
+/// **A PICK CHANGES THE WORDS BETWEEN THE COLOURS.** One view's cards faded
+/// in over the last one's, and for a few frames both sets of names and
+/// figures were read through each other. The cards leaving lose their words
+/// in the first half, while the next cards' colours come over them; the next
+/// cards' words come in the second half, on colours already theirs. Nothing
+/// slides and nothing turns: each card changes where it stands.
+struct HomeCardsPick: ViewModifier, Animatable {
+    /// 0 before the cards come, 1 as they stand, 2 once they have gone.
+    var phase: Double
+    var animatableData: Double {
+        get { phase }
+        set { phase = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        // Coming, the colour is whole by the middle; going, it holds under
+        // the next one's until it is taken away.
+        let colour = min(1, max(0, phase * 2))
+        let words = phase <= 1 ? max(0, phase * 2 - 1) : max(0, 1 - (phase - 1) * 2)
+        content
+            .environment(\.homeCardWords, words)
+            .opacity(colour)
+    }
+}
+
+/// A card's words (its mark, name and figure) apart from its colour, so a
+/// pick can change one before the other (`HomeCardsPick`). Its own view: the
+/// change redraws no card.
+struct HomeCardWords: ViewModifier {
+    @Environment(\.homeCardWords) private var shown
+    func body(content: Content) -> some View { content.opacity(shown) }
+}
+
+/// **A PAYMENT LANDS ON ITS CARD.** The card it is paid to gives under it and
+/// comes back, and the card lying over its foot follows a little, as a card
+/// in a wallet does when something is dropped on it. It reads the landing
+/// itself, so a payment redraws no card (`HomeLanding`).
+struct HomeCardGives: ViewModifier {
+    /// What a payment knows this card by; nil for one no payment lands on.
+    var name: String?
+    /// The card over this one: when that one gives, this one follows.
+    var after: String? = nil
+
+    /// How far the card gives.
+    static let dip: CGFloat = 7
+    /// How far the next one follows.
+    static let follows: CGFloat = 3
+
+    func body(content: Content) -> some View {
+        let gives = HomeLanding.shared.gives
+        content.offset(y: gives == nil ? 0 : gives == name ? Self.dip : gives == after ? Self.follows : 0)
+    }
 }
 
 /// Clips to `shown` of the height, from the top, in the same animation the
@@ -942,6 +1050,8 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
             // Under the next card's top, or on past its row to its foot.
             if last { HomeStackRun(rows: stack.run) } else { Color.clear.frame(height: HomePlaceBand.corner) }
         }
+        // The words over the colour, never the colour (`HomeCardsPick`).
+        .modifier(HomeCardWords())
         .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
         .clipShape(shape)
         .background { TravelMark(kind: .card, name: named) }
@@ -955,21 +1065,57 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
     }
 }
 
-struct HomeHoldingsCard<Rows: View>: View {
+struct HomeHoldingsCard<Rows: View, Backs: View>: View {
     let lines: Int
-    var view: HoldingsLens = .all
+    var view: HoldingsLens
     /// The rows alone: cards of their own, or lines waiting to be cards.
-    var plain = false
-    @ViewBuilder let rows: () -> Rows
+    var plain: Bool
+    /// The rows stand. False once Receive has turned them over, when the
+    /// cards you are paid at stand alone.
+    var fronts: Bool
+    /// The view the cards you are paid at are drawn in; nil while there are none.
+    var backView: HoldingsLens?
+    let rows: () -> Rows
+    let backs: () -> Backs
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @ViewBuilder
-    var body: some View {
-        if plain { list } else { card }
+    init(lines: Int, view: HoldingsLens = .all, plain: Bool = false, fronts: Bool = true,
+         backView: HoldingsLens? = nil, @ViewBuilder rows: @escaping () -> Rows,
+         @ViewBuilder backs: @escaping () -> Backs) {
+        self.lines = lines
+        self.view = view
+        self.plain = plain
+        self.fronts = fronts
+        self.backView = backView
+        self.rows = rows
+        self.backs = backs
     }
 
+    var body: some View {
+        // Both sides in one place: Receive turns each card of one into the
+        // card of the other that stands there (`HomeCardTurn`).
+        ZStack(alignment: .top) {
+            if fronts {
+                if plain {
+                    stood(view, swap: pick) { rows() }
+                } else {
+                    // A list on one card turns over as the one card it is.
+                    card.modifier(HomeCardTurn(place: 0))
+                }
+            }
+            if let backView {
+                stood(backView, swap: .homeCardsTurn) { backs() }
+            }
+        }
+    }
+
+    /// A pick's change, the words between the colours; under Reduce Motion
+    /// the quick fade it has always been.
+    private var pick: AnyTransition { reduceMotion ? .homeCardsTurn : .homeCardsPick }
+
     private var card: some View {
-        list
+        stood(view, swap: .homeHoldingRows) { rows() }
             .padding(.horizontal, DS.Space.s4)
             // A row's own air is part of it: the marks end as far from the
             // card's edge as they start from its side.
@@ -981,17 +1127,25 @@ struct HomeHoldingsCard<Rows: View>: View {
             .padding(.horizontal, -DS.Space.s4)
     }
 
-    private var list: some View {
+    private func stood<Content: View>(_ view: HoldingsLens, swap: AnyTransition,
+                                      @ViewBuilder _ content: () -> Content) -> some View {
         ZStack(alignment: .top) {
             // The next view's cards come in over the last one's, which hold
             // until they are covered: the page never shows between them.
-            VStack(spacing: 0) { rows() }
+            VStack(spacing: 0) { content() }
                 .id(view)
-                .transition(plain ? .homeCardsTurn : .homeHoldingRows)
+                .transition(swap)
         }
             // From the top: a place opening grows the card under its rows,
             // and nothing above it moves.
             .frame(maxWidth: .infinity, minHeight: pitch * CGFloat(lines), maxHeight: .infinity, alignment: .top)
+    }
+}
+
+extension HomeHoldingsCard where Backs == EmptyView {
+    /// A card with one side: nothing turns it over.
+    init(lines: Int, view: HoldingsLens = .all, plain: Bool = false, @ViewBuilder rows: @escaping () -> Rows) {
+        self.init(lines: lines, view: view, plain: plain, fronts: true, backView: nil, rows: rows, backs: { EmptyView() })
     }
 }
 
@@ -1094,6 +1248,7 @@ struct HomeHoldingLine<Mark: View>: View {
     @ScaledMetric(relativeTo: .title3) private var middle: CGFloat = 6
     @Environment(\.homeHoldingTall) private var roomy
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let act {
@@ -1187,7 +1342,8 @@ struct HomeHoldingLine<Mark: View>: View {
             Text(verbatim: figure).dsText(quiet ? .body20 : .price20)
                 .fontWeight(quiet ? .regular : .medium)
                 .monospacedDigit().cardInked(figureInk)
-                .contentTransition(.numericText())
+                // Under Reduce Motion the digits change with a fade.
+                .contentTransition(reduceMotion ? .opacity : .numericText())
                 // It rolls whoever changed it (2026-12-22): a figure never jumps.
                 .animation(DS.Motion.standard, value: figure)
         }

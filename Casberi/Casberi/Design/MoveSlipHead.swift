@@ -235,7 +235,11 @@ struct MoveSlipStamp: View {
             .onAppear {
                 guard !pressed else { return }
                 withAnimation(reduceMotion ? nil : .easeIn(duration: 0.14).delay(0.3)) { pressed = true }
-                DSHaptic.paper()
+                // Felt as the stamp lands, as on a printed receipt, not as the slip appears.
+                Task { @MainActor in
+                    if !reduceMotion { try? await Task.sleep(for: .milliseconds(440)) }
+                    DSHaptic.paper()
+                }
             }
     }
 }

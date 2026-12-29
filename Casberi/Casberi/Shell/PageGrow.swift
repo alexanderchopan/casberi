@@ -1,16 +1,23 @@
 import SwiftUI
 import UIKit
 
-/// **AN ACCOUNT'S PAGE OPENS OUT OF THE ROW YOU TAPPED.** A wallet you follow,
-/// an app you linked and a token you watch cut to their pages in one frame, and
-/// back cut to Home. Now the screen you were on is held as a picture, the page
-/// is put in under it, and once it is drawn the picture opens at the row until
-/// the page is all there is. Back, the page's picture closes onto its row.
+/// **A PAGE OPENS OUT OF THE ROW YOU TAPPED, AND CLOSES BACK ONTO IT.** The
+/// month, a wallet you follow, an app you linked, a token you watch and the
+/// threads on Home's plate cut to their pages in one frame, and back cut to
+/// Home. Now the screen you were on is held as a picture, the page is put in
+/// under it, and once Home has left the picture opens at the row, as a rounded
+/// shape that grows until the page is all there is. Back, the page's picture
+/// closes in the same shape onto its row.
 ///
-/// The page is never scaled or waited for: it stands whole and live from the
-/// first frame, and only the picture over it changes. Core Animation carries
-/// it, since the page is still reading on the main thread. Under Reduce Motion
-/// and on an iPad, where a page opens in a column of its own, it is a cut.
+/// Home dims as the page grows over it and comes back as it closes: at one
+/// brightness the two read as one screen showing through another. Inside the
+/// shape there is only the page and outside it only Home, so neither is ever
+/// seen through the other.
+///
+/// The page is never scaled: it stands whole and live from the first frame,
+/// and only the picture over it changes. Core Animation carries it, since the
+/// page is still reading on the main thread. Under Reduce Motion and on an
+/// iPad, where a page opens in a column of its own, it is a cut.
 @MainActor
 final class PageGrow {
     static let shared = PageGrow()
@@ -28,14 +35,28 @@ final class PageGrow {
     func open(_ row: String, _ chrome: ShellChrome, _ change: () -> Void) {
         trip = nil
         guard on, let from = PageRow.frame(row), let picture = hold() else { change(); return }
+        let home = chrome.homeStanding
         change()
         trip = Trip(row: row, section: chrome.walletSection, scope: chrome.walletScope)
         Task { @MainActor in
-            // The page is built in the pass after this one; then a frame of it.
-            try? await Task.sleep(for: .milliseconds(60))
+            await gone(row, leavingHome: home, chrome)
             guard held === picture else { return }
             picture.open(from: from) { self.drop(picture) }
         }
+    }
+
+    /// The page is put in a pass or two after it is asked for, and drawn a
+    /// frame after that. A clock cannot say when: opened before the page is
+    /// in, the hole shows the screen the picture was taken of, and the page
+    /// cuts in halfway. So it waits for that screen to go: its row leaves the
+    /// window, or Home says it is no longer in front.
+    private func gone(_ row: String, leavingHome: Bool, _ chrome: ShellChrome) async {
+        for _ in 0..<12 {
+            try? await Task.sleep(for: .milliseconds(16))
+            if PageRow.frame(row) == nil || (leavingHome && !chrome.homeStanding) { break }
+        }
+        // Then the page's first frame.
+        try? await Task.sleep(for: .milliseconds(34))
     }
 
     /// The screen as it is, held while Home's list puts itself in order under
@@ -130,22 +151,34 @@ final class PageGrow {
         return true
     }
 
-    /// Back onto Home's list from a page no row opened, or by the title or the
-    /// swipe: Home is not seen until it stands where you left it, and the
+    /// Back onto Home's list by the title or the swipe, or from a page no row
+    /// opened: Home is not seen until it stands where you left it, and the
     /// screen was black meanwhile. The page is held over it until then.
+    ///
+    /// A page that came out of a row closes onto that row here too. The disc
+    /// did and these two ways back faded, so the same page left in two ways.
     func holdForList(_ chrome: ShellChrome) {
         let chat = HomeChat.shared
+        let row = trip.flatMap { $0.section == chrome.walletSection && $0.scope == chrome.walletScope ? $0.row : nil }
         guard on, held == nil, let left = chat.left, let picture = hold() else { return }
         trip = nil
         Task { @MainActor in
+            var onto: CGRect?
             for n in 0..<40 {
                 try? await Task.sleep(for: .milliseconds(16))
                 guard held === picture else { return }
                 // Another page, not Home: nothing to wait for.
                 if n == 6, !chrome.homeStanding { break }
-                if HomeTurnPlace.stands(left) != nil, !chat.isPlacing { break }
+                if HomeTurnPlace.stands(left) != nil, !chat.isPlacing {
+                    onto = row.flatMap { PageRow.frame($0) }
+                    break
+                }
             }
-            UIView.animate(withDuration: 0.12, animations: { picture.alpha = 0 }, completion: { _ in self.drop(picture) })
+            guard let onto else {
+                UIView.animate(withDuration: 0.12, animations: { picture.alpha = 0 }, completion: { _ in self.drop(picture) })
+                return
+            }
+            picture.close(onto: onto) { self.drop(picture) }
         }
     }
 
@@ -169,15 +202,29 @@ final class PageGrow {
         if held === picture { held = nil }
     }
 
-    /// The held screen, and the part of it still shown.
-    private final class Picture: UIImageView {
-        private static let time: CFTimeInterval = 0.38
+    /// The held screen, the part of it still shown, and the shade on Home.
+    private final class Picture: UIView {
+        /// The screen as it stood.
+        private let shot = CALayer()
+        /// What dims Home: over its picture while a page grows out of it, and
+        /// under the page's picture while that closes.
+        private let shade = CALayer()
 
         init(of window: UIWindow) {
-            super.init(image: UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            super.init(frame: window.bounds)
+            let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
                 window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
-            })
-            frame = window.bounds
+            }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            shot.frame = bounds
+            shot.contents = image.cgImage
+            shade.frame = bounds
+            shade.backgroundColor = UIColor(DS.scrim).resolvedColor(with: window.traitCollection).cgColor
+            shade.opacity = 0
+            layer.addSublayer(shade)
+            layer.addSublayer(shot)
+            CATransaction.commit()
             // Over a cover too, which comes up after it.
             layer.zPosition = 1
             isUserInteractionEnabled = false
@@ -185,57 +232,108 @@ final class PageGrow {
         }
         required init?(coder: NSCoder) { fatalError() }
 
-        /// A hole at the row grows until none of the picture is left.
+        /// A hole at the row grows until none of the picture is left, and what
+        /// is left of it dims as the page comes over it.
         func open(from row: CGRect, done: @escaping () -> Void) {
-            run(from: hole(row), to: hole(past), rule: .evenOdd, done: done)
+            let mask = CAShapeLayer()
+            mask.frame = bounds
+            mask.fillRule = .evenOdd
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            CATransaction.setCompletionBlock(done)
+            mask.path = hole(past)
+            layer.mask = mask
+            // Over the picture, and cut by the same hole: the page is never dimmed.
+            shade.zPosition = 1
+            shade.opacity = 1
+            arrive(mask, "path", from: hole(row), to: hole(past))
+            arrive(shade, "opacity", from: 0, to: 1)
+            CATransaction.commit()
         }
 
-        /// The picture closes onto the row; with no row on screen it fades.
+        /// The picture closes onto the row as Home comes back from under its
+        /// shade; with no row on screen it fades.
         func close(onto row: CGRect?, done: @escaping () -> Void) {
             guard let row, row.intersects(bounds) else {
                 UIView.animate(withDuration: DS.Motion.duration, animations: { self.alpha = 0 }, completion: { _ in done() })
                 return
             }
-            run(from: box(past), to: box(row), rule: .nonZero, done: done)
-            // Gone by the time it is as small as its row.
+            let mask = CAShapeLayer()
+            mask.frame = bounds
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            CATransaction.setCompletionBlock(done)
+            mask.path = box(row)
+            shot.mask = mask
+            shade.opacity = 0
+            shot.opacity = 0
+            arrive(mask, "path", from: box(past), to: box(row))
+            arrive(shade, "opacity", from: 1, to: 0)
+            // Whole until it is nearly its row's size, then gone in a few
+            // frames: what is left of the page there is not what the row says,
+            // so it cannot stay, and a longer fade is the page seen through.
             let fade = CABasicAnimation(keyPath: "opacity")
             fade.fromValue = 1
             fade.toValue = 0
-            fade.beginTime = CACurrentMediaTime() + Self.time * 0.55
-            fade.duration = Self.time * 0.45
-            fade.fillMode = .forwards
-            fade.isRemovedOnCompletion = false
-            layer.add(fade, forKey: "fade")
+            fade.beginTime = shot.convertTime(CACurrentMediaTime(), from: nil) + DS.Motion.rowTrip * 0.7
+            fade.duration = DS.Motion.rowTrip * 0.3
+            fade.fillMode = .backwards
+            fade.timingFunction = CAMediaTimingFunction(name: CAMediaTimingFunctionName.easeIn)
+            shot.add(fade, forKey: "fade")
+            CATransaction.commit()
         }
 
-        /// Past the screen's edges, so its corners are never seen.
-        private var past: CGRect { bounds.insetBy(dx: -DS.Radius.card * 2, dy: -DS.Radius.card * 2) }
+        /// Just past the screen's edges, so its corners are never seen and the
+        /// last of the way, where a spring is slowest, is off the screen.
+        private var past: CGRect { bounds.insetBy(dx: -DS.Radius.card, dy: -DS.Radius.card) }
 
-        private func box(_ rect: CGRect) -> UIBezierPath {
-            UIBezierPath(roundedRect: rect, cornerRadius: min(DS.Radius.card, rect.height / 2))
+        /// A rounded rectangle, always of the same parts in the same order.
+        /// One turns into another only if both have as many, which the
+        /// system's own does not promise between a row, nearly all corner, and
+        /// the screen; a shape that cannot turn into the next jumps to it.
+        private func add(_ rect: CGRect, to path: CGMutablePath) {
+            let r = min(DS.Radius.card, rect.width / 2, rect.height / 2)
+            // A quarter circle as one curve.
+            let k = r * 0.5523
+            let (x0, y0, x1, y1) = (rect.minX, rect.minY, rect.maxX, rect.maxY)
+            path.move(to: CGPoint(x: x0 + r, y: y0))
+            path.addLine(to: CGPoint(x: x1 - r, y: y0))
+            path.addCurve(to: CGPoint(x: x1, y: y0 + r),
+                          control1: CGPoint(x: x1 - r + k, y: y0), control2: CGPoint(x: x1, y: y0 + r - k))
+            path.addLine(to: CGPoint(x: x1, y: y1 - r))
+            path.addCurve(to: CGPoint(x: x1 - r, y: y1),
+                          control1: CGPoint(x: x1, y: y1 - r + k), control2: CGPoint(x: x1 - r + k, y: y1))
+            path.addLine(to: CGPoint(x: x0 + r, y: y1))
+            path.addCurve(to: CGPoint(x: x0, y: y1 - r),
+                          control1: CGPoint(x: x0 + r - k, y: y1), control2: CGPoint(x: x0, y: y1 - r + k))
+            path.addLine(to: CGPoint(x: x0, y: y0 + r))
+            path.addCurve(to: CGPoint(x: x0 + r, y: y0),
+                          control1: CGPoint(x: x0, y: y0 + r - k), control2: CGPoint(x: x0 + r - k, y: y0))
+            path.closeSubpath()
         }
 
-        private func hole(_ rect: CGRect) -> UIBezierPath {
-            let path = UIBezierPath(rect: past.insetBy(dx: -1, dy: -1))
-            path.append(box(rect))
+        private func box(_ rect: CGRect) -> CGPath {
+            let path = CGMutablePath()
+            add(rect, to: path)
             return path
         }
 
-        private func run(from: UIBezierPath, to: UIBezierPath, rule: CAShapeLayerFillRule, done: @escaping () -> Void) {
-            let mask = CAShapeLayer()
-            mask.frame = bounds
-            mask.fillRule = rule
-            mask.path = to.cgPath
-            layer.mask = mask
-            let grow = CABasicAnimation(keyPath: "path")
-            grow.fromValue = from.cgPath
-            grow.toValue = to.cgPath
-            grow.duration = Self.time
-            grow.timingFunction = CAMediaTimingFunction(controlPoints: 0.4, 0.1, 0.2, 1)
-            CATransaction.begin()
-            CATransaction.setCompletionBlock(done)
-            mask.add(grow, forKey: "path")
-            CATransaction.commit()
+        /// Everything but the box.
+        private func hole(_ rect: CGRect) -> CGPath {
+            let path = CGMutablePath()
+            path.addRect(past.insetBy(dx: -1, dy: -1))
+            add(rect, to: path)
+            return path
+        }
+
+        /// A spring that arrives and stops, on the render server.
+        private func arrive(_ layer: CALayer, _ key: String, from: Any, to: Any) {
+            let spring = CASpringAnimation(perceptualDuration: DS.Motion.rowTrip, bounce: 0)
+            spring.keyPath = key
+            spring.fromValue = from
+            spring.toValue = to
+            spring.duration = spring.settlingDuration
+            layer.add(spring, forKey: key)
         }
     }
 }
@@ -251,6 +349,19 @@ struct PageRow: UIViewRepresentable {
         guard let view = stood.object(forKey: id as NSString), let window = view.window, view.bounds.height > 0 else { return nil }
         let row = view.convert(view.bounds, to: window)
         return CGRect(x: DS.Space.s4, y: row.minY, width: window.bounds.width - DS.Space.s4 * 2, height: row.height)
+    }
+
+    /// The same, only while all of it is on the screen, between the clock and
+    /// the foot, and nothing over it hides it.
+    @MainActor static func shown(_ id: String) -> CGRect? {
+        guard let view = stood.object(forKey: id as NSString), let window = view.window, let row = frame(id) else { return nil }
+        var over: UIView? = view
+        while let one = over {
+            if one.isHidden || one.alpha == 0 { return nil }
+            over = one.superview
+        }
+        let seen = window.bounds.inset(by: window.safeAreaInsets)
+        return row.minY >= seen.minY && row.maxY <= seen.maxY ? row : nil
     }
 
     func makeUIView(context: Context) -> UIView {

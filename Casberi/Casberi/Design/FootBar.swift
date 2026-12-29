@@ -42,6 +42,42 @@ struct FootBarArrival: Transition {
     }
 }
 
+/// How the bar leaves once it has said how a move ended: into the row on Home
+/// that takes its news, growing smaller as it goes, or down off the foot where
+/// no such row is on the screen. Either way on one clock (`DS.Motion.sink`):
+/// a quick spring took it to nothing in a few frames, which read as a cut.
+/// Reduce Motion: it fades where it stands.
+struct FootBarLeaves: ViewModifier, Animatable {
+    /// 0 standing, 1 gone.
+    var gone: CGFloat
+    /// Where the bar stands, and the row it goes into, on the screen.
+    let own: CGRect
+    let row: CGRect?
+    let reduceMotion: Bool
+
+    /// How far it sinks with no row to go into, as it rose (`FootBarArrival`).
+    private static let sinks: CGFloat = 140
+    /// Its size as it reaches its row, against its own.
+    private static let small: CGFloat = 0.6
+    /// How far along it starts to fade: read until it is most of the way.
+    private static let fades: CGFloat = 0.55
+
+    var animatableData: CGFloat {
+        get { gone }
+        set { gone = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let lands = reduceMotion || own.isEmpty ? nil : row
+        let way = reduceMotion ? 0 : gone
+        content
+            .scaleEffect(lands == nil ? 1 : 1 - (1 - Self.small) * way)
+            .offset(x: (lands.map { $0.midX - own.midX } ?? 0) * way,
+                    y: (lands.map { $0.midY - own.midY } ?? Self.sinks) * way)
+            .opacity(Double(reduceMotion ? 1 - gone : 1 - max(0, gone - Self.fades) / (1 - Self.fades)))
+    }
+}
+
 /// The bar's words: one word large, then its detail small. The line breaks
 /// where the meaning does, never where the room runs out.
 struct FootBarWords<Trailing: View>: View {

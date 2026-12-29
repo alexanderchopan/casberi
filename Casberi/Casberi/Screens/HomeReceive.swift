@@ -10,11 +10,21 @@ import SwiftUI
 
     /// The key is down.
     private(set) var on = false
-    /// The cards drawn are the ones you are paid at: a moment after the key.
+    /// The cards you are paid at are the ones showing, from the middle of
+    /// their turn: what comes with them (Make private) comes then.
     private(set) var drawn = false
-    /// Where the cards are in their turn.
-    enum Turn { case flat, away, toward }
-    private(set) var turn = Turn.flat
+    /// The cards you are paid at are in place, though they may still stand
+    /// edge-on. Both sets stand through a turn, so a back is there before its
+    /// front has gone and the stack is never empty.
+    private(set) var backs = false
+    /// The cards you hold are in place.
+    private(set) var fronts = true
+    /// Which faces are up: your money, or where you are paid (`HomeCardTurn`).
+    private(set) var over = false
+    /// The view each set keeps through a turn that changes the view under it
+    /// (All's cards turning into Private's places). Nil is the view picked.
+    private(set) var frontView: HoldingsLens?
+    private(set) var backView: HoldingsLens?
     /// The open card, nil or "" for none.
     var front: String?
     /// What Make private can take (`HomeMakePrivate`).
@@ -25,9 +35,6 @@ import SwiftUI
     /// no place, shows the places it can be paid at.
     @ObservationIgnored private var from: HoldingsLens?
     @ObservationIgnored private var away: Date?
-
-    /// The last card is edge-on by now (`HomeCardTurn`).
-    static let edgeOn = 0.24
 
     /// Heard here, not on Home: you can leave the app from any page. Back in a
     /// minute from pasting an address, the cards are as you left them; later,
@@ -51,73 +58,139 @@ import SwiftUI
         let mine = run
         withAnimation(DS.Motion.standard) { on = now }
         guard !reduceMotion else {
-            turn = .flat
-            withAnimation(DS.Motion.standard) { change(now) }
+            // No turn: one set of cards gives way to the other with a fade.
+            withAnimation(DS.Motion.standard) {
+                front = nil
+                pickView(now)
+                settle(now)
+            }
             return
         }
-        // Pressed again before the cards had changed: they turn back.
-        guard drawn != now else { turn = .flat; return }
-        turn = .away
+        // The set coming is put in place edge-on, and each set keeps the view
+        // it stands in: your money the one it was in, the cards you are paid
+        // at the one the turn goes to. Pressed again mid-turn, both are there
+        // already and turn back from where they are.
+        let was = HoldingsFold.shared.lens
+        let next = now ? (was == .all ? Self.paidView : was) : (from ?? was)
+        withTransaction(Self.still) {
+            frontView = now ? was : next
+            backView = now ? next : was
+            if now { backs = true } else { fronts = true }
+        }
+        // The view changes with the key, so the balance rolls its digits as
+        // the cards turn. Changed at the cards' edge with nothing animating,
+        // it cut from one figure to the other.
+        withAnimation(DS.Motion.standard) {
+            front = nil
+            pickView(now)
+        }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(Self.edgeOn))
-            guard run == mine else { return }
-            var still = Transaction()
-            still.disablesAnimations = true
-            withTransaction(still) { change(now); turn = .toward }
-            // A frame, so the new cards are laid out edge-on before they turn.
+            // A frame, so the cards coming are laid out before they turn.
             try? await Task.sleep(for: .milliseconds(20))
             guard run == mine else { return }
-            turn = .flat
+            over = now
+            try? await Task.sleep(for: .seconds(DS.Motion.cardTurnDuration / 2))
+            guard run == mine else { return }
+            drawn = now
+            // The last card has come round by now.
+            try? await Task.sleep(for: .seconds(DS.Motion.cardTurnDuration / 2
+                                                + DS.Motion.cardTurnStep * Double(HomeCardTurn.staggered)))
+            guard run == mine else { return }
+            withTransaction(Self.still) { settle(now) }
         }
     }
 
-    /// The other cards, and the view they are in.
-    private func change(_ now: Bool) {
-        drawn = now
-        front = nil
+    /// Put in place or taken away with nothing seen to move: the cards it
+    /// touches stand edge-on.
+    private static var still: Transaction {
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        return quiet
+    }
+
+    /// The view the cards coming are in. Only the view: what stood open on
+    /// the cards turning away stays open until they are gone (`settle`).
+    private func pickView(_ now: Bool) {
         let fold = HoldingsFold.shared
         if now {
             guard fold.lens == .all else { return }
             from = .all
-            fold.pick(ReceivePlaces.hasPrivate ? .privately : .publicly)
+            fold.turn(to: Self.paidView)
         } else {
             back()
         }
     }
 
+    /// Where All is paid: its private places, or Safe's card where there are none.
+    private static var paidView: HoldingsLens { ReceivePlaces.hasPrivate ? .privately : .publicly }
+
     private func back() {
-        if let from { HoldingsFold.shared.pick(from) }
+        if let from { HoldingsFold.shared.turn(to: from) }
         from = nil
     }
 
-    /// A view was picked by hand: nothing to go back to.
-    func stays() { from = nil }
+    /// The turn is over: the cards facing away leave, and the ones left draw
+    /// the view picked.
+    private func settle(_ now: Bool) {
+        drawn = now
+        over = now
+        backs = now
+        fronts = !now
+        frontView = nil
+        backView = nil
+        // All's cards are left for another view's, as a pick leaves them:
+        // what stood open on them is shut once nobody sees it.
+        if now, from != nil { HoldingsFold.shared.shut() }
+    }
+
+    /// A view was picked by hand: nothing to go back to, and both sets of
+    /// cards show the view picked, mid-turn too.
+    func stays() {
+        from = nil
+        frontView = nil
+        backView = nil
+    }
 
     /// Your money again, with nothing seen to turn.
     func rest() {
-        guard on || drawn else { return }
+        guard on || drawn || backs else { return }
         run += 1
         on = false
-        drawn = false
-        turn = .flat
         front = nil
         back()
+        settle(false)
     }
 }
 
-/// One card's part in the turn: it goes edge-on, and the card in its place
-/// comes round from the other side, each a moment after the one over it.
+/// One card's part in the turn. A card you hold goes over to its edge, and
+/// the card you are paid at comes round from that edge in its place: one move
+/// about the card's own middle, front to back, each card starting a moment
+/// after the one over it. The two halves meet at the edge at full speed, so
+/// the turn is slowest at its faces and never passes edge-on.
 struct HomeCardTurn: ViewModifier {
     let place: Int
+    /// A card you are paid at: the other side of the one you hold.
+    var back = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The cards past this one start with it: a tall stack is not kept waiting.
+    static let staggered = 4
 
     func body(content: Content) -> some View {
-        let turn = HomeReceive.shared.turn
-        let angle: Double = switch turn { case .flat: 0; case .away: 90; case .toward: -90 }
-        let late = 0.02 * Double(min(place, 4))
-        content.animation(turn == .flat ? DS.Motion.swap.delay(late)
-                            : turn == .away ? DS.Motion.turnAway.delay(late) : nil) {
-            $0.rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), perspective: 0.4)
-        }
+        let over = HomeReceive.shared.over
+        // Under Reduce Motion nothing turns: the two sets change with a fade.
+        let angle: Double = reduceMotion ? 0 : back ? (over ? 0 : -90) : (over ? 90 : 0)
+        let late = DS.Motion.cardTurnStep * Double(min(place, Self.staggered))
+        // The side leaving quickens to its edge; the side coming starts when
+        // that one is there, and slows to its face.
+        let leaving = back != over
+        content
+            .animation(leaving ? DS.Motion.cardTurnOut.delay(late)
+                        : DS.Motion.cardTurnIn.delay(late + DS.Motion.cardTurnDuration / 2)) {
+                $0.rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), perspective: 0.4)
+            }
+            // Only the side facing you takes the hand.
+            .allowsHitTesting(back == over)
     }
 }
 
