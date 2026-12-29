@@ -56,6 +56,15 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 - Set the film column's width outright. Safari otherwise reserves the video's own width and squeezes the headline, which Chrome does not show.
 - The film is `videos/story-89-quiet.mp4`, rendered from `mockups/reel-styles/social/film-v89-quiet.html` (local only). It follows the page's own line: accounts, balances, moves, then private. The cut for social has the words on it (`film-v89.html`).
 
+## The hero is the wallet, and every card is dark (2026-12-28)
+
+- RULING (owner): the home page takes the app's dark cards, boldly, and is built straight into the site with no mockup first. The film leaves the hero for the wallet itself: the balance, four of the app's cards (Linked, ETH, USDC, 8 more) and one key. Hold the key and Aztec's lime spreads from it over the whole page with the amount on it, then lands on the USDC card and sinks in, as it does in the app. Let go early and it goes back. The stamp it leaves is a button that puts the card back. Under reduced motion the colour fades and nothing travels.
+- The hero's four figures add up to the balance and agree with **Shows balances**: Linked is the linked rows' sum, and ETH, USDC and 8 more together are Private plus Public. Change them together.
+- No card on the page has a colour of its own, because the app's no longer do. The places under **Moves money privately** are dark cards known by their logos. The receipt takes its place's colour as it prints (`HUE` in `home.js`, the values of `Design/ReceiveCard.swift`) and the colour sinks in before the stamp lands. The balance is white, the four keys are one plate with the pressed one lifted, and every account is a dark card.
+- The apps under **Links accounts** are dealt from the first one's place when the list comes on screen. The three lists stay, every app with its tile and its name: on a dark page the logos are the colour.
+- The film stays, at the foot before the close, one screen tall. It loads and plays only while it is on screen (`preload="none"`), so the first screen no longer waits on its 6 MB. Its play and sound discs are unchanged.
+- `design/website-dark-2026-12-28/build.py` (local only) made the change from the page as it stood. It is the record of what moved and cannot run twice.
+
 ## The wordmark (2026-12-27)
 
 - RULING (owner): the tentacle cursive wordmark heads every page and closes the home page at full width, in place of the big arm. Pink on black with its suckers at both sizes. The rules and the source are in `docs/brand.md` section 5.
