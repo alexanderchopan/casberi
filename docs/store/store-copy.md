@@ -50,6 +50,10 @@ Your money accounts in one place
 • Link exchanges, cards and banks and see them counted in your total.
 • Track what you pay for and when it renews.
 
+### Promotional text (168, written to live 5.0.13 on 2026-12-29 and read back; owner's words)
+
+New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
+
 ### iOS What's New (5.0)
 
 A more refined, focused design.

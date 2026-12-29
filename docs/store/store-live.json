@@ -1,47 +1,19 @@
 {
-  "readAt": "2026-12-22T15:27:18Z",
+  "readAt": "2026-12-29T17:12:06Z",
   "appId": "6788637831",
   "versions": {
     "IOS": {
       "live": {
-        "id": "ac71e71a-50d4-4771-8d23-50bedc48a81c",
-        "version": "5.0",
+        "id": "0faed270-1daa-4483-9186-92e57c22c027",
+        "version": "5.0.13",
         "state": "READY_FOR_SALE",
         "locales": {
           "en-US": {
-            "id": "b96cb34a-b231-46f2-81f5-435939124944",
-            "description": "Your money is scattered across apps.\nCasberi is a wallet that shows you all of it and moves it privately.\nKeep it moving, privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and the accounts you linked.\n\nAround it is what's new: your transactions, what needs you, your risks and the tokens you watch.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour money accounts in one place\n• Link exchanges, cards and banks and see them counted in your total.\n• Track what you pay for and when it renews.",
+            "id": "7db27626-20bb-4138-874a-fe01af084950",
+            "description": "Your money is scattered across apps and your crypto moves in public.\nCasberi Wallet shows you all of it and moves it privately.\nKeep it moving, privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and the accounts you linked.\n\nAround it is what's new: your transactions, what needs you, your risks and the tokens you watch.\n\nBuy, earn, receive, send and swap sit right under your balance.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour money accounts in one place\n• Link exchanges, cards and banks and see them counted in your total.\n• Track what you pay for and when it renews.",
             "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody",
-            "promotionalText": null,
-            "whatsNew": "A more refined, focused design."
-          }
-        }
-      },
-      "editable": {
-        "id": "b15a4951-ba01-41c6-964a-088dfd0d2307",
-        "version": "5.0.1",
-        "state": "WAITING_FOR_REVIEW",
-        "locales": {
-          "en-US": {
-            "id": "cbfc4aee-ba99-4d50-be5d-ccdf713b8a8d",
-            "description": "Your money is scattered across apps.\nCasberi is a wallet that shows you all of it and moves it privately.\nKeep it moving, privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and the accounts you linked.\n\nAround it is what's new: your transactions, what needs you, your risks and the tokens you watch.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour money accounts in one place\n• Link exchanges, cards and banks and see them counted in your total.\n• Track what you pay for and when it renews.",
-            "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody",
-            "promotionalText": null,
-            "whatsNew": "Casberi now reads like a conversation.\n\n• Home is one thread: your money in a card, what's new as bubbles under it.\n• A + beside Move adds a contact, a wallet to follow, an app, a subscription, a token to watch, a savings goal or a note.\n• One bar for every pick: All, Private and Public; Week and Month; a chart's range.\n• Settings is three short lists, opened from your face in the card.\n• Notes are bubbles on your side.\n• A new first run.\n• Home appears in one step when the app opens."
-          }
-        }
-      },
-      "inReview": {
-        "id": "b15a4951-ba01-41c6-964a-088dfd0d2307",
-        "version": "5.0.1",
-        "state": "WAITING_FOR_REVIEW",
-        "locales": {
-          "en-US": {
-            "id": "cbfc4aee-ba99-4d50-be5d-ccdf713b8a8d",
-            "description": "Your money is scattered across apps.\nCasberi is a wallet that shows you all of it and moves it privately.\nKeep it moving, privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and the accounts you linked.\n\nAround it is what's new: your transactions, what needs you, your risks and the tokens you watch.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour money accounts in one place\n• Link exchanges, cards and banks and see them counted in your total.\n• Track what you pay for and when it renews.",
-            "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody",
-            "promotionalText": null,
-            "whatsNew": "Casberi now reads like a conversation.\n\n• Home is one thread: your money in a card, what's new as bubbles under it.\n• A + beside Move adds a contact, a wallet to follow, an app, a subscription, a token to watch, a savings goal or a note.\n• One bar for every pick: All, Private and Public; Week and Month; a chart's range.\n• Settings is three short lists, opened from your face in the card.\n• Notes are bubbles on your side.\n• A new first run.\n• Home appears in one step when the app opens."
+            "promotionalText": "New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.",
+            "whatsNew": "Your cards are dark now, and each one is known by its logo. In the light theme the app is close to white. Names and amounts read the same way on every card. A private place shows its color only while you make money private.\n\nMoving money answers your hand, and your month is one page. Tap December on Home to see what you spent, what came in and every transaction, day by day.\n\n• Under your cards, your month is a calendar page, what you watch is a board whose numbers flip when they change, and your contacts are an address book. Hold December and the page lifts. Tap it and it turns over.\n• Hold to send and the button goes down under your thumb. Your receipt lifts while the money moves and is stamped when it arrives.\n• Make money private and its card comes up to take it. The receipt goes into the card's pocket as each step finishes.\n• Take money out of Starfish as another token, or send it from Starfish to any Ethereum address.\n• A swap inside Starfish takes one hold.\n• Claim the TAC a farm earned and stay in the farm.\n• Compare private places side by side: what each one hides, how soon it is ready, what it costs and what it earns. Tap one and its card carries into your move.\n• When a payment arrives, its card moves and the figures roll to the new amount.\n• Scroll Home and your balance stays at the top.\n• A move running in the background shows in one bar at the bottom, then joins your month.\n• Pages open from the row you tapped and close back onto it.\n• Tap Receive and your cards turn over to show where you are paid.\n• Tilt your phone and the cards behind the front one shift.\n• Tap an earlier month's bar and the whole page turns to that month.\n• Tap a row to open it where it is. Tap it again to close it.\n• Your cards stay in one place on every page.\n• Private and Public are kept apart when you send, swap and earn, so you always see which is which.\n• Open any card on Home, then tap a button to start with that token.\n• See your money on your Home Screen. The Wallet, Transactions and Watchlist widgets have a new look.\n• Approve with your co-signer on one page that shows what you are signing.\n• Swipe right quickly to go back from any page.\n• Use Casberi on iPad again. It could open to a black screen.\n• Send privately when the move needs a little ETH for its fee. It could be refused every time.\n• Send more than about 1 ETH at once. Larger sends could be refused.\n• A swap gives you at least the amount you approved with Face ID, or nothing is signed.\n• A claim link opened twice pays once.\n• Private sends warn you about a lookalike address and a first send.\n• Casberi no longer takes new notes and is no longer in the share menu. The notes you have stay, and you can still read them."
           }
         }
       }
@@ -65,33 +37,11 @@
   },
   "appInfo": {
     "live": {
-      "id": "6127b5b8-a5e0-4e4a-a4c3-36a5da6333f4",
+      "id": "a090d31e-3827-40a7-9833-71a409db2a67",
       "state": "READY_FOR_SALE",
       "locales": {
         "en-US": {
-          "id": "d6be71de-450d-4b7c-abdf-4c40150e5552",
-          "name": "Casberi",
-          "subtitle": "Keep it moving, privately."
-        }
-      }
-    },
-    "editable": {
-      "id": "b92ef7b9-35a2-473c-844f-1ae647b91fc3",
-      "state": "WAITING_FOR_REVIEW",
-      "locales": {
-        "en-US": {
-          "id": "5b46ce7c-09c9-4cff-a73c-dba3ab79e41f",
-          "name": "Casberi",
-          "subtitle": "Keep it moving, privately."
-        }
-      }
-    },
-    "inReview": {
-      "id": "b92ef7b9-35a2-473c-844f-1ae647b91fc3",
-      "state": "WAITING_FOR_REVIEW",
-      "locales": {
-        "en-US": {
-          "id": "5b46ce7c-09c9-4cff-a73c-dba3ab79e41f",
+          "id": "1957f64b-4e34-491a-a83b-50d830ffc872",
           "name": "Casberi",
           "subtitle": "Keep it moving, privately."
         }
