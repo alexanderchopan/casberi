@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casberi — Privacy</title>
-<meta name="description" content="Casberi keeps your things on your iPhone. No servers, no tracking, no ads.">
+<meta name="description" content="Casberi keeps your data on your device. No server, no tracking, no ads.">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -35,57 +35,66 @@
 <body>
 <div class="wrap">
   <a class="home" href="/"><img class="wm" src="icons/casberi-wordmark-header-20261227b.svg" alt="Casberi" width="531" height="141"></a>
-  <p class="eyebrow">Privacy Policy · Effective November 3, 2026</p>
-  <h1>Your things stay yours.</h1>
-  <p class="lede">Casberi is built so your data lives on your device, not on our servers — because we don't run any. This page explains, plainly, what that means.</p>
+  <p class="eyebrow">Privacy Policy · Effective December 28, 2026</p>
+  <h1>Your data stays on your device.</h1>
+  <p class="lede">Casberi has no server and no analytics. This page says what is stored, where it is kept, and who else sees anything when you use it.</p>
 
   <h2>What Casberi stores, and where</h2>
-  <p>Everything you capture or connect — notes, links, screenshots, events, chats, voice notes, and the things your connected apps bring in — is stored <strong>on your device</strong>, in Casberi's own local database. Casberi has no backend: your things are never uploaded to us, because there is no "us" server to upload them to.</p>
+  <p>What your accounts bring in (balances, holdings, transactions, subscriptions) and what you add yourself (contacts, the wallets you follow, your watchlist, a note on a transaction) is stored <strong>on your device</strong>, in Casberi's own local database. Casberi has no backend, so none of it is uploaded to Casberi. Notes written in an earlier version stay on your device until you delete them.</p>
+  <p>With your permission, Casberi reads your contacts and the cards and accounts in Apple Wallet. Both are read on your device and stay there.</p>
 
   <h2>iCloud sync (optional, off by default)</h2>
-  <p>If you turn on iCloud sync, your things are mirrored through <strong>your own private iCloud account</strong> using Apple's CloudKit, so they appear on your other devices. Casberi never sees that copy. It is encrypted in transit and on Apple's servers, and Apple holds the keys: it is not end-to-end encrypted, with or without Advanced Data Protection. Sync is off until you turn it on. Turning it off stops syncing from that device and leaves the copy in your iCloud. <strong>Delete things</strong> removes it, whether sync is on or off.</p>
+  <p>If you turn on iCloud sync, your data is mirrored through <strong>your own private iCloud account</strong> using Apple's CloudKit, so it appears on your other devices. Casberi never sees that copy. It is encrypted in transit and on Apple's servers, and Apple holds the keys: it is not end-to-end encrypted, with or without Advanced Data Protection. Sync is off until you turn it on. Turning it off stops syncing from that device and leaves the copy in your iCloud. <strong>Delete things</strong> removes it, whether sync is on or off.</p>
 
-  <h2>Connecting other apps</h2>
-  <p>When you connect a service — a wallet, an exchange, a card, a bank — Casberi talks to that service <strong>directly from your device</strong> to fetch your data. Nothing routes through a Casberi server.</p>
+  <h2>Linking accounts</h2>
+  <p>When you link a service (a wallet, an exchange, a card, a bank), Casberi talks to that service <strong>directly from your device</strong> to fetch your data. Nothing routes through a Casberi server.</p>
   <ul>
     <li>A token or key a service needs is stored in your device's <strong>Keychain</strong> and used only to call that service. A key you paste syncs through iCloud Keychain, end-to-end encrypted, to your other devices; sign-ins and tokens that refresh stay on the device they were made on. <strong>Delete access</strong> removes them all.</li>
-    <li>For public data (an address, a public feed, a token's price), Casberi reads what's already public — no account of yours is required.</li>
-    <li>Each service you connect has its own privacy policy governing the data on <em>their</em> side; connecting it here doesn't change that.</li>
+    <li>For public data (an address, a token's price), Casberi reads what's already public. No account of yours is required.</li>
+    <li>Each service you link has its own privacy policy governing the data on <em>its</em> side; linking it here doesn't change that.</li>
   </ul>
 
   <h2>Wallets, and Tor</h2>
-  <p>On iPhone and iPad, every request that names a wallet — yours or one you follow — goes through <strong>Tor</strong>, with one route per wallet, so the services that answer it can't learn where you are, or that the wallets you look at are one person's. A few services refuse Tor and are read directly; Casberi says so where it happens.</p>
+  <p>On iPhone and iPad, every request that names a wallet, yours or one you follow, goes through <strong>Tor</strong>, with one route per wallet, so the services that answer it can't learn where you are, or that the wallets you look at are one person's. A few services refuse Tor and are read directly; Casberi says so where it happens.</p>
+  <p>These do not go through Tor: Bitrefill, Stripe's page, WalletConnect, the apps you link, and a node you run yourself.</p>
 
   <h2>Your account and your money</h2>
   <ul>
-    <li><strong>Casberi holds none of your keys.</strong> Your account's key is made in your device's Secure Enclave and never leaves it; your recovery key, your private balance's key and your private account's key are kept in your iCloud Keychain. We can't move your money, and have no key to hand anyone who asks.</li>
+    <li><strong>Casberi holds none of your keys.</strong> Your account's key is made in your device's Secure Enclave and never leaves it; your recovery key, your private balance's key and your private account's key are kept in your iCloud Keychain. Casberi can't move your money, and has no key to hand anyone who asks.</li>
     <li><strong>Networks are public.</strong> What you send, swap or receive is recorded on that network for anyone to read: the addresses, the amounts and the time.</li>
     <li><strong>Your private balance</strong> uses 0xBow's Privacy Pools on Ethereum. Money going in and coming out is public; what stays hidden is which deposit paid which payment. 0xBow reviews each deposit before it can be spent privately, and its relayer sends what you pay out, so it sees where that money goes and how much. Their privacy policy covers what they keep.</li>
     <li><strong>Railgun in your private balance</strong> is on Ethereum: any token, ETH, USDC and USDT when you pick it. Going in and coming out are public there; what stays hidden is which deposit paid which payment. A payment to someone else is handed to a Railgun broadcaster over Tor, which posts it and takes its fee inside Railgun, so it sees the payment and its fee, never your device’s address or your account.</li>
     <li><strong>Your private account</strong> is on Aztec, where balances and payments are private by default. Your device makes the proof for each transaction itself. Casberi reads Aztec through Tor from a public node (or one you run). Shield, the bridge between Ethereum and Aztec, sees your account's address and the amount when you move money in or out, and checks your Human Passport score first; Human Passport sees your account's address when you open it. An Aztec app you open in Casberi sees your Aztec address only once you connect it. Their privacy policies cover what they keep.</li>
-    <li><strong>Others your moves reach</strong> — the services that carry a transaction to the network, the exchanges a swap uses, the services that price a token — see the request itself. Through Tor, they don't see where it came from.</li>
+    <li><strong>Tacit</strong>, if you add it, opens with a key made from your co-signer's signature. The key is held in memory while Tacit is open and is not stored. Your device makes Tacit's proofs itself. Tacit's servers can read the TAC on its first chain. Their privacy policy covers what they keep.</li>
+    <li><strong>Buying.</strong> When you buy tokens by card, Stripe sees who you are, your card and your public address. When you buy a gift card, Bitrefill sees your public address and what you bought. Their privacy policies cover what they keep.</li>
+    <li><strong>A claim link</strong> pays from a one-time address. Anyone can see that address, the amount and the address it is claimed to, not that it came from you. Taking a link back sends it to your public account, which ties it to you. The link's key is the part after the #, which browsers do not send to a server. The claim page on this site talks only to public Ethereum and Base nodes, and uses no cookies, analytics or storage.</li>
+    <li><strong>Others your moves reach</strong> (the services that carry a transaction to the network, the exchanges a swap uses, the services that price a token) see the request itself. Through Tor, they don't see where it came from.</li>
   </ul>
 
-  <h2>On-device intelligence</h2>
-  <p>On devices that support Apple Intelligence, Casberi uses <strong>Apple's on-device model</strong> to name your screenshots so you can find them — from your things, on your device. Your data is not sent to Casberi, to Apple's servers, or to any third party to do this. The text inside your screenshots is read the same way, by Apple's Vision framework, on your device. A screenshot that shows a password, a recovery phrase, a key, a card number or a code keeps those lines out of Spotlight.</p>
+  <h2>On your device</h2>
+  <ul>
+    <li>Notifications are made on your device. There is no push server.</li>
+    <li>Aztec and Tacit proofs are made on your device.</li>
+    <li>No AI model is sent anything you type.</li>
+    <li>Copied text clears after ten minutes. An address, code or key clears after two, and stays on this device.</li>
+  </ul>
 
   <h2>See it for yourself</h2>
-  <p>Because there's no server to hide anything behind, you can read the whole list. <strong>What this app reaches</strong>, in Casberi's settings under Data, shows every service Casberi can talk to — straight from your device — and what it actually reached, including how much went through Tor. The source code is public, too: <a href="https://github.com/alexanderchopan/casberi/blob/main/docs/hosts.md">the same list</a> is published with it, beside <a href="https://github.com/alexanderchopan/casberi/blob/main/docs/verify-it-yourself.md">the commands to check it yourself</a>.</p>
+  <p>Because there's no server to hide anything behind, you can read the whole list. <strong>Who sees what</strong>, in Casberi's Settings under Privacy, shows every service Casberi can talk to, straight from your device, and what it actually reached, including how much went through Tor. The source code is public, too: <a href="https://github.com/alexanderchopan/casberi/blob/main/docs/hosts.md">the same list</a> is published with it, beside <a href="https://github.com/alexanderchopan/casberi/blob/main/docs/verify-it-yourself.md">the commands to check it yourself</a>.</p>
 
   <h2>What Casberi does <em>not</em> do</h2>
   <ul>
     <li>No analytics or usage tracking.</li>
     <li>No advertising, and no advertising identifiers.</li>
-    <li>No selling, sharing, or renting of your data — there's nothing to sell, since we never receive it.</li>
-    <li>No accounts, no sign-up, no password to give us.</li>
-    <li>No push server: notifications are made on your device.</li>
+    <li>No selling, sharing, or renting of your data. There's nothing to sell, since Casberi never receives it.</li>
+    <li>No Casberi account, no sign-up, no password.</li>
   </ul>
 
   <h2>Crash reports</h2>
   <p>If you choose to share analytics with app developers in your device's settings, Apple may pass Casberi crash reports and performance data, and TestFlight builds may send Apple standard beta diagnostics. That is Apple's collection, under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>, and you can turn it off in Settings or in the TestFlight app. Performance readings Apple hands the app on your device stay there.</p>
 
   <h2>Children</h2>
-  <p>Casberi is not directed at children under 13 and does not knowingly collect information from them. (It doesn't knowingly collect information from anyone — see above.)</p>
+  <p>Casberi is not directed at children under 13 and does not knowingly collect information from them. (It doesn't knowingly collect information from anyone: see above.)</p>
 
   <h2>Changes</h2>
   <p>If this policy changes, the new version will be posted here with an updated effective date.</p>
@@ -93,7 +102,7 @@
   <h2>Contact</h2>
   <p>Questions about privacy? Email <a href="mailto:privacy@casberi.app">privacy@casberi.app</a>.</p>
 
-  <p class="note">Casberi is a personal, on-device app. The short version of everything above: your things are on your phone, and they stay there unless you decide otherwise.</p>
+  <p class="note">The short version of everything above: your data is on your device, and it stays there unless you decide otherwise.</p>
 </div>
 
 <footer>
