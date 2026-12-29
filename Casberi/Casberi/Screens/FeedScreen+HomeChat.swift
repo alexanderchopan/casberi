@@ -740,15 +740,16 @@ struct TrailingFlow: Layout {
     }
 }
 
-/// The month's row, the head of its leaf (`HomeLeafShape`), in a body of its
-/// own: its figure waits for a move's bar to go into it (`HomeMonthHold`), and
-/// Home is not drawn again for that. The month's name, and under it what the
-/// month came to in the balance's own weight, both in the middle as on a
-/// calendar's page.
+/// The head of the month's leaf (`HomeLeafShape`), in a body of its own: its
+/// figure waits for a move's bar to go into it (`HomeMonthHold`), and Home is
+/// not drawn again for that. The month's name is the leaf's title, in the
+/// middle as on a calendar's page, and what you spent is the first of its
+/// rows. Large under the name, the figure read as a headline and nobody could
+/// tell it opened. The name and the row are one button, so the title is never
+/// a dead place to press.
 struct HomeMonthLine: View {
     let mask: String?
     let open: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         // The page's own figure, whatever the page last stood on.
@@ -760,28 +761,20 @@ struct HomeMonthLine: View {
         Button(action: open) {
             VStack(spacing: DS.Space.s1) {
                 Text(verbatim: month).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
-                // Its room is kept while it is read, so the leaf never grows.
-                sum(figure ?? "$0", said: said).opacity(figure == nil ? 0 : 1)
+                    .frame(maxWidth: .infinity)
+                HomeHoldingLine(name: String(localized: "Spent"), figure: figure, figureAs: .heavy,
+                                figureSaid: said, act: nil) {
+                    // A card, not Transactions' clock: that said history.
+                    DSGlyphLead(glyph: "creditcard.fill")
+                }
             }
-            .frame(maxWidth: .infinity)
             .padding(.top, HomeLeafShape.head)
-            .padding(.bottom, DS.Space.s2)
             .contentShape(Rectangle())
         }
         .buttonStyle(HomeLeafPress(row: HomeLeafShape.piece(HomeChat.Row.month.id)))
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: [month, said ?? figure].compactMap { $0 }.joined(separator: ". ")))
-    }
-
-    @ViewBuilder private func sum(_ figure: String, said: String?) -> some View {
-        let money = DSMoneyText(words: figure, style: .price40)
-            .foregroundStyle(DS.textPrimary)
-            .monospacedDigit()
-            .lineLimit(1).minimumScaleFactor(0.5)
-            .contentTransition(still ? .opacity : .numericText())
-            .animation(DS.Motion.standard, value: figure)
-        if let said { money.homeFigureCircle(said, air: DS.Space.s1) } else { money }
     }
 }
 

@@ -184,8 +184,8 @@ One scroll and the only root.
   spent, across launches (2026-12-23: it was lost at the next launch, and by a
   tap that only looked).
 - **The list** stands under the keys as three things, each drawn as what it
-  is: what your money did this month (the month, Rounded up, Earned) is a leaf
-  of a calendar; what you keep an eye on (Following, Watchlist, Risks) is a
+  is: what your money did this month (Spent, Rounded up, Earned) is a leaf
+  of a calendar, the month's name its title; what you keep an eye on (Following, Watchlist, Risks) is a
   board its figures are posted on, a digit to a flap; and what you keep is
   your contacts' book beside a plate of rows (Settings and Add something,
   which becomes Link an account and Follow a wallet once those are all there

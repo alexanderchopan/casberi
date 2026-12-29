@@ -1346,7 +1346,7 @@ struct HomeHoldingLine<Mark: View>: View {
         if let figure, figureAs == .flaps, HomeFlaps.posts(figure), !typeSize.isAccessibilitySize {
             HomeFlaps(words: figure, ink: figureInk)
         } else if let figure, figureAs == .heavy, figure.first?.isCurrencySymbol == true {
-            // The month's own lines: money in the weight of the figure over them.
+            // The month's own lines: money in the balance's weight.
             DSMoneyText(words: figure, style: .price20, weight: .heavy).cardInked(figureInk)
                 .monospacedDigit()
                 .contentTransition(reduceMotion ? .opacity : .numericText())

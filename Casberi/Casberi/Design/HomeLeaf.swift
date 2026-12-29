@@ -2,10 +2,11 @@ import SwiftUI
 
 /// **THE MONTH IS A LEAF OF A CALENDAR.** What your money did this month stood
 /// on a plain plate, the same plate as every list in every app. It is a month,
-/// so it is drawn as one: a leaf hung on two rings, the month's name and what
-/// it came to in the middle of it, and the leaves of the months before under
-/// its foot. Nothing is said that the rows did not say; only the thing they
-/// stand on is the thing they are.
+/// so it is drawn as one: a leaf hung on two rings, the month's name in the
+/// middle of it as its title, what you spent, rounded up and earned as its
+/// rows, and the leaves of the months before under its foot. Nothing is said
+/// that the rows did not say; only the thing they stand on is the thing they
+/// are.
 ///
 /// It has thickness and nothing else: the plate's own grey, a lit top edge,
 /// and the leaves under it a step darker. No day is on it, since the month is
