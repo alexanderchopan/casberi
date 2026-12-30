@@ -36,6 +36,16 @@ struct AddressesSection: View {
     var openPlan: ((String) -> Void)? = nil
     /// Keeps somebody by hand: the first disc of the faces.
     var onNew: () -> Void = {}
+    /// **A DOOR THAT NAMES A PERSON OPENS THEIR PAGE.** Tapping "Mia is in
+    /// your contacts" landed on this list with her name in the search and
+    /// one row left, to be tapped again. Their page rises over the whole
+    /// list, once it has exactly one person of that name; a word that names
+    /// nobody, or several, stays a search.
+    var opens: String? = nil
+    /// Whether the door's word named one person, whose page is opening;
+    /// if not, the page types the word into its search.
+    var onNamed: (Bool) -> Void = { _ in }
+    @State private var openedNamed = false
     @State private var opened: Contact?
     /// The wallet the naming alert is naming — a `Not named yet` row's own
     /// `Name`, or the resolver's bare address.
@@ -194,6 +204,7 @@ struct AddressesSection: View {
                                        })
         if next?.pairKey != suggestion?.pairKey { verdict = nil }
         suggestion = next
+        openNamed()
         guard let next, verdict == nil,
               let a = Self.party(forKey: next.a),
               let b = Self.party(forKey: next.b) else { return }
@@ -633,6 +644,22 @@ struct AddressesSection: View {
     /// one page about what it charges; a moving bill, which the
     /// Subscriptions tile does not list, keeps its own page here, and so does
     /// everyone else.
+    /// The person a door named, once: see `opens`.
+    private func openNamed() {
+        guard !openedNamed, let opens, !opens.isEmpty else { return }
+        openedNamed = true
+        let named = contacts.filter { $0.name.localizedCaseInsensitiveCompare(opens) == .orderedSame }
+        guard named.count == 1, let person = named.first else { onNamed(false); return }
+        onNamed(true)
+        Task { @MainActor in
+            // The thread that named them may still be leaving, and a sheet
+            // asked for while a cover leaves is dropped by the system.
+            for _ in 0..<20 where chrome.homeAdding != nil { try? await Task.sleep(for: .milliseconds(100)) }
+            try? await Task.sleep(for: .milliseconds(350))
+            open(person)
+        }
+    }
+
     private func open(_ contact: Contact) {
         if contact.lead.kind == .biller,
            let biller = BillersSource.byKey[contact.lead.key], biller.subscription {

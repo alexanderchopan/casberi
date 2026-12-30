@@ -18,8 +18,13 @@ struct ContactsPage: View {
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.modelContext) private var context
 
-    /// A search's landing: the person's name already in the field.
+    /// What a door named: a person, whose page opens over the list, or a
+    /// word that stays in the search where it names nobody.
     var query: String = ""
+    /// The door's word, until the list has opened the person or shown it
+    /// names nobody. Taken once, so coming back does not type it again.
+    @State private var named: String?
+    @State private var landed = false
 
     @State private var typed = ""
     @State private var sheet: ContactsSheet?
@@ -33,7 +38,12 @@ struct ContactsPage: View {
     private var head: AnyView?
     /// The person kept there and what reaches them: the thread ends on them.
     private var added: ((String, String) -> Void)?
-    init(query: String = "") { self.query = query }
+    init(query: String = "") {
+        self.query = query
+        // Held from the start: the list loads once, as it appears, and a
+        // name handed to it afterwards came too late to open anyone.
+        _named = State(initialValue: query.isEmpty ? nil : query)
+    }
     func inThread(_ head: AnyView, added: @escaping (String, String) -> Void) -> Self {
         var copy = self
         copy.head = head
@@ -60,7 +70,13 @@ struct ContactsPage: View {
             importRow
             AddressesSection(query: typed,
                              openPlan: { id in sheet = .plan(id) },
-                             onNew: { sheet = .newContact })
+                             onNew: { sheet = .newContact },
+                             opens: named,
+                             // Nobody of that name: the word is a search.
+                             onNamed: { opened in
+                                 named = nil
+                                 if !opened { typed = query }
+                             })
                 .id(revision)
         }
     }
@@ -85,7 +101,14 @@ struct ContactsPage: View {
         Group {
             if let head { thread(head) } else { page }
         }
-        .onAppear { if typed.isEmpty { typed = query } }
+        .onAppear {
+            guard !landed else { return }
+            landed = true
+            // The word waits for the list to say whether it names one
+            // person, so the list is never drawn cut to one row and then
+            // whole again under their page.
+            if named == nil, typed.isEmpty { typed = query }
+        }
         // One sheet at a time: inside a sheet these push.
         .modifier(DSOneSheet(route: $sheet, pushes: { _ in head == nil && route.sheet != nil },
                              raised: { content($0) },
