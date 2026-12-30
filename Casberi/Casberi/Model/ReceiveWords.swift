@@ -141,7 +141,7 @@ enum ReceiveWords {
             // Its rows name the token and the network; the
             // head's longer line was cut short beside Copy (2026-12-24).
             String(localized: "From any wallet")
-        case .tacit, .tacitETH: "TAC, ETH"
+        case .tacit, .tacitETH: String(localized: "From Tacit only")
         case .starfish: "ETH, TAC, DAI, wstETH"
         case .public: String(localized: "From any wallet")
         }

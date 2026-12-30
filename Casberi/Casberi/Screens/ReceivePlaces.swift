@@ -226,17 +226,31 @@ struct ReceivePlaces: View {
                 ].filter { !$0.address.isEmpty }
                 // Your Tacit ID stands for the two only Tacit pays, once read.
                 .filter { tacit.tacitAddress == nil || ($0.place != .tacit && $0.place != .tacitETH) }
+                // ETH sent to the pool's address is new money in Tacit's first
+                // pool, so the address is given to no one while it takes none.
+                .filter { $0.place != .tacitDeposit || TacitFirstPool.takesDeposits }
                 // **ITS COPY IS THE ONE ANYONE CAN PAY (owner, 2026-12-15:
                 // "we should pick one of its addresses to show"; retiring the
                 // 14th's bare head).** ETH from any wallet. The two only
-                // Tacit can pay are lines in the open card.
+                // Tacit can pay are lines in the open card. With no such
+                // address it is your Tacit ID, as Aztec's and Railgun's Copy
+                // is an address only they can pay; any wallet's is Starfish's
+                // Get, in the open card.
                 let paid = lines.first { $0.place == .tacitDeposit }
+                let id = tacit.tacitAddress
+                let copyID: (String) -> Void = { id in
+                    // The demo's ID is no one's (as its addresses).
+                    if DemoMode.isActive { actsLater(); return }
+                    DSPasteboard.copy(id)
+                    DSHaptic.tap()
+                    markCopied(ReceiveTacitPlace.identityPlace)
+                }
                 ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
-                            line: paid == nil ? "TAC, ETH" : ReceiveWords.line(.tacitDeposit, tacitNetwork: tacit.receiveNetwork),
-                            tail: paid.map { AddressTail.short($0.address) },
+                            line: paid == nil ? ReceiveWords.line(.tacit) : ReceiveWords.line(.tacitDeposit, tacitNetwork: tacit.receiveNetwork),
+                            tail: (paid?.address ?? id).map { AddressTail.short($0) },
                             front: shared, first: first, covered: covered, position: position,
-                            arrival: arrived("tacit"), copy: paid.map { item in { copyTacit(item) } },
-                            copied: copied == ReceiveWords.Place.tacitDeposit.rawValue) {
+                            arrival: arrived("tacit"), copy: paid.map { item in { copyTacit(item) } } ?? id.map { id in { copyID(id) } },
+                            copied: copied == (paid == nil ? ReceiveTacitPlace.identityPlace : ReceiveWords.Place.tacitDeposit.rawValue)) {
                     ReceiveTacitPlace(addresses: lines, copiedPlace: copied, copy: copyTacit,
                                       // Your co-signer's Starfish keys make it.
                                       starfish: YourAccountFacts.coSigners.isEmpty && !TacitStarfish.shared.shows ? nil : {
@@ -244,13 +258,7 @@ struct ReceivePlaces: View {
                                           chrome.moveTray = true
                                       },
                                       identity: tacit.tacitAddress.map { ($0, tacit.coSigner) },
-                                      copyID: { id in
-                                          // The demo's ID is no one's (as its addresses).
-                                          if DemoMode.isActive { actsLater(); return }
-                                          DSPasteboard.copy(id)
-                                          DSHaptic.tap()
-                                          markCopied(ReceiveTacitPlace.identityPlace)
-                                      })
+                                      copyID: copyID)
                 }
             }
         case "public":
