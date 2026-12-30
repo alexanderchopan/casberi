@@ -30,8 +30,6 @@ import SwiftUI
     /// What was asked of the cards (`HomeReceiveAsks`): the ones that answer
     /// stay lit. Nothing asked while the key is up.
     var ask = ReceiveAsk()
-    /// What Make private can take (`HomeMakePrivate`).
-    let envelope = PocketEnvelope()
 
     @ObservationIgnored private var run = 0
     /// The view to go back to: Receive pressed on All, which lists tokens and
@@ -58,7 +56,6 @@ import SwiftUI
     func set(_ now: Bool, reduceMotion: Bool) {
         guard now != on else { return }
         run += 1
-        if envelope.held != nil { envelope.drop() }
         let mine = run
         withAnimation(DS.Motion.standard) {
             on = now
@@ -154,10 +151,6 @@ import SwiftUI
     /// nothing over it.
     static func backStands(_ chrome: ShellChrome) -> Bool { shared.on && chrome.homeStanding }
 
-    /// A token is in the hand. Only while the cards are turned: its row can
-    /// leave under the finger, and nothing may say so to it.
-    var carrying: Bool { on && envelope.held != nil }
-
     /// The back disc and the swipe right, as on every page off Home: the cards
     /// turn back, as the key coming up turns them.
     func goBack() { set(false, reduceMotion: UIAccessibility.isReduceMotionEnabled) }
@@ -174,7 +167,6 @@ import SwiftUI
     func rest() {
         guard on || drawn || backs else { return }
         run += 1
-        if envelope.held != nil { envelope.drop() }
         on = false
         ask = ReceiveAsk()
         front = nil
@@ -244,7 +236,7 @@ struct HomeReceiveCards: View {
                           // address that is waiting, yours to confirm.
                           MoveGrow.shared.open(.send, chrome, draft: MoveSentence.gasDraft(to: address, eth: eth))
                       },
-                      home: HomeReceive.shared.envelope, lines: lines, lens: lens, safeRows: safeRows)
+                      home: true, lines: lines, lens: lens, safeRows: safeRows)
             .task { reach = await YourAccountReach.usable(account) }
     }
 }
@@ -315,36 +307,6 @@ struct HomeMoveKeys: View {
                 .accessibilityHint(receives ? Text("Shows your addresses") : Text(verbatim: ""))
             }
         }
-    }
-}
-
-/// **MAKE SOMETHING PRIVATE,** under the keys while Receive is down: the verb,
-/// which opens the comparison (`MakePrivateChat`), and the tokens it can take,
-/// each to tap or to carry up onto a private card.
-struct HomeMakePrivate: View {
-    @Environment(ShellChrome.self) private var chrome
-
-    var body: some View {
-        let envelope = HomeReceive.shared.envelope
-        HStack(spacing: DS.Space.s2) {
-            HomePrivateVerb { MoveGrow.shared.open(.send, chrome, draft: MoveSentence.makePrivateDraft()) }
-            Spacer(minLength: 0)
-            // To carry onto a private card, so only where those stand.
-            if !envelope.tokens.isEmpty, HoldingsFold.shared.lens != .publicly {
-                PocketTokens(envelope: envelope) { token in
-                    MoveGrow.shared.open(.send, chrome, draft: MoveSentence.pocketDraft(token))
-                }
-            }
-        }
-        // The verb stands under the cards' marks.
-        .padding(.horizontal, HomeThread.lead)
-        .padding(.bottom, DS.Space.s3)
-        // It comes with the cards: at once, it was read through what was leaving.
-        .opacity(HomeReceive.shared.drawn ? 1 : 0)
-        .animation(DS.Motion.standard, value: HomeReceive.shared.drawn)
-        // A row of its own, so the cards' row keeps its height and nothing over
-        // it moves as they turn. A token carried up from here rides over them.
-        .homeChatRow()
     }
 }
 
@@ -440,7 +402,7 @@ struct HomeReceiveAsks: View {
         if places.count > 1 {
             ReceiveAsks(tokens: ReceiveAsk.offered(places), ask: Binding(get: { HomeReceive.shared.ask },
                                                                         set: { HomeReceive.shared.ask = $0 }))
-                // Under the cards' names, as Make private stands under their marks.
+                // Under the cards' names.
                 .padding(.horizontal, HomeThread.lead)
                 .padding(.bottom, DS.Space.s2)
                 // It comes with the cards it asks.

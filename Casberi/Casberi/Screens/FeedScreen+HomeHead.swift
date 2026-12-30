@@ -146,7 +146,6 @@ extension FeedScreen {
             // While the cards say where you are paid, nothing else speaks.
             if HomeReceive.shared.on {
                 HomeReceiveAsks()
-                HomeMakePrivate()
             } else {
             homeListReads()
             if !homeBare {

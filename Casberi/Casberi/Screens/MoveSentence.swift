@@ -1146,15 +1146,6 @@ struct MoveSentence: View, Equatable {
         return d
     }
 
-    /// A token put in the Private pocket on Move's screen (`PocketEnvelope`):
-    /// the thread, that token answered.
-    static func pocketDraft(_ t: PocketEnvelope.Token) -> Draft {
-        var d = Draft(verb: .send, network: t.network, networkPicked: true, amount: "", inDollars: true,
-                      withID: t.withID, buy: nil, buyOn: nil, to: "", at: Date())
-        d.privateOnly = true
-        return d
-    }
-
     /// **WHAT ARRIVED, ANSWERED, WHERE IT ARRIVED (2026-12-23).** Home's
     /// ask names a token and its network; off Ethereum the thread opened
     /// asking which token, as if nothing had been said. A network Move does

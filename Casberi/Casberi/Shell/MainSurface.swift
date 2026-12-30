@@ -2911,9 +2911,7 @@ struct MainSurface: View {
             }
             .background {
                 PageSwipeCatcher(
-                    // A token in the hand is on its way to a private card.
-                    enabled: { !chrome.walkModalOpen && !chrome.walkInPushedRoom
-                        && !HomeReceive.shared.carrying },
+                    enabled: { !chrome.walkModalOpen && !chrome.walkInPushedRoom },
                     move: { t in dragMove(t) },
                     step: { delta in step(delta) },
                     cancel: { dragCancel() })

@@ -307,8 +307,9 @@ you: with a token open it is Make it earn, each place saying what that token
 earns, and Make private and Make it earn come under the keys with the token
 answered. **Press and
 hold** is a menu of the same verbs on every row, in every view. The cards never show Copy at rest,
-because what you have is what you came for. **Make private** stands under the
-keys while Receive is on. A few doors off Home open Receive as a page. On Receive each
+because what you have is what you came for. Receive is about being paid and
+nothing else stands on it: Make private's row under the keys went, since it
+answered a different question on a page that already asks two. A few doors off Home open Receive as a page. On Receive each
 place wears its mark before its name. Sweep,
 Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
@@ -324,10 +325,9 @@ Make private and Bridge live inside those pages.
   To is the one search (2026-12-07).
 - **Make private is a page of its own, never a verb.**
   People who want "my USDC, private" do not think of Send, and could not
-  tell the places apart. Five doors open one page: Make private under
-  Home's keys while Receive is on, on a token's page and its long press,
-  a reply under Home's balance when public money arrives, and the tokens
-  beside that word (below). Every receipt it ends in is titled "Make private".
+  tell the places apart. Four doors open one page: Make private under
+  Home's keys with a public token open, on a token's page and its long press,
+  and a reply under Home's balance when public money arrives. Every receipt it ends in is titled "Make private".
   Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
   you). The tokens stand on Safe's one green card by network, as Send lists
@@ -398,10 +398,6 @@ Make private and Bridge live inside those pages.
   so. An account Privacy Pools does not know yet makes its first move from
   Ethereum, and the other places take it there too, a reply away. This is
   Yours over speed: no server of Casberi's carries it.
-  **The cards are the control ("the envelope"):** while Receive is on, your
-  richest public tokens stand under the keys beside Make private. Hold one,
-  carry it up onto a private card and let go, or just tap it: the thread opens
-  with it answered. Nothing moves until you hold to send.
 - **When money arrives, Make private asks how much goes where.** It is the
   same page and keeps its name: making it private is what the person is
   doing, and dividing it is only how. Money that

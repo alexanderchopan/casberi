@@ -27,9 +27,8 @@ struct ReceivePlaces: View {
     /// The open card, nil or "" for none.
     @Binding var front: String?
     let payGas: (_ address: String, _ eth: String) -> Void
-    /// On Home: one stack, Safe its last card, and the tokens Make private can
-    /// take, which these cards are carried onto. Nil on Receive's own page.
-    var home: PocketEnvelope? = nil
+    /// On Home: one stack, Safe its last card. False on Receive's own page.
+    var home = false
     /// The rows Home's cards are tall, which these share.
     var lines = 0
     /// Home's view: Private's places or Safe, each where its money stood. Nil
@@ -102,15 +101,15 @@ struct ReceivePlaces: View {
         // Home's order, so each card stands where its money stood.
         let order = lens == .publicly ? [] : Self.homeOrder(stack)
         let ids = order + (lens == .privately && !order.isEmpty ? [] : ["public"])
-        let opens = home != nil ? ids : stack
+        let opens = home ? ids : stack
         let shared = Binding<String>(get: { front.flatMap { opens.contains($0) ? $0 : nil } ?? "" },
                                      set: { front = $0 })
         let at: (String) -> (index: Int, count: Int)? = { id in
             ids.firstIndex(of: id).map { (index: $0 + 1, count: ids.count) }
         }
         Group {
-            if let home {
-                homeCards(order: order, ids: ids, shared: shared, at: at, envelope: home)
+            if home {
+                homeCards(order: order, ids: ids, shared: shared, at: at)
             } else {
                 groups(order: order, shared: shared, at: at, privateShown: privateShown)
             }
@@ -128,7 +127,6 @@ struct ReceivePlaces: View {
         }
         // Money that lands while the deck shows brings its card up (spec item 5).
         .task { await watchArrivals() }
-        .task { await readTokens() }
     }
 
     /// Home's Private lists its places by what they hold; a place Home does
@@ -179,7 +177,7 @@ struct ReceivePlaces: View {
     /// The stack where the cards you hold stood, at their height: Safe is a
     /// card like the rest, since its address is what most people pay.
     private func homeCards(order: [String], ids: [String], shared: Binding<String>,
-                           at: @escaping (String) -> (index: Int, count: Int)?, envelope: PocketEnvelope) -> some View {
+                           at: @escaping (String) -> (index: Int, count: Int)?) -> some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
@@ -189,12 +187,9 @@ struct ReceivePlaces: View {
                         .modifier(CardDepth(ahead: ids.count - 1 - n))
                 }
             }
-            // Where a carried token is let go.
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { envelope.pocket = $0 }
             if ids.contains("public") {
                 card("public", ids: ids, shared: shared, position: at("public"))
-                    // Never where a carried token goes: the private cards are lit.
-                    .receiveAnswers(envelope.held == nil && HomeReceive.shared.ask.answers(Self.doors("public")))
+                    .receiveAnswers(HomeReceive.shared.ask.answers(Self.doors("public")))
                     .modifier(HomeCardTurn(place: order.count, back: true))
             }
         }
@@ -318,22 +313,6 @@ struct ReceivePlaces: View {
         }
     }
 
-    /// Public's tokens: what Move last read, at once; else read now.
-    private func readTokens() async {
-        guard let envelope = home else { return }
-        if let warm = YourAccountTokens.warmReading(account, within: YourAccountTokens.shownLife) {
-            envelope.load(account, held: warm.held)
-            return
-        }
-        var found: [Int: [YourAccountTokens.Held]] = [:]
-        await withTaskGroup(of: (Int, [YourAccountTokens.Held]?).self) { group in
-            for net in networks { group.addTask { @MainActor in (net.chainId, await YourAccountTokens.readShared(account, on: net)) } }
-            for await (id, held) in group { found[id] = held }
-        }
-        guard !Task.isCancelled else { return }
-        withAnimation(reduceMotion ? nil : DS.Motion.standard) { envelope.load(account, held: found) }
-    }
-
     // MARK: - Copy
 
     private func actsLater() { chrome.flash(YourAccountDemo.actsLater) }
@@ -396,7 +375,7 @@ struct ReceivePlaces: View {
             guard let now = ReceiveArrivals.take(context, account: account, since: &mark) else { continue }
             withAnimation(DS.Motion.glide) {
                 // Alone, Public stands open already: its money shuts no private card.
-                if home != nil || now.place != "public" { front = now.place }
+                if home || now.place != "public" { front = now.place }
                 landed = now
             }
             DSHaptic.success()
@@ -414,7 +393,7 @@ struct ReceivePlaces: View {
 
     private func facts(_ place: ReceiveWords.Place) -> [ReceiveWords.Fact] {
         // Asked a token it takes, Privacy Pools says that token's lines alone.
-        let asked = place == .pools && home != nil ? HomeReceive.shared.ask.token : nil
+        let asked = place == .pools && home ? HomeReceive.shared.ask.token : nil
         let one = asked.flatMap { ReceivePools.takes(asked: $0) }
         // A token the address moves into Railgun never enters the pool: its
         // one line, and none of the pool's minimum, time, yield or gas.
