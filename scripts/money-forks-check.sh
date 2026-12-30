@@ -34,8 +34,9 @@ moved() { python3 -c 'import sys; b,a,w,n=int(sys.argv[1]),int(sys.argv[2]),sys.
 
 # node_refused <the app's lines>: whether the app said the copy's own node turned
 # the move away. A cold copy asks a public node for all it reads, and the first
-# move can run into that node's limit: the check's node, not the app.
-node_refused() { grep -qE 'moveSign: failed .*(HTTP error 429|Rate limit|Max retries exceeded|did not answer)' <<< "$1"; }
+# move can run into that node's limit, or ask for a block it has since dropped:
+# the check's node, not the app.
+node_refused() { grep -qE 'moveSign: failed .*(HTTP error 429|Rate limit|Max retries exceeded|did not answer|historical state [0-9a-f]+)' <<< "$1"; }
 
 # engine <words> <test> [<argument>]: one of Tacit's own tests, in a line, and
 # the line that names what broke.
@@ -81,6 +82,7 @@ if [[ "${1:-}" == --self-test ]]; then
   moved 0 99999 up 100000 && { echo "✗ a send short of its amount passed"; bad=1; }
   node_refused "Casberi: moveSign: failed failed to get account: Max retries exceeded HTTP error 429 with body" || { echo "✗ a node over its limit was not seen"; bad=1; }
   node_refused "Casberi: moveSign: failed Base did not answer" || { echo "✗ a node that did not answer was not seen"; bad=1; }
+  node_refused "Casberi: moveSign: failed failed to get storage for 0x00 at 3: server returned an error response: error code -32000: historical state f210801c3bb2609d3fb0b210b4e5d3c5" || { echo "✗ a node that dropped an old block was not seen"; bad=1; }
   node_refused "Casberi: moveSign: failed the simulation reverted" && { echo "✗ the app's own failure was taken for the node's"; bad=1; }
   node_refused "Casberi: moveClock| Base | not sent | 11s" && { echo "✗ a move that says no cause would be tried again"; bad=1; }
   T=$(mktemp -d); print -r -- "console.log('fine')" > $T/good.mjs
