@@ -25,15 +25,19 @@ enum TacitWalk {
     static var account: String? { YourAccountKey.address ?? (on ? from : nil) }
 }
 
+/// **TACIT'S FIRST POOL TAKES NOTHING NEW FROM CASBERI.** Tacit's own app
+/// stopped putting new money there, with no reason given, so nothing here
+/// offers to: not the swap from ETH, not making TAC private, not ETH sent to
+/// the pool. What is there is still sent, taken out and moved to Starfish, and
+/// a move already begun still finishes. Farms stay, as they do on Tacit's
+/// page. The code stays, rehearsed nightly, for the day it opens again.
+enum TacitFirstPool {
+    static let takesDeposits = false
+}
+
 @MainActor @Observable
 final class TacitSwap {
     static let shared = TacitSwap()
-
-    /// **NOT OFFERED:** the swap puts new ETH into Tacit's first pool, and
-    /// Tacit's own app stopped doing that, with no reason given. What is
-    /// already there is still sent, taken out and moved to Starfish. The code
-    /// stays, rehearsed nightly, for the day Tacit takes deposits there again.
-    static let offered = false
 
     /// What the private choice buys, as Swap names it.
     static let tokens = ["TAC", "USD", "BTC"]

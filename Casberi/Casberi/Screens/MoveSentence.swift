@@ -1197,12 +1197,12 @@ struct MoveSentence: View, Equatable {
 
     /// Some private place takes this Ethereum token: Railgun any,
     /// Privacy Pools ETH, USDC and USDT, Aztec ETH, USDC and WETH,
-    /// Tacit TAC.
+    /// Tacit TAC while its first pool takes any.
     static func takesPrivately(_ sym: String) -> Bool {
         RailgunPocket.available
             || (PrivateMove.available && ["ETH", "USDC", "USDT"].contains(sym))
             || (AztecProver.isAvailable && ["ETH", "USDC", "WETH"].contains(sym))
-            || (sym == "TAC" && TacitAccount.shared.connected)
+            || (sym == "TAC" && TacitFirstPool.takesDeposits && TacitAccount.shared.connected)
     }
 
     /// **A WATCHED TOKEN, BOUGHT.** Swap with the watched token
@@ -3965,7 +3965,15 @@ struct MoveSentence: View, Equatable {
     private func earnKinds(_ on: LendMove.Mode) -> AnyView {
         AnyView(MoveDeckKinds(title: String(localized: "Earn"), kinds: [
             MoveKindTitle.Kind(id: "lend", word: String(localized: "Deposit"), on: on == .lend) {
-                withAnimation(DS.Motion.standard) { tacitOutOpen = false; tacitFarm = nil; tacitPayTo = nil; tacitOpen = true }
+                withAnimation(DS.Motion.standard) {
+                    tacitOutOpen = false; tacitFarm = nil; tacitPayTo = nil
+                    if TacitFirstPool.takesDeposits { tacitOpen = true } else {
+                        // Earn's own Deposit, where the places that take money are.
+                        tacitFromEarn = false
+                        lendMove.mode = .lend
+                        lendMove.home = false
+                    }
+                }
             },
             MoveKindTitle.Kind(id: "takeBack", word: String(localized: "Withdraw"), on: on == .takeBack) {
                 withAnimation(DS.Motion.standard) { tacitOpen = false; tacitPayTo = nil; tacitElse = nil; tacitOutOpen = true }
@@ -4145,7 +4153,8 @@ struct MoveSentence: View, Equatable {
     /// Tacit (V1)'s pool deposit address on Ethereum, when this account's
     /// Tacit reading has one: ETH sent there moves into the pool.
     private var tacitPoolAddress: String? {
-        guard TacitAccount.shared.connected, let r = TacitAccount.shared.reading, !r.receive.isEmpty,
+        guard TacitFirstPool.takesDeposits,
+              TacitAccount.shared.connected, let r = TacitAccount.shared.reading, !r.receive.isEmpty,
               r.receiveNetwork == nil || r.receiveNetwork == Op.ethereum.name else { return nil }
         return r.receive
     }
@@ -4185,7 +4194,7 @@ struct MoveSentence: View, Equatable {
     private var chatOpen: PrivatePlaces.Open {
         PrivatePlaces.Open(aztec: (YourAccountKey.address != nil || DemoMode.isActive) && AztecProver.isAvailable,
                            pools: PrivateMove.available, railgun: RailgunPocket.available,
-                           tacit: TacitAccount.shared.connected, tacitETH: tacitPoolAddress != nil,
+                           tacit: TacitAccount.shared.connected, tacitETH: tacitPoolAddress != nil, firstPool: TacitFirstPool.takesDeposits,
                            tacitNeedsCoSigner: !DemoMode.isActive && TacitAccount.shared.reading != nil && YourAccountFacts.coSigners.isEmpty)
     }
 
@@ -7628,7 +7637,7 @@ struct MoveSentence: View, Equatable {
 
     private var tacitSwapPlace: [MoveTokenPlace] {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        guard TacitSwap.offered, verb == .swap, TacitAccount.shared.connected, !DemoMode.isActive || TacitWalk.on, TacitWalk.account != nil,
+        guard TacitFirstPool.takesDeposits, verb == .swap, TacitAccount.shared.connected, !DemoMode.isActive || TacitWalk.on, TacitWalk.account != nil,
               network == Op.ethereum, with == nil || with?.token.contract == nil else { return [] }
         let tokens = TacitSwap.tokens.filter { q.isEmpty || $0.lowercased().hasPrefix(q) || "tacit".hasPrefix(q) || String(localized: "Private").lowercased().hasPrefix(q) }
         guard !tokens.isEmpty else { return [] }
@@ -7722,7 +7731,7 @@ struct MoveSentence: View, Equatable {
             // TAC on Ethereum, sent, with a co-signer to open Tacit.
             // ETH too, to its pool's deposit address (2026-12-18).
             let tacitETHHere = picked == "ETH" && network == Op.ethereum && tacitPoolAddress != nil
-            let takesTacit = verb == .send && TacitAccount.shared.connected
+            let takesTacit = TacitFirstPool.takesDeposits && verb == .send && TacitAccount.shared.connected
                 && (with == nil || (network == Op.ethereum && with?.token.contract?.lowercased() == TacitPocket.tacToken.lowercased())
                     || tacitETHHere)
                 && searched("Tacit")

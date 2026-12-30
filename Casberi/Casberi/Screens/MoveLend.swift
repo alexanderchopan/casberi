@@ -965,7 +965,8 @@ struct MoveLendSentence<Head: View>: View {
     }
 
     private var tacitChoice: [MoveTokenChoice] {
-        guard let tacit, TacitAccount.shared.connected, let r = TacitAccount.shared.reading else { return [] }
+        guard let tacit, move.mode != .lend || TacitFirstPool.takesDeposits,
+              TacitAccount.shared.connected, let r = TacitAccount.shared.reading else { return [] }
         let held = move.mode == .lend ? (r.accountTAC ?? 0) + (r.publicTAC ?? 0) : (r.privateTAC ?? 0)
         let usd = TacitAccount.shared.tacPrice.map { held * $0 }
         let mode = move.mode

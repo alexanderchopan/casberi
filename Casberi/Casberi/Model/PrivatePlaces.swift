@@ -69,6 +69,9 @@ enum PrivatePlaces {
         /// ETH sent to it moves into the pool. True when that address is
         /// Ethereum's.
         var tacitETH = false
+        /// Tacit's first pool takes new money (`TacitFirstPool`). Starfish,
+        /// its second chain, is apart from this.
+        var firstPool = true
         /// A Tacit account was read but this account has no co-signer to
         /// open it: the thread says so instead of leaving Tacit out unsaid.
         var tacitNeedsCoSigner = false
@@ -106,7 +109,7 @@ enum PrivatePlaces {
         if open.pools, poolsTokens.contains(s) { out.append(.pools) }
         if open.railgun { out.append(.railgun) }
         if open.tacit, starfishTokens.contains(s) { out.append(.starfish) }
-        if open.tacit, s == "TAC" || (s == "ETH" && open.tacitETH) { out.append(.tacit) }
+        if open.tacit, open.firstPool, s == "TAC" || (s == "ETH" && open.tacitETH) { out.append(.tacit) }
         return out
     }
 

@@ -464,7 +464,7 @@ struct MakePrivateChat: View {
         // would hold. A Tacit account with no co-signer here: said, with the
         // way to add one, never left out unsaid.
         let sym = token.symbol.uppercased()
-        if token.onEthereum, open.tacit, !PrivatePlaces.starfishTokens.contains(sym), sym != "ETH" {
+        if token.onEthereum, open.tacit, open.firstPool, !PrivatePlaces.starfishTokens.contains(sym), sym != "ETH" {
             told(String(localized: "Tacit only holds TAC and ETH."))
             reply(String(localized: "Swap it for TAC")) { swapForTAC(token) }
         }

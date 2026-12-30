@@ -361,11 +361,13 @@ Make private and Bridge live inside those pages.
   reads the same on both pages; Earn's private Aave row reads the same rate. A token sent
   across to Ethereum is offered Make private once it arrives there, never
   when the swap lands on Base. **Tacit is offered when it is yours
-  (2026-12-18, owner: "it's not offering Tacit"):** Tacit (V1) takes TAC and
-  ETH, ETH as a send to its pool's deposit address on Ethereum (earning
-  nothing: the fees are TAC's); Starfish (V2) takes ETH, TAC and DAI. Any
-  other Ethereum token is answered "Tacit only holds TAC and ETH." with Swap it
-  for TAC, whose landing offers Tacit. A Tacit account with no co-signer here
+  (2026-12-18, owner: "it's not offering Tacit"), as Starfish (V2)**, which
+  takes ETH, and TAC and DAI bought with it. **Tacit's first pool (V1) is
+  offered for nothing new** (owner, 2026-12-30): Tacit's own app stopped
+  putting money there on 2026-12-29 with no reason given, so neither TAC, nor
+  ETH sent to its address, nor Swap's private TAC goes in from here. What is
+  there is still sent, taken out and moved to Starfish, and farms stay, as on
+  Tacit's page. One switch, `TacitFirstPool.takesDeposits`, opens it again. A Tacit account with no co-signer here
   is said ("To use Tacit, add a co-signer first.") with Add a
   co-signer, never left out unsaid.
   **From Base or Robinhood in one go (2026-12-23):** ETH, or the network's
@@ -398,9 +400,7 @@ Make private and Bridge live inside those pages.
   it)
   steps back and no longer changes; one whose send moved nothing is to do
   again. A plan under way, one part gone and one to go, is picked up by any
-  of Make private's doors. ETH into Tacit is a Send to its pool, so Send
-  is its page: To is the pool, the part is the amount, and its back is the
-  thread. Only private places are offered: a send from the public
+  of Make private's doors. Only private places are offered: a send from the public
   account to another address of yours ties the two together in public.
   Nothing is routed while balances are hidden, since a part could be worked
   back to a holding; the page is Make private's then.
@@ -463,10 +463,8 @@ Make private and Bridge live inside those pages.
   on Base"), since a Safe's address differs by network.
 - **Swap:** straight to the exchanges (Uniswap, Aerodrome), across networks
   through Across; limit orders through CoW. ETH into private TAC, USD or BTC
-  is not offered: that swap puts new money into Tacit's first pool, and
-  Tacit's own app stopped doing so on 2026-12-29 with no reason given. Private
-  TAC from ETH is Starfish's Add. TAC already in the first pool is still sent,
-  taken out and moved to Starfish.
+  is not offered, since it goes into Tacit's first pool (see Make private).
+  Private TAC from ETH is Starfish's Add.
   **Sweep's** Network and Under stand in Swap's well, mark then word over answer; its receipt is Swap's
   (2026-12-07): what leaves over what comes back, large; its Network and
   Under pickers stand over the paper and its tokens are a list under it.

@@ -1012,7 +1012,6 @@ Move tokens into a private account. Hide what you hold and who you pay.
 | Privacy Pools | ETH, USDC, USDT | Sender | 15 minutes to a few hours | Aave's rate, less a fee |
 | Railgun | Any Ethereum token | Both | About an hour | Nothing |
 | Starfish (Tacit) | ETH, TAC, DAI, USDC, USDT, USDS, USDe, BOLD | Both | About 5 minutes | Varies |
-| Tacit | TAC, ETH | Sender | TAC: a minute. ETH: a few | TAC: a share of fees. ETH: nothing |
 
 Both means sender and recipient, when you both use that place.
 
@@ -1024,8 +1023,6 @@ Both means sender and recipient, when you both use that place.
 | Privacy Pools | Vetting fee, read live | 0xBow |
 | Railgun | 0.25% | Railgun |
 | Starfish | Flat, shown before you hold | Tacit |
-| Tacit, TAC | Shown before you hold | Tacit |
-| Tacit, ETH | None | — |
 | From Base or Robinhood | Across's fee, from the amount | Across |
 
 You also pay the network fee. Casberi takes nothing.

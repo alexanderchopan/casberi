@@ -36,6 +36,9 @@ check(P.takes("ETH", open: P.Open(railgun: true)) == [.railgun], "a place not op
 let tacitETH = P.Open(aztec: true, pools: true, railgun: true, tacit: true, tacitETH: true)
 check(P.takes("ETH", open: tacitETH) == [.aztec, .pools, .railgun, .starfish, .tacit], "ETH: Tacit beside Starfish when its pool takes ETH")
 check(!P.takes("ETH", open: all).contains(.tacit), "ETH: no Tacit without its pool's address on Ethereum")
+var shut = tacitETH; shut.firstPool = false
+check(P.takes("TAC", open: shut) == [.railgun, .starfish] && !P.takes("ETH", open: shut).contains(.tacit), "Tacit's first pool, shut, is offered for nothing")
+check(P.takes("ETH", open: shut).contains(.starfish), "Starfish goes with the first pool")
 check(!P.takes("USDC", open: tacitETH).contains(.tacit), "USDC never goes to Tacit")
 // Starfish's measured rate, once a day of marks gives one (2026-12-18).
 check(P.earns(.starfish, symbol: "ETH", read: none) == "Earns a variable amount", "Starfish with no marks says so")
@@ -136,6 +139,7 @@ mutate() {
 }
 mutate "Privacy Pools takes WETH"           's/poolsTokens: Set<String> = \["ETH", "USDC", "USDT"\]/poolsTokens: Set<String> = ["ETH", "USDC", "USDT", "WETH"]/'
 mutate "Tacit takes ETH without its pool"   's/s == "ETH" \&\& open\.tacitETH/s == "ETH"/'
+mutate "Tacit's first pool, shut, still takes TAC" 's/if open\.tacit, open\.firstPool, s == "TAC"/if open.tacit, s == "TAC"/'
 mutate "an unknown figure counts as best"   's/guard figures\.allSatisfy\(\{ \$0 != nil \}\) else \{ return nil \}//'
 mutate "a closed place is listed"           's/if open\.railgun \{ out\.append\(\.railgun\) \}/out.append(.railgun)/'
 mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ String\(localized: "Earns \\\(percent\(\$0\)\) in Aave"\) \}/return String(localized: "Earns \\(percent(read.poolsRate ?? 0.02)) in Aave")/'

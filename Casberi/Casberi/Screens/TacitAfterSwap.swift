@@ -17,9 +17,10 @@ enum TacitAfterSwap {
     static let stands: Double = 8
 
     /// The TAC a batch bought into your own account on Ethereum, as Make
-    /// private's amount; nil for anything else, or with no Tacit account.
+    /// private's amount; nil for anything else, with no Tacit account, or
+    /// while its first pool takes nothing new.
     static func bought(_ batch: [YourAccountChain.Item], on network: YourAccountOp.Network) -> String? {
-        guard TacitAccount.shared.connected, network.chainId == YourAccountOp.ethereum.chainId else { return nil }
+        guard TacitFirstPool.takesDeposits, TacitAccount.shared.connected, network.chainId == YourAccountOp.ethereum.chainId else { return nil }
         let units = batch.reduce(Decimal(0)) { sum, item in
             guard case .swap(let x) = item, !x.crosses, x.payee == nil,
                   x.buy.contract?.lowercased() == TacitPocket.tacToken.lowercased() else { return sum }
