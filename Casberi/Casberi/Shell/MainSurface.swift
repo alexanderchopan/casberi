@@ -2482,6 +2482,14 @@ struct MainSurface: View {
 
     /// One step left or right in the strip's order. The swipe's whole job.
     private func step(_ delta: Int) {
+        // Receive turned Home's cards over in place: a swipe right turns them
+        // back, and no page moves under the finger.
+        if delta < 0, HomeReceive.backStands(chrome) {
+            dragCancel()
+            DSHaptic.tap()
+            HomeReceive.shared.goBack()
+            return
+        }
         guard let target = neighbour(delta) else {
             // Nothing that way: the rubber-banded room springs home.
             dragCancel()
@@ -2876,7 +2884,9 @@ struct MainSurface: View {
             }
             .background {
                 PageSwipeCatcher(
-                    enabled: { !chrome.walkModalOpen && !chrome.walkInPushedRoom },
+                    // A token in the hand is on its way to a private card.
+                    enabled: { !chrome.walkModalOpen && !chrome.walkInPushedRoom
+                        && !HomeReceive.shared.carrying },
                     move: { t in dragMove(t) },
                     step: { delta in step(delta) },
                     cancel: { dragCancel() })

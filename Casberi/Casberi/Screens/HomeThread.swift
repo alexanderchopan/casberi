@@ -209,7 +209,8 @@ struct HomeSlipFace: View {
 // MARK: - The foot
 
 /// **HOME FLOATS NO BUTTON; EVERY PAGE OFF IT HAS THE WAY BACK,** at the left of
-/// the foot. The other side is where Home's threads put their ✕.
+/// the foot, and so do Home's own cards while they are turned to Receive. The
+/// other side is where Home's threads put their ✕.
 struct ShellFoot: View {
     @Environment(ShellChrome.self) private var chrome
     /// The toast's bar has the disc's place just now. Taken out, never faded:
@@ -226,7 +227,7 @@ struct ShellFoot: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            if chrome.backStands, !isBar {
+            if chrome.backStands || HomeReceive.backStands(chrome), !isBar {
                 back
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity)
@@ -254,6 +255,8 @@ struct ShellFoot: View {
     private var back: some View {
         Button {
             DSHaptic.tap()
+            // Receive is no page: its cards turn back where they stand.
+            if HomeReceive.backStands(chrome) { HomeReceive.shared.goBack(); return }
             // Onto the row it came out of, or else its figure goes home with
             // it, as the title's word does.
             if PageGrow.shared.back(chrome, { chrome.goBackFromRoom() }) { return }
