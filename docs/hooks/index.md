@@ -47,7 +47,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **One search: Apps' field finds every kind you have, grouped by category (`Shell/LibrarySearch.swift`, `Model/TraySearch.swift`, `tray-search-selftest.sh`), after a pause, never in a body; a hit lands as Settings would (`settingsLanding`); no Search on Settings, Notes, Reading.** `-traySearch "<words>"` opens Apps, types, and logs `traySearch|`
 - **Pasted keys sync through iCloud Keychain in the app-id group (`TokenVault.syncs`, an allowlist; sessions and refreshing OAuth stay device-only); Paste commits; `KeyShape`/`ConnectFailure` word a wrong or refused key; Home and the digest name a broken app.** `-seatAttention "<App>"` marks a seat broken; `-keychainProbe` reports `misplaced`/`sharedGroup`
 - `-openDelay <s>` holds `-openSettings` and `-openRoom` until a demo poured in the same launch has landed (the Mac store captures, `-storeScratch`).
-- `-openSettings YES` — open Settings, in the + thread (`casberi://settings` too); the apps are `casberi://apps`.
+- `-openSettings YES` — open Settings, in the + thread (`casberi://settings` too); the apps are `casberi://apps` and `casberi://account`, which raise Home's Link an account (the older page only with `-connectTap`, `-openTray` or `-traySearch`).
 - `-icloud.sync YES` — AppStorage override for the sync toggle copy.
 - `-onboarded YES` — AppStorage override that skips first-launch onboarding (fresh installs otherwise land on it, hiding the screen you deep-linked to).
 - `-connectTap "<Offer name>"` — with `-deeplink casberi://account`, its Add row in Sources (`route.openSetup`); NSLogs `connectTap|` for verify-mac (8f4cb144)

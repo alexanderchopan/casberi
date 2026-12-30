@@ -572,6 +572,11 @@ final class ShellChrome {
     /// Add's Wallets, from a door that used to open Your accounts.
     func openWallets() { openAdding(.wallets) }
 
+    /// Link an account, from a door outside Home: the one list of the apps
+    /// you can link, which Home opens. The page that listed the same apps
+    /// under a search field was a second list with the same name.
+    func openLinking() { openAdding(.link) }
+
     private func openAdding(_ door: HomeAddDoor) {
         // One black screen at a time: a door in Move leaves Move.
         moveTray = false

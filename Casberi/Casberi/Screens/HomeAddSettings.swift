@@ -63,7 +63,7 @@ enum SettingsAsk: Equatable {
 }
 
 /// Where a door elsewhere opens the thread.
-enum HomeAddDoor: Equatable { case settings(SettingsAsk?), wallets }
+enum HomeAddDoor: Equatable { case settings(SettingsAsk?), wallets, link }
 
 /// **THREE WIPES, THREE VERBS (user, 2026-07-13).** Things is your
 /// data, access is the credentials Casberi holds, and the signing key exists

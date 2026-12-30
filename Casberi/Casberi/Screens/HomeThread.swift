@@ -291,6 +291,8 @@ extension View {
                     screen.chrome.raiseSettings(screen.homeAdding(at: .settings, asks: step, standing: true))
                 case .wallets:
                     screen.chrome.raiseSettings(screen.homeAdding(at: .follow, standing: true))
+                case .link:
+                    screen.chrome.raiseSettings(screen.homeAdding(at: .link, standing: true))
                 }
             }
             #if DEBUG

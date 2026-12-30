@@ -647,6 +647,20 @@ struct MainSurface: View {
         }
     }
 
+    /// Whether a bare door to the catalogue opens Home's list: where there
+    /// is a wallet to hold it, and nothing was named for the old page to run.
+    private var linksFromHome: Bool {
+        guard WalletHere.isOn, !route.openSources, chrome.settingsLanding == nil else { return false }
+        #if DEBUG
+        // `-connectTap` runs from the old page, once a launch, and
+        // `-openTray` / `-traySearch` type into its field.
+        let asked = UserDefaults.standard
+        if asked.string(forKey: "connectTap") != nil, !SettingsHome.connectTapped { return false }
+        if asked.bool(forKey: "openTray") || asked.string(forKey: "traySearch") != nil { return false }
+        #endif
+        return true
+    }
+
     /// Apps, and its pane wherever the shell has one. **Two columns:**
     /// the list keeps the feed's column and what a row opens is
     /// drawn beside it (`HomeRoute.accountsPane`) — the same split the feed
@@ -1972,6 +1986,19 @@ struct MainSurface: View {
         .onChange(of: route.placeRequest, initial: true) { _, request in
             guard let request else { return }
             route.placeRequest = nil
+            // **ONE LIST OF THE APPS YOU CAN LINK.** A door that asks for
+            // the catalogue and names no app opens Home's Link an account.
+            // It landed on a page that listed the same apps under a search
+            // field, with no plate: two lists with one name, and the owner
+            // asked why they were not the same list. A door that names an
+            // app or a person still lands on the page that runs it.
+            if request == HomeScope.Place.settings.source, linksFromHome {
+                // On the next turn: a door taken at launch arrives in this
+                // surface's first pass, before the room request it sets has
+                // anyone watching, and the list never rose.
+                Task { @MainActor in chrome.openLinking() }
+                return
+            }
             go(to: request, landNow: true)
             // Counted like any landing, so the tray's You row leads with the
             // places you open most.

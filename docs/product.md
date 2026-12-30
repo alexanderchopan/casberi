@@ -265,7 +265,8 @@ detail small under it.
   $15". Never "Done". Under it, Add another. What has a page opens it from
   that bubble, which wears Home's >: the wallet, the app, the token,
   Subscriptions, the note, the contact (2026-12-21).
-- **Link an account** is Linked's own list (`LinkList`), less Contacts. Only
+- **Link an account** is Linked's own list (`LinkList`), less Contacts, and
+  the only list of the apps you can link: every door that asks for them opens it. Only
   an app's own key or sign-in page rises over the thread, and it comes back to
   "Coinbase is linked", which opens its page. An app read from a wallet asks which wallet.
 - **SimpleFIN is set up in the chat** (2026-12-21): what it is and its price,
@@ -1317,7 +1318,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   past it, nothing is signed and the page prices it again. Ready, the receipt stands on the foot, its torn edge just over the act. Every act that moves money is a
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
-  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". Public nodes that turn a read away for their load are asked once more, then it says "Ethereum's public nodes are busy", never the node's own words, which name its plans and its website. A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its receipt, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
+  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A status, an error and a notification name the place and say what happened and what to do, never what runs under it (a broadcaster, a relayer, a proof, shielding) or the company behind it: nobody should have to know how a place works to read where their money is. The wait on the phone is "Preparing on this iPhone", what is paid to have a move sent is "Sending fee", and a refusal is the place's ("Privacy Pools is busy. Nothing sent. Retry in a minute."). Public nodes that turn a read away for their load are asked once more, then it says "Ethereum's public nodes are busy", never the node's own words, which name its plans and its website. A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its receipt, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood come from Zerion and Alchemy, said nowhere (2026-12-10, out of Risks: a wrong figure cannot spend what is not there); only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a
