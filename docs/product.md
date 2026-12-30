@@ -564,7 +564,7 @@ Make private and Bridge live inside those pages.
   cost: the file shows this phone has used Starfish. Forgetting Starfish
   deletes it.
   **Add** (Send's To under Private, every Starfish token's page, Earn): ETH
-  as it is, or TAC, DAI or wstETH bought with your ETH in the same
+  as it is, TAC or a stablecoin of yours, or TAC, DAI or wstETH bought with your ETH in the same
   transaction (Tacit's `eth-swap`; a Safe signs no token permit). Starfish's
   room and fee are read with no key when the page opens, so a full pool or
   an amount over your ETH stops before your co-signer is asked. The
@@ -581,6 +581,13 @@ Make private and Bridge live inside those pages.
   refused. Tacit's own zap takes a token signature, which would ask you
   twice. Out is DAI; a take-out as USDC was left out, since Tacit's is a
   second, public swap that Swap already does.
+  **TAC you hold goes in as TAC**, since Make private sold you more TAC with
+  your ETH and left yours public. It stands under Token like a stablecoin, "From your account", and
+  is what opens from Make private and Make it earn. One operation approves
+  exactly the deposit and makes it, the call Tacit's own wallet makes for
+  DAI; its page asks a token signature for TAC, which a Safe can't give.
+  Before the quote Starfish is asked which TAC it takes, since Tacit can move
+  the chain to a new one, and stops if it is not yours.
   **Earn** lists Starfish for wstETH only (Lido's rate, privately); plain
   ETH has no published rate, so it stays in Send. Earn's **Withdraw** lists
   every Starfish token you hold and opens Take out. **Its rate is

@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// Tacit's Make private page, for Starfish: To Starfish, a Token, the Amount
 /// on Move's keys, then the receipt (You get, Fee, Arrives). ETH goes in as
-/// it is; TAC, DAI and wstETH are bought with your ETH in the same
+/// it is; TAC, DAI and wstETH can be bought with your ETH in the same
 /// transaction (Tacit's `eth-swap`, 2026-12-17), since your account is a Safe
 /// and signs no token permit. Starfish's room and fee are read before
 /// anything is asked of your co-signer, so a full pool says so at once.
@@ -13,7 +13,8 @@ import SwiftUI
 /// transaction after Face ID.
 ///
 /// A stablecoin you hold goes in as DAI, swapped in the same operation
-/// (`StarfishStables`, 2026-12-21): you type what leaves your account.
+/// (`StarfishStables`, 2026-12-21): you type what leaves your account. TAC you
+/// hold goes in as TAC, the same way.
 struct StarfishDepositSheet: View {
     @Bindable var starfish = TacitStarfish.shared
     @Environment(\.dismiss) private var dismiss
@@ -22,9 +23,9 @@ struct StarfishDepositSheet: View {
     var leave: (() -> Void)? = nil
 
     @State private var symbol: String
-    /// The stablecoin that pays; nil for ETH and what ETH buys.
+    /// Your stablecoin or TAC that pays; nil for ETH and what ETH buys.
     @State private var pay: StarfishStables.Pay?
-    /// Your stablecoins on Ethereum, in base units, read when the page opens.
+    /// Your stablecoins and TAC on Ethereum, in base units, read when the page opens.
     @State private var stables: [String: UInt128] = [:]
     /// The node was asked three times and never said what you hold.
     @State private var unread = false
@@ -36,10 +37,12 @@ struct StarfishDepositSheet: View {
     private enum Open { case token, amount }
 
     init(symbol: String = "ETH", leave: (() -> Void)? = nil) {
-        // DAI opens as bought with ETH until your own is read.
-        let pay = symbol == "DAI" ? nil : StarfishStables.pay(symbol)
+        // DAI and TAC open as bought with ETH until your own is read, but
+        // from Make private or Make it earn it is yours that was picked.
+        let mine = PrivateCompare.shared.starfish
+        let pay = StarfishStables.own.first { $0.symbol.uppercased() == symbol.uppercased() && (mine || !["DAI", "TAC"].contains(symbol)) }
         _pay = State(initialValue: pay)
-        _symbol = State(initialValue: pay != nil ? "DAI" : TacitStarfish.assets[symbol] == nil ? "ETH" : symbol)
+        _symbol = State(initialValue: pay?.enters ?? (TacitStarfish.assets[symbol] == nil ? "ETH" : symbol))
         self.leave = leave
     }
 
@@ -136,7 +139,8 @@ struct StarfishDepositSheet: View {
 
     private func readStables() async {
         if DemoMode.isActive {
-            stables = ["USDC": 895_000_000, "USDT": 120_000_000]
+            stables = ["USDC": 895_000_000, "USDT": 120_000_000, "TAC": 23_850_000_000_000_000_000]
+            payWithYours()
             return
         }
         guard let me = YourAccountKey.address else { return }
@@ -144,12 +148,12 @@ struct StarfishDepositSheet: View {
         // shares work at once and a read that fails leaves a balance (user,
         // 2026-12-24: "25%, 50% and Max aren't doing anything").
         let known = await YourAccountTokens.held(me, on: YourAccountOp.ethereum)
-        for p in StarfishStables.all where stables[p.symbol] == nil {
+        for p in StarfishStables.own where stables[p.symbol] == nil {
             if let h = known.first(where: { $0.token.contract?.lowercased() == p.contract.lowercased() }), let u = UInt128(h.units) { stables[p.symbol] = u }
         }
         var read: [String: UInt128] = [:]
         for attempt in 0..<3 {
-            let missing = StarfishStables.all.filter { read[$0.symbol] == nil }
+            let missing = StarfishStables.own.filter { read[$0.symbol] == nil }
             if missing.isEmpty { break }
             if attempt > 0 { try? await Task.sleep(for: .seconds(2)) }
             if Task.isCancelled { return }
@@ -168,12 +172,17 @@ struct StarfishDepositSheet: View {
             stables.merge(got) { _, new in new }
         }
         unread = pay.map { stables[$0.symbol] == nil } ?? false
-        // DAI you already hold pays before your ETH does.
-        if symbol == "DAI", pay == nil, amount.isEmpty, !starfish.depositBusy, (read["DAI"] ?? 0) > 0 { pay = StarfishStables.pay("DAI") }
+        if (read[symbol] ?? 0) > 0 { payWithYours() }
+    }
+
+    /// DAI or TAC you already hold pays before your ETH does.
+    private func payWithYours() {
+        guard ["DAI", "TAC"].contains(symbol), pay == nil, amount.isEmpty, !starfish.depositBusy, (stables[symbol] ?? 0) > 0 else { return }
+        pay = StarfishStables.own.first { $0.symbol == symbol }
     }
 
     /// The four tokens Starfish takes: ETH as it is, the rest paid with ETH;
-    /// then each stablecoin you hold, which goes in as DAI.
+    /// then each stablecoin you hold, which goes in as DAI, and your TAC.
     private var tokenPlace: MoveTokenPlace {
         MoveTokenPlace(id: "starfish", choices: TacitStarfish.order.map { s in
             MoveTokenChoice(id: "starfish|" + s, symbol: s, network: "Ethereum",
@@ -187,14 +196,14 @@ struct StarfishDepositSheet: View {
                     open = .amount
                 }
             }
-        } + StarfishStables.all.filter { (stables[$0.symbol] ?? 0) > 0 }.map { p in
+        } + StarfishStables.own.filter { (stables[$0.symbol] ?? 0) > 0 }.map { p in
             MoveTokenChoice(id: "starfish|own|" + p.symbol, symbol: p.symbol, network: "Ethereum",
                             line: p.swaps ? String(localized: "Goes in as DAI") : String(localized: "From your account"),
                             picked: p == pay) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {
                     if p != pay { amount = ""; dollars = "" }
-                    symbol = "DAI"
+                    symbol = p.enters
                     pay = p
                     open = .amount
                 }
@@ -234,7 +243,7 @@ struct StarfishDepositSheet: View {
     }
 
     private var tokenLine: String {
-        if let pay { return pay.swaps ? String(localized: "\(pay.symbol) · goes in as DAI") : "DAI · Ethereum" }
+        if let pay { return pay.swaps ? String(localized: "\(pay.symbol) · goes in as DAI") : "\(pay.symbol) · Ethereum" }
         return paysETH ? "ETH · Ethereum" : String(localized: "\(symbol) · paid with ETH")
     }
 

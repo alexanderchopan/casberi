@@ -206,8 +206,7 @@ export async function starfishTime({ root, nodes }) {
 // Tacit's own `deposit`, stopped twice: at its fee, until you say go, and at
 // its Ethereum transaction, which Casberi sends. Between the two, Tacit's
 // wallet proves the deposit and hands the proof to Starfish's leader first,
-// so a transaction that goes out can never strand it. Only ETH: TAC and DAI
-// need a permit their owner signs, and your account is a Safe.
+// so a transaction that goes out can never strand it.
 let flow = null;
 const ETH = 1;
 const DEPOSIT_ASSETS = new Set([1, 2, 3, 4]);
@@ -228,17 +227,34 @@ const daiReady = (owner, read) => {
     ? Promise.resolve('0x' + 'f'.repeat(64)) : read(to, data));
 };
 
+// TAC from your own account: Tacit's wallet pays with a token signature, which
+// a Safe can't give, so it is handed a blank one and the call it writes, to its
+// zap, is never sent. The zap's first five words are the deposit itself; they
+// go to Starfish's contract, which pulls the TAC on the approval your account
+// makes beside it, as with DAI. Read again against the record a reclaim needs.
+const BLANK = '0x' + '00'.repeat(64) + '1b';
+const ownCall = (tx, reclaim) => {
+  const data = String(tx.data).toLowerCase(), w = (x) => String(x).toLowerCase().replace(/^0x/, '').padStart(64, '0');
+  const five = data.slice(10, 330), r = reclaim;
+  const same = r && five === w(r.asset) + w(BigInt(r.shares).toString(16)) + w(BigInt(r.amount).toString(16)) + w(r.body) + w(r.refund);
+  if (String(tx.to).toLowerCase() !== V2_CONTRACTS.zap.toLowerCase() || !data.startsWith('0xe26b203f') || BigInt(tx.value) !== 0n || !same) {
+    throw Object.assign(new Error('the deposit is not the one quoted'), { name: 'BadReply' });
+  }
+  return { to: V2_CONTRACTS.chain, data: '0xc86a63b1' + five, value: 0n };
+};
+
 export async function starfishDepositStart({ root, nodes, owner, units, asset = ETH, own = false }) {
   if (flow) flow.go(false);
   if (!/^0x[0-9a-f]{40}$/i.test(String(owner || ''))) throw Object.assign(new Error('no account to pay from'), { name: 'BadAddress' });
   if (!DEPOSIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
-  if (own && Number(asset) !== 3) throw Object.assign(new Error('only DAI is paid from your own'), { name: 'BadAsset' });
+  if (own && ![2, 3].includes(Number(asset))) throw Object.assign(new Error('only DAI and TAC are paid from your own'), { name: 'BadAsset' });
   const [quoted, quote] = gate(), [decided, go] = gate(), [handed, hand] = gate();
   let sent;
   const hash = new Promise((ok, no) => { sent = { ok, no }; });
   const { read } = configure(nodes);
   configure(nodes, {
-    ...(own ? { read: daiReady(String(owner), read) } : {}),
+    ...(own && Number(asset) === 3 ? { read: daiReady(String(owner), read) } : {}),
+    ...(own && Number(asset) === 2 ? { signErc2612: async () => BLANK } : {}),
     owner: String(owner).toLowerCase(),
     // The transaction, handed to Casberi; its hash comes back once sent.
     sendTx: async (tx) => { hand(tx); return hash; },
@@ -246,8 +262,8 @@ export async function starfishDepositStart({ root, nodes, owner, units, asset = 
   const wallet = wallets.forRoot(rootOf(root));
   // Read first: the wallet skips a deposit number already landed.
   await wallet.balances();
-  const f = { go, handed, sent, pending: null };
-  // TAC, DAI and wstETH are bought with ETH in the same transaction
+  const f = { go, handed, sent, pending: null, ownTAC: own && Number(asset) === 2 };
+  // What is not yours already is bought with ETH in the same transaction
   // (Tacit's `eth-swap`, 2026-12-17): your account is a Safe, which signs
   // no token permit.
   const kind = Number(asset) === ETH || own ? undefined : 'eth-swap';
@@ -277,8 +293,9 @@ export async function starfishDepositStart({ root, nodes, owner, units, asset = 
 export async function starfishDepositGo() {
   if (!flow) throw new Error('no deposit is waiting');
   flow.go(true);
-  const tx = await first(flow.handed, flow.run);
+  const written = await first(flow.handed, flow.run);
   const p = flow.pending;
+  const tx = flow.ownTAC ? ownCall(written, p?.reclaim) : written;
   return {
     to: String(tx.to).toLowerCase(), data: String(tx.data), value: '0x' + BigInt(tx.value).toString(16),
     id: p?.id ? String(p.id) : null,

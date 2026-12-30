@@ -88,6 +88,7 @@ holds by itself for that account alone, on a simulator alone.
 |---|---|---|---|
 | [ ] | Read Starfish | Co-signer signs | Its tokens show under Tacit |
 | [ ] | Add a stablecoin (0.90 USDC) | Hold | It shows as DAI in Starfish |
+| [ ] | Add 8 TAC of yours, then take it all out | Hold, twice | Starfish shows TAC, then it is back in your account less two fees |
 | [ ] | Add a little ETH | Hold | It shows in Starfish |
 | [ ] | Buy TAC or wstETH with ETH on the way in | Hold | The bought token shows in Starfish |
 | [ ] | Send with a link (0.90 DAI), claim it on another device | Hold | Claimed; you are told |

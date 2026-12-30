@@ -1,6 +1,6 @@
 // Money put into Starfish straight from an account, on a private copy of
 // Ethereum: ETH as it is, TAC, DAI and wstETH bought with ETH in the same
-// call, and DAI the account already holds. Throwaway keys, pretend money, the
+// call, and DAI and TAC the account already holds. Throwaway keys, pretend money, the
 // real contracts judging each call. Tacit's servers are only read; whether its
 // leader then credits a deposit is theirs, and only real money asks them.
 //   anvil --fork-url <ethereum> --chain-id 1 --port 8555 --hardfork osaka
@@ -93,24 +93,43 @@ globalThis.fetch = async (url, init) => {
 };
 
 const sf = await import(pathToFileURL(join(dir, 'sf.mjs')).href);
-const nodes = [node], DAI = '0x6b175474e89094c44da98b954eedeac495271d0f';
+const nodes = [node], DAI = '0x6b175474e89094c44da98b954eedeac495271d0f', TAC = '0xa1313eb9f3a445606d9583bcac3ebeb56a858279';
 const fresh = (n) => '0x' + Buffer.from(crypto.getRandomValues(new Uint8Array(n))).toString('hex');
 const word = (a) => a.replace(/^0x/, '').toLowerCase().padStart(64, '0');
 const eth = async (a) => BigInt(await rpc('eth_getBalance', [a, 'latest']));
-const dai = async (a) => BigInt(await rpc('eth_call', [{ to: DAI, data: '0x70a08231' + word(a) }, 'latest']));
-// Starfish counts eight places: 0.01 ETH, 20 TAC, 5 DAI, 0.005 wstETH, 5 DAI.
+const holds = async (t, a) => BigInt(await rpc('eth_call', [{ to: t, data: '0x70a08231' + word(a) }, 'latest']));
+// Anyone at all, with gas: never the account whose money is counted.
+const stranger = async () => { const a = fresh(20); await rpc('anvil_setBalance', [a, hex(10n ** 18n)]); return a; };
+// Multicall3's aggregate3, no call allowed to fail.
+const MULTICALL = '0xca11bde05977b3631167028862be2a173976ca11';
+const batch = (calls) => {
+  const n = (v) => word(hex(v)), each = calls.map(([to, data]) => {
+    const d = data.slice(2);
+    return word(to) + n(0) + n(96) + n(d.length / 2) + d.padEnd(Math.ceil(d.length / 64) * 64, '0');
+  });
+  let at = 32 * calls.length;
+  const heads = each.map((e) => { const h = n(at); at += e.length / 2; return h; });
+  return '0x82ad56cb' + n(32) + n(calls.length) + heads.join('') + each.join('');
+};
+// Starfish counts eight places: 0.01 ETH, 20 TAC, 5 DAI, 0.005 wstETH, 5 DAI, 20 TAC.
 const WAYS = [
   { name: 'ETH', asset: 1, units: 1_000_000n },
   { name: 'TAC bought with ETH', asset: 2, units: 2_000_000_000n },
   { name: 'DAI bought with ETH', asset: 3, units: 500_000_000n },
   { name: 'wstETH bought with ETH', asset: 4, units: 500_000n },
-  { name: 'DAI of your own', asset: 3, units: 500_000_000n, own: true },
+  { name: 'DAI of your own', asset: 3, units: 500_000_000n, own: true, token: DAI },
+  { name: 'TAC of your own', asset: 2, units: 2_000_000_000n, own: true, token: TAC },
 ];
 for (const w of WAYS) {
   // Each its own account and keys: what is found after is this deposit alone.
   const root = fresh(32), me = fresh(20);
   store.clear();
   await rpc('anvil_setBalance', [me, hex(10n ** 18n)]);
+  if (w.own) {
+    // Tacit's wallet looks at what is held before it quotes; more than the
+    // deposit, so taking all of it would show.
+    await rpc('anvil_dealERC20', [me, w.token, hex(w.units * 2n * 10n ** 10n)]).catch(() => bad(`no pretend ${w.name} could be made`));
+  }
   const q = await sf.starfishDepositStart({ root, nodes, owner: me, units: hex(w.units), asset: w.asset, own: !!w.own });
   // Bought with ETH, at least what was asked for lands (Tacit adds under 1%, for
   // a price that moves meanwhile) and the fee is bought on top;
@@ -119,23 +138,39 @@ for (const w of WAYS) {
   if (lands < w.units || lands > w.units * (q.payMax ? 101n : 100n) / 100n) bad(`${w.name}: ${lands} lands, not the ${w.units} asked`);
   if ((w.asset !== 1 && !w.own) !== !!q.payMax) bad(`${w.name}: the most it may cost is ${q.payMax ? 'said for nothing' : 'missing'}`);
   const tx = await sf.starfishDepositGo();
+  let was = await eth(me);
+  const before = w.token && await holds(w.token, me);
+  let r;
   if (w.own) {
-    const pay = BigInt(q.amount) * 10n ** 10n;
-    await rpc('anvil_dealERC20', [me, DAI, hex(pay)]).catch(() => bad('no pretend DAI could be made'));
-    if ((await send(me, DAI, '0x095ea7b3' + word(tx.to) + word(hex(pay)))).status !== '0x1') bad('DAI refused the approval');
-  }
-  const was = await eth(me), before = await dai(me);
-  const r = await send(me, tx.to, tx.data, BigInt(tx.value));
+    if (tx.to !== CORE || BigInt(tx.value) !== 0n) bad(`${w.name}: not Starfish's own contract, or it carries ETH`);
+    if ((await send(me, tx.to, tx.data)).status === '0x1') bad(`${w.name}: it went in with nothing approved`);
+    was = await eth(me);   // that try cost gas
+    // Your account is a contract that approves and deposits in one operation:
+    // here this one wears Multicall3's code, so both calls are its own.
+    await rpc('anvil_setCode', [me, await rpc('eth_getCode', [MULTICALL, 'latest'])]);
+    r = await send(await stranger(), me, batch([[w.token, '0x095ea7b3' + word(tx.to) + word(hex(BigInt(q.amount) * 10n ** 10n))], [tx.to, tx.data]]));
+  } else r = await send(me, tx.to, tx.data, BigInt(tx.value));
   if (r.status !== '0x1') bad(`${w.name}: Ethereum refused it`);
   await sf.starfishDepositSent({ hash: r.transactionHash });
-  const paid = was - await eth(me) - BigInt(r.gasUsed) * BigInt(r.effectiveGasPrice);
+  const paid = was - await eth(me) - (w.own ? 0n : BigInt(r.gasUsed) * BigInt(r.effectiveGasPrice));
   if (paid > BigInt(tx.value)) bad(`${w.name}: more ETH left the account than the call carries`);
   if (q.payMax && paid > BigInt(q.payMax)) bad(`${w.name}: it cost more than the most it said`);
-  if (w.own && before - await dai(me) < w.units * 10n ** 10n) bad(`${w.name}: the DAI did not leave the account`);
+  if (w.own) {
+    if (before - await holds(w.token, me) !== BigInt(q.amount) * 10n ** 10n) bad(`${w.name}: not exactly what was quoted left the account`);
+    if (BigInt(await rpc('eth_call', [{ to: w.token, data: '0xdd62ed3e' + word(me) + word(CORE) }, 'latest'])) !== 0n) bad(`${w.name}: an approval is left standing`);
+  }
   store.clear();
   const { held } = await sf.starfishHeldDeposits({ root, nodes, owner: me });
   if (held.length !== 1 || held[0].asset !== w.asset || held[0].reclaim.body.slice(-64).toLowerCase() !== tx.reclaim.body.slice(-64).toLowerCase()) {
     bad(`${w.name}: Starfish's contract holds no such deposit`);
+  }
+  if (w.own) {
+    // One no block takes in comes back whole, once the contract's wait is over.
+    const snap = await rpc('evm_snapshot'), call = await sf.starfishReclaimCall({ reclaim: held[0].reclaim });
+    if ((await send(await stranger(), call.to, call.data)).status === '0x1') bad(`${w.name}: given back before its time`);
+    await rpc('evm_increaseTime', [8 * 86400]); await rpc('evm_mine');
+    if ((await send(await stranger(), call.to, call.data)).status !== '0x1' || await holds(w.token, me) !== before) bad(`${w.name}: a deposit nobody took in did not come back whole`);
+    await rpc('evm_revert', [snap]);
   }
   console.log(`${w.name}: in Starfish's contract, gas ${Number(r.gasUsed).toLocaleString('en')}`);
 }

@@ -267,10 +267,15 @@ hasnt "$M/TacitAccount.swift" "kSecClass" "the account keeps something in the Ke
 # the address and token asked).
 SF="tools/tacit-engine/src/starfish.js"
 has "$SF" ".balances()" "Starfish is no longer read by its balances"
-for verb in "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".reclaim(" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
+for verb in "signTypedData" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".reclaim(" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
   hasnt "$SF" "$verb" "Starfish is handed $verb"
 done
 [[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(combine(deposit(exitToAny(notes(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
+# TAC of your own: the wallet is handed a blank where it asks a signature, one
+# that signs nothing, and nowhere else is it handed any.
+[[ "$(grep -c "signErc2612" "$SF")" == 1 ]] || fail "Starfish is handed signErc2612"
+has "$SF" "...(own && Number(asset) === 2 ? { signErc2612: async () => BLANK } : {})," "Starfish is handed a signature that is not the blank"
+has "$SF" "const BLANK = '0x' + '00'.repeat(64) + '1b';" "the blank handed to Starfish's wallet signs something"
 has "$SF" "if (!DEPOSIT_ASSETS.has(Number(asset))) throw" "a Starfish deposit is not held to its tokens"
 # The move from Tacit's first chain, walked for the probe (2026-12-18): the one
 # `.completeBox(` here, stopped at its proof, and its door refuses any send.

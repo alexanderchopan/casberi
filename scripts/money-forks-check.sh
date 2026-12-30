@@ -62,7 +62,7 @@ tacit_all() {
   [[ -d tools/tacit-engine/node_modules ]] || { echo "✗ Tacit's moves not run: tools/tacit-engine has no node_modules (npm ci there)"; fail=1; return; }
   PASSED=0
   engine "Tide Pool: in, given back, out, and an address anyone can pay, in both pools" test/tide-fork.mjs $ETH
-  engine "Starfish: deposits from an account, ETH, bought with ETH, and your own DAI" test/deposit-fork.mjs $ETH
+  engine "Starfish: deposits from an account, ETH, bought with ETH, your own DAI and your own TAC" test/deposit-fork.mjs $ETH
   engine "Starfish: an address any wallet can pay, in four tokens, and given back" test/receive-fork.mjs $ETH
   engine "Starfish: a swap inside it, in all six pairs, and one the relay brings in" test/swap-fork.mjs $ETH
   engine "Starfish: taken out as another token, at the address named" test/out-fork.mjs $ETH
@@ -331,6 +331,7 @@ rehearse_all() {
   cast rpc anvil_dealERC20 "$A" $TAC 0x8ac7230489e80000 --rpc-url $ETH >/dev/null || echo "  no pretend TAC could be made"
   open_rehearsal
   rehearsed sf-usdc "is in Starfish"
+  rehearsed sf-tac "is in Starfish"
   rehearsed sf-eth "is in Starfish"
   rehearsed sf-buy "is in Starfish"
   rehearsed sf-out "left Starfish for your account"
@@ -354,7 +355,7 @@ rehearse_all() {
   rehearsed tacit-claim "page finished"
   rehearsed tacit-leave "page finished"
   for id in pools-link pools-send pools-swap rail-send rail-pay rail-swap rail-back aztec-out aztec-pay; do rehearsed $id "page finished"; done
-  echo "Rehearsed: $REHEARSED of 32"
+  echo "Rehearsed: $REHEARSED of 33"
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; put_back
 }
 if [[ "${ONLY:-}" == rehearse ]]; then rehearse_all; exit $fail; fi

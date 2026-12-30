@@ -11,6 +11,9 @@ import Foundation
 /// The deposit is proved for a fixed amount, so it is the swap's floor. What
 /// the swap pays above it stays in your account.
 ///
+/// TAC you hold goes in by the same last two calls, as itself: Tacit's own page
+/// asks a token signature for it, which a Safe can't give.
+///
 /// Foundation only: `scripts/starfish-stables-selftest.sh` runs these calls.
 enum StarfishStables {
     struct Pay: Equatable, Hashable, Sendable, Identifiable {
@@ -18,8 +21,12 @@ enum StarfishStables {
         let contract: String
         let decimals: Int
         fileprivate let hops: [Hop]
+        /// What Starfish holds it as: its asset there, DAI but for TAC.
+        fileprivate(set) var asset = 3
+        var enters: String { asset == 2 ? "TAC" : "DAI" }
+        fileprivate var entersAs: String { asset == 2 ? StarfishStables.tac : StarfishStables.dai }
         var id: String { symbol }
-        /// Your own DAI goes in as it is.
+        /// Your own DAI or TAC goes in as it is.
         var swaps: Bool { !hops.isEmpty }
     }
 
@@ -33,6 +40,7 @@ enum StarfishStables {
     struct Call: Equatable, Sendable { let to: String; let data: String }
 
     static let dai = "0x6b175474e89094c44da98b954eedeac495271d0f"
+    static let tac = "0xa1313eb9f3a445606d9583bcac3ebeb56a858279"
     static let usdc = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
     static let usdt = "0xdac17f958d2ee523a2206206994597c13d831ec7"
     static let usds = "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
@@ -54,6 +62,10 @@ enum StarfishStables {
         Pay(symbol: "BOLD", contract: bold, decimals: 18, hops: [.curve(pool: boldPool, i: 0, j: 1, from: bold),
                                                                  .curve(pool: threePool, i: 1, j: 0, from: usdc)]),
     ]
+    /// TAC of yours, apart from the stablecoins: `pay` never answers for it.
+    static let ownTAC: Pay = Pay(symbol: "TAC", contract: tac, decimals: 18, hops: [], asset: 2)
+    /// Everything an account can pay with, but ETH.
+    static let own: [Pay] = all + [ownTAC]
     static func pay(_ symbol: String) -> Pay? { all.first { $0.symbol.uppercased() == symbol.uppercased() } }
 
     /// How far a pool may move between the quote and the block, a hop.
@@ -70,7 +82,7 @@ enum StarfishStables {
         let floors: [UInt128]
         /// What the pools quoted, in DAI's base units.
         let quoted: UInt128
-        /// The deposit in Starfish's units, 1e-8 of a DAI.
+        /// The deposit in Starfish's units, 1e-8 of a DAI or a TAC.
         let units: UInt64
         /// What the swap should pay above the deposit, back to your account.
         var change: Double { Double(quoted - UInt128(units) * StarfishStables.unit) / 1e18 }
@@ -124,19 +136,25 @@ enum StarfishStables {
             }
             amount = floor
         }
-        out += approve(dai, deposit.to, UInt128(plan.units) * unit)
+        out += approve(plan.pay.entersAs, deposit.to, UInt128(plan.units) * unit)
         out.append(deposit)
         return out
     }
 
-    /// Whether a deposit Tacit's wallet wrote is the one planned: DAI, this
+    /// The question that asks Starfish which token its TAC is
+    /// (`tokenOf(2)`): Tacit can move the chain to a new one, and yours would
+    /// then be refused.
+    static let askTAC = "0xbae667bc" + String(repeating: "0", count: 63) + "2"
+    static func isTAC(_ answer: String) -> Bool { answer.lowercased() == "0x" + address(tac) }
+
+    /// Whether a deposit Tacit's wallet wrote is the one planned: its token, this
     /// amount, refunded to this account. (asset, shares, amount, body, refund;
-    /// the amount in Starfish's own units, 1e-8 of a DAI.)
+    /// the amount in Starfish's own units.)
     static func matches(_ data: String, plan: Plan, account: String) -> Bool {
         let d = data.lowercased()
         guard d.count == 10 + 64 * 5, d.hasPrefix("0xc86a63b1") else { return false }
         func at(_ n: Int) -> Substring { d.dropFirst(10 + 64 * n).prefix(64) }
-        return at(0) == hex(3) && at(2) == hex(UInt128(plan.units)) && at(4) == address(account)
+        return at(0) == hex(UInt128(plan.pay.asset)) && at(2) == hex(UInt128(plan.units)) && at(4) == address(account)
     }
 
     /// USDT refuses to change an approval that is not zero: zero first.

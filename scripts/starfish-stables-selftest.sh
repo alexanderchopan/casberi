@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# A stablecoin into Starfish as DAI (`Model/StarfishStables.swift`): the calls
+# A stablecoin into Starfish as DAI, or TAC as itself (`Model/StarfishStables.swift`): the calls
 # your account signs. Compiles the shipped file; no network. Each amount below
 # was run whole against Ethereum with `eth_simulateV1` on 2026-12-21: all six
 # tokens' swaps, approvals and deposits passed at $500 and $20,000.
@@ -65,6 +65,16 @@ check(sky.units == 100_000_000 && sky.change == 0, "USDS goes in one for one")
 check(S.calls(sky, account: me, deposit: .init(to: landing, data: "0x"))[1].data.contains(mine), "USDS's DAI comes to your account")
 do { _ = try await S.plan(S.pay("USDe")!, raw: 1_000_000_000_000_000_000, read: pool(9_700)); check(false, "a pool 3% under a dollar is refused") } catch { check(error as? S.Stop == .thin, "a thin pool says so") }
 do { _ = try await S.plan(S.pay("USDC")!, raw: 1_000_000, read: { _, _ in "0x" }); check(false, "no answer is no price") } catch { check(error as? S.Stop == .unread, "an unread price says so") }
+// TAC of yours goes in as TAC, and is never taken for a stablecoin.
+let tac = try await S.plan(S.ownTAC, raw: S.raw(8, S.ownTAC)!, read: { _, _ in check(false, "TAC asks no pool"); return "0x" })
+let tacIn = S.Call(to: landing, data: deposit(tac.units, asset: 2)), tacCalls = S.calls(tac, account: me, deposit: tacIn)
+check(tac.units == 800_000_000 && tac.change == 0 && S.ownTAC.enters == "TAC" && S.pay("USDC")!.enters == "DAI", "TAC goes in as itself, whole")
+check(tacCalls == [S.Call(to: S.tac, data: "0x095ea7b3" + String(repeating: "0", count: 24) + landing.dropFirst(2) + w(8_000_000_000_000_000_000)), tacIn], "TAC is approved for exactly the deposit, then deposited")
+check(S.matches(tacIn.data, plan: tac, account: me) && !S.matches(deposit(tac.units), plan: tac, account: me), "TAC's deposit is TAC's, never DAI's")
+check(!S.matches(deposit(tac.units + 1, asset: 2), plan: tac, account: me) && !S.matches(deposit(tac.units, asset: 2, refund: w(5)), plan: tac, account: me), "another amount or refund is refused for TAC too")
+check(S.pay("TAC") == nil && !S.all.contains(S.ownTAC) && S.own.contains(S.ownTAC), "TAC is no stablecoin")
+check(S.askTAC == "0xbae667bc" + w(2) && S.isTAC("0x" + String(repeating: "0", count: 24) + S.tac.dropFirst(2)), "Starfish's TAC is asked for, and is yours")
+check(!S.isTAC("0x" + w(5)) && !S.isTAC("0x"), "a new TAC, or no answer, is not yours")
 if failures > 0 { exit(1) }
 SWIFT
 build() { xcrun swiftc -target arm64-apple-macos15 "$1" "$work/main.swift" -o "$2" >/dev/null 2>&1; }
@@ -85,8 +95,16 @@ mutate "a refund elsewhere is taken"           's/ && at\(4\) == address\(accoun
 mutate "a thin pool is used"                   's/leastBps: UInt128 = 9_800/leastBps: UInt128 = 0/'
 mutate "the swap has no floor"                 's/hex\(amount\) \+ hex\(floor\)/hex(amount) + hex(0)/'
 mutate "USDT's approval is not cleared"        's/token == usdt \? \[set\(0\), set\(amount\)\] : \[set\(amount\)\]/[set(amount)]/'
+mutate "TAC's deposit is checked as DAI's"      's/at\(0\) == hex\(UInt128\(plan\.pay\.asset\)\)/at(0) == hex(3)/'
+mutate "any token's deposit is taken"           's/at\(0\) == hex\(UInt128\(plan\.pay\.asset\)\) && //'
+mutate "DAI is approved for TAC's deposit"      's/approve\(plan\.pay\.entersAs/approve(dai/'
+mutate "any token counts as TAC"                's/answer\.lowercased\(\) == "0x" \+ address\(tac\)/!answer.isEmpty/'
 has() { grep -qF -- "$2" "$1" || fail "$3"; }
 has "$M/TacitStarfish.swift" "StarfishStables.matches(tx.data, plan: plan, account: owner) else {" "a stablecoin deposit is sent without being checked"
 has "$M/TacitStarfish.swift" "plan.units == units, to == Self.landing, value == 0," "a stablecoin deposit is not held to Starfish's contract"
+has "$M/TacitStarfish.swift" "guard StarfishStables.isTAC(token) else {" "TAC is quoted with nobody asking which TAC Starfish takes"
+SF="tools/tacit-engine/src/starfish.js"
+has "$SF" "const same = r && five === w(r.asset)" "TAC's deposit is not held to the record that brings it back"
+has "$SF" "const tx = flow.ownTAC ? ownCall(written, p?.reclaim) : written;" "TAC's deposit is sent as Tacit wrote it, on a blank signature"
 has "tools/tacit-engine/src/starfish.js" "asked.has(String(data).replace(/^0x/, '').toLowerCase())" "Tacit's wallet is answered for more than this account's own DAI"
-print "✓ starfish stables: six tokens in as DAI, exact approvals, a floor on every swap (6 mutations)"
+print "✓ starfish stables: six tokens in as DAI, your TAC as TAC, exact approvals, a floor on every swap (10 mutations)"
