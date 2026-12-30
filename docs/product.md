@@ -242,10 +242,13 @@ detail small under it.
   contacts today … that should be embedded here"), never questions made up for
   it: Contacts whole, with New contact its own tray; Follow; the Linked list;
   Track a subscription with its form; Watch; Savings goal; Round-ups.
-- **Contacts** is a row of faces, whoever you last dealt with, then New
-  contact as your reply (2026-12-24; it was the row's first disc), then
-  everyone A–Z in one bubble, on one line each, the address's tail at the end, and Search at the foot beside the way
-  out. No letter heads, and no wallet badge on every row. Wallets nobody has
+- **Contacts** is everyone A–Z in one bubble, on one line each, the address's
+  tail at the end, and Search at the foot beside the way out. New contact is
+  the list's first row, in the ink of something new. A row of recent faces
+  and a large key stood over the list: the faces named people already in it,
+  and the page had six shapes where Settings has three. A contact's page
+  leads with what you do with them as one bar of keys, the likeliest first,
+  and Remove from Contacts is its last line. No letter heads, and no wallet badge on every row. Wallets nobody has
   named stay a group of their own, each with Name.
 - **Follow a wallet is one page in two frames** (2026-12-21): Add and the
   Following page. Who you deal with most, then your other names, one line

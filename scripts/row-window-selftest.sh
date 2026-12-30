@@ -92,28 +92,28 @@ let thousand = Array(0..<1000)
 
 // 1. The bound holds, and it is the bound the doc claims.
 let first = RowWindow.slice(thousand, steps: 0)
-check("a fresh window draws one screenful of a 1,000-row list",
-      first.shown.count == RowWindow.rowTarget)
+check("a fresh window draws its first ten of a 1,000-row list",
+      first.shown.count == RowWindow.first && RowWindow.first == 10)
 check("and says there is more behind it", first.more)
 check("the rows it draws are the NEWEST ones, in order",
-      first.shown == Array(thousand.prefix(RowWindow.rowTarget)))
+      first.shown == Array(thousand.prefix(RowWindow.first)))
 
 // 2. Growth is linear, one screenful per step — never geometric.
 let budgets = (0..<5).map { RowWindow.budget(steps: $0) }
 check("each step opens exactly one more screenful",
-      budgets == [30, 60, 90, 120, 150])
+      budgets == [10, 40, 70, 100, 130])
 check("a step really draws what its budget promises",
-      RowWindow.slice(thousand, steps: 3).shown.count == 120)
+      RowWindow.slice(thousand, steps: 3).shown.count == 100)
 
 // 3. The opener is drawn when and only when something was held back.
 check("a short list draws every row", RowWindow.slice([1, 2, 3], steps: 0).shown.count == 3)
 check("…and offers no opener", !RowWindow.slice([1, 2, 3], steps: 0).more)
-let exact = Array(0..<RowWindow.rowTarget)
+let exact = Array(0..<RowWindow.first)
 check("a list that exactly fills the budget offers no opener — nothing is behind it",
-      RowWindow.slice(exact, steps: 0).shown.count == RowWindow.rowTarget
+      RowWindow.slice(exact, steps: 0).shown.count == RowWindow.first
         && !RowWindow.slice(exact, steps: 0).more)
 check("one row past the budget does offer one",
-      RowWindow.slice(Array(0..<(RowWindow.rowTarget + 1)), steps: 0).more)
+      RowWindow.slice(Array(0..<(RowWindow.first + 1)), steps: 0).more)
 check("an empty list draws nothing and offers nothing",
       RowWindow.slice([Int](), steps: 0).shown.isEmpty
         && !RowWindow.slice([Int](), steps: 0).more)
@@ -127,14 +127,14 @@ check("a window opened wide still draws a short slice whole",
 check("…and says so", !RowWindow.slice(narrow, steps: 9).more)
 
 // 5. A nonsense step cannot produce a nonsense budget.
-check("a negative step floors at one screenful", RowWindow.budget(steps: -5) == RowWindow.rowTarget)
+check("a negative step floors at the first rows", RowWindow.budget(steps: -5) == RowWindow.first)
 
 // 6. The cost this exists to bound. The shipped failure is O(rows × sections)
 //    inside ONE synchronous list update; what the window guarantees is that the
 //    row term is a constant no corpus can grow.
 let huge = RowWindow.slice(Array(0..<250_000), steps: 0)
-check("a quarter-million-row room still draws one screenful",
-      huge.shown.count == RowWindow.rowTarget)
+check("a quarter-million-row room still draws its first ten",
+      huge.shown.count == RowWindow.first)
 
 if failures > 0 { print("\n✗ \(failures) row-window check(s) failed"); exit(1) }
 print("\n✓ row window: bound, growth, opener and wiring all hold")

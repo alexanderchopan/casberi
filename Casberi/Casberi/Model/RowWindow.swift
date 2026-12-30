@@ -1,8 +1,8 @@
 import Foundation
 
-/// The row window a long list draws through — `windowRowTarget` rows, plus one
-/// target per "Show older" tap, and a flag saying whether anything was held
-/// back.
+/// The row window a long list draws through — its `first` rows, plus one
+/// `rowTarget` per "Show older" tap, and a flag saying whether anything was
+/// held back.
 ///
 /// **A LIST'S ROW COUNT IS A COST A SHEET DRAG PAYS, AND BUILD 539 DIED OF IT
 /// (crash report 2026-09-08).** A `0x8BADF00D` scene-update watchdog
@@ -38,14 +38,21 @@ import Foundation
 /// truncated rather than allowed to unbound the room). This is the flat case:
 /// one list, no sections to keep whole.
 enum RowWindow {
-    /// One screenful, and the feed's own number (`FeedScreen.windowRowTarget`).
+    /// What a list shows before its door to the rest: ten rows, about a
+    /// screen, so a long list ends where you can see it end (owner: "have a
+    /// see more and not show an endless list"). Thirty ran three screens deep
+    /// before the door appeared.
+    static let first = 10
+
+    /// What one tap on the door adds, and the feed's own number
+    /// (`FeedScreen.windowRowTarget`).
     static let rowTarget = 30
 
     /// Linear, deliberately — the feed's ruling (user, 2026-08-01: "most people
     /// won't be scrolling back to previous history"). Geometric growth only
     /// helps somebody walking a long room to its beginning, which is the rare
     /// case, and the common case is what the bound is for.
-    static func budget(steps: Int) -> Int { rowTarget * (max(0, steps) + 1) }
+    static func budget(steps: Int) -> Int { first + rowTarget * max(0, steps) }
 
     /// The rows to draw, and whether any were held back. `more` is false when
     /// the list exactly fills the budget: there is nothing behind it, so an

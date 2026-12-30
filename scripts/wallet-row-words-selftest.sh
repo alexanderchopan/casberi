@@ -106,6 +106,45 @@ check(WalletRowWords.read("Sent 0.1 DAI from Starfish to ...6a66")
       == W(name: "...6a66", figure: "−0.1 DAI", clause: "Sent",
            spoken: "Sent 0.1 DAI from Starfish to ...6a66", act: .sent),
       "a send from a place to an address keeps the place out of the figure")
+// A private move's sentence, read into the same three slots.
+check(WalletRowWords.hidden("0.05 USDC to Rehearsal Aztec on Aztec")
+      == W(name: "Rehearsal Aztec", figure: "−0.05 USDC", clause: "Sent privately · Aztec",
+           spoken: "0.05 USDC to Rehearsal Aztec on Aztec"),
+      "a private send names who, says the network on the line, the amount out")
+check(WalletRowWords.hidden("1 USDC to Privacy Pools")
+      == W(name: "Public → Privacy Pools", figure: "1 USDC", clause: "Made private",
+           spoken: "1 USDC to Privacy Pools", stayed: true),
+      "money made private is a move between your own places")
+check(WalletRowWords.hidden("0.0004 ETH for 0.612156 USDC in Privacy Pools")
+      == W(name: "ETH → USDC", figure: "0.612156 USDC", clause: "Swapped on Privacy Pools · 0.0004 ETH",
+           spoken: "0.0004 ETH for 0.612156 USDC in Privacy Pools", stayed: true),
+      "a swap inside a private place reads as any swap, under the private eye")
+check(WalletRowWords.hidden("Swapped 5 DAI for 0.0022 ETH in Starfish")?.name == "DAI → ETH"
+      && WalletRowWords.hidden("Swapped 5 DAI for 0.0022 ETH in Starfish")?.act == nil,
+      "Starfish's swap is the pair, and keeps the private eye for its lead")
+check(WalletRowWords.hidden("Added 3.538 DAI to Starfish")
+      == W(name: "Public → Starfish", figure: "3.538 DAI", clause: "Made private",
+           spoken: "Added 3.538 DAI to Starfish", stayed: true),
+      "money added to Starfish was made private")
+check(WalletRowWords.hidden("Added 0.00288 ETH to TAC/ETH")
+      == W(name: "TAC/ETH", figure: "0.00288 ETH", clause: "Added",
+           spoken: "Added 0.00288 ETH to TAC/ETH", stayed: true),
+      "money added to a pool names the pool")
+check(WalletRowWords.hidden("Moved 3.427 TAC into Starfish")
+      == W(name: "Starfish", figure: "3.427 TAC", clause: "Moved",
+           spoken: "Moved 3.427 TAC into Starfish", stayed: true),
+      "a move between two private places names where it went")
+check(WalletRowWords.hidden("Took 5 DAI out of Starfish as USDC")
+      == W(name: "Starfish → Public", figure: "5 DAI", clause: "Made public",
+           spoken: "Took 5 DAI out of Starfish as USDC", stayed: true),
+      "money taken out of Starfish was made public")
+check(WalletRowWords.hidden("Took about 0.0036 ETH out of the Tide Pool") == nil,
+      "an estimate keeps its sentence: the right never states one as a figure")
+check(WalletRowWords.hidden("Combined your DAI in Starfish") == nil
+      && WalletRowWords.hidden("Your DAI link can be claimed") == nil,
+      "a title with no amount to name keeps its sentence")
+check(WalletRowWords.read("Added 3.538 DAI to Starfish") == nil,
+      "only a row the private places wrote is asked: the general read leaves these words alone")
 check(WalletRowWords.read("Deposited 0.5 ETH into Aave")
       == W(name: "Aave", figure: "0.5 ETH", clause: "Deposited", spoken: "Deposited 0.5 ETH into Aave", stayed: true, act: .deposited),
       "a deposit names where it went, the amount unsigned: still yours")
@@ -358,7 +397,7 @@ grep -q 'WalletRowWords.method(method)' "$SAFE" \
     || fail "SafeBridge.humanize no longer reads WalletRowWords.method — 'deposit e t h' is back"
 
 # The row reads the rule, in the money column only, and draws every slot.
-grep -q 'let words = moneyColumn ? WalletRowWords.read(titleText) : nil' "$ROWS" \
+grep -qF '? WalletRowWords.read(titleText) ?? (PrivateMoney.isActivity(thing.sourceRef) ? WalletRowWords.hidden(titleText) : nil)' "$ROWS" \
     || fail "BandRow no longer reads WalletRowWords in the money column"
 grep -q 'words.map { (name: $0.name, line: $0.qualifier) } ?? TitleSeam.split(titleText)' "$ROWS" \
     || fail "BandRow no longer takes the words' name and qualifier over the seam"
@@ -377,6 +416,12 @@ grep -qF 'Received \(figure) privately on Aztec' "Casberi/Casberi/Model/PrivateM
 grep -qF 'Sent \(amount) privately on Starfish' "Casberi/Casberi/Model/TacitStarfish.swift" \
     && grep -qF 'Sent \(amount) from Starfish to \($0)' "Casberi/Casberi/Model/TacitStarfish.swift" \
     || fail "TacitStarfish no longer titles a send \"Sent <amount> privately on Starfish\" or \"Sent <amount> from Starfish to <who>\" — WalletRowWords.acted must follow it"
+grep -qF '"\(figure) to \(recipient) on \(network)"' "Casberi/Casberi/Model/PrivateMoney.swift" \
+    && grep -qF '"\(paid) for \(got) in Privacy Pools"' "Casberi/Casberi/Model/PrivateMoney.swift" \
+    && grep -qF 'static let rowNetworks: Set<String> = ["Aztec", "Ethereum", "Sepolia", "Base"]' "Casberi/Casberi/Model/PrivateMoney.swift" \
+    || fail "PrivateMoney no longer titles a private send, a private swap or its networks as WalletRowWords.hidden reads them"
+grep -qF '"Added \(amount) to Starfish"' "Casberi/Casberi/Model/TacitStarfish.swift" \
+    || fail "TacitStarfish no longer titles money going in \"Added <amount> to Starfish\" — WalletRowWords.hidden must follow it"
 grep -qF 'Approved \(spender) to spend \(amount) \(asset)\(via)' "Casberi/Casberi/Model/WalletApprovals.swift" \
     || fail "WalletApprovals no longer titles a grant \"Approved <spender> to spend <amount> <asset>\" — WalletRowWords.granted must follow it"
 

@@ -1,17 +1,18 @@
 import SwiftData
 import SwiftUI
 
-/// **ONE TOKEN PAGE (user, 2026-12-04, of WETH's sheet: "the send
-/// and swap buttons are so small and close to each other i feel like these
-/// token pages could be improved"; of three mocked, "Verbs at the foot").**
-/// What it is worth leads, then how much of it and where, its price, the
-/// places it is in, what it last did; its verbs are your replies at the
-/// foot, where the thumb is. A public token (`WalletTokenSheet`), every
+/// **ONE TOKEN PAGE.** What it is worth leads, then how much of it and
+/// where, its price, the places it is in, what it last did. Its verbs are
+/// keys under what it is worth, as Home's stand under the balance: at the
+/// foot they hugged their words and wrapped into two ragged lines over the
+/// places. A public token (`WalletTokenSheet`), every
 /// other holding (`WalletHoldingSheet`) and a token you don't hold
 /// (`TokenQuickSheet`) compose this one page.
 struct TokenPage<Places: View>: View {
     struct Verb: Identifiable {
         let word: String
+        /// Home's glyph for the same verb; nil for a key that is words alone.
+        var glyph: String? = nil
         let act: () -> Void
         var id: String { word }
     }
@@ -40,23 +41,10 @@ struct TokenPage<Places: View>: View {
     @State private var moves: [KeyedThing] = []
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            page
-            if !verbs.isEmpty { foot }
-        }
-        .dsInk()
-        .dsReadSheet()
-        .task { readMoves() }
-    }
-
-    @ViewBuilder private var page: some View {
-        if verbs.isEmpty {
-            scroll
-        } else {
-            scroll
-                .safeAreaPadding(.bottom, MoveDeck.footHeight + DS.Space.s2)
-                .deckUnderFoot()
-        }
+        scroll
+            .dsInk()
+            .dsReadSheet()
+            .task { readMoves() }
     }
 
     private var scroll: some View {
@@ -75,8 +63,9 @@ struct TokenPage<Places: View>: View {
                     }
                     // A token you don't hold has no worth to lead with.
                     if !figure.isEmpty {
-                        Text(verbatim: figure)
-                            .dsText(.price64)
+                        // The sign small and raised, as it stands beside
+                        // Home's balance.
+                        DSMoneyText(words: figure, style: .price64)
                             .foregroundStyle(DS.textPrimary)
                             .monospacedDigit()
                             .lineLimit(1)
@@ -88,6 +77,7 @@ struct TokenPage<Places: View>: View {
                         DSFactLines(line)
                             .foregroundStyle(DS.textSecondary) // never a place's colour
                     }
+                    if !verbs.isEmpty { keys.padding(.top, DS.Space.s4) }
                     // One plain line, as every Wallet page draws its chart
                     // (2026-12-15); the pill says which way (2026-12-22).
                     chart.padding(.top, DS.Space.s6)
@@ -127,16 +117,9 @@ struct TokenPage<Places: View>: View {
 
     // MARK: - The verbs
 
-    /// **ITS VERBS ARE YOUR REPLIES (owner, 2026-12-22, "do all the things
-    /// you suggest"; over the bare words of 2026-12-04).** Still at the
-    /// foot, where the thumb is, but said as a transaction's Share and an
-    /// account's Send are: grey bubbles on your side (`DSReplyActs`). Two
-    /// large words on the bare page were the one sheet whose acts were not.
-    private var foot: some View {
-        DSReplyActs(acts: verbs.map { verb in .init(verb.word) { verb.act() } }, line: true)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.horizontal, DSRoomChassis.inset)
-            .frame(minHeight: MoveDeck.footHeight, alignment: .bottom)
+    /// Under what the token is worth, two to a bar (`DSVerbKeys`).
+    private var keys: some View {
+        DSVerbKeys(keys: verbs.map { verb in .init(id: verb.id, word: verb.word, glyph: verb.glyph, act: verb.act) })
     }
 
     // MARK: - What it last did

@@ -525,7 +525,11 @@ struct BandRow: View {
         // read into the three slots — the pair or the act as the name, what
         // came in on the right, what went out or the count on the line — so
         // the one-line name is not cut. Any other title keeps its seam.
-        let words = moneyColumn ? WalletRowWords.read(titleText) : nil
+        // A private move's sentence reads into the same slots, asked only for
+        // a row the private places wrote.
+        let words = moneyColumn
+            ? WalletRowWords.read(titleText) ?? (PrivateMoney.isActivity(thing.sourceRef) ? WalletRowWords.hidden(titleText) : nil)
+            : nil
         let seam = words.map { (name: $0.name, line: $0.qualifier) } ?? TitleSeam.split(titleText)
         let name = underNeedsYou ? NeedsYouWords.name(seam.name) : seam.name
         let said = underNeedsYou ? NeedsYouWords.qualifier(seam.line) : seam.line
@@ -589,6 +593,10 @@ struct BandRow: View {
                                          : words?.stayed == true && words?.spent != true ? DS.textSecondary
                                          : DS.textPrimary)
                         .lineLimit(1)
+                        // The money takes its width first and the name
+                        // the rest: sharing the row evenly cut a long amount
+                        // to "0.00006999 wstE…".
+                        .layoutPriority(1)
                 } else if let money = moneyAmount {
                     Text(money.text)
                         .dsText(.label15)

@@ -132,6 +132,8 @@ extension FeedScreen {
     private func walletPickMonth(_ start: Date) {
         withAnimation(DS.Motion.standard) {
             SpendingReading.shared.show(month: start == HomeChat.thisMonth() ? nil : start)
+            // Another month opens on its own first rows.
+            windowSteps = 0
             loadWalletMonth()
         }
     }
@@ -144,13 +146,15 @@ extension FeedScreen {
         let stream = walletStream(Self.walletMoves(walletMonthThings(all)), cap: nil)
         let landed = walletMonthRead?.start == walletMonthStart
         let moving = walletMonthIsNow && MoveUnderWayRow.shown
+        let older = landed && walletMonthRead?.older == true
         if stream.rows.isEmpty, !moving {
             if landed { walletEmptySaid(.activity) } else { walletSkeletonRowsSection }
+            walletSeeAllSection(older: older)
         } else {
             walletStreamSections(stream.rows, ownMoves: stream.ownMoves, nextEventID: nextEventID,
-                                 yours: walletMonthIsNow, scaled: true)
+                                 yours: walletMonthIsNow, scaled: true,
+                                 budget: RowWindow.budget(steps: windowSteps), older: older)
         }
-        walletSeeAllSection(older: landed && walletMonthRead?.older == true)
     }
 
     /// The room's rows of the month, and past where the room's own bounded read

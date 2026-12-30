@@ -99,7 +99,8 @@ struct MoveBarKey: View {
     static let joint: CGFloat = 6
 
     let word: String
-    let glyph: String
+    /// Nil where the word stands alone: a key that names a page, not a verb.
+    let glyph: String?
     /// The held card's colour; nil is white.
     var ink: Color? = nil
     /// It stays down: what it opened is showing.
@@ -117,11 +118,13 @@ struct MoveBarKey: View {
     var body: some View {
         Button(action: act) {
             VStack(spacing: 1) {
-                Image(systemName: glyph).dsGlyph(.subhead)
-                    .foregroundStyle(ink ?? DS.textPrimary)
-                    // One height for all, so the words stand on one line.
-                    .frame(height: glyphLine)
-                    .accessibilityHidden(true)
+                if let glyph {
+                    Image(systemName: glyph).dsGlyph(.subhead)
+                        .foregroundStyle(ink ?? DS.textPrimary)
+                        // One height for all, so the words stand on one line.
+                        .frame(height: glyphLine)
+                        .accessibilityHidden(true)
+                }
                 Text(verbatim: word)
                     .dsText(.label15).fontWeight(.semibold)
                     .foregroundStyle(DS.textPrimary)

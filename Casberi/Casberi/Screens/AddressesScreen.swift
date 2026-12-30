@@ -86,15 +86,6 @@ struct AddressesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSRoomChassis.leadGap) {
-            if query.isEmpty {
-                // Faces, then the page's one act as your reply (owner,
-                // 2026-12-24, "All four"): New left the row of faces.
-                VStack(alignment: .trailing, spacing: DSRoomChassis.leadGap) {
-                    if hasRecent { faces }
-                    DSReplyActs(acts: [.init(String(localized: "New contact"), act: onNew)])
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            }
             if !query.isEmpty, let resolved {
                 resolverBlock(resolved)
             }
@@ -108,6 +99,9 @@ struct AddressesSection: View {
                              words: Text("Follow an address or account, or connect Contacts."),
                              scale: .list(rows: 4))
                     .padding(.vertical, DS.Space.s4)
+                if query.isEmpty {
+                    VStack(spacing: 0) { newRow }.dsListCard()
+                }
             } else if shown.isEmpty, resolved == nil {
                 // A resolved row IS the answer to the query; "No match"
                 // under it would say the opposite in the same frame.
@@ -498,64 +492,28 @@ struct AddressesSection: View {
     /// the one-icon-size ruling, so the faces still stand apart).
     static let rowPitch: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir
 
-    // MARK: - The faces
+    // MARK: - New
 
-    /// **RECENT IS A ROW OF FACES (owner, 2026-12-21).** It was eight rows
-    /// whose names all came again under their letters. Whoever you last
-    /// dealt with, newest first; the row runs past the screen's edge, so it
-    /// is seen to scroll. New is the reply under it since 2026-12-24.
-    private var recent: [Contact] {
-        shown.filter { ($0.lastActedAt ?? .distantPast) > Date.now.addingTimeInterval(-30 * 86400) }
-            .sorted { ($0.lastActedAt ?? .distantPast) > ($1.lastActedAt ?? .distantPast) }
-    }
-
-    /// With nobody recent the row is not drawn: New was its one sure disc.
-    private var hasRecent: Bool { !recent.isEmpty }
-
-    private var faces: some View {
-        let recent = recent
-        return ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(alignment: .top, spacing: 0) {
-                ForEach(recent, id: \.recentKey) { contact in
-                    faceTile(Text(contact.name), spoken: Text(contact.name), action: { open(contact) }) {
-                        ContactFace(contact: contact, size: DS.Face.shelf)
-                    }
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        // The first disc stands on the rows' own column, the row on the glass's
-        // edges: out past the page's margin, and back in by it.
-        .contentMargins(.horizontal, DS.Space.s4 - Self.faceAir, for: .scrollContent)
-        .padding(.horizontal, -DS.Space.s4)
-        // The Add thread's swipe back is not this row's scroll.
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.sidewaysFrame = $0 }
-        .onDisappear { chrome.sidewaysFrame = .zero }
-    }
-
-    /// The air either side of a face in its tile, for the name under it.
-    private static let faceAir: CGFloat = DS.Space.s3
-    /// A face's cell: the face with that air on both sides. A fixed size,
-    /// named here so the frame is not read as a drawing sized from data.
-    private static let faceCell: CGFloat = DS.Face.shelf + 2 * faceAir
-
-    private func faceTile<Face: View>(_ name: Text, spoken: Text, action: @escaping () -> Void,
-                                      @ViewBuilder face: () -> Face) -> some View {
+    /// **NEW IS THE LIST'S FIRST ROW.** In the ink of something new, as
+    /// Home's Link an account is. A row of recent faces and a large key
+    /// stood over the list: the faces named people already in it, and the
+    /// page had six shapes where Settings has three.
+    private var newRow: some View {
         Button {
-            DSHaptic.tap()
-            action()
+            DSHaptic.selection()
+            onNew()
         } label: {
-            VStack(spacing: DS.Space.s2) {
-                face()
-                name.dsText(.subhead15).foregroundStyle(DS.textPrimary).lineLimit(1)
-                    .padding(.horizontal, DS.Space.hair)
+            HStack(spacing: DS.Space.s3) {
+                DSGlyphLead(glyph: "plus", tint: DS.moveInk, size: DS.Face.list)
+                Text("New contact").dsText(.body20).foregroundStyle(DS.moveInk).lineLimit(1)
+                Spacer(minLength: DS.Space.s2)
             }
-            .frame(width: Self.faceCell)
+            .frame(minHeight: Self.rowPitch)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(RowPress())
         .dsHover()
-        .accessibilityLabel(spoken)
+        .dsListRow()
     }
 
     // MARK: - The list
@@ -570,6 +528,7 @@ struct AddressesSection: View {
         let rows = Self.filed(shown)
         let unnamed = needle.isEmpty ? rows.filter(\.isUnnamed) : []
         return LazyVStack(alignment: .leading, spacing: 0) {
+            if needle.isEmpty { newRow }
             ForEach(needle.isEmpty ? rows.filter { !$0.isUnnamed } : rows) { contact in
                 row(contact, matched: Self.matchedLine(contact, needle: needle))
             }
@@ -831,11 +790,6 @@ private struct SamePersonSheet: View {
     }
 }
 
-private extension Contact {
-    /// A Recent row's identity — the contact's id in the Recent group's own
-    /// namespace, so the same contact under its letter is a different row.
-    var recentKey: String { "recent:" + id }
-}
 
 extension Contact {
     /// The dock categories this contact stands in — one per identity kind.
@@ -963,7 +917,7 @@ struct ContactFace: View {
 // MARK: - The sheet (section 1: identities as doors)
 
 /// One contact, in a page's shape: the page's name, the person on the
-/// opening card, what you can do as your replies, then every address as a
+/// opening card, what you can do as one bar of keys, then every address as a
 /// row in one bubble with no section word above them, each a door where the
 /// app has one (the address card, a profile page, a feed). Under them, what
 /// the corpus holds with this person, in bubbles of its own.
@@ -992,7 +946,7 @@ struct ContactSheet: View {
     /// and kept out of "With you" so no row is drawn twice.
     @State private var waiting: [WithYouRow] = []
     /// How many "With you" rows are asked for; `Show older` raises it.
-    @State private var withYouLimit = 20
+    @State private var withYouLimit = RowWindow.first
     @State private var openedThing: Thing?
     /// The card's reachable facts (a phone, a mailbox) for the replies — read
     /// off the Contacts thing in `.task`, never in the body.
@@ -1076,6 +1030,7 @@ struct ContactSheet: View {
                 VStack(alignment: .leading, spacing: 0) {
                     head
                     lists
+                    removeRow
                 }
                 .padding(.bottom, DS.Space.s8)
             }
@@ -1169,13 +1124,39 @@ struct ContactSheet: View {
         .padding(.horizontal, HomeSlipPaper.margin)
         .padding(.top, DS.Space.s3)
 
-        // What you can do with them, as your replies under the
-        // card. Only what can act is drawn: no phone, no Message.
-        let acts = replies
-        if !acts.isEmpty {
-            DSReplyActs(acts: acts, line: true)
-                .padding(.horizontal, DSRoomChassis.inset)
+        // What you can do with them, as keys under the card. Only what
+        // can act is drawn: no phone, no Message.
+        let keys = verbs
+        if !keys.isEmpty {
+            DSVerbKeys(keys: keys, across: 3)
+                .padding(.horizontal, HomeSlipPaper.margin)
                 .padding(.top, DSRoomChassis.leadGap)
+        }
+    }
+
+    /// **LEAVING THE BOOK IS THE PAGE'S LAST LINE.** It was the first and
+    /// widest of the replies, over the things you come here to do. Every
+    /// contact on the list can leave it, however it got there: its wallets
+    /// and saved names go; a card or a follow that still feeds it keeps it
+    /// off the list.
+    @ViewBuilder
+    private var removeRow: some View {
+        if ContactIndexSources.isListed(contact) {
+            Button {
+                DSHaptic.selection()
+                removing = true
+            } label: {
+                Text("Remove from Contacts")
+                    .dsText(.body20)
+                    .foregroundStyle(DS.destructiveInk)
+                    .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            .dsHover()
+            // In the rows' column, under the heads over it.
+            .padding(.horizontal, DSRoomChassis.rowInset)
+            .padding(.top, DS.Space.s6)
         }
     }
 
@@ -1341,63 +1322,55 @@ struct ContactSheet: View {
         dismiss()
     }
 
-    /// **WHAT YOU CAN DO WITH THEM IS ON YOUR SIDE.** One run of replies
-    /// under the card, the likeliest last: the two that change the book are
-    /// the quiet ones, furthest from the thumb; then how to reach them
+    /// **WHAT YOU CAN DO WITH THEM, THE LIKELIEST FIRST.** One run of keys
+    /// under the card: the money, Pay and Send; then how to reach them
     /// (Messages and Mail through the system composers, the one sanctioned
     /// write, where the person taps Send; Copy where they have exactly one
-    /// address); then the money, Send and Pay. A reply is drawn only where it
-    /// can act: no phone, no Message; the simulator has no Messages at all.
-    private var replies: [DSReplyActs.Act] {
-        var out: [DSReplyActs.Act] = []
-        // Every contact on the list can leave it, however it got there. Its
-        // wallets and saved names go; a card or a follow that still feeds it
-        // keeps it off the list.
-        if ContactIndexSources.isListed(contact) {
-            out.append(.init(String(localized: "Remove from Contacts"), id: "remove", quiet: true) {
-                removing = true
+    /// address); then Rename, the one that changes the book. A key is drawn
+    /// only where it can act: no phone, no Message; the simulator has no
+    /// Messages at all.
+    private var verbs: [DSVerbKeys.Key] {
+        var out: [DSVerbKeys.Key] = []
+        // A contact with a zk.money tag is someone to pay: the likeliest
+        // thing to do here, so it stands first; the tag's own row opens the
+        // same Send.
+        if let tag = contact.identities.first(where: { $0.kind == .zkMoney }), let pay = door(for: tag) {
+            out.append(.init(id: "pay", word: String(localized: "Pay")) { pay() })
+        }
+        if let to = sendAddress {
+            // Move rises once the card has gone, as Pay's does (`onDisappear`).
+            out.append(.init(id: "send", word: String(localized: "Send")) {
+                sending = to
+                dismiss()
+            })
+        }
+        if MessageCompose.canText, cardPhone != nil {
+            out.append(.init(id: "message", word: String(localized: "Message")) { composer = .messages })
+        }
+        if MessageCompose.canMail, mailAddress != nil {
+            out.append(.init(id: "mail", word: String(localized: "Mail")) { composer = .mail })
+        }
+        let wallets = contact.identities.filter { $0.kind == .wallet }
+        if wallets.count == 1, let one = wallets.first {
+            // The copy is felt and says so in its own word for a beat.
+            out.append(.init(id: Self.copyReply,
+                             word: copied == Self.copyReply ? String(localized: "Copied") : String(localized: "Copy")) {
+                copy(one.body, key: Self.copyReply)
             })
         }
         // A wallet's name goes in the wallet book and retitles its transfers;
         // anything else the person names is a `ContactBook` save. A card's
         // name is Apple's to change, so a card-led contact draws none.
         if contact.lead.kind != .contact {
-            out.append(.init(String(localized: "Rename"), id: "rename", quiet: true) {
+            out.append(.init(id: "rename", word: String(localized: "Rename")) {
                 draft = contact.isUnnamed ? "" : contact.name
                 renaming = true
             })
         }
-        let wallets = contact.identities.filter { $0.kind == .wallet }
-        if wallets.count == 1, let one = wallets.first {
-            // The copy is felt and says so in its own word for a beat.
-            out.append(.init(copied == Self.copyReply ? String(localized: "Copied") : String(localized: "Copy"),
-                             id: Self.copyReply) {
-                copy(one.body, key: Self.copyReply)
-            })
-        }
-        if MessageCompose.canMail, mailAddress != nil {
-            out.append(.init(String(localized: "Mail"), id: "mail") { composer = .mail })
-        }
-        if MessageCompose.canText, cardPhone != nil {
-            out.append(.init(String(localized: "Message"), id: "message") { composer = .messages })
-        }
-        if let to = sendAddress {
-            // Move rises once the card has gone, as Pay's does (`onDisappear`).
-            out.append(.init(String(localized: "Send"), id: "send") {
-                sending = to
-                dismiss()
-            })
-        }
-        // A contact with a zk.money tag is someone to pay: the likeliest
-        // thing to do here, so it stands last; the tag's own row opens the
-        // same Send.
-        if let tag = contact.identities.first(where: { $0.kind == .zkMoney }), let pay = door(for: tag) {
-            out.append(.init(String(localized: "Pay"), id: "pay") { pay() })
-        }
         return out
     }
 
-    /// The Copy reply's key in `copied`, apart from every identity row's.
+    /// The Copy key's id in `copied`, apart from every identity row's.
     private static let copyReply = "reply:copy"
 
     /// A section's name at the left edge, its rows in one bubble under it.
@@ -1462,6 +1435,9 @@ struct ContactSheet: View {
                 Spacer(minLength: DS.Space.s2)
                 DSPushRowTrail()
             }
+            // Two lines stand taller than a row's pitch: without their own
+            // air one row's date touched the next row's words.
+            .padding(.vertical, FeedScreen.rowAir)
             .frame(minHeight: AddressesSection.rowPitch)
             .contentShape(Rectangle())
         }

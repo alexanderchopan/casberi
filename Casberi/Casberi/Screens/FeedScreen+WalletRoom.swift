@@ -1347,15 +1347,20 @@ extension FeedScreen {
     func walletStreamSections(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing] = [:],
                               panelled: Bool = false, headless: Bool = false,
                               nextEventID: UUID?, yours: Bool = true,
-                              scaled: Bool = false) -> some View {
+                              scaled: Bool = false, budget: Int? = nil,
+                              older: Bool = false) -> some View {
         // Steady rows on Transactions only (owner, 2026-12-10): Home's pane
         // and a followed wallet keep their rows as they are.
         let layout = walletStreamLayout(rows, ownMoves: ownMoves, steady: scaled)
         // A move running behind its sheet leads Under way, a group of its
         // own when nothing stored is moving (`MoveUnderWayRow`).
         let moving = yours && MoveUnderWayRow.shown
-        let groups = moving && layout.groups.first?.0 != Self.underWayGroup
+        let whole = moving && layout.groups.first?.0 != Self.underWayGroup
             ? [(Self.underWayGroup, [FeedRow]())] + layout.groups : layout.groups
+        // A long month ends in its door about a screen down. Cut after the
+        // layout, so a day's net over its head is still the whole day's.
+        let cut = Self.walletStreamCut(whole, budget: budget)
+        let groups = cut.shown
         walletDaySections(groups, boundary: nil, ownMoves: ownMoves,
                           named: [Self.underWayGroup], headless: headless, panelled: panelled,
                           // Transactions says no "3 with no price" (owner,
@@ -1364,6 +1369,31 @@ extension FeedScreen {
                           fresh: layout.fresh, nextEventID: nextEventID,
                           movingLeads: moving,
                           ledger: scaled, steady: layout.steady)
+        // One door at a time: the way to what is older than the list stands
+        // once the list itself is whole.
+        if cut.hidden > 0 { olderRow(hidden: cut.hidden) } else { walletSeeAllSection(older: older) }
+    }
+
+    /// The stream's first `budget` rows by day, and how many are behind the
+    /// door. What is under way is never counted or cut: it is not history.
+    static func walletStreamCut(_ groups: [(String, [FeedRow])], budget: Int?)
+        -> (shown: [(String, [FeedRow])], hidden: Int) {
+        guard let budget else { return (groups, 0) }
+        var shown: [(String, [FeedRow])] = []
+        var left = max(1, budget)
+        var hidden = 0
+        for (label, rows) in groups {
+            if label == underWayGroup { shown.append((label, rows)); continue }
+            if left > 0 {
+                let take = Array(rows.prefix(left))
+                shown.append((label, take))
+                left -= take.count
+                hidden += rows.count - take.count
+            } else {
+                hidden += rows.count
+            }
+        }
+        return (shown, hidden)
     }
 
     /// The stream's groups, each day's net and the new rows' count.

@@ -162,6 +162,93 @@ enum WalletRowWords {
                      nameIsAsset: place == nil && what.amount != nil)
     }
 
+    // MARK: - A private move
+
+    /// Starfish holds money privately too; its own rows say so by name.
+    static let hiddenPlaces = privatePlaces.union(["Starfish"])
+    /// The networks a private send's " on <network>" names (`PrivateMoney.rowNetworks`).
+    static let sendNetworks: Set<String> = ["Aztec", "Ethereum", "Sepolia", "Base"]
+
+    /// **A PRIVATE MOVE'S ROW READS AS EVERY OTHER.** The private places title
+    /// their moves as sentences with no glyph to carry the verb ("Added 3.538
+    /// DAI to Starfish", "0.05 USDC to Rehearsal Aztec on Aztec", "200 USDC
+    /// for 0.0519 ETH in Privacy Pools"), and a month of them was a column of
+    /// two-line sentences beside rows that read name, line, amount. Who or
+    /// where is the name, what happened the line, the money on the right:
+    /// out with its sign, grey and unsigned when it stayed yours. Money made
+    /// private or public names both sides ("Public → Starfish"), as a
+    /// deposit into a private place already does (`acted`). Asked only
+    /// for a row under the private-activity prefix (`PrivateMoney.isActivity`),
+    /// so the same words in another row's title keep their sentence. An
+    /// amount said as "about" keeps its sentence too: the right never states
+    /// an estimate as a figure. VoiceOver keeps the sentence (`spoken`).
+    static func hidden(_ title: String) -> Words? {
+        let seam = TitleSeam.split(title)
+        let s = seam.name
+        func money(_ text: String) -> (amount: String, symbol: String)? {
+            let l = leg(text)
+            guard let amount = l.amount, !l.symbol.contains(" ") else { return nil }
+            return (amount, l.symbol)
+        }
+        func kept(_ name: String, _ m: (amount: String, symbol: String), _ said: String) -> Words {
+            Words(name: name, figure: "\(m.amount) \(m.symbol)", clause: said,
+                  qualifier: seam.line, spoken: s, stayed: true)
+        }
+        // A swap inside a place: the pair is the name, as any swap's.
+        let trade = s.hasPrefix("Swapped ") ? String(s.dropFirst("Swapped ".count)) : s
+        if let f = trade.range(of: " for "), let i = trade.range(of: " in ", options: .backwards),
+           f.upperBound <= i.lowerBound {
+            let paid = trade[..<f.lowerBound], got = trade[f.upperBound..<i.lowerBound], place = trade[i.upperBound...]
+            guard money(String(paid)) != nil, money(String(got)) != nil,
+                  var words = swap("Swapped \(paid) → \(got) on \(place)") else { return nil }
+            words.spoken = s
+            words.qualifier = seam.line
+            // The lead stays the private eye; the line says "Swapped".
+            words.act = nil
+            return words
+        }
+        if s.hasPrefix("Added ") || s.hasPrefix("Moved ") {
+            let added = s.hasPrefix("Added ")
+            let rest = String(s.dropFirst("Added ".count))
+            guard let r = rest.range(of: added ? " to " : " into ", options: .backwards),
+                  let m = money(String(rest[..<r.lowerBound])) else { return nil }
+            let place = rest[r.upperBound...].trimmingCharacters(in: .whitespaces)
+            guard !place.isEmpty else { return nil }
+            if added, hiddenPlaces.contains(place) {
+                return kept("\(publicSide) → \(place)", m, String(localized: "Made private"))
+            }
+            return kept(place, m, added ? String(localized: "Added") : String(localized: "Moved"))
+        }
+        if s.hasPrefix("Took ") {
+            var rest = String(s.dropFirst("Took ".count))
+            if let a = rest.range(of: " as ", options: .backwards) { rest = String(rest[..<a.lowerBound]) }
+            guard let r = rest.range(of: " out of "), let m = money(String(rest[..<r.lowerBound])) else { return nil }
+            var place = rest[r.upperBound...].trimmingCharacters(in: .whitespaces)
+            if place.hasPrefix("the ") { place = String(place.dropFirst("the ".count)) }
+            guard !place.isEmpty else { return nil }
+            if hiddenPlaces.contains(place) {
+                return kept("\(place) → \(publicSide)", m, String(localized: "Made public"))
+            }
+            return kept(place, m, String(localized: "Withdrew"))
+        }
+        // No verb: a private send, or money made private.
+        guard let t = s.range(of: " to "), let m = money(String(s[..<t.lowerBound])) else { return nil }
+        var who = s[t.upperBound...].trimmingCharacters(in: .whitespaces)
+        var network: String?
+        if let o = who.range(of: " on ", options: .backwards), sendNetworks.contains(String(who[o.upperBound...])) {
+            network = String(who[o.upperBound...])
+            who = String(who[..<o.lowerBound])
+        }
+        guard !who.isEmpty else { return nil }
+        if hiddenPlaces.contains(who) {
+            return kept("\(publicSide) → \(who)", m, String(localized: "Made private"))
+        }
+        let sent = String(localized: "Sent privately")
+        return Words(name: who, figure: "−\(m.amount) \(m.symbol)",
+                     clause: network.map { "\(sent) · \($0)" } ?? sent,
+                     qualifier: seam.line, spoken: s)
+    }
+
     /// The places that hold money privately: going in or out of one is a
     /// move between your own places, named as a pair.
     static let privatePlaces: Set<String> = ["Privacy Pools", "Railgun", "Aztec", "Tacit", "zk.money"]

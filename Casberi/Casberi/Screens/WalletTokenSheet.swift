@@ -69,6 +69,8 @@ struct WalletTokenSheet: View {
         let kind: Kind
         /// A wallet's address, for its face instead of a mark.
         var face: String? = nil
+        /// The place's bundled mark, the one its row on Home wears.
+        var image: String? = nil
     }
 
     /// A network's bundled mark (`BrandMark` names): its own coin's, or
@@ -92,7 +94,7 @@ struct WalletTokenSheet: View {
         var places = byNetwork.map { network, usd in
             let name = networkName(network)
             return Place(id: "network:\(network)", name: name, mark: networkMarks[network] ?? name,
-                         usd: usd, kind: .network)
+                         usd: usd, kind: .network, image: networkMarks[network].map { "brand-" + $0 })
         }
         let walletsWithParts = Set(position.parts.map { $0.holder.lowercased() })
         for holder in position.holders where holder.usd > 0 {
@@ -115,15 +117,15 @@ struct WalletTokenSheet: View {
     /// each biggest first; what the total does not count is left out, as
     /// the row leaves it out.
     static func places(_ entries: [HoldingsAssets.Entry]) -> [(Kind, [Place])] {
-        var sums: [String: (kind: Kind, usd: Double)] = [:]
+        var sums: [String: (kind: Kind, usd: Double, placeID: String)] = [:]
         for e in entries where e.counted && e.usd > 0 {
             let kind: Kind = e.privately ? .privately : .network
             let key = "\(kind.rawValue):\(e.place)"
-            sums[key] = (kind, (sums[key]?.usd ?? 0) + e.usd)
+            sums[key] = (kind, (sums[key]?.usd ?? 0) + e.usd, e.placeID)
         }
         let places = sums.map { key, v in
             Place(id: key, name: String(key.split(separator: ":", maxSplits: 1).last ?? ""),
-                  mark: "", usd: v.usd, kind: v.kind)
+                  mark: "", usd: v.usd, kind: v.kind, image: FeedScreen.placeMark(v.placeID))
         }
         return Kind.allCases.compactMap { kind in
             let rows = places.filter { $0.kind == kind }
@@ -158,8 +160,8 @@ struct WalletTokenSheet: View {
                       .compactMap { $0 }.joined(separator: " · "),
                   route: chartRoute,
                   accounts: Set(position.holders.map { $0.address.lowercased() }),
-                  verbs: [send.map { d in .init(word: String(localized: "Send")) { ask(d) } },
-                          swap.map { d in .init(word: String(localized: "Swap")) { ask(d) } },
+                  verbs: [send.map { d in .init(word: String(localized: "Send"), glyph: MoveMenu.Verb.send.glyph) { ask(d) } },
+                          swap.map { d in .init(word: String(localized: "Swap"), glyph: MoveMenu.Verb.swap.glyph) { ask(d) } },
                           hide.map { d in .init(word: String(localized: "Make private")) { ask(d) } },
                           earn.map { d in .init(word: MakePrivateChat.earnTitle) { ask(d) } }].compactMap { $0 },
                   open: open) {
@@ -174,7 +176,7 @@ struct WalletTokenSheet: View {
                                 .accessibilityAddTraits(.isHeader)
                         }
                         ForEach(rows) { place in
-                            TokenPlaceRow(name: place.name, figure: WalletValue.exactMoney(place.usd))
+                            TokenPlaceRow(name: place.name, figure: WalletValue.exactMoney(place.usd), mark: place.image)
                         }
                     }
                     .padding(.top, DS.Space.s4)

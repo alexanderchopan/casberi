@@ -1235,7 +1235,12 @@ extension FeedScreen {
     /// Geometric growth was offered and declined — it only helps the person
     /// walking a long room to its beginning, which is the rare case, and the
     /// cost of getting the common case right is what this whole change is for.
-    private var windowRowBudget: Int { Self.windowRowTarget * (windowSteps + 1) }
+    /// A page opens on its first rows (`RowWindow.first`), so a long list
+    /// ends in its door about a screen down, not three.
+    private var windowRowBudget: Int { Self.windowFirst + Self.windowRowTarget * windowSteps }
+
+    /// The first rows; `-feedRowTarget <n>` (DEBUG) shrinks them with the step.
+    private static let windowFirst = min(RowWindow.first, windowRowTarget)
 
     /// Whole groups covering the budget, plus whether any were held back.
     ///
@@ -1283,7 +1288,10 @@ extension FeedScreen {
                 // over an import's day). One day bigger than the whole budget
                 // is the same case with nothing above it. A day that fits in
                 // one step waits whole for the next tap.
-                if group.1.count > (budget == nil ? Self.windowRowTarget : 0), remaining > 0 {
+                // With nothing over it, it is cut too: the first rows are
+                // fewer than a day often holds, and a page of only its door
+                // would show nothing.
+                if group.1.count > (budget == nil ? Self.windowRowTarget : 0) || shown.isEmpty, remaining > 0 {
                     shown.append((group.0, Array(group.1.prefix(remaining))))
                 }
                 return result(true)
@@ -1315,7 +1323,7 @@ extension FeedScreen {
     /// — a 26pt lead, the verb where a title stands, the count where a time
     /// stands — in the tint, because it is the one row on the screen whose
     /// whole job is a tap.
-    private func olderRow(hidden: Int) -> some View {
+    func olderRow(hidden: Int) -> some View {
         Button {
             DSHaptic.tap()
             // No crossfade (2026-11-23, user: "sometimes it glitches"): an
