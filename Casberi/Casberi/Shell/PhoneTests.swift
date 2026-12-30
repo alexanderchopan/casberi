@@ -141,8 +141,8 @@ final class PhoneTests {
 
         Test(id: "sf-usdc", section: "Starfish", name: "Add 0.90 USDC, held as DAI", note: "Do it twice: the link below sends 0.90 DAI. Its fee is about $0.25", place: "Starfish",
              open: filled(Fill(amount: "0.9")) { $0.moveStarfish = "USDC" }),
-        Test(id: "sf-tac", section: "Starfish", name: "Add 8 TAC of yours", note: "Its fee is a few TAC. Then take it all back out from Starfish", place: "Starfish",
-             open: filled(Fill(amount: "8")) { PrivateCompare.shared.starfish = true; $0.moveStarfish = "TAC" }),
+        Test(id: "sf-tac", section: "Starfish", name: "Add 10 TAC of yours", note: "Its fee was 2.5 to 3.7 TAC each way when last read. Then take it all back out from Starfish", place: "Starfish",
+             open: filled(Fill(amount: "10")) { PrivateCompare.shared.starfish = true; $0.moveStarfish = "TAC" }),
         Test(id: "sf-eth", section: "Starfish", name: "Add 0.0005 ETH", note: "Its fee is about $0.25, so a dime would not cover it", place: "Starfish",
              open: filled(Fill(amount: "0.0005")) { $0.moveStarfish = "ETH" }),
         Test(id: "sf-buy", section: "Starfish", name: "Add 0.00007 wstETH, bought with ETH", place: "Starfish",
