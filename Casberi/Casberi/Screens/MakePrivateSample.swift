@@ -5,7 +5,8 @@ import SwiftUI
 /// `-openMove YES` and the demo: Make private's receipt, its hold and all that
 /// follows (`MakePrivateMoment`), on made-up money with nothing sent. The real
 /// ones need real money to end. `:fail` stops it part way, `:long`
-/// is an amount wider than the receipt, and `:refused` is turned down.
+/// is an amount wider than the receipt, `:refused` is turned down, and a
+/// number (`pools:60`) is the amount in place of 120.
 struct MakePrivateSample: View {
     let raw: String
     @Environment(ShellChrome.self) private var chrome
@@ -13,7 +14,10 @@ struct MakePrivateSample: View {
     @State private var proven = false
 
     private var fails: Bool { raw.hasSuffix(":fail") }
-    private var lead: String { raw.hasSuffix(":long") ? "123456.01234567" : "120" }
+    private var lead: String {
+        if raw.hasSuffix(":long") { return "123456.01234567" }
+        return raw.components(separatedBy: ":").dropFirst().first { Double($0) != nil } ?? "120"
+    }
     private var place: PrivatePlaces.Place {
         PrivatePlaces.Place(rawValue: raw.components(separatedBy: ":").first ?? "") ?? .aztec
     }
