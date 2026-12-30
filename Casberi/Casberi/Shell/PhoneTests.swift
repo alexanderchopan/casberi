@@ -132,7 +132,7 @@ final class PhoneTests {
         Test(id: "send-base", section: "Your account", name: "Send 0.10 USDC on Base", missing: needsOther, open: toOther("0.1", "USDC@Base")),
         Test(id: "send-eth", section: "Your account", name: "Send 0.00007 ETH on Ethereum", missing: needsOther, open: toOther("0.00007", "ETH@Ethereum")),
         Test(id: "swap", section: "Your account", name: "Swap 0.00007 ETH to USDC", open: draft(["moveSwapDraft": "0.00007|ETH|USDC"], "swap")),
-        Test(id: "swap-across", section: "Your account", name: "Swap 0.00035 ETH to USDC on Ethereum", note: "About $0.50: the bridge takes no less", open: draft(["moveSwapDraft": "0.00035|ETH|USDC@Ethereum"], "swap")),
+        Test(id: "swap-across", section: "Your account", name: "Swap 0.0035 ETH to USDC on Ethereum", note: "About $5.50, all but the fee comes back as USDC: on less, Across's fee is over the 5% Casberi allows", open: draft(["moveSwapDraft": "0.0035|ETH|USDC@Ethereum"], "swap")),
         Test(id: "limit", section: "Your account", name: "Limit order, 0.10 USDC to ETH", note: "Cancel it afterwards from the order's row", place: "CoW Swap",
              open: draft(["moveSwapDraft": "0.1|USDC|ETH", "moveWhenDraft": "10%"], "swap")),
         Test(id: "sweep", section: "Your account", name: "Sweep tokens under $1", open: draft(["moveSweepDraft": "1@Base"], "swap")),

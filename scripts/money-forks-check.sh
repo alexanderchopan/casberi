@@ -11,6 +11,7 @@
 #   money-forks-check.sh [<simulator udid> [<Casberi.app>]]   the shared simulator, the newest build
 #   ONLY=tacit money-forks-check.sh    Tacit's moves alone, no simulator
 #   ONLY=rehearse money-forks-check.sh   the rehearsed ones alone
+#   ONLY=across money-forks-check.sh    the swap to another network alone
 #   money-forks-check.sh --self-test
 #
 # It can't answer for Pimlico, a bridge or a private place's servers: those
@@ -269,6 +270,7 @@ for t in $USDC $DAI $AUSDC; do token $t "$A" >/dev/null; done
 sleep 8
 usdc1() { cast call 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "balanceOf(address)(uint256)" "$1" --rpc-url $ETH | awk '{print $1}'; }
 if [[ "${ONLY:-}" == pools ]]; then try pools-usdc down 10190000 usdc1 "$A"; exit $fail; fi
+if [[ "${ONLY:-}" == across ]]; then try swap-across down 3400000000000000 cast balance "$A" --rpc-url $BASE; exit $fail; fi
 allowed() { cast call "$1" "allowance(address,address)(uint256)" "$2" "$3" --rpc-url $BASE | awk '{print $1}'; }
 eth1() { cast balance "$1" --rpc-url $ETH; }
 # Railgun's page picks the token: what the account holds in all, in hundredths of a cent, ETH at about 3,000 dollars.
@@ -359,7 +361,7 @@ if [[ "${ONLY:-}" == rehearse ]]; then rehearse_all; exit $fail; fi
 try send-base up 100000 token $USDC $OTHER
 try send-eth up 70000000000000 cast balance $OTHER --rpc-url $ETH
 try swap up 1000 token $USDC "$A"
-try swap-across down 300000000000000 cast balance "$A" --rpc-url $BASE
+try swap-across down 3400000000000000 cast balance "$A" --rpc-url $BASE
 try limit up 99000 allowed $USDC "$A" 0xC92E8bdf79f0507f65a392b0ab4667716BFE0110   # CoW's relayer may take it; no order reaches CoW
 try send-robinhood up 70000000000000 cast balance $OTHER --rpc-url $ROBIN
 try sweep down 400000000000000000 token $DAI "$A"
