@@ -363,17 +363,20 @@ extension FeedScreen {
     }
 }
 
-/// The months as bars, oldest first: past months in pour ink, this one a
-/// step brighter, each
-/// named under it. Heights share one scale; the rows under them say the
-/// figures.
+/// The months, oldest first, on one scale. Where a month opens its page they
+/// are keys, since what you press is a key: one bar of them in a ground cut
+/// into the card, each as tall as its month, its sum at the top of its face
+/// and its name at the foot, the month on the page pushed in. Flat bars
+/// looked like something to read, and nothing said a month could be pressed.
+/// Where a month opens nothing they stay bars, past months in pour ink and
+/// this one a step brighter: a key that did nothing would be a dead control.
 struct StatementMonthBars: View {
     let months: [Spending.Month]
     /// Hide balances: the bars stand, their sums do not.
     var mask: String? = nil
-    /// The month the page shows, a step brighter; the last one where none is picked.
+    /// The month the page shows, pushed in; the last one where none is picked.
     var picked: Date? = nil
-    /// Any other month's bar opens it. Nil where a month opens nothing.
+    /// Any other month opens it. Nil where a month opens nothing, and the months are bars.
     var onOpen: ((Spending.Month) -> Void)? = { _ in }
     var said: Text = Text("Spent each month")
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -381,8 +384,80 @@ struct StatementMonthBars: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        if onOpen == nil { bars } else { keys }
+    }
+
+    /// The gap between the ground's edge and its keys.
+    private static let inset: CGFloat = 6
+    /// The line a key's month stands on, at its foot.
+    private static let name: CGFloat = 30
+    /// The ground the keys stand in: the grey behind a card, so a key in a
+    /// card's own grey is seen on the card.
+    private static let ground = Color.adaptive(dark: DSGrey.well, light: DSPale.lifted)
+
+    /// Round where the bar ends, nearly square at a seam; a top is a bar's own.
+    private static func corners(first: Bool, last: Bool) -> RectangleCornerRadii {
+        let foot = DS.Radius.card - inset, joint = MoveBarKey.joint
+        return .init(topLeading: first ? DS.Radius.inner : joint, bottomLeading: first ? foot : joint,
+                     bottomTrailing: last ? foot : joint, topTrailing: last ? DS.Radius.inner : joint)
+    }
+
+    private var keys: some View {
         let top = max(months.map(\.usd).max() ?? 0, 1)
-        HStack(alignment: .bottom, spacing: DS.Space.s3) {
+        let sums = mask == nil && !typeSize.isAccessibilitySize
+        let words = Self.name + (sums ? Self.sum : 0)
+        return GeometryReader { geo in
+            let room = max(0, geo.size.height - Self.inset * 2 - BarFace.depth - words)
+            HStack(alignment: .bottom, spacing: MoveBarKey.seam) {
+                ForEach(Array(months.enumerated()), id: \.element.start) { i, month in
+                    let on = picked.map { $0 == month.start } ?? (i == months.count - 1)
+                    Button {
+                        DSHaptic.selection()
+                        onOpen?(month)
+                    } label: {
+                        VStack(spacing: 0) {
+                            if sums {
+                                Text(verbatim: FeedScreen.statementMoney(month.usd))
+                                    .dsText(.label15).monospacedDigit()
+                                    .foregroundStyle(on ? DS.textPrimary : DS.textSecondary)
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                    .frame(height: Self.sum)
+                                    .padding(.top, DS.Space.s1)
+                            }
+                            Spacer(minLength: 0)
+                            Text(verbatim: month.start.formatted(.dateTime.month(.abbreviated)))
+                                .dsText(.subhead15)
+                                .foregroundStyle(on ? DS.textPrimary : DS.textSecondary)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                                .frame(height: Self.name)
+                        }
+                        .padding(.horizontal, 2)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: words + DS.Space.s1 + Self.height(month.usd, of: top, in: room - DS.Space.s1))
+                    }
+                    .buttonStyle(PressBar(corners: Self.corners(first: i == 0, last: i == months.count - 1), on: on))
+                    // The month on the page is down already.
+                    .allowsHitTesting(!on)
+                    .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
+                    .accessibilityValue(Text(verbatim: mask ?? FeedScreen.statementMoney(month.usd)))
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .chartArrival(index: i, reduceMotion: reduceMotion)
+                }
+            }
+            .padding(Self.inset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        }
+        .background {
+            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                .fill(Self.ground.shadow(.inner(color: .black.opacity(0.45), radius: 3, x: 0, y: 2)))
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(said)
+    }
+
+    private var bars: some View {
+        let top = max(months.map(\.usd).max() ?? 0, 1)
+        return HStack(alignment: .bottom, spacing: DS.Space.s3) {
             ForEach(Array(months.enumerated()), id: \.element.start) { i, month in
                 let last = picked.map { $0 == month.start } ?? (i == months.count - 1)
                 let column = VStack(spacing: DS.Space.s1) {
@@ -403,6 +478,8 @@ struct StatementMonthBars: View {
                                 // Greys that show on the bubble's, this month
                                 // a step brighter, never white (D12).
                                 .fill(last ? DS.textSecondary : DS.textTertiary.opacity(0.55))
+                                // A bar stands: the light falls on its top.
+                                .cardEdge(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous), light: KeyFace.light)
                                 .frame(height: Self.height(month.usd, of: top, in: geo.size.height - Self.sum))
                         }
                     }
@@ -414,25 +491,11 @@ struct StatementMonthBars: View {
                         .foregroundStyle(last ? DS.textPrimary : DS.textSecondary)
                 }
                 .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                Group {
-                    if last || onOpen == nil {
-                        column
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
-                            .accessibilityValue(Text(verbatim: mask ?? FeedScreen.statementMoney(month.usd)))
-                            .accessibilityAddTraits(picked == nil ? [] : .isSelected)
-                    } else {
-                        Button {
-                            DSHaptic.selection()
-                            onOpen?(month)
-                        } label: { column }
-                        .buttonStyle(PressSpring())
-                        .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
-                        .accessibilityValue(Text(verbatim: mask ?? FeedScreen.statementMoney(month.usd)))
-                    }
-                }
-                .chartArrival(index: i, reduceMotion: reduceMotion)
+                column
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
+                    .accessibilityValue(Text(verbatim: mask ?? FeedScreen.statementMoney(month.usd)))
+                    .chartArrival(index: i, reduceMotion: reduceMotion)
             }
         }
         .accessibilityElement(children: .contain)
