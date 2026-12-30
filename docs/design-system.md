@@ -162,6 +162,7 @@ Widgets keep their own `widget*` rungs. A tile is a piece of Home: its ground is
 | Working; loading; empty | `DSSpinner`; `DSSkeleton`; `DSEmptyState`, whose list form is one line in the page's grey bubble, from the left |
 | The one explaining sentence | `DSFootnote` |
 | Something happened | `ShellChrome.flash()` |
+| The head of a page for a thing you keep | `DSOpening` holding the thing's mark at `DS.Face.shelf` beside its name in `heading24`, then its own lines under them. A token, a contact and an account you link all open this way: a larger mark stacked over a larger name made the set-up page a different page from its siblings |
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows on the bar under it. A bubble tapped on Home grows into it (`CardGrow`), one way only, off under Reduce Motion |
 | The one verb an ask waits for | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
 | A note in the Notes list | A note in the pocket (`NotePocket`, `NoteSlipRow`; `NoteSlip` for a note on a thing). Beside the rail on iPad, notes on things stay bubbles (`.noteBubble()`) |

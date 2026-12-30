@@ -202,8 +202,13 @@ fi
 # page and a token's have; replies on your side did not match those pages.
 grep -q 'DSVerbKeys(keys: shown.map' "$TMP/page-bare.swift" \
   || { echo "✗ the account page's verbs are not the bar of keys under its card (DSVerbKeys)"; exit 1; }
-grep -q 'BridgeIcon(name: name, size: DS.Mark.hero, circular: true)' "$TMP/page-bare.swift" \
-  || { echo "✗ the box's mark is not on DS.Mark.hero"; exit 1; }
+# The mark stands beside the name at a contact's and a token's size, never
+# stacked over it at the larger one.
+grep -q 'BridgeIcon(name: name, size: DS.Face.shelf, circular: true)' "$TMP/page-bare.swift" \
+  || { echo "✗ the card's mark is not beside its name at DS.Face.shelf"; exit 1; }
+if grep -q 'BridgeIcon(name: name, size: DS.Mark.hero' "$TMP/page-bare.swift"; then
+  echo "✗ the card's mark is stacked over its name again (DS.Mark.hero)"; exit 1
+fi
 
 # 12b. A SLAB STANDS AS A TILE ONLY FROM THE ACT SLOT. The board
 #     its tile registers with is handed to the act slot alone: on `more()` or

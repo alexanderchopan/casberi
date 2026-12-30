@@ -473,14 +473,22 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// the state — centred in the room's box at its one size.
     private var card: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            // `hero`, not `account`: the box is the room's one size,
-            // and the mark, the name and three lines must fit it unclipped.
-            BridgeIcon(name: name, size: DS.Mark.hero, circular: true)
-                .padding(.bottom, DS.Space.s1)
-            Text(name)
-                .dsText(.heading28).foregroundStyle(DS.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            // The mark beside the name, at the size and in the type a
+            // contact's card and a token's have: stacked over a larger name,
+            // the page you link an account on opened differently from the
+            // pages beside it.
+            HStack(spacing: DS.Space.s3) {
+                BridgeIcon(name: name, size: DS.Face.shelf, circular: true)
+                Text(name)
+                    .dsText(.heading24).foregroundStyle(DS.textPrimary)
+                    // Two lines, never a scale: this row is born before the
+                    // list has its width, and a name that may shrink kept
+                    // the size it took there.
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .padding(.bottom, DS.Space.s2)
             // WHOSE ACCOUNT: "acme" under GitHub, as Settings draws
             // an Apple Account's email under its name. Only once connected —
             // a name left from a disconnected key would describe nothing here.
