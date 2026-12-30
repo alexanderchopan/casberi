@@ -358,13 +358,13 @@ struct TokenChartPlot: View {
             // The slab under everything: its face is opaque.
             if let floor = slabFloor {
                 ForEach(Array(chart.closes.enumerated()), id: \.offset) { i, close in
-                    AreaMark(x: .value("t", Double(i)), yStart: .value("floor", floor),
+                    AreaMark(x: .value("t", Double(i)), yStart: .value("low", floor),
                              yEnd: .value("price", close), series: .value("series", "slab"))
                         .interpolationMethod(interpolation)
                         .foregroundStyle(ChartForm.slab)
                 }
                 RuleMark(xStart: .value("t", 0.0), xEnd: .value("t", Double(max(chart.closes.count - 1, 0))),
-                         y: .value("floor", floor))
+                         y: .value("low", floor))
                     .foregroundStyle(KeyFace.base)
                     .lineStyle(StrokeStyle(lineWidth: ChartForm.slabBase))
                     .offset(y: ChartForm.slabBase / 2)

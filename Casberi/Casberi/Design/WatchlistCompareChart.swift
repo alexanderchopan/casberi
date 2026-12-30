@@ -156,12 +156,12 @@ struct WatchlistCompareChart<Head: View>: View {
             if lines.count == 1, let line = lines.first {
                 ForEach(Array(line.values.enumerated()), id: \.offset) { i, v in
                     AreaMark(x: .value("t", Double(i) / Double(max(line.values.count - 1, 1))),
-                             yStart: .value("floor", domain.lowerBound), yEnd: .value("percent", v),
+                             yStart: .value("low", domain.lowerBound), yEnd: .value("percent", v),
                              series: .value("token", "slab"))
                         .interpolationMethod(.monotone)
                         .foregroundStyle(ChartForm.slab)
                 }
-                RuleMark(xStart: .value("t", 0.0), xEnd: .value("t", 1.0), y: .value("floor", domain.lowerBound))
+                RuleMark(xStart: .value("t", 0.0), xEnd: .value("t", 1.0), y: .value("low", domain.lowerBound))
                     .foregroundStyle(KeyFace.base)
                     .lineStyle(StrokeStyle(lineWidth: ChartForm.slabBase))
                     .offset(y: ChartForm.slabBase / 2)
