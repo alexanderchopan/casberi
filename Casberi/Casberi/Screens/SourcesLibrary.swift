@@ -235,14 +235,16 @@ struct SourcesQuickStrip: View {
                                 Text(verbatim: name.replacingOccurrences(of: " ", with: "\n"))
                                     .dsText(.label15).foregroundStyle(DS.textSecondary)
                                     .accessibilityLabel(Text(verbatim: name))
-                                    // Its own width, centred under the icon,
-                                    // so a long name never widens the row; each
-                                    // word takes its line, or "Apple Wallet" ran
-                                    // into "Calendar" and "App Store Connect"
-                                    // lost its last word.
+                                    // Centred under the icon, each word on its
+                                    // line, or "App Store Connect" lost its last
+                                    // one. A long word shrinks to the icon and
+                                    // the gap beside it: at larger text "Wallet"
+                                    // and "Walletbeat" ran into each other.
                                     .multilineTextAlignment(.center)
                                     .lineLimit(name.split(separator: " ").count)
-                                    .fixedSize()
+                                    .minimumScaleFactor(0.5)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(width: DS.Face.seat + DS.Space.s3)
                                     .frame(width: DS.Face.seat, alignment: .top)
                             }
                         }
