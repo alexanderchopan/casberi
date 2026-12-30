@@ -114,6 +114,19 @@ enum WalletRowWords {
             rest = String(rest[..<r.lowerBound])
         }
         var privately = false
+        // A send out of a private place names it after the amount ("Sent 1.1
+        // DAI privately on Starfish", "Sent 0.1 DAI from Starfish to ...6a66").
+        // Left in, the place rode the figure and squeezed the name beside it
+        // to a letter a line. The figure is the amount alone; VoiceOver keeps
+        // the sentence.
+        if v.act == .sent {
+            if let r = rest.range(of: " privately on ", options: .backwards) {
+                privately = true
+                rest = String(rest[..<r.lowerBound])
+            } else if let r = rest.range(of: " from ", options: .backwards) {
+                rest = String(rest[..<r.lowerBound])
+            }
+        }
         if rest.hasSuffix(" privately") {
             privately = true
             rest = String(rest.dropLast(" privately".count))

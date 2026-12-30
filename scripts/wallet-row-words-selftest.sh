@@ -98,6 +98,14 @@ check(WalletRowWords.read("Received 0.4 ETH from vitalik.eth")
 check(WalletRowWords.read("Sent 1,200 USDC to payroll.eth")
       == W(name: "payroll.eth", figure: "−1,200 USDC", clause: "Sent", spoken: "Sent 1,200 USDC to payroll.eth", act: .sent),
       "a send names who it went to, the amount out in the primary ink")
+check(WalletRowWords.read("Sent 1.1 DAI privately on Starfish")
+      == W(name: "DAI", figure: "−1.1 DAI", clause: "Sent privately",
+           spoken: "Sent 1.1 DAI privately on Starfish", act: .sent, nameIsAsset: true),
+      "a private send out of Starfish keeps the place out of the figure")
+check(WalletRowWords.read("Sent 0.1 DAI from Starfish to ...6a66")
+      == W(name: "...6a66", figure: "−0.1 DAI", clause: "Sent",
+           spoken: "Sent 0.1 DAI from Starfish to ...6a66", act: .sent),
+      "a send from a place to an address keeps the place out of the figure")
 check(WalletRowWords.read("Deposited 0.5 ETH into Aave")
       == W(name: "Aave", figure: "0.5 ETH", clause: "Deposited", spoken: "Deposited 0.5 ETH into Aave", stayed: true, act: .deposited),
       "a deposit names where it went, the amount unsigned: still yours")
@@ -366,6 +374,9 @@ grep -q 'moneyColumn ? WalletRowWords.read(titleText)?.act : nil' "$ROWS" && gre
     || fail "BandRow no longer leads an own act with its glyph — the verb left the name and nothing says it"
 grep -qF 'Received \(figure) privately on Aztec' "Casberi/Casberi/Model/PrivateMoney.swift" \
     || fail "PrivateMoney no longer titles a private receive \"Received <figure> privately on Aztec\" — WalletRowWords.acted must follow it"
+grep -qF 'Sent \(amount) privately on Starfish' "Casberi/Casberi/Model/TacitStarfish.swift" \
+    && grep -qF 'Sent \(amount) from Starfish to \($0)' "Casberi/Casberi/Model/TacitStarfish.swift" \
+    || fail "TacitStarfish no longer titles a send \"Sent <amount> privately on Starfish\" or \"Sent <amount> from Starfish to <who>\" — WalletRowWords.acted must follow it"
 grep -qF 'Approved \(spender) to spend \(amount) \(asset)\(via)' "Casberi/Casberi/Model/WalletApprovals.swift" \
     || fail "WalletApprovals no longer titles a grant \"Approved <spender> to spend <amount> <asset>\" — WalletRowWords.granted must follow it"
 
