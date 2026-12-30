@@ -1229,17 +1229,16 @@ struct LibrarySearch: View {
         recentSearches = TraySearchHistory.add(name, to: recentSearches)
     }
 
-    /// The hit whose name IS the words, among the places you can go: an app,
-    /// an account or a category, never a thing, an app to add or a page.
+    /// The hit whose name IS the words, among the places you can go: an app
+    /// or an account, never a thing, an app to add or a page.
     private func exactHit(in found: [Found], words: String) -> Hit? {
         guard !words.isEmpty else { return nil }
-        // Only a place: a category, then an app, then an account — never a
-        // calendar, a note, a person or a thing that shares the name.
+        // Only a place: an app, then an account — never a calendar, a note,
+        // a person or a thing that shares the name.
         let named = found.filter { $0.id != Self.pivotGroup }.flatMap(\.hits).filter {
             $0.pivot == nil && $0.name.compare(words, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
         }
         func rank(_ hit: Hit) -> Int? {
-            if hit.id.hasPrefix("cat:") { return 0 }
             guard categories.contains(where: { hit.id.hasPrefix($0 + ":") }) || hit.id.hasPrefix("addr:") else { return nil }
             if case .face(let face) = hit.mark {
                 switch face {
