@@ -363,10 +363,22 @@ struct HomePrivateVerb: View {
 struct HomeReceiveFollows: ViewModifier {
     let on: Bool
     let proxy: ScrollViewProxy
+    /// How tall Home is, which a card changes as it opens.
+    @State private var tall: CGFloat = 0
 
     func body(content: Content) -> some View {
         if on {
             content
+                // Laid out later than both waits below, the card pushed Make
+                // private under the back disc and nothing brought it up: so
+                // Home follows its own height too, once that stands still.
+                .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, now in tall = now }
+                .task(id: tall) {
+                    try? await Task.sleep(for: .milliseconds(120))
+                    guard !Task.isCancelled, HomeReceive.shared.on,
+                          !(HomeReceive.shared.front ?? "").isEmpty else { return }
+                    withAnimation(DS.Motion.standard) { proxy.scrollTo(FeedScreen.homeFloorAnchor, anchor: .bottom) }
+                }
                 .onChange(of: HomeReceive.shared.front ?? "") { _, open in
                     Task { @MainActor in
                         // The card and the floor under it are laid out first, and
