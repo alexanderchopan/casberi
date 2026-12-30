@@ -7333,7 +7333,9 @@ struct MoveSentence: View, Equatable {
                 HomeOpens()
             }
             .dsText(.label15)
-            .frame(maxWidth: .infinity, minHeight: DS.Hit.min)
+            // On the column of the groups' words, as Private and Public stand.
+            .padding(.leading, DS.Space.s4 - MovePlaceCards.out)
+            .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
