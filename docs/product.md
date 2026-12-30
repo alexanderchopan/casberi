@@ -285,7 +285,8 @@ is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
 contact). **Receive** turns the cards you are looking at into where they can be
 paid, with Copy: your private places on Private, Safe on Public; from All it goes
-to Private. Private and Public are two groups on Send, Swap and Earn as well,
+to Private. The back disc stands at the foot while they are turned, and it or a
+swipe right turns them back. Private and Public are two groups on Send, Swap and Earn as well,
 and private cards fill the same space on every page. **Open a card** and the
 keys take its colour and start there: a token on All, a private place, a
 network of Safe's. Earn still asks where, since a place is never picked for

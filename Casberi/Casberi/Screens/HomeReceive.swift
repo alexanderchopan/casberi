@@ -55,6 +55,7 @@ import SwiftUI
     func set(_ now: Bool, reduceMotion: Bool) {
         guard now != on else { return }
         run += 1
+        if envelope.held != nil { envelope.drop() }
         let mine = run
         withAnimation(DS.Motion.standard) { on = now }
         guard !reduceMotion else {
@@ -143,6 +144,18 @@ import SwiftUI
         if now, from != nil { HoldingsFold.shared.shut() }
     }
 
+    /// The way back stands: the cards say where you are paid, on Home with
+    /// nothing over it.
+    static func backStands(_ chrome: ShellChrome) -> Bool { shared.on && chrome.homeStanding }
+
+    /// A token is in the hand. Only while the cards are turned: its row can
+    /// leave under the finger, and nothing may say so to it.
+    var carrying: Bool { on && envelope.held != nil }
+
+    /// The back disc and the swipe right, as on every page off Home: the cards
+    /// turn back, as the key coming up turns them.
+    func goBack() { set(false, reduceMotion: UIAccessibility.isReduceMotionEnabled) }
+
     /// A view was picked by hand: nothing to go back to, and both sets of
     /// cards show the view picked, mid-turn too.
     func stays() {
@@ -155,6 +168,7 @@ import SwiftUI
     func rest() {
         guard on || drawn || backs else { return }
         run += 1
+        if envelope.held != nil { envelope.drop() }
         on = false
         front = nil
         back()
@@ -349,10 +363,22 @@ struct HomePrivateVerb: View {
 struct HomeReceiveFollows: ViewModifier {
     let on: Bool
     let proxy: ScrollViewProxy
+    /// How tall Home is, which a card changes as it opens.
+    @State private var tall: CGFloat = 0
 
     func body(content: Content) -> some View {
         if on {
             content
+                // Laid out later than both waits below, the card pushed Make
+                // private under the back disc and nothing brought it up: so
+                // Home follows its own height too, once that stands still.
+                .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, now in tall = now }
+                .task(id: tall) {
+                    try? await Task.sleep(for: .milliseconds(120))
+                    guard !Task.isCancelled, HomeReceive.shared.on,
+                          !(HomeReceive.shared.front ?? "").isEmpty else { return }
+                    withAnimation(DS.Motion.standard) { proxy.scrollTo(FeedScreen.homeFloorAnchor, anchor: .bottom) }
+                }
                 .onChange(of: HomeReceive.shared.front ?? "") { _, open in
                     Task { @MainActor in
                         // The card and the floor under it are laid out first, and
