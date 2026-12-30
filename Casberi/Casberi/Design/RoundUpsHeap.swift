@@ -1,15 +1,22 @@
 import SwiftUI
 
-/// One send's change as a coin: a white disc, its cents on it.
+/// One send's change as a coin: a white disc, its cents on it. It has an
+/// edge and casts a shade, since it falls and lands as a thing does and a
+/// flat disc was a dot that happened to move. The face and its edge fill the
+/// box the pile packed for it, so no coin stands on another.
 struct RoundUpCoin: View {
     let change: Double
     let size: CGFloat
     var labelled = true
 
+    /// How thick a coin is: a small key's travel.
+    static let edge = KeyFace.inside
+
     var body: some View {
+        let face = max(1, size - Self.edge)
         Circle()
             .fill(DS.textPrimary)
-            .frame(width: size, height: size)
+            .frame(width: face, height: face)
             .overlay {
                 if labelled, size >= 22 {
                     // Cents on a coin, with their sign (best-wallet spec 35: a bare
@@ -28,6 +35,11 @@ struct RoundUpCoin: View {
                         .dynamicTypeSize(.large)
                 }
             }
+            // Its edge, in shade under the face.
+            .background { Circle().fill(DS.textSecondary).offset(y: Self.edge) }
+            .frame(width: size, height: size, alignment: .top)
+            .compositingGroup()
+            .wireShade()
             .accessibilityHidden(true)
     }
 }
