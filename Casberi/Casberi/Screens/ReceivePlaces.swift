@@ -11,6 +11,11 @@ import SwiftUI
 /// is its name, what it takes or who can pay it, and Copy; a tap opens its
 /// labelled lines (`ReceiveWords.facts`), and Privacy Pools carries its
 /// Status lines there.
+///
+/// **ASKED, THE CARDS ANSWER (`ReceiveAsk`).** On Home the questions stand
+/// under the keys (`HomeReceiveAsks`): a card with an address that fits what
+/// was asked stays lit and the rest go dark, where they stand. A dark card
+/// still opens.
 struct ReceivePlaces: View {
     /// The air over Receive's own page, so its first card stands where Home's
     /// and Move's do (measured against Home).
@@ -39,6 +44,47 @@ struct ReceivePlaces: View {
             || (AztecProver.isAvailable && AztecAccountStore.shared.shown.address != nil) || TacitAccount.shared.reading != nil
     }
 
+    /// The private places this phone can be paid at, A–Z.
+    static var privateStack: [String] {
+        let aztec = AztecProver.isAvailable ? AztecAccountStore.shared.shown.address : nil
+        // The demo has no private balance on Ethereum, yet it shows the
+        // place it would have (user, 2026-11-21); its copy says the demo
+        // acts later.
+        let poolsRow = PrivateMove.freshAvailable || DemoMode.isActive
+        return [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
+                RailgunPocket.available ? "railgun" : nil, TacitAccount.shared.reading != nil ? "tacit" : nil].compactMap { $0 }
+    }
+
+    /// The cards a view of Home's shows, in their order: Private's places,
+    /// then Safe where the view has it.
+    static func shown(_ lens: HoldingsLens?) -> [String] {
+        let order = lens == .publicly ? [] : homeOrder(privateStack)
+        return order + (lens == .privately && !order.isEmpty ? [] : ["public"])
+    }
+
+    /// Every address a card gives out, as what it takes and who can pay it:
+    /// what the questions are asked of. Only the addresses the card offers
+    /// now, so it is never lit for one it would not give.
+    static func doors(_ id: String) -> [ReceiveAsk.Door] {
+        switch id {
+        case "aztec": return [.aztec]
+        case "pools": return [.open(ReceivePools.symbols)]
+        case "railgun": return [.railgun]
+        case "public": return [.public]
+        case "tacit":
+            guard let tacit = TacitAccount.shared.reading else { return [] }
+            var doors: [ReceiveAsk.Door] = [.tacit, .tacitETH]
+            if !tacit.receive.isEmpty, TacitFirstPool.takesDeposits { doors.append(.tacitDeposit) }
+            if TacitStarfish.shared.reading != nil { doors.append(.starfish) }
+            if starfishOffered { doors.append(.open(TacitStarfish.order)) }
+            return doors
+        default: return []
+        }
+    }
+
+    /// Starfish makes an address any wallet can pay: your co-signer's keys do.
+    private static var starfishOffered: Bool { !YourAccountFacts.coSigners.isEmpty || TacitStarfish.shared.shows }
+
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -51,16 +97,8 @@ struct ReceivePlaces: View {
 
     var body: some View {
         // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-        let aztec = AztecProver.isAvailable ? AztecAccountStore.shared.shown.address : nil
-        // The demo has no private balance on Ethereum, yet it shows the
-        // place it would have (user, 2026-11-21); its copy says the demo
-        // acts later.
-        let poolsRow = PrivateMove.freshAvailable || DemoMode.isActive
-        // Tacit's addresses, from its last reading.
-        let tacit = TacitAccount.shared.reading
-        let privateShown = poolsRow || RailgunPocket.available || aztec != nil || tacit != nil
-        let stack = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
-                     RailgunPocket.available ? "railgun" : nil, tacit != nil ? "tacit" : nil].compactMap { $0 }
+        let stack = Self.privateStack
+        let privateShown = !stack.isEmpty
         // Home's order, so each card stands where its money stood.
         let order = lens == .publicly ? [] : Self.homeOrder(stack)
         let ids = order + (lens == .privately && !order.isEmpty ? [] : ["public"])
@@ -146,6 +184,7 @@ struct ReceivePlaces: View {
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
                     card(id, ids: ids, shared: shared, position: at(id))
+                        .receiveAnswers(HomeReceive.shared.ask.answers(Self.doors(id)))
                         .modifier(HomeCardTurn(place: n, back: true))
                         .modifier(CardDepth(ahead: ids.count - 1 - n))
                 }
@@ -155,8 +194,7 @@ struct ReceivePlaces: View {
             if ids.contains("public") {
                 card("public", ids: ids, shared: shared, position: at("public"))
                     // Never where a carried token goes: the private cards are lit.
-                    // Darker, never see-through: the card over it showed in it.
-                    .brightness(envelope.held == nil ? 0 : -0.5)
+                    .receiveAnswers(envelope.held == nil && HomeReceive.shared.ask.answers(Self.doors("public")))
                     .modifier(HomeCardTurn(place: order.count, back: true))
             }
         }
@@ -253,7 +291,7 @@ struct ReceivePlaces: View {
                             copied: copied == (paid == nil ? ReceiveTacitPlace.identityPlace : ReceiveWords.Place.tacitDeposit.rawValue)) {
                     ReceiveTacitPlace(addresses: lines, copiedPlace: copied, copy: copyTacit,
                                       // Your co-signer's Starfish keys make it.
-                                      starfish: YourAccountFacts.coSigners.isEmpty && !TacitStarfish.shared.shows ? nil : {
+                                      starfish: !Self.starfishOffered ? nil : {
                                           chrome.moveStarfishReceive = "ETH"
                                           chrome.moveTray = true
                                       },
@@ -375,10 +413,16 @@ struct ReceivePlaces: View {
     // MARK: - Words
 
     private func facts(_ place: ReceiveWords.Place) -> [ReceiveWords.Fact] {
-        ReceiveWords.facts(place, networks: networkNames,
-                           poolsTakes: ReceivePools.takes, pools: .current,
+        // Asked a token it takes, Privacy Pools says that token's lines alone.
+        let asked = place == .pools && home != nil ? HomeReceive.shared.ask.token : nil
+        let one = asked.flatMap { ReceivePools.takes(asked: $0) }
+        // A token the address moves into Railgun never enters the pool: its
+        // one line, and none of the pool's minimum, time, yield or gas.
+        if let one, let asked, ReceivePools.intoRailgun(asked) { return one }
+        return ReceiveWords.facts(place, networks: networkNames,
+                           poolsTakes: one ?? ReceivePools.takes, pools: .current,
                            tacitNetwork: TacitAccount.shared.reading?.receiveNetwork,
-                           poolsGasCovered: poolsGasCovered)
+                           poolsGasCovered: poolsGasCovered, asked: one == nil ? nil : asked)
             // The head has just said it.
             .filter { $0.value != ReceiveWords.line(place) }
     }
@@ -427,5 +471,15 @@ struct MoveHomeBalance: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension View {
+    /// A card that does not answer what Receive was asked goes dark where it
+    /// stands. Darker, never see-through: the card over it showed in it. It
+    /// keeps its face, a step off the page, so it is still a card to open.
+    func receiveAnswers(_ lit: Bool) -> some View {
+        colorMultiply(lit ? .white : Color(white: 0.42))
+            .animation(DS.Motion.standard, value: lit)
     }
 }

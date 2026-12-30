@@ -285,8 +285,20 @@ stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
 is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
 contact). **Receive** turns the cards you are looking at into where they can be
-paid, with Copy: your private places on Private, Safe on Public; from All it goes
-to Private. The back disc stands at the foot while they are turned, and it or a
+paid: your private places on Private, Safe on Public; from All it goes
+to Private. Shut, a card is its name; open, it says who can pay it and what it
+takes, beside Copy: choosing where to be paid and copying an address are two
+acts, and a long press copies from a shut card. **Two questions stand under the
+keys,** "From any wallet" and "Paid in" with a mark a token, because who is
+paying and in what are what someone being paid has to settle, and reading every
+place's lines to find the one that takes USDC from an exchange took knowing the
+places already. Asked, the cards with an address that fits everything stay lit
+and the rest go dark where they stand (`ReceiveAsk`); one address must fit both,
+never one for the payer and another for the token. Nothing is picked, ranked or
+hidden: a dark card still opens and says who can pay it. Privacy Pools, opened
+after a token is asked, says that token's lines alone. Only the questions every
+card can answer from its own lines are asked: Receive states no cost, and
+Railgun's address is never timed, so neither cheapest nor fastest is. The back disc stands at the foot while they are turned, and it or a
 swipe right turns them back. Private and Public are two groups on Send, Swap and Earn as well,
 and private cards fill the same space on every page. **Open a card** and the
 keys take its colour and start there: a token on All, a private place, a
@@ -481,8 +493,8 @@ Make private and Bridge live inside those pages.
   private From stays, when it is on Ethereum and that place holds it; from
   any other network it is asked again, since a private swap stays there. On Swap's and
   Sweep's receipt the dollars lead, large, the tokens on the small line.
-- **Receive:** one page; every place with its name, the address's tail
-  beside Copy, and its lines (2026-12-07). No QR code: it is a phone, an
+- **Receive:** one page; every place with its name and, open, the address's
+  tail beside Copy and its lines. No QR code: it is a phone, an
   address is copied. A line that says nothing is not drawn ("Earns ·
   Nothing" went); Privacy Pools says what it takes a line a network
   (2026-12-24: "Ethereum, Base · ETH, USDC", "Robinhood · ETH, USDG"; a
@@ -490,7 +502,7 @@ Make private and Bridge live inside those pages.
   address moves into Railgun ("Ethereum · DAI, USDT, WBTC, WETH, into
   Railgun"), read off the list it is watched for so the card names none
   that is not moved, and its Gas line always
-  stands: private ETH pays a token's gas on Ethereum alone. Every card answers in one
+  stands, but for ETH asked alone, which pays its own: private ETH pays a token's gas on Ethereum alone. Every card answers in one
   order (2026-12-24, owner: "Standardize them"): who can pay it under its
   name ("From any wallet", "From Aztec only"), then Takes, At least, Ready,
   Earns, Gas, each only where it has something to say. Nothing on a card is

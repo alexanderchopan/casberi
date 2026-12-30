@@ -27,6 +27,9 @@ import SwiftUI
     private(set) var backView: HoldingsLens?
     /// The open card, nil or "" for none.
     var front: String?
+    /// What was asked of the cards (`HomeReceiveAsks`): the ones that answer
+    /// stay lit. Nothing asked while the key is up.
+    var ask = ReceiveAsk()
     /// What Make private can take (`HomeMakePrivate`).
     let envelope = PocketEnvelope()
 
@@ -57,7 +60,10 @@ import SwiftUI
         run += 1
         if envelope.held != nil { envelope.drop() }
         let mine = run
-        withAnimation(DS.Motion.standard) { on = now }
+        withAnimation(DS.Motion.standard) {
+            on = now
+            ask = ReceiveAsk()
+        }
         guard !reduceMotion else {
             // No turn: one set of cards gives way to the other with a fade.
             withAnimation(DS.Motion.standard) {
@@ -170,6 +176,7 @@ import SwiftUI
         run += 1
         if envelope.held != nil { envelope.drop() }
         on = false
+        ask = ReceiveAsk()
         front = nil
         back()
         settle(false)
@@ -401,6 +408,15 @@ struct HomeReceiveFollows: ViewModifier {
                     if asked == "public" { HoldingsFold.shared.pick(.publicly) }
                     try? await Task.sleep(for: .seconds(6))
                     HomeReceive.shared.set(true, reduceMotion: false)
+                    // `-receiveAsk wallet|<symbol>|wallet+<symbol>`: asked once the cards have turned.
+                    if let words = UserDefaults.standard.string(forKey: "receiveAsk") {
+                        try? await Task.sleep(for: .seconds(2))
+                        let parts = words.split(separator: "+").map(String.init)
+                        withAnimation(DS.Motion.standard) {
+                            HomeReceive.shared.ask = ReceiveAsk(anyWallet: parts.contains("wallet"),
+                                                                token: parts.first { $0 != "wallet" })
+                        }
+                    }
                     guard asked != "YES" else { return }
                     try? await Task.sleep(for: .seconds(2))
                     withAnimation(DS.Motion.standard) { HomeReceive.shared.front = asked }
@@ -408,6 +424,29 @@ struct HomeReceiveFollows: ViewModifier {
                 #endif
         } else {
             content
+        }
+    }
+}
+
+/// **WHAT YOU CAN ASK THE CARDS,** under the keys while Receive is down: who is
+/// paying, and in what. Two questions, because those are what someone being
+/// paid has to settle before an address is any use; each is a yes or a no, so
+/// the cards answer by staying lit and nothing has to be read off them. Asked
+/// together, a card must fit both. Only where there is more than one card to
+/// tell apart.
+struct HomeReceiveAsks: View {
+    var body: some View {
+        let places = ReceivePlaces.shown(HoldingsFold.shared.lens).map(ReceivePlaces.doors)
+        if places.count > 1 {
+            ReceiveAsks(tokens: ReceiveAsk.offered(places), ask: Binding(get: { HomeReceive.shared.ask },
+                                                                        set: { HomeReceive.shared.ask = $0 }))
+                // Under the cards' names, as Make private stands under their marks.
+                .padding(.horizontal, HomeThread.lead)
+                .padding(.bottom, DS.Space.s2)
+                // It comes with the cards it asks.
+                .opacity(HomeReceive.shared.drawn ? 1 : 0)
+                .animation(DS.Motion.standard, value: HomeReceive.shared.drawn)
+                .homeChatRow()
         }
     }
 }

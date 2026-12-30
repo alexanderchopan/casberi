@@ -376,6 +376,31 @@ enum ReceivePools {
         return [.init(label: "Ethereum", value: String(localized: "\(tokens), into Railgun"))]
     }
 
+    /// Every token a one-time address moves in, by symbol, as its lines name
+    /// them: what Receive's questions ask of this place (`ReceiveAsk.Door`).
+    static var symbols: [String] {
+        onHome ? ["ETH", "USDC", "USDG"] + FreshTx.railgunTokens.map(\.symbol) : ["ETH"]
+    }
+
+    /// Whether the address moves this token into Railgun, not the pool.
+    static func intoRailgun(_ symbol: String) -> Bool {
+        onHome && FreshTx.railgunTokens.contains { $0.symbol.uppercased() == symbol.uppercased() }
+    }
+
+    /// Where one token is taken, as the card's one line once that token is
+    /// asked: "On · Ethereum, Base" for a dollar, the Railgun line for a token
+    /// that goes there. Nil for a token the address does not move.
+    static func takes(asked symbol: String) -> [ReceiveWords.Fact]? {
+        let asked = symbol.uppercased()
+        guard onHome else { return asked == "ETH" ? takes : nil }
+        if intoRailgun(asked) {
+            return [.init(label: "Ethereum", value: String(localized: "\(symbol), into Railgun"))]
+        }
+        // The lines above, read for the token: each network that names it.
+        let on = takes.filter { $0.value.components(separatedBy: ", ").contains(asked) }.map(\.label)
+        return on.isEmpty ? nil : [.init(label: String(localized: "On"), value: on.joined(separator: ", "))]
+    }
+
     /// What a one-time address moves in, a line a network: USDC on Base and
     /// Ethereum, USDG on Robinhood (`FreshTx.homeOrigins`).
     static var takes: [ReceiveWords.Fact] {

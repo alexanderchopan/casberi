@@ -78,10 +78,30 @@ enum ReceiveWords {
             }
         }
 
+        /// The minimum of the token asked: ETH's own, a dollar's for every
+        /// other, both while none is asked.
+        func leastWords(for asked: String?) -> String? {
+            guard let asked else { return leastWords }
+            return asked.uppercased() == "ETH" ? ethAtLeast : dollarsAtLeast
+        }
+
         /// "1.2–2.0%, after a 20% fee", Earns' value; "Interest" unread.
         var earnsWords: String {
             guard let range = earnsRange else { return String(localized: "Interest") }
             return feePercent.map { String(localized: "\(range), after a \($0)% fee") } ?? range
+        }
+
+        /// Earns for the token asked: its own rate where one is read, the
+        /// range for a token with none of its own.
+        func earnsWords(for asked: String?) -> String {
+            let rate: Double? = switch asked?.uppercased() {
+            case "ETH": ethRate
+            case "USDC": usdcRate
+            default: nil
+            }
+            guard let rate, rate > 0 else { return earnsWords }
+            let one = (rate * 100).formatted(.number.precision(.fractionLength(1))) + "%"
+            return feePercent.map { String(localized: "\(one), after a \($0)% fee") } ?? one
         }
 
         /// The pool's smallest deposit, rounded up, with room for the move's
@@ -142,7 +162,7 @@ enum ReceiveWords {
             // head's longer line was cut short beside Copy (2026-12-24).
             String(localized: "From any wallet")
         case .tacit, .tacitETH: String(localized: "From Tacit only")
-        case .starfish: "ETH, TAC, DAI, wstETH"
+        case .starfish: ReceiveAsk.Door.starfish.takes.words
         case .public: String(localized: "From any wallet")
         }
     }
@@ -194,41 +214,46 @@ enum ReceiveWords {
     /// USDG" on "Base, Ethereum, Robinhood" read as any of them on any, and
     /// a dollar on the wrong one is never moved in.
     static func facts(_ place: Place, networks: String, poolsTakes: [Fact], pools: Pools,
-                      tacitNetwork: String? = nil, poolsGasCovered: Bool = false) -> [Fact] {
+                      tacitNetwork: String? = nil, poolsGasCovered: Bool = false, asked: String? = nil) -> [Fact] {
         // "Takes" here is what a place accepts; Move uses the word for time (MovePrivate), so its own key.
         let takes = String(localized: "Takes (accepts)", defaultValue: "Takes"), on = String(localized: "On"), from = String(localized: "From")
         let ready = String(localized: "Ready"), earns = String(localized: "Earns")
         switch place {
         case .public:
-            return [Fact(label: takes, value: String(localized: "Any token")),
+            return [Fact(label: takes, value: ReceiveAsk.Door.public.takes.words),
                     Fact(label: on, value: networks),
                     Fact(label: ready, value: String(localized: "In seconds"))]
         case .pools:
+            // Asked a token, the card says that token's lines and nothing
+            // about the others: `poolsTakes` is then where it is taken.
             var lines = poolsTakes
-            if let least = pools.leastWords { lines.append(Fact(label: String(localized: "At least"), value: least)) }
+            if let least = pools.leastWords(for: asked) { lines.append(Fact(label: String(localized: "At least"), value: least)) }
             lines += [Fact(label: ready, value: String(localized: "15 min to a few hours")),
-                      Fact(label: earns, value: pools.earnsWords)]
-            lines.append(Fact(label: String(localized: "Gas"), value: poolsGasCovered
-                ? String(localized: "USDC on Base and USDG need ETH sent too")
-                : String(localized: "USDC and USDG need ETH sent too")))
+                      Fact(label: earns, value: pools.earnsWords(for: asked))]
+            // ETH pays its own gas.
+            if asked?.uppercased() != "ETH" {
+                lines.append(Fact(label: String(localized: "Gas"), value: poolsGasCovered
+                    ? String(localized: "USDC on Base and USDG need ETH sent too")
+                    : String(localized: "USDC and USDG need ETH sent too")))
+            }
             return lines
         case .railgun:
-            return [Fact(label: takes, value: String(localized: "Ethereum tokens"))]
+            return [Fact(label: takes, value: ReceiveAsk.Door.railgun.takes.words)]
         case .aztec:
-            return [Fact(label: takes, value: "USDC, WETH"),  // On Aztec it is WETH.
+            return [Fact(label: takes, value: ReceiveAsk.Door.aztec.takes.words),
                     Fact(label: ready, value: String(localized: "In about 20 seconds"))]
         // Your Tacit chain address: private TAC, from another Tacit account.
         case .tacit:
-            return [Fact(label: takes, value: "TAC"),
+            return [Fact(label: takes, value: ReceiveAsk.Door.tacit.takes.words),
                     Fact(label: on, value: String(localized: "Tacit chain")),
                     Fact(label: earns, value: String(localized: "A share of Tacit's fees"))]
         // Your Tacit address: private ETH, Tacit to Tacit.
         case .tacitETH:
-            return [Fact(label: takes, value: "ETH"),
+            return [Fact(label: takes, value: ReceiveAsk.Door.tacitETH.takes.words),
                     Fact(label: on, value: "Ethereum, Robinhood")]
         // The pool's deposit address: ETH sent here goes private.
         case .tacitDeposit:
-            var lines = [Fact(label: takes, value: "ETH")]
+            var lines = [Fact(label: takes, value: ReceiveAsk.Door.tacitDeposit.takes.words)]
             if let tacitNetwork, !tacitNetwork.isEmpty {
                 lines.append(Fact(label: on, value: tacitNetwork))
             }
@@ -236,7 +261,7 @@ enum ReceiveWords {
                     Fact(label: ready, value: String(localized: "In a few minutes"))]
         // Your Starfish address: Tacit's second chain, Starfish to Starfish.
         case .starfish:
-            return [Fact(label: takes, value: "ETH, TAC, DAI, wstETH"),
+            return [Fact(label: takes, value: ReceiveAsk.Door.starfish.takes.words),
                     Fact(label: from, value: String(localized: "Another Starfish account")),
                     Fact(label: ready, value: String(localized: "In about 5 minutes"))]
         }

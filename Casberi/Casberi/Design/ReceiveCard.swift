@@ -44,8 +44,8 @@ struct ReceiveCard<Content: View>: View {
     /// The card's address, for its long press's Copy and Share (spec item
     /// 13). Nil: no long press (an address made or read on the tap).
     var address: String? = nil
-    /// The head's Copy, open or shut (owner, 2026-12-10, "A · Titles are
-    /// cards"). Nil draws none: an address the account cannot follow.
+    /// The head's Copy, on the open card (`copies`). Nil draws none: an
+    /// address the account cannot follow.
     var copy: (() -> Void)? = nil
     /// Copy says Copied, and the tail lights, for as long as it holds.
     var copied = false
@@ -82,6 +82,12 @@ struct ReceiveCard<Content: View>: View {
     /// the whole card is its Copy: it dips and says Copied. With no address
     /// to give, nothing happens and nothing dips.
     private var acts: Bool { front != nil || copy != nil }
+
+    /// **COPY IS ON THE OPEN CARD.** Choosing where to be paid and copying an
+    /// address are two acts. Shut, a card is its name, so the stack is read
+    /// as places; open, it says who can pay it and what it takes beside the
+    /// Copy that gives the address out. A long press copies from a shut one.
+    private var copies: Bool { copy != nil && open }
 
     private func act() {
         if front == nil { copy?() } else { toggle() }
@@ -126,11 +132,12 @@ struct ReceiveCard<Content: View>: View {
             // Copy stands over the head, outside the card's own press, so
             // opening a card never copies. Copy opens it too.
             .overlay(alignment: .topTrailing) {
-                if copy != nil {
+                if copies {
                     copyButton
                         .frame(height: homePitch * roomy)
                         // Public's head already copies, and says so.
                         .accessibilityHidden(front == nil)
+                        .transition(.opacity)
                 }
             }
             if let follow {
@@ -207,7 +214,7 @@ struct ReceiveCard<Content: View>: View {
                 AssetMark(name: name, size: DS.Mark.row)
             }
             .environment(\.homeHoldingTall, roomy)
-            if copy != nil { copyWord.hidden() }
+            if copies { copyWord.hidden() }
         }
     }
 
@@ -240,12 +247,10 @@ struct ReceiveCard<Content: View>: View {
     }
 
     private var copyButton: some View {
-        // **COPY OPENS THE CARD (owner, 2026-12-15: "copy could open the
-        // cards").** What you need to know about an address is on the card as
-        // you copy it: who can pay it, where, and its end to check by.
+        // What you need to know about an address is on the card as you copy
+        // it: who can pay it, where, and its end to check by.
         Button {
             copy?()
-            if front != nil, !open { toggle() }
         } label: {
             copyWord
                 .frame(minHeight: DS.Hit.min)
@@ -261,7 +266,12 @@ struct ReceiveCard<Content: View>: View {
 
     @ViewBuilder private var menu: some View {
         if let copy {
-            Button { copy() } label: { Label("Copy", systemImage: "doc.on.doc") }
+            // Copied from a shut card, it opens: what you need to know about
+            // an address is on the card as you copy it, with its end to check by.
+            Button {
+                copy()
+                if front != nil, !open { toggle() }
+            } label: { Label("Copy", systemImage: "doc.on.doc") }
                 .buttonStyle(RowPress())
         }
         if let address {
