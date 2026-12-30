@@ -1036,6 +1036,8 @@ python3 -I "$ROOT/scripts/uniswap-v4-pools.py" --self-test >/dev/null \
   || fail "the fresh-install check's self-test failed — run scripts/fresh-open.sh --self-test"
 python3 -I "$ROOT/scripts/aztec-drift.py" --self-test >/dev/null \
   || fail "the Aztec drift check's self-test failed — run scripts/aztec-drift.py --self-test"
+python3 -I "$ROOT/scripts/tacit-upstream.py" --self-test >/dev/null \
+  || fail "the Tacit watch's self-test failed — run scripts/tacit-upstream.py --self-test"
 print -P "%F{green}✓ uniswap v4 pool list self-test%f"
 
 # The v4 swap fixtures' RECORDER: re-quotes and re-simulates
