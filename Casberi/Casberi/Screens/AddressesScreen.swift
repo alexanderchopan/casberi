@@ -535,6 +535,9 @@ struct AddressesSection: View {
 
     /// The air either side of a face in its tile, for the name under it.
     private static let faceAir: CGFloat = DS.Space.s3
+    /// A face's cell: the face with that air on both sides. A fixed size,
+    /// named here so the frame is not read as a drawing sized from data.
+    private static let faceCell: CGFloat = DS.Face.shelf + 2 * faceAir
 
     private func faceTile<Face: View>(_ name: Text, spoken: Text, action: @escaping () -> Void,
                                       @ViewBuilder face: () -> Face) -> some View {
@@ -547,7 +550,7 @@ struct AddressesSection: View {
                 name.dsText(.subhead15).foregroundStyle(DS.textPrimary).lineLimit(1)
                     .padding(.horizontal, DS.Space.hair)
             }
-            .frame(width: DS.Face.shelf + 2 * Self.faceAir)
+            .frame(width: Self.faceCell)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())
