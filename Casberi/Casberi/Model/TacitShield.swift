@@ -75,7 +75,7 @@ final class TacitShield {
         Self.onReadyToSign?()
         let tac = TacitAccountRows.amount(Double(units) / 1e8)
         Task { await Notifications.outcome(.needsYou, id: "tacit:sign:\(Int(since.timeIntervalSince1970))", place: TacitAccount.name,
-                                           body: String(localized: "\(tac) TAC is proved. Open Casberi to sign it with your co-signer"),
+                                           body: String(localized: "\(tac) TAC is ready. Open Casberi to sign it with your co-signer"),
                                            mark: TacitAccount.name) }
         await withCheckedContinuation { signGo = $0 }
         if Date().timeIntervalSince(since) > 50 * 60 { throw Stop.tooLong }
@@ -541,7 +541,7 @@ final class TacitShield {
             case .notRead(.inbox): return String(localized: "Couldn't read Tacit's inbox. Try again")
             case .notRead(.contract): return String(localized: "Couldn't read the TAC contract. Try again")
             case .notRead(.balance): return String(localized: "Couldn't read your TAC. Try again")
-            case .proofFailed: return String(localized: "Tacit couldn't make the proof. Try again")
+            case .proofFailed: return String(localized: "Tacit couldn't prepare it. Try again")
             case .notTaken: return String(localized: "Tacit didn't take the deposit. Try again")
             case .signsDifferently: return String(localized: "Your co-signer's signatures vary, so it can't hold a Tacit key")
             case .refused(let p):

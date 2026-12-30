@@ -195,7 +195,7 @@ struct TacitFarmJoinSheet: View {
         case .opening:
             MoveFootWord(word: TacitAccount.shared.openingWord, ink: DS.textSecondary)
         case .proving:
-            MoveFootWord(word: String(localized: "Tacit is proving your share…"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Tacit is checking your share…"), ink: DS.textSecondary)
         case .signing:
             MoveFootWord(word: String(localized: "Signing…"), ink: DS.textSecondary)
         case .sending:

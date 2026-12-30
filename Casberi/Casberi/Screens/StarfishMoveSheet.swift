@@ -117,7 +117,7 @@ struct StarfishMoveSheet: View {
                 if let coSigner { Task { await starfish.finishMove(coSigner: coSigner) } }
             }
         case .finishing:
-            MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Preparing…"), ink: DS.textSecondary)
         case .done:
             MoveFootWord(word: String(localized: "Done")) { close() }
         case .short:

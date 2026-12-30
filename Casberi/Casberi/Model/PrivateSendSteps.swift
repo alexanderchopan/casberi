@@ -505,7 +505,7 @@ struct StepSubject: Equatable {
     var networkName: String? = nil
 }
 
-/// **THIS DEVICE, BY NAME.** "Proving on this iPhone" is wrong on
+/// **THIS DEVICE, BY NAME.** "Preparing on this iPhone" is wrong on
 /// an iPad and a Mac, and "your phone" is wrong on both too. Whole strings,
 /// never a phrase pieced together, so every language reads right.
 enum DeviceWord {
@@ -518,17 +518,17 @@ enum DeviceWord {
 
     @MainActor static var proving: String {
         switch kind {
-        case .phone: String(localized: "Proving on this iPhone")
-        case .pad: String(localized: "Proving on this iPad")
-        case .mac: String(localized: "Proving on this Mac")
+        case .phone: String(localized: "Preparing on this iPhone")
+        case .pad: String(localized: "Preparing on this iPad")
+        case .mac: String(localized: "Preparing on this Mac")
         }
     }
 
     @MainActor static var proved: String {
         switch kind {
-        case .phone: String(localized: "Proved on this iPhone")
-        case .pad: String(localized: "Proved on this iPad")
-        case .mac: String(localized: "Proved on this Mac")
+        case .phone: String(localized: "Prepared on this iPhone")
+        case .pad: String(localized: "Prepared on this iPad")
+        case .mac: String(localized: "Prepared on this Mac")
         }
     }
 }

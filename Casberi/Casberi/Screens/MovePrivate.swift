@@ -520,7 +520,7 @@ struct MovePrivateSentence<Head: View>: View {
             facts.append(.init(name: String(localized: "Reaches"), value: String(localized: "Their private balance"), lead: .none))
             // **THE RELAYER IS PAID HERE TOO:** a transfer is
             // relayed as a withdrawal is, and the line said nothing of it.
-            if let fee { facts.append(.init(name: String(localized: "Relayer fee"), value: fee, lead: coin)) }
+            if let fee { facts.append(.init(name: String(localized: "Sending fee"), value: fee, lead: coin)) }
             facts.append(.init(name: String(localized: "Takes"), value: String(localized: "about a minute"), lead: .symbol("clock.fill")))
             return facts
         }
@@ -531,7 +531,7 @@ struct MovePrivateSentence<Head: View>: View {
             facts.append(.init(name: left.map { String(localized: "Finishing your earlier send of \($0)") }
                                ?? String(localized: "Finishing your earlier send"), lead: .none))
         }
-        if let fee, move.finishing == nil { facts.append(.init(name: String(localized: "Relayer fee"), value: fee, lead: coin)) }
+        if let fee, move.finishing == nil { facts.append(.init(name: String(localized: "Sending fee"), value: fee, lead: coin)) }
         // Paid out: say where, as balance to balance does.
         // Only once the check has answered: "their public account" must not
         // flip to "private balance" a moment later.
@@ -1306,7 +1306,7 @@ struct MovePrivateSentence<Head: View>: View {
         case .preparing: String(localized: "Preparing…")
         case .registering(let n): String(localized: "Setting up, \(n) of 2…")
         case .proving:
-            move.part.map { String(localized: "Proving \($0.0) of \($0.1)…") } ?? String(localized: "Proving…")
+            move.part.map { String(localized: "Preparing \($0.0) of \($0.1)…") } ?? String(localized: "Preparing…")
         case .sending:
             move.mode == .send ? (move.part.map { String(localized: "Sending \($0.0) of \($0.1)…") } ?? String(localized: "Sending…"))
                 : move.onEthereum ? String(localized: "Waiting for \(move.sourceName)…") : String(localized: "Waiting for Sepolia…")

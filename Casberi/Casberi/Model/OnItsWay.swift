@@ -114,7 +114,7 @@ enum OnItsWay {
     /// TAC made private, proved and handed, not taken by a block yet.
     static func tacitIn(id: String, title: String, usd: Double?) -> Item {
         Item(id: "tacit-in:" + id, trip: .tacit, title: title, usd: usd,
-             steps: [String(localized: "Proved on your iPhone"), String(localized: "Tacit is taking it"),
+             steps: [String(localized: "Prepared on your iPhone"), String(localized: "Tacit is taking it"),
                      String(localized: "Private on the Tacit chain")],
              current: 1, needs: nil)
     }
@@ -123,8 +123,8 @@ enum OnItsWay {
     /// account; or, `paid`, sent privately to another Tacit account.
     static func tacitOut(id: String, title: String, usd: Double?, collecting: Bool, paid: Bool) -> Item {
         Item(id: "tacit-out:" + id, trip: .tacit, title: title, usd: usd,
-             steps: paid ? [String(localized: "Proved on your iPhone"), String(localized: "Tacit is taking it")]
-                : [String(localized: "Proved on your iPhone"), String(localized: "Tacit is taking it"),
+             steps: paid ? [String(localized: "Prepared on your iPhone"), String(localized: "Tacit is taking it")]
+                : [String(localized: "Prepared on your iPhone"), String(localized: "Tacit is taking it"),
                    String(localized: "Back in your account")],
              current: collecting ? 2 : 1, needs: nil)
     }

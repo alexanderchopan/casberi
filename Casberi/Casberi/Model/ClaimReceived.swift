@@ -217,7 +217,7 @@ final class ClaimReceived {
                 guard let shown = gasPays, let pay = ClaimLink.gasToSend(short: gas.short, shown: shown) else {
                     let before = gasPays
                     await plan()
-                    throw YourAccountChain.Failure(message: gasPays == nil ? String(localized: "0xBow's relayer did not answer")
+                    throw YourAccountChain.Failure(message: gasPays == nil ? String(localized: "Privacy Pools did not answer")
                         : before == nil ? String(localized: "Its gas is priced now. Claim again")
                         : String(localized: "Gas rose. Nothing was sent. Claim again"))
                 }
@@ -241,7 +241,7 @@ final class ClaimReceived {
                 self.eth = try await ClaimLinks.read(opened.address, on: 1).balance
             }
             // Proved for your account, alone through the engine (finding 8).
-            line = String(localized: "Proving…")
+            line = String(localized: "Preparing…")
             let wanted = try PrivateOnEthereum.ensureAccount()
             let (account, d) = try await PrivacyEngine.exclusive {
                 try await PrivateOnEthereum.open(wanted, reason: nil)

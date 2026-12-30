@@ -193,7 +193,7 @@ struct PoolsSwapSheet: View {
         }
         var out: [MoveDeckFacts.Fact] = [
             .init(name: String(localized: "At least"), value: figure(q.atLeast, b), lead: .token(b.symbol)),
-            .init(name: String(localized: "Relayer fee"), value: money(q.fee, a), lead: .token(a.symbol)),
+            .init(name: String(localized: "Sending fee"), value: money(q.fee, a), lead: .token(a.symbol)),
         ]
         if let under = q.under, under > 0 {
             let percent = (under * 100).formatted(.number.precision(.fractionLength(0...1)))
@@ -203,7 +203,7 @@ struct PoolsSwapSheet: View {
             out.append(.init(name: String(localized: "LI.FI"), value: "0.25%", lead: .symbol("dollarsign")))
             if q.under == nil { out.append(.init(name: String(localized: "Price"), value: String(localized: "Not checked"), lead: .none)) }
         }
-        out.append(.init(name: String(localized: "Ready"), value: String(localized: "once 0xBow approves it"), lead: .symbol("clock.fill")))
+        out.append(.init(name: String(localized: "Ready"), value: String(localized: "once Privacy Pools approves it"), lead: .symbol("clock.fill")))
         return out
     }
 

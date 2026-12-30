@@ -579,7 +579,7 @@ struct MovePrivateCover: Equatable {
     var said: Text? {
         guard drawn else { return nil }
         if from && to { return Text("Private") }
-        return proven ? (to ? Text("Private") : Text("Public")) : Text("Making the proof")
+        return proven ? (to ? Text("Private") : Text("Public")) : Text("Preparing")
     }
 }
 

@@ -158,7 +158,7 @@ enum MoneyCommentary: Equatable {
                            rung: rung, since: since)
         case .needsProof:
             return .ladder(headline: String(localized: "Privacy Pools has asked you for proof."),
-                           subline: String(localized: "Open 0xBow to respond — nothing clears until you do."),
+                           subline: String(localized: "Open Privacy Pools to respond — nothing clears until you do."),
                            rung: rung, since: since)
         default:
             let head = days <= 1

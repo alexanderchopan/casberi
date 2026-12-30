@@ -251,7 +251,7 @@ enum TacitEngineProbe {
                         // swap up to the send, 0.001 ETH into TAC, Tacit's
                         // relay proving it and the call checked from a
                         // funded address. Nothing is sent (2026-12-08: the
-                        // phone sat at "Tacit is proving the swap").
+                        // phone sat at "Tacit is preparing the swap").
                         let t = Date()
                         _ = try await TacitEngine.shared.swapQuote(to: "TAC", wei: "1000000000000000",
                                                                    from: "0x000000000000000000000000000000000000dEaD")

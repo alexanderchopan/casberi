@@ -203,7 +203,7 @@ final class RailgunHoldings {
 
     /// **THE WALLET SYNCS BEFORE MOVE ASKS.**
     /// A first sync took 61 s on a phone, and a send to someone
-    /// else waited it out under "Finding a broadcaster…". The Wallet opening
+    /// else waited it out under "Finding a way to send it…". The Wallet opening
     /// or the app coming back (`MoveWarm`, at most once a minute) syncs it
     /// once the launch has drawn and no finger is down; a quote asked
     /// meanwhile joins that sync (`RailgunPocket.sync`). Only where a

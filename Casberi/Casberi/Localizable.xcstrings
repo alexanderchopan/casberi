@@ -8647,30 +8647,30 @@
         }
       }
     },
-    "%@ is waiting for 0xBow's approval" : {
+    "%@ is waiting for approval" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ espera la aprobación de 0xBow"
+            "value" : "%@ espera aprobación"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ は 0xBow の承認待ちです"
+            "value" : "%@ は承認待ちです"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@이(가) 0xBow의 승인을 기다리고 있습니다"
+            "value" : "%@이(가) 승인을 기다리고 있습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 正在等待 0xBow 批准"
+            "value" : "%@ 正在等待批准"
           }
         }
       }
@@ -10277,30 +10277,30 @@
         }
       }
     },
-    "once 0xBow approves it" : {
+    "once Privacy Pools approves it" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "cuando 0xBow lo apruebe"
+            "value" : "cuando Privacy Pools lo apruebe"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow が承認したら"
+            "value" : "Privacy Pools が承認したら"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow가 승인하면"
+            "value" : "Privacy Pools가 승인하면"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow 批准后"
+            "value" : "Privacy Pools 批准后"
           }
         }
       }
@@ -11435,30 +11435,30 @@
         }
       }
     },
-    "Too small: the relayer's fee would take too much of it" : {
+    "Too small: the sending fee would take too much of it" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Demasiado poco: la comisión del relayer se llevaría una parte excesiva"
+            "value" : "Demasiado poco: la comisión de envío se llevaría demasiado"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "少額すぎます。リレイヤーの手数料の割合が大きくなりすぎます"
+            "value" : "少なすぎます: 送金手数料の割合が大きくなりすぎます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "너무 적습니다. 릴레이어 수수료가 너무 큰 부분을 차지합니다"
+            "value" : "너무 적습니다: 전송 수수료가 너무 큰 비중을 차지합니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "金额太小：中继费占比过高"
+            "value" : "金额太小：发送费用会占去太多"
           }
         }
       }
@@ -15350,30 +15350,30 @@
         }
       }
     },
-    "%@ TAC is proved. Open Casberi to sign it with your co-signer" : {
+    "%@ TAC is ready. Open Casberi to sign it with your co-signer" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ TAC está probado. Abre Casberi para firmarlo con tu cofirmante"
+            "value" : "%@ TAC está listo. Abre Casberi para firmarlo con tu cofirmante"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ TACの証明が完了しました。Casberiを開いて共同署名者で署名してください"
+            "value" : "%@ TACの準備ができました。Casberiを開いて共同署名者で署名してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ TAC 증명이 완료되었습니다. Casberi를 열어 공동 서명자로 서명하세요"
+            "value" : "%@ TAC가 준비되었습니다. Casberi를 열어 공동 서명자로 서명하세요"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ TAC 已完成证明。打开 Casberi，用你的共同签名者签署"
+            "value" : "%@ TAC 已准备好。打开 Casberi，用你的共同签名者签署"
           }
         }
       }
@@ -28951,30 +28951,30 @@
         }
       }
     },
-    "%@ to the broadcaster" : {
+    "%@ to send it" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ para el difusor"
+            "value" : "%@ por enviarlo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ブロードキャスターに %@"
+            "value" : "送金に %@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "브로드캐스터에게 %@"
+            "value" : "전송에 %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 给广播者"
+            "value" : "%@ 用于发送"
           }
         }
       }
@@ -52748,30 +52748,30 @@
         }
       }
     },
-    "0xBow's relayer did not answer" : {
+    "Privacy Pools did not answer" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El relayer de 0xBow no respondió"
+            "value" : "Privacy Pools no respondió"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow のリレイヤーが応答しませんでした"
+            "value" : "Privacy Pools が応答しませんでした"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow 릴레이어가 응답하지 않았습니다"
+            "value" : "Privacy Pools가 응답하지 않았습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow 的中继器没有响应"
+            "value" : "Privacy Pools 没有响应"
           }
         }
       }
@@ -52832,86 +52832,86 @@
         }
       }
     },
-    "0xBow's relayer refused it" : {
+    "Privacy Pools refused it" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El relayer de 0xBow lo rechazó"
+            "state" : "needs_review",
+            "value" : "Privacy Pools lo rechazó"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBowのリレイヤーが拒否しました"
+            "state" : "needs_review",
+            "value" : "Privacy Pools が拒否しました"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 릴레이어가 거부했습니다"
+            "state" : "needs_review",
+            "value" : "Privacy Pools가 거부했습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 的中继拒绝了它"
+            "state" : "needs_review",
+            "value" : "Privacy Pools 拒绝了它"
           }
         }
       }
     },
-    "0xBow's relayer refused it: %@" : {
+    "Privacy Pools refused it: %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El relayer de 0xBow lo rechazó: %@"
+            "state" : "needs_review",
+            "value" : "Privacy Pools lo rechazó: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBowのリレイヤーが拒否しました: %@"
+            "state" : "needs_review",
+            "value" : "Privacy Pools が拒否しました: %@"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 릴레이어가 거부했습니다: %@"
+            "state" : "needs_review",
+            "value" : "Privacy Pools가 거부했습니다: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 的中继拒绝了它：%@"
+            "state" : "needs_review",
+            "value" : "Privacy Pools 拒绝了它：%@"
           }
         }
       }
     },
-    "0xBow's relayer refused to quote" : {
+    "Privacy Pools would not price it" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El relayer de 0xBow se negó a cotizar"
+            "value" : "Privacy Pools no dio un precio"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow のリレイヤーが見積もりを拒否しました"
+            "value" : "Privacy Pools が見積もりを出しませんでした"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow 릴레이어가 견적을 거부했습니다"
+            "value" : "Privacy Pools가 견적을 주지 않았습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow 的中继器拒绝报价"
+            "value" : "Privacy Pools 未给出报价"
           }
         }
       }
@@ -79370,30 +79370,30 @@
         }
       }
     },
-    "Aztec's proof is not on Ethereum yet" : {
+    "Aztec is still carrying it to Ethereum" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La prueba de Aztec aún no está en Ethereum"
+            "value" : "Aztec todavía lo está llevando a Ethereum"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aztec の証明はまだ Ethereum に届いていません"
+            "value" : "Aztec がまだ Ethereum に運んでいます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aztec 증명이 아직 Ethereum에 없습니다"
+            "value" : "Aztec이 아직 Ethereum으로 옮기는 중"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aztec 的证明尚未到达 Ethereum"
+            "value" : "Aztec 仍在将其传送到 Ethereum"
           }
         }
       }
@@ -116868,30 +116868,30 @@
         }
       }
     },
-    "Finding a broadcaster…" : {
+    "Finding a way to send it…" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Buscando un difusor…"
+            "value" : "Buscando cómo enviarlo…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ブロードキャスターを探しています…"
+            "value" : "送金方法を探しています…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "브로드캐스터를 찾는 중…"
+            "value" : "보낼 방법을 찾는 중…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "正在寻找广播者…"
+            "value" : "正在寻找发送途径…"
           }
         }
       }
@@ -150009,34 +150009,6 @@
         }
       }
     },
-    "No Railgun broadcaster answered. Nothing was sent." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ningún difusor de Railgun respondió. No se envió nada."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgunのブロードキャスターから応答がありません。何も送金されていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgun 브로드캐스터가 응답하지 않았습니다. 아무것도 보내지 않았습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "没有 Railgun 广播者响应。未发送任何内容。"
-          }
-        }
-      }
-    },
     "No Safe accounts detected." : {
       "localizations" : {
         "es" : {
@@ -169575,30 +169547,30 @@
         }
       }
     },
-    "Open 0xBow to respond — nothing clears until you do." : {
+    "Open Privacy Pools to respond — nothing clears until you do." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre 0xBow para responder: nada se libera hasta que lo hagas."
+            "value" : "Abre Privacy Pools para responder: nada se libera hasta que lo hagas."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow を開いて対応してください — 対応するまで何も承認されません。"
+            "value" : "Privacy Pools を開いて対応してください — 対応するまで何も承認されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "0xBow을 열어 응답하세요 — 응답하기 전까지는 아무것도 승인되지 않습니다."
+            "value" : "Privacy Pools를 열어 응답하세요 — 응답하기 전까지는 아무것도 승인되지 않습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开 0xBow 进行响应 — 在此之前不会有任何内容通过。"
+            "value" : "打开 Privacy Pools 进行响应 — 在此之前不会有任何内容通过。"
           }
         }
       }
@@ -183773,63 +183745,63 @@
         }
       }
     },
-    "Proved on this Mac" : {
+    "Prepared on this Mac" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Demostrado en este Mac"
+            "value" : "Preparado en este Mac"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "このMacで証明済み"
+            "value" : "このMacで準備完了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 Mac에서 증명됨"
+            "value" : "이 Mac에서 준비됨"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已在此 Mac 上证明"
+            "value" : "已在此 Mac 上准备好"
           }
         }
       }
     },
-    "Proved on this iPad" : {
+    "Prepared on this iPad" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Demostrado en este iPad"
+            "value" : "Preparado en este iPad"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "このiPadで証明済み"
+            "value" : "このiPadで準備完了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 iPad에서 증명됨"
+            "value" : "이 iPad에서 준비됨"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已在此 iPad 上证明"
+            "value" : "已在此 iPad 上准备好"
           }
         }
       }
     },
-    "Proved on this iPhone" : {
+    "Prepared on this iPhone" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -183837,13 +183809,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Proved on this iPad"
+                  "value" : "Prepared on this iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Proved on this iPhone"
+                  "value" : "Prepared on this iPhone"
                 }
               }
             }
@@ -183855,13 +183827,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Demostrado en este iPad"
+                  "value" : "Preparado en este iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Demostrado en este iPhone"
+                  "value" : "Preparado en este iPhone"
                 }
               }
             }
@@ -183873,13 +183845,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "この iPadで証明済み"
+                  "value" : "この iPadで準備完了"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "このiPhoneで証明済み"
+                  "value" : "このiPhoneで準備完了"
                 }
               }
             }
@@ -183891,13 +183863,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "이 iPad에서 증명됨"
+                  "value" : "이 iPad에서 준비됨"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "이 iPhone에서 증명됨"
+                  "value" : "이 iPhone에서 준비됨"
                 }
               }
             }
@@ -183909,13 +183881,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "已在此 iPad 上证明"
+                  "value" : "已在此 iPad 上准备好"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "已在此 iPhone 上证明"
+                  "value" : "已在此 iPhone 上准备好"
                 }
               }
             }
@@ -183923,7 +183895,7 @@
         }
       }
     },
-    "Proved on your iPhone" : {
+    "Prepared on your iPhone" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -183931,13 +183903,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Proved on your iPad"
+                  "value" : "Prepared on your iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Proved on your iPhone"
+                  "value" : "Prepared on your iPhone"
                 }
               }
             }
@@ -183949,13 +183921,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Probado en tu iPad"
+                  "value" : "Preparado en tu iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Probado en tu iPhone"
+                  "value" : "Preparado en tu iPhone"
                 }
               }
             }
@@ -183964,13 +183936,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhoneで証明済み"
+            "value" : "iPhoneで準備完了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone에서 증명됨"
+            "value" : "iPhone에서 준비됨"
           }
         },
         "zh-Hans" : {
@@ -183979,13 +183951,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "已在你的 iPad 上证明"
+                  "value" : "已在你的 iPad 上准备好"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "已在你的 iPhone 上证明"
+                  "value" : "已在你的 iPhone 上准备好"
                 }
               }
             }
@@ -184105,36 +184077,36 @@
         }
       }
     },
-    "Proving %lld of %lld…" : {
+    "Preparing %lld of %lld…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Proving %1$lld of %2$lld…"
+            "value" : "Preparing %1$lld of %2$lld…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Generando prueba %1$lld de %2$lld…"
+            "value" : "Preparando %1$lld de %2$lld…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "証明中 %2$lld件中%1$lld件…"
+            "value" : "準備中 %2$lld件中%1$lld件…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "증명 중 %2$lld개 중 %1$lld개…"
+            "value" : "준비 중 %2$lld개 중 %1$lld개…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "正在证明第 %1$lld 个，共 %2$lld 个…"
+            "value" : "正在准备第 %1$lld 个，共 %2$lld 个…"
           }
         }
       }
@@ -184167,63 +184139,63 @@
         }
       }
     },
-    "Proving on this Mac" : {
+    "Preparing on this Mac" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Demostrando en este Mac"
+            "value" : "Preparando en este Mac"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "このMacで証明中"
+            "value" : "このMacで準備中"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 Mac에서 증명 중"
+            "value" : "이 Mac에서 준비 중"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "正在此 Mac 上证明"
+            "value" : "正在此 Mac 上准备"
           }
         }
       }
     },
-    "Proving on this iPad" : {
+    "Preparing on this iPad" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Demostrando en este iPad"
+            "value" : "Preparando en este iPad"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "このiPadで証明中"
+            "value" : "このiPadで準備中"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 iPad에서 증명 중"
+            "value" : "이 iPad에서 준비 중"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "正在此 iPad 上证明"
+            "value" : "正在此 iPad 上准备"
           }
         }
       }
     },
-    "Proving on this iPhone" : {
+    "Preparing on this iPhone" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -184231,13 +184203,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Proving on this iPad"
+                  "value" : "Preparing on this iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Proving on this iPhone"
+                  "value" : "Preparing on this iPhone"
                 }
               }
             }
@@ -184249,13 +184221,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Demostrando en este iPad"
+                  "value" : "Preparando en este iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Demostrando en este iPhone"
+                  "value" : "Preparando en este iPhone"
                 }
               }
             }
@@ -184267,13 +184239,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "この iPadで証明中"
+                  "value" : "この iPadで準備中"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "このiPhoneで証明中"
+                  "value" : "このiPhoneで準備中"
                 }
               }
             }
@@ -184285,13 +184257,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "이 iPad에서 증명 중"
+                  "value" : "이 iPad에서 준비 중"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "이 iPhone에서 증명 중"
+                  "value" : "이 iPhone에서 준비 중"
                 }
               }
             }
@@ -184303,13 +184275,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "正在此 iPad 上证明"
+                  "value" : "正在此 iPad 上准备"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "正在此 iPhone 上证明"
+                  "value" : "正在此 iPhone 上准备"
                 }
               }
             }
@@ -184317,7 +184289,7 @@
         }
       }
     },
-    "Proving on this iPhone…" : {
+    "Preparing on this iPhone…" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -184325,13 +184297,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Proving on this iPad…"
+                  "value" : "Preparing on this iPad…"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Proving on this iPhone…"
+                  "value" : "Preparing on this iPhone…"
                 }
               }
             }
@@ -184343,13 +184315,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Generando la prueba en este iPad…"
+                  "value" : "Preparando en este iPad…"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "Generando la prueba en este iPhone…"
+                  "value" : "Preparando en este iPhone…"
                 }
               }
             }
@@ -184361,13 +184333,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "この iPad で証明を生成中…"
+                  "value" : "この iPad で準備中…"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "この iPhone で証明を生成中…"
+                  "value" : "この iPhone で準備中…"
                 }
               }
             }
@@ -184379,13 +184351,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "이 iPad에서 증명 생성 중…"
+                  "value" : "이 iPad에서 준비 중…"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "이 iPhone에서 증명 생성 중…"
+                  "value" : "이 iPhone에서 준비 중…"
                 }
               }
             }
@@ -184397,44 +184369,16 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "正在此 iPad 上生成证明…"
+                  "value" : "正在此 iPad 上准备…"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "正在此 iPhone 上生成证明…"
+                  "value" : "正在此 iPhone 上准备…"
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Proving…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Probando…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "証明中…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "증명 중…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正在证明…"
           }
         }
       }
@@ -194027,30 +193971,30 @@
         }
       }
     },
-    "Relayer fee" : {
+    "Sending fee" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Comisión del relayer"
+            "value" : "Comisión de envío"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "リレイヤー手数料"
+            "value" : "送金手数料"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "릴레이어 수수료"
+            "value" : "전송 수수료"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "中继费"
+            "value" : "发送费用"
           }
         }
       }
@@ -211151,30 +211095,30 @@
         }
       }
     },
-    "Shielded from" : {
+    "Made private from" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Protegido desde"
+            "value" : "Hecho privado desde"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "シールド元"
+            "value" : "非公開にした元"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "보호 출처"
+            "value" : "비공개로 전환한 출처"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "屏蔽自"
+            "value" : "转为私密自"
           }
         }
       }
@@ -224407,30 +224351,30 @@
         }
       }
     },
-    "Tacit couldn't make the proof. Try again" : {
+    "Tacit couldn't prepare it. Try again" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit no pudo generar la prueba. Inténtalo de nuevo"
+            "state" : "needs_review",
+            "value" : "Tacit no pudo prepararlo. Inténtalo de nuevo"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacitは証明を作成できませんでした。もう一度お試しください"
+            "state" : "needs_review",
+            "value" : "Tacitは準備できませんでした。もう一度お試しください"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit이 증명을 만들지 못했습니다. 다시 시도하세요"
+            "state" : "needs_review",
+            "value" : "Tacit이 준비하지 못했습니다. 다시 시도하세요"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit 无法生成证明。请重试"
+            "state" : "needs_review",
+            "value" : "Tacit 无法完成准备。请重试"
           }
         }
       }
@@ -229976,30 +229920,30 @@
         }
       }
     },
-    "The approved set just updated. Nothing was sent: try again." : {
+    "Privacy Pools' approvals just updated. Nothing was sent: try again." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El conjunto aprobado acaba de actualizarse. No se envió nada: inténtalo de nuevo."
+            "value" : "Las aprobaciones de Privacy Pools acaban de actualizarse. No se envió nada: inténtalo de nuevo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "承認済みセットが更新されました。何も送金されていません。もう一度お試しください。"
+            "value" : "Privacy Pools の承認が更新されたところです。何も送金されていません。もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "승인된 세트가 방금 업데이트되었습니다. 아무것도 보내지지 않았습니다. 다시 시도하세요."
+            "value" : "Privacy Pools의 승인이 방금 업데이트되었습니다. 아무것도 보내지 않았습니다. 다시 시도하세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已批准集合刚刚更新。没有发送任何内容：请重试。"
+            "value" : "Privacy Pools 的批准刚刚更新。未发送任何内容：请重试。"
           }
         }
       }
@@ -247616,58 +247560,30 @@
         }
       }
     },
-    "Unshielded" : {
+    "Made public into" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Desprotegido"
+            "value" : "Hecho público hacia"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "シールド解除"
+            "value" : "公開にした先"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "실드 해제됨"
+            "value" : "공개로 전환한 곳"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已解除屏蔽"
-          }
-        }
-      }
-    },
-    "Unshielded into" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Desprotegido hacia"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アンシールド先"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "보호 해제 대상"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "解除屏蔽至"
+            "value" : "转为公开至"
           }
         }
       }
@@ -306637,34 +306553,6 @@
         }
       }
     },
-    "Making the proof" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creando la prueba"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "証明を作成中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "증명 생성 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在生成证明"
-          }
-        }
-      }
-    },
     "On the US sanctions list" : {
       "localizations" : {
         "es" : {
@@ -311771,58 +311659,58 @@
         }
       }
     },
-    "Tacit is proving the swap…" : {
+    "Tacit is preparing the swap…" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tacit está probando el intercambio…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit 正在证明此兑换…"
+            "value" : "Tacit está preparando el intercambio…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tacit がスワップを証明しています…"
+            "value" : "Tacit がスワップを準備しています…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tacit이 스왑을 증명하는 중…"
+            "value" : "Tacit이 스왑을 준비하는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 正在准备此兑换…"
           }
         }
       }
     },
-    "Tacit is proving your share…" : {
+    "Tacit is checking your share…" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tacit está probando tu participación…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit 正在证明你的份额…"
+            "value" : "Tacit está comprobando tu parte…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tacit があなたのシェアを証明しています…"
+            "value" : "Tacitがあなたの持ち分を確認中…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tacit이 내 지분을 증명하는 중…"
+            "value" : "Tacit이 내 지분을 확인하는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 正在核对你的份额…"
           }
         }
       }
@@ -312303,114 +312191,114 @@
         }
       }
     },
-    "Tacit is proving the swap" : {
+    "Tacit is preparing the swap" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit está probando el intercambio"
+            "state" : "needs_review",
+            "value" : "Tacit está preparando el intercambio"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacitが交換を証明中"
+            "state" : "needs_review",
+            "value" : "Tacitがスワップを準備中"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit이 교환을 증명하는 중"
+            "state" : "needs_review",
+            "value" : "Tacit이 스왑을 준비하는 중"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit 正在证明这笔兑换"
+            "state" : "needs_review",
+            "value" : "Tacit 正在准备此兑换"
           }
         }
       }
     },
-    "Tacit is proving your share" : {
+    "Tacit is checking your share" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit está probando tu parte"
+            "state" : "needs_review",
+            "value" : "Tacit está comprobando tu parte"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacitがあなたの持ち分を証明中"
+            "state" : "needs_review",
+            "value" : "Tacitがあなたの持ち分を確認中"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit이 내 지분을 증명하는 중"
+            "state" : "needs_review",
+            "value" : "Tacit이 내 지분을 확인하는 중"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit 正在证明你的份额"
+            "state" : "needs_review",
+            "value" : "Tacit 正在核对你的份额"
           }
         }
       }
     },
-    "Tacit proved the swap" : {
+    "Tacit prepared the swap" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit probó el intercambio"
+            "state" : "needs_review",
+            "value" : "Tacit preparó el intercambio"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacitが交換を証明しました"
+            "state" : "needs_review",
+            "value" : "Tacitが交換を準備しました"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit이 교환을 증명함"
+            "state" : "needs_review",
+            "value" : "Tacit이 교환을 준비함"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit 已证明这笔兑换"
+            "state" : "needs_review",
+            "value" : "Tacit 已准备好这笔兑换"
           }
         }
       }
     },
-    "Tacit proved your share" : {
+    "Tacit checked your share" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit probó tu parte"
+            "state" : "needs_review",
+            "value" : "Tacit comprobó tu parte"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacitがあなたの持ち分を証明しました"
+            "state" : "needs_review",
+            "value" : "Tacitがあなたの持ち分を確認しました"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit이 내 지분을 증명함"
+            "state" : "needs_review",
+            "value" : "Tacit이 내 지분을 확인함"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit 已证明你的份额"
+            "state" : "needs_review",
+            "value" : "Tacit 已核对你的份额"
           }
         }
       }
@@ -318111,34 +317999,6 @@
         }
       }
     },
-    "Broadcaster's fee" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisión del emisor"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ブロードキャスターの手数料"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "브로드캐스터 수수료"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "广播者费用"
-          }
-        }
-      }
-    },
     "Round-ups did not move. %@" : {
       "localizations" : {
         "es" : {
@@ -320223,30 +320083,30 @@
         }
       }
     },
-    "Merging your notes, %@ of %@ · waits for a Tacit block" : {
+    "Combining your money, %@ of %@ · waits for a Tacit block" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uniendo tus notas, %1$@ de %2$@ · espera un bloque de Tacit"
+            "state" : "needs_review",
+            "value" : "Uniendo tu dinero, %1$@ de %2$@ · espera un bloque de Tacit"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ノートを統合中 %1$@/%2$@ · Tacitのブロック待ち"
+            "state" : "needs_review",
+            "value" : "資金を統合中 %1$@/%2$@ · Tacitのブロック待ち"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "노트 합치는 중 %1$@/%2$@ · Tacit 블록 대기"
+            "state" : "needs_review",
+            "value" : "자금 합치는 중 %1$@/%2$@ · Tacit 블록 대기"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在合并你的票据 %1$@/%2$@ · 等待 Tacit 区块"
+            "state" : "needs_review",
+            "value" : "正在合并你的资金 %1$@/%2$@ · 等待 Tacit 区块"
           }
         }
       }
@@ -328607,34 +328467,6 @@
         }
       }
     },
-    "Proving" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Generando prueba"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生成证明中"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "証明を生成中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "증명 생성 중"
-          }
-        }
-      }
-    },
     "Reading its address" : {
       "localizations" : {
         "es" : {
@@ -332695,86 +332527,86 @@
         }
       }
     },
-    "0xBow can't pay Ethereum gas now. Nothing sent. Try later." : {
+    "Privacy Pools can't pay Ethereum gas now. Nothing sent. Try later." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow no puede pagar el gas de Ethereum ahora. No se envió nada. Reintenta luego."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 目前无法支付以太坊 gas。未发送。稍后再试。"
+            "state" : "needs_review",
+            "value" : "Privacy Pools no puede pagar el gas de Ethereum ahora. No se envió nada. Inténtalo más tarde."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow は今 Ethereum のガスを払えません。送っていません。後で再試行を。"
+            "state" : "needs_review",
+            "value" : "Privacy Pools は現在 Ethereum のガス代を支払えません。何も送金されていません。後でもう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow가 지금 Ethereum 가스를 낼 수 없습니다. 보내지 않았습니다. 나중에 시도하세요."
+            "state" : "needs_review",
+            "value" : "Privacy Pools가 지금 Ethereum 가스비를 낼 수 없습니다. 아무것도 보내지 않았습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools 目前无法支付 Ethereum gas。未发送任何内容。请稍后再试。"
           }
         }
       }
     },
-    "0xBow didn't answer. Nothing sent. Retry in a minute." : {
+    "Privacy Pools didn't answer. Nothing sent. Retry in a minute." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow no respondió. No se envió nada. Reintenta en un minuto."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 无响应。未发送。一分钟后重试。"
+            "state" : "needs_review",
+            "value" : "Privacy Pools no respondió. No se envió nada. Reintenta en un minuto."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow が応答しません。送っていません。1分後に再試行を。"
+            "state" : "needs_review",
+            "value" : "Privacy Pools が応答しませんでした。何も送金されていません。1分後に再試行してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow가 응답하지 않습니다. 보내지 않았습니다. 1분 후 다시 시도하세요."
+            "state" : "needs_review",
+            "value" : "Privacy Pools가 응답하지 않았습니다. 아무것도 보내지 않았습니다. 1분 후 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools 没有响应。未发送任何内容。请一分钟后重试。"
           }
         }
       }
     },
-    "0xBow's relayer is busy. Nothing sent. Retry in a minute." : {
+    "Privacy Pools is busy. Nothing sent. Retry in a minute." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El relayer de 0xBow está ocupado. No se envió nada. Reintenta en un minuto."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 中继器繁忙。未发送。一分钟后重试。"
+            "state" : "needs_review",
+            "value" : "Privacy Pools está ocupado. No se envió nada. Reintenta en un minuto."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow のリレイヤーが混雑中。送っていません。1分後に再試行を。"
+            "state" : "needs_review",
+            "value" : "Privacy Pools が混み合っています。何も送金されていません。1分後に再試行してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 릴레이어가 바쁩니다. 보내지 않았습니다. 1분 후 다시 시도하세요."
+            "state" : "needs_review",
+            "value" : "Privacy Pools가 혼잡합니다. 아무것도 보내지 않았습니다. 1분 후 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools 繁忙。未发送任何内容。请一分钟后重试。"
           }
         }
       }
@@ -332863,58 +332695,58 @@
         }
       }
     },
-    "Gas is above what 0xBow pays. Nothing sent. Try later." : {
+    "Gas is above what Privacy Pools pays. Nothing sent. Try later." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El gas supera lo que paga 0xBow. No se envió nada. Reintenta luego."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gas 超过 0xBow 支付上限。未发送。稍后再试。"
+            "state" : "needs_review",
+            "value" : "El gas supera lo que paga Privacy Pools. No se envió nada. Inténtalo más tarde."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ガスが 0xBow の上限を超えています。送っていません。後で再試行を。"
+            "state" : "needs_review",
+            "value" : "ガス代が Privacy Pools の支払い上限を超えています。何も送金されていません。後でもう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "가스가 0xBow 지불액보다 높습니다. 보내지 않았습니다. 나중에 시도하세요."
+            "state" : "needs_review",
+            "value" : "가스비가 Privacy Pools가 내는 한도를 넘습니다. 아무것도 보내지 않았습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gas 高于 Privacy Pools 支付的上限。未发送任何内容。请稍后再试。"
           }
         }
       }
     },
-    "Gas rose past 0xBow's quote. Nothing sent. Retry." : {
+    "Gas rose past the fee quoted. Nothing sent. Retry." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El gas superó la cotización de 0xBow. No se envió nada. Reintenta."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gas 已超过 0xBow 报价。未发送。请重试。"
+            "state" : "needs_review",
+            "value" : "El gas superó la comisión cotizada. No se envió nada. Reintenta."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ガスが 0xBow の見積もりを超えました。送っていません。再試行を。"
+            "state" : "needs_review",
+            "value" : "ガス代が見積もりの手数料を超えました。何も送金されていません。再試行してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "가스가 0xBow 견적을 넘었습니다. 보내지 않았습니다. 다시 시도하세요."
+            "state" : "needs_review",
+            "value" : "가스비가 견적 수수료를 넘었습니다. 아무것도 보내지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gas 已超过报价的费用。未发送任何内容。请重试。"
           }
         }
       }
@@ -333003,30 +332835,30 @@
         }
       }
     },
-    "Relayer fee far above quote. Nothing sent. Try later." : {
+    "Sending fee far above the one quoted. Nothing sent. Try later." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisión del relayer muy superior a la cotización. No se envió nada. Reintenta luego."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "中继费远高于报价。未发送。稍后再试。"
+            "state" : "needs_review",
+            "value" : "Comisión de envío muy por encima de la cotizada. No se envió nada. Inténtalo más tarde."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "リレイヤー手数料が見積もりを大幅超過。送っていません。後で再試行を。"
+            "state" : "needs_review",
+            "value" : "送金手数料が見積もりを大きく上回っています。何も送金されていません。後でもう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "릴레이어 수수료가 견적보다 훨씬 높습니다. 보내지 않았습니다. 나중에 시도하세요."
+            "state" : "needs_review",
+            "value" : "전송 수수료가 견적보다 훨씬 높습니다. 아무것도 보내지 않았습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送费用远高于报价。未发送任何内容。请稍后再试。"
           }
         }
       }
@@ -336335,114 +336167,114 @@
         }
       }
     },
-    "Broadcaster fee far above normal. Nothing sent. Try later." : {
+    "Sending fee far above normal. Nothing sent. Try later." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisión del broadcaster muy por encima de lo normal. No se envió nada. Reintenta luego."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "广播费远高于正常。未发送。稍后再试。"
+            "state" : "needs_review",
+            "value" : "Comisión de envío muy por encima de lo normal. No se envió nada. Inténtalo más tarde."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ブロードキャスター手数料が異常に高いです。送っていません。後で再試行を。"
+            "state" : "needs_review",
+            "value" : "送金手数料が通常よりかなり高くなっています。何も送金されていません。後でもう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "브로드캐스터 수수료가 평소보다 훨씬 높습니다. 보내지 않았습니다. 나중에 시도하세요."
+            "state" : "needs_review",
+            "value" : "전송 수수료가 평소보다 훨씬 높습니다. 아무것도 보내지 않았습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送费用远高于正常水平。未发送任何内容。请稍后再试。"
           }
         }
       }
     },
-    "Broadcaster fees need WETH or USDC. Add about $10 of ETH." : {
+    "The sending fee is paid in WETH or USDC. Add about $10 of ETH." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las comisiones del broadcaster piden WETH o USDC. Añade unos $10 de ETH."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "广播费需用 WETH 或 USDC。请添加约 $10 的 ETH。"
+            "state" : "needs_review",
+            "value" : "La comisión de envío se paga en WETH o USDC. Añade unos $10 de ETH."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "手数料には WETH か USDC が必要。約 $10 分の ETH を追加してください。"
+            "state" : "needs_review",
+            "value" : "送金手数料はWETHまたはUSDCで支払います。約 $10 分の ETH を追加してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "브로드캐스터 수수료는 WETH나 USDC가 필요합니다. ETH 약 $10를 추가하세요."
+            "state" : "needs_review",
+            "value" : "전송 수수료는 WETH 또는 USDC로 냅니다. ETH 약 $10를 추가하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送费用以 WETH 或 USDC 支付。请添加约 $10 的 ETH。"
           }
         }
       }
     },
-    "Broadcaster fees need WETH or USDC; Railgun has neither." : {
+    "The sending fee is paid in WETH or USDC; Railgun has neither." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las comisiones piden WETH o USDC; Railgun no tiene ninguno."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "广播费需 WETH 或 USDC；Railgun 里两者都没有。"
+            "state" : "needs_review",
+            "value" : "La comisión de envío se paga en WETH o USDC; Railgun no tiene ninguno."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "手数料には WETH か USDC が必要。Railgun にはどちらもありません。"
+            "state" : "needs_review",
+            "value" : "送金手数料はWETHまたはUSDCで支払います。Railgunにはどちらもありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "수수료는 WETH나 USDC가 필요한데 Railgun에는 둘 다 없습니다."
+            "state" : "needs_review",
+            "value" : "전송 수수료는 WETH 또는 USDC로 냅니다. Railgun에는 둘 다 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送费用以 WETH 或 USDC 支付；Railgun 中两者都没有。"
           }
         }
       }
     },
-    "Broadcaster refused. Nothing sent. The next try reroutes." : {
+    "Refused on the way. Nothing sent. The next try takes another way." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El broadcaster lo rechazó. No se envió nada. El próximo intento cambia de ruta."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "广播者拒绝。未发送。下次会换路由。"
+            "state" : "needs_review",
+            "value" : "Rechazado en el camino. No se envió nada. El próximo intento irá por otra vía."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ブロードキャスターが拒否。送っていません。次は別経路です。"
+            "state" : "needs_review",
+            "value" : "途中で拒否されました。何も送金されていません。次回は別の経路を使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "브로드캐스터가 거부했습니다. 보내지 않았습니다. 다음 시도는 경로를 바꿉니다."
+            "state" : "needs_review",
+            "value" : "도중에 거부되었습니다. 아무것도 보내지 않았습니다. 다음 시도는 다른 경로로 갑니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "途中被拒绝。未发送任何内容。下次尝试将走另一条路径。"
           }
         }
       }
@@ -336503,30 +336335,30 @@
         }
       }
     },
-    "No broadcaster, and too little private ETH for gas. Nothing sent." : {
+    "Railgun did not answer, and private ETH is too low for gas. Nothing sent." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay broadcaster y el ETH privado no alcanza para gas. No se envió nada."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有广播者，私密 ETH 也不够付 gas。未发送。"
+            "state" : "needs_review",
+            "value" : "Railgun no respondió y el ETH privado no alcanza para el gas. No se envió nada."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ブロードキャスターがなく、非公開 ETH もガスに不足。送っていません。"
+            "state" : "needs_review",
+            "value" : "Railgunから応答がなく、非公開ETHもガス代に足りません。何も送金されていません。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "브로드캐스터가 없고 비공개 ETH도 가스에 부족합니다. 보내지 않았습니다."
+            "state" : "needs_review",
+            "value" : "Railgun이 응답하지 않았고 비공개 ETH가 가스비에 부족합니다. 아무것도 보내지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun 没有响应，且私密 ETH 不足以支付 gas。未发送任何内容。"
           }
         }
       }
@@ -336559,30 +336391,30 @@
         }
       }
     },
-    "Nothing left for the broadcaster's fee. Send less." : {
+    "Nothing left for the sending fee. Send less." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "No queda para la comisión del broadcaster. Envía menos."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "余额不够付广播费。请少发一些。"
+            "state" : "needs_review",
+            "value" : "No queda nada para la comisión de envío. Envía menos."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ブロードキャスター手数料の残りがありません。額を減らしてください。"
+            "state" : "needs_review",
+            "value" : "送金手数料の分が残りません。金額を減らしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "브로드캐스터 수수료로 남는 것이 없습니다. 적게 보내세요."
+            "state" : "needs_review",
+            "value" : "전송 수수료로 낼 금액이 남지 않습니다. 더 적게 보내세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有余额支付发送费用。请减少发送金额。"
           }
         }
       }
@@ -341289,30 +341121,30 @@
         }
       }
     },
-    "Broadcaster didn't confirm. Check your Railgun balance before resending." : {
+    "Not confirmed. Check your Railgun balance before resending." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El emisor no confirmó. Revisa tu saldo de Railgun antes de reenviar."
+            "value" : "Sin confirmar. Revisa tu saldo de Railgun antes de reenviar."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ブロードキャスターの確認がありません。再送する前に Railgun の残高を確認してください。"
+            "value" : "未確認です。再送する前にRailgunの残高を確認してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "브로드캐스터가 확인하지 않았습니다. 다시 보내기 전에 Railgun 잔액을 확인하세요."
+            "value" : "확인되지 않았습니다. 다시 보내기 전에 Railgun 잔액을 확인하세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "广播者未确认。重新发送前请查看你的 Railgun 余额。"
+            "value" : "未确认。重新发送前请检查你的 Railgun 余额。"
           }
         }
       }

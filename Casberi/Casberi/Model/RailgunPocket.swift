@@ -600,7 +600,7 @@ enum RailgunPocket {
             #endif
             guard try await FreshSigner.landed(tx, on: network) else { throw Failure.gasOnItsWay }
         }
-        stage(String(localized: "Proving on this iPhone…"))
+        stage(String(localized: "Preparing on this iPhone…"))
         let u = try await ready { _, synced in
             guard let have = synced.balances.first(where: { $0.token.lowercased() == token.lowercased() }),
                   let spendable = Decimal(string: PrivateMoney.decimal(hex: have.spendable)),
@@ -764,7 +764,7 @@ enum RailgunPocket {
                                                       reason: String(localized: "Swap in Railgun"), gasQuote: PrivateMoney.plain(fee))
             guard try await FreshSigner.landed(tx, on: network) else { throw Failure.gasOnItsWay }
         }
-        stage(String(localized: "Proving on this iPhone…"))
+        stage(String(localized: "Preparing on this iPhone…"))
         let opened = try await open(reason: nil)
         guard let adapter = opened.relayAdapt?.lowercased() else { throw Failure.notRailgun }
         var wire = plan.wire
@@ -898,7 +898,7 @@ enum RailgunPocket {
                                                       reason: String(localized: "Send from Railgun"), gasQuote: PrivateMoney.plain(fee))
             guard try await FreshSigner.landed(tx, on: network) else { throw Failure.gasOnItsWay }
         }
-        stage(String(localized: "Proving on this iPhone…"))
+        stage(String(localized: "Preparing on this iPhone…"))
         try await open(reason: nil)
         var wire = plan.wire
         wire.feeToken = nil

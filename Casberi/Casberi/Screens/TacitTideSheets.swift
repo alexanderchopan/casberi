@@ -164,7 +164,7 @@ struct TacitTideJoinSheet: View {
         case .quoting: MoveFootWord(word: String(localized: "Reading the pool…"), ink: DS.textSecondary)
         case .quoted:
             MoveHoldWord(word: String(localized: "Hold to deposit"), enabled: (!asks || ticked) && !DemoMode.isActive) { Task { await tide.sendJoin() } }
-        case .proving: MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+        case .proving: MoveFootWord(word: String(localized: "Preparing…"), ink: DS.textSecondary)
         case .sending: MoveFootWord(word: String(localized: "Sending…"), ink: DS.textSecondary)
         case .sent: MoveFootWord(word: String(localized: "Done")) { leave() }
         case .failed: MoveFootWord(word: String(localized: "Try again")) { review() }
@@ -267,7 +267,7 @@ struct TacitTideLeaveSheet: View {
         case .quoting: MoveFootWord(word: String(localized: "Reading the pool…"), ink: DS.textSecondary)
         case .quoted:
             MoveHoldWord(word: String(localized: "Hold to withdraw"), enabled: !DemoMode.isActive) { Task { await tide.sendLeave() } }
-        case .proving, .sending: MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+        case .proving, .sending: MoveFootWord(word: String(localized: "Preparing…"), ink: DS.textSecondary)
         case .sent: MoveFootWord(word: String(localized: "Done")) { leave() }
         case .failed: MoveFootWord(word: String(localized: "Try again")) { review() }
         }

@@ -63,7 +63,7 @@ check(!MoveFailure.mayHaveGone(before) && !MoveFailure.mayHaveGone(next) && !Mov
 check(MoveFailure.mayHaveGone("Ethereum would refuse it (Expired). It may be on its way already: wait for your balance."), "a sentence with a name in it is not known")
 let queued = "Not seen yet · on its way"
 check(MoveFailure.words(queued, moved: .nothing) == queued, "a send on its way is never told nothing was sent")
-let short = "0xBow's relayer is busy. Nothing sent. Retry in a minute."
+let short = "Privacy Pools is busy. Nothing sent. Retry in a minute."
 check(MoveFailure.words(short, moved: .nothing) == short, "a reason that says Nothing sent is not told it again")
 // A public send taken and not yet seen (improve spec 2026-12-10, items 1 and 3).
 typealias R = PublicPendingRule
@@ -232,7 +232,7 @@ steps "$STEPS"
 
 # Every sentence the rule knows as "may have gone" is one the app still says.
 for said in "It may have gone: check Transactions first." "Can't tell if it landed · check Transactions first" \
-  "Broadcaster didn't confirm. Check your Railgun balance before resending." "Not in a block after 4 minutes. Check your Railgun balance first." \
+  "Not confirmed. Check your Railgun balance before resending." "Not in a block after 4 minutes. Check your Railgun balance first." \
   "Not landed after 30 minutes. Check Transactions first" "An earlier send is still on its way. Wait for your balance." \
   "It may be on its way already: wait for your balance."; do
   [[ $(grep -rlF --include="*.swift" -- "$said" Casberi/Casberi | wc -l) -ge 2 || "$said" == "It may have gone: check"* ]] \

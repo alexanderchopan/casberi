@@ -216,7 +216,7 @@ extension MoveSlip {
     static func word(_ step: PrivateSendSteps.Step) -> String? {
         let words: [String] = switch step.key {
         case .checking: [String(localized: "Checking")]
-        case .proving: [String(localized: "Proving")]
+        case .proving: [String(localized: "Preparing")]
         case .signing: [String(localized: "Signing")]
         case .sent: [String(localized: "Swapping"), String(localized: "Sending")]
         default: []

@@ -436,7 +436,7 @@ struct TacitShieldSheet: View {
                 // Your wallet signs Tacit's message: the account opens here.
                 MoveFootWord(word: TacitAccount.shared.openingWord, ink: DS.textSecondary)
             case .proving:
-                MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+                MoveFootWord(word: String(localized: "Preparing…"), ink: DS.textSecondary)
             case .readyToSign:
                 MoveHoldWord(word: String(localized: "Hold to sign"), enabled: true) { shield.signNow() }
             case .signing:

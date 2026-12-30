@@ -367,7 +367,7 @@ struct StarfishDepositSheet: View {
                 Task { await starfish.sendDeposit() }
             }
         case .proving:
-            MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Preparing…"), ink: DS.textSecondary)
         case .sending:
             MoveFootWord(word: String(localized: "Sending…"), ink: DS.textSecondary)
         case .sent:

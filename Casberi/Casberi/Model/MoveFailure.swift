@@ -35,7 +35,7 @@ enum MoveFailure {
     private static var unsure: [String] {
         [String(localized: "\(gap). It may have gone: check Transactions first."),
          String(localized: "Can't tell if it landed · check Transactions first"),
-         String(localized: "Broadcaster didn't confirm. Check your Railgun balance before resending."),
+         String(localized: "Not confirmed. Check your Railgun balance before resending."),
          String(localized: "Not in a block after 4 minutes. Check your Railgun balance first."),
          String(localized: "Not landed after 30 minutes. Check Transactions first"),
          String(localized: "An earlier send is still on its way. Wait for your balance."),

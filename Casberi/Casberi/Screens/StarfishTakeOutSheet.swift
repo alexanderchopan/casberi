@@ -392,7 +392,7 @@ struct StarfishTakeOutSheet: View {
         case .quoted:
             MoveHoldWord(word: String(localized: "Hold to combine"), enabled: true) { Task { await starfish.sendCombine() } }
         case .proving, .sending:
-            MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Preparing…"), ink: DS.textSecondary)
         case .sent:
             MoveFootWord(word: String(localized: "Done")) {
                 if let leave { leave() } else { dismiss() }
@@ -426,7 +426,7 @@ struct StarfishTakeOutSheet: View {
                 Task { await starfish.sendTakeOut(symbol: symbol) }
             }
         case .proving, .sending:
-            MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Preparing…"), ink: DS.textSecondary)
         case .sent:
             MoveFootWord(word: String(localized: "Done")) {
                 if let leave { leave() } else { dismiss() }

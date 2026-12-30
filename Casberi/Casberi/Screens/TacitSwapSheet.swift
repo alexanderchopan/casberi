@@ -172,7 +172,7 @@ struct TacitSwapSheet: View {
         case .opening:
             MoveFootWord(word: TacitAccount.shared.openingWord, ink: DS.textSecondary)
         case .proving:
-            MoveFootWord(word: String(localized: "Tacit is proving the swap…"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Tacit is preparing the swap…"), ink: DS.textSecondary)
         case .signing:
             MoveFootWord(word: String(localized: "Signing…"), ink: DS.textSecondary)
         case .sending:

@@ -206,7 +206,7 @@ struct StarfishReceiveSheet: View {
                 if let coSigner { Task { await receive.finish(symbol: symbol, coSigner: coSigner) } }
             }
         case .finishing:
-            MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Preparing…"), ink: DS.textSecondary)
         case .ready, .done:
             MoveFootWord(word: String(localized: "Done")) { close() }
         case .failed:

@@ -442,7 +442,7 @@ enum PrivateOnEthereum {
 
     /// A fee the send is not made at: too high, or not the one that was signed.
     private static var feeRefused: YourAccountChain.Failure {
-        .init(message: String(localized: "Relayer fee far above quote. Nothing sent. Try later."))
+        .init(message: String(localized: "Sending fee far above the one quoted. Nothing sent. Try later."))
     }
 
     private static func relayedSend(account: String, token: String, hex: String, to: String,

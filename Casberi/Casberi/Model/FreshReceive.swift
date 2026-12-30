@@ -555,7 +555,7 @@ final class FreshReceive {
     /// ID cancelled) would read as on its way for an hour.
     private func payGas(_ entry: FreshAddress.Entry, held: String, symbol: String, wei: String, quote: String?,
                         handed: PrivateOnEthereum.Handed) async throws -> String {
-        guard let quote else { throw YourAccountChain.Failure(message: String(localized: "0xBow's relayer did not answer")) }
+        guard let quote else { throw YourAccountChain.Failure(message: String(localized: "Privacy Pools did not answer")) }
         let id = entry.id
         set(id, .moving(amount: held), symbol: symbol)
         return try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: wei, to: entry.address,

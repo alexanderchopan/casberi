@@ -761,9 +761,9 @@ final class TacitSpendStage {
             words = String(localized: "Reading your notes")
         } else if let r = line.range(of: #"merge (\d+) of (\d+)"#, options: .regularExpression) {
             let n = line[r].split(separator: " ")
-            words = String(localized: "Merging your notes, \(String(n[1])) of \(String(n[3])) · waits for a Tacit block")
+            words = String(localized: "Combining your money, \(String(n[1])) of \(String(n[3])) · waits for a Tacit block")
         } else if line.contains(" at ") && !line.contains(" merged ") {
-            words = String(localized: "Proving…")
+            words = String(localized: "Preparing…")
         }
     }
 }

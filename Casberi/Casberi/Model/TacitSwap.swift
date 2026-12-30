@@ -71,7 +71,7 @@ final class TacitSwap {
     /// The slip's three steps (`MoveSlip`), in Tacit's words.
     static var plan: PrivateSendSteps.Plan {
         PrivateSendSteps.Plan(steps: [
-            PrivateSendSteps.Step(key: .proving, running: String(localized: "Tacit is proving the swap"), done: String(localized: "Tacit proved the swap")),
+            PrivateSendSteps.Step(key: .proving, running: String(localized: "Tacit is preparing the swap"), done: String(localized: "Tacit prepared the swap")),
             .signing,
             PrivateSendSteps.Step(key: .sent, running: String(localized: "Swapping on Ethereum"), done: String(localized: "Swapped on Ethereum")),
         ])

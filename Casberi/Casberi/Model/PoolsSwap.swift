@@ -246,12 +246,12 @@ final class PoolsSwap {
             PrivateActivity.land(hash: tx, title: PrivateMoney.swapTitle(paid: paid, got: got), chainId: Self.network.chainId, context: context)
             step = .done
             await Notifications.outcome(.moveSwapped, id: "pools:" + tx, place: "Privacy Pools",
-                                        body: String(localized: "\(got) is waiting for 0xBow's approval"), mark: "Privacy Pools")
+                                        body: String(localized: "\(got) is waiting for approval"), mark: "Privacy Pools")
         } catch {
             // A lost answer is not a refusal: the relayer may have taken it.
             let maybe = step == .sending && PrivateMove.mayHaveGone(error, since: began)
             let lost = maybe && TorFallback.shared.relayWasRefused(since: began)
-            let said = lost ? String(localized: "0xBow's relayer did not answer") : PrivateMove.words(error, network: Self.network)
+            let said = lost ? String(localized: "Privacy Pools did not answer") : PrivateMove.words(error, network: Self.network)
             let why = maybe ? MoveFailure.words(said, moved: .maybe) : said
             step = .failed(why)
             await Notifications.outcome(.moveFailed, id: "pools:swap:\(Int(Date().timeIntervalSince1970))", place: "Privacy Pools",
@@ -268,7 +268,7 @@ final class PoolsSwap {
         case "PriceMoved": String(localized: "The price fell. Nothing swapped. Try again.")
         case "SwapRouteUnavailable": String(localized: "LI.FI has no route for this amount right now")
         case "SwapQuoteFailed", "SwapQuoteMismatch": String(localized: "LI.FI did not answer. Nothing was swapped: try again.")
-        case "RelayFeeExceedsMax", "NoteTooSmall": String(localized: "Too small: the relayer's fee would take too much of it")
+        case "RelayFeeExceedsMax", "NoteTooSmall": String(localized: "Too small: the sending fee would take too much of it")
         case "NoSwaps", "NoYieldPool": String(localized: "Privacy Pools has no swap for these two")
         default: nil
         }

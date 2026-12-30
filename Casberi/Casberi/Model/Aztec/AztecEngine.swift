@@ -89,7 +89,7 @@ final class AztecEngine: NSObject {
                     String(localized: "Shield did not answer"),
                     String(localized: "Your Aztec account is not ready")]
         if wait.contains(said) { return String(localized: "Try again in a minute") }
-        if said == String(localized: "Aztec's proof is not on Ethereum yet") {
+        if said == String(localized: "Aztec is still carrying it to Ethereum") {
             return String(localized: "Try again in a few minutes")
         }
         let again = [String(localized: "Ethereum did not answer"),

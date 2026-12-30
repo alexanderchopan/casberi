@@ -45,7 +45,7 @@ final class PrivateTakeBack {
         switch stage {
         case .opening: String(localized: "Confirm with Face ID")
         case .preparing: String(localized: "Preparing…")
-        case .proving: String(localized: "Proving…")
+        case .proving: String(localized: "Preparing…")
         case .checking: String(localized: "Checking…")
         case .sending: String(localized: "Waiting for Sepolia…")
         case .landing: String(localized: "Waiting for Ethereum…")

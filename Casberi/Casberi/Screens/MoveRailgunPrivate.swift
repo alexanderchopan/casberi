@@ -694,7 +694,7 @@ final class RailgunMove {
                                                            figure: PrivateCost.figure(gas))])
             }
             guard let feeUSD = broadcasterFeeUSD else { return nil }
-            return PrivateCost(usd: feeUSD, parts: [.init(words: String(localized: "Broadcaster's fee"), figure: PrivateCost.figure(feeUSD))])
+            return PrivateCost(usd: feeUSD, parts: [.init(words: String(localized: "Sending fee"), figure: PrivateCost.figure(feeUSD))])
         }
         guard let picked, let h = holding, let price = h.price, let bps = feeBps,
               let units = Decimal(string: picked.units) else { return nil }
@@ -723,7 +723,7 @@ final class RailgunMove {
         case .takeBack where toSomeoneElse:
             guard let feeUSD = broadcasterFeeUSD else { return nil }
             usd += feeUSD
-            parts.append(.init(words: String(localized: "Broadcaster's fee"), figure: PrivateCost.figure(feeUSD)))
+            parts.append(.init(words: String(localized: "Sending fee"), figure: PrivateCost.figure(feeUSD)))
         case .takeBack:
             guard let gas = gasUSD(RailgunPocket.unshieldGas) else { return nil }
             usd += gas
@@ -741,7 +741,7 @@ final class RailgunMove {
             } else {
                 guard let feeUSD = broadcasterFeeUSD else { return nil }
                 usd += feeUSD
-                parts.append(.init(words: String(localized: "Broadcaster's fee"), figure: PrivateCost.figure(feeUSD)))
+                parts.append(.init(words: String(localized: "Sending fee"), figure: PrivateCost.figure(feeUSD)))
             }
         }
         return PrivateCost(usd: usd, parts: parts)
@@ -1117,7 +1117,7 @@ final class RailgunMove {
         // Transactions row is written for a private send or swap, so the
         // balance is what tells.
         if (error as? RailgunEngineWire.Failure)?.name == "BroadcastUnconfirmed" {
-            return String(localized: "Broadcaster didn't confirm. Check your Railgun balance before resending.")
+            return String(localized: "Not confirmed. Check your Railgun balance before resending.")
         }
         if case .notMined? = error as? RailgunPocket.Failure {
             return String(localized: "Not in a block after 4 minutes. Check your Railgun balance first.")
@@ -1139,7 +1139,7 @@ final class RailgunMove {
             if refusal.message.localizedCaseInsensitiveContains("gas cost is too high") {
                 return String(localized: "Fee too low for gas. Nothing sent. Check the new fee.")
             }
-            return String(localized: "Broadcaster refused. Nothing sent. The next try reroutes.")
+            return String(localized: "Refused on the way. Nothing sent. The next try takes another way.")
         }
         if let failure = error as? YourAccountChain.Failure { return failure.message }
         if error is PrivateRootKey.Failure {
@@ -1167,12 +1167,12 @@ final class RailgunMove {
         case .notRailgun?: String(localized: "That was not Railgun's call. Nothing was sent.")
         case .noAccount?: String(localized: "No account on this iPhone")
         case .noRoot?, .curve?: String(localized: "Face ID did not open the private account")
-        case .noBroadcaster?: String(localized: "No Railgun broadcaster answered. Nothing was sent.")
-        case .feeNotCovered?: String(localized: "Nothing left for the broadcaster's fee. Send less.")
-        case .feeTooHigh?: String(localized: "Broadcaster fee far above normal. Nothing sent. Try later.")
-        case .noFeeToken?: String(localized: "Broadcaster fees need WETH or USDC; Railgun has neither.")
+        case .noBroadcaster?: String(localized: "Railgun did not answer. Nothing was sent.")
+        case .feeNotCovered?: String(localized: "Nothing left for the sending fee. Send less.")
+        case .feeTooHigh?: String(localized: "Sending fee far above normal. Nothing sent. Try later.")
+        case .noFeeToken?: String(localized: "The sending fee is paid in WETH or USDC; Railgun has neither.")
         case .feeTokenPending?: String(localized: "Your ETH for fees is private in about an hour. Send then.")
-        case .noPrivateGas?: String(localized: "No broadcaster, and too little private ETH for gas. Nothing sent.")
+        case .noPrivateGas?: String(localized: "Railgun did not answer, and private ETH is too low for gas. Nothing sent.")
         case .gasOnItsWay?: String(localized: "Gas is coming from your private ETH. Retry in a minute.")
         case .ownAddress?: String(localized: "That's your own Railgun address")
         case .toPrivacyPools?: String(localized: "Privacy Pools takes nothing from Railgun. Nothing sent.")
@@ -1444,7 +1444,7 @@ struct MoveRailgunSentence<Head: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .needsFees:
-            Text("Broadcaster fees need WETH or USDC. Add about $10 of ETH.")
+            Text("The sending fee is paid in WETH or USDC. Add about $10 of ETH.")
                 .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .done(let words):
@@ -1491,7 +1491,7 @@ struct MoveRailgunSentence<Head: View>: View {
             } else {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner(size: .small)
-                    Text("Finding a broadcaster…").dsText(.body20).foregroundStyle(DS.textSecondary)
+                    Text("Finding a way to send it…").dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -1568,13 +1568,13 @@ struct MoveRailgunSentence<Head: View>: View {
         case .takeBack where move.toSomeoneElse && move.viaFresh:
             return [fee, String(localized: "gas from your private ETH")].compactMap { $0 }.joined(separator: " · ")
         case .takeBack where move.toSomeoneElse:
-            return [fee, move.feeWords.map { String(localized: "\($0) to the broadcaster") }].compactMap { $0 }.joined(separator: " · ")
+            return [fee, move.feeWords.map { String(localized: "\($0) to send it") }].compactMap { $0 }.joined(separator: " · ")
         case .takeBack:
             return [fee, String(localized: "gas from your account")].compactMap { $0 }.joined(separator: " · ")
         case .swap:
             let both = move.feeBps.map { String(localized: "Railgun takes \(RailgunPocket.percent(bps: $0 * 2))") }
             return [both, move.viaFresh ? String(localized: "gas from your private ETH")
-                    : move.feeWords.map { String(localized: "\($0) to the broadcaster") }].compactMap { $0 }.joined(separator: " · ")
+                    : move.feeWords.map { String(localized: "\($0) to send it") }].compactMap { $0 }.joined(separator: " · ")
         }
     }
 

@@ -108,14 +108,14 @@ struct MoneyReceipt: Equatable {
             case .filled:       return String(localized: "Filled")
             // "Needs you", the app's one word for what waits on you (user: "'your turn' is lame"); the Safe's tag stays data.
             case .yourTurn:     return String(localized: "Needs you")
-            case .shielded:     return String(localized: "Shielded")
+            case .shielded:     return String(localized: "Made private")
             case .screening:    return String(localized: "Screening")
             case .needsProof:   return String(localized: "Needs proof")
             case .refund:       return String(localized: "Refund")
             case .openPosition: return String(localized: "Open position")
             case .cleared:      return String(localized: "Clear to withdraw")
             case .waiting:      return String(localized: "Waiting")
-            case .unshielded:   return String(localized: "Unshielded")
+            case .unshielded:   return String(localized: "Made public")
             case .replaced:     return String(localized: "Replaced")
             case .sending:      return String(localized: "Sending")
             }
@@ -978,8 +978,8 @@ struct MoneyReceipt: Equatable {
             // to load; the sender's privacy is said in words, on the line.
             subject: .named(f.source),
             mine: nil,
-            lead: unshield ? String(localized: "Unshielded into")
-                           : String(localized: "Shielded from"),
+            lead: unshield ? String(localized: "Made public into")
+                           : String(localized: "Made private from"),
             party: actionTitle(f.title),
             titleFallback: parts.number.isEmpty ? f.title : nil,
             amount: parts.number.isEmpty ? nil
@@ -989,7 +989,7 @@ struct MoneyReceipt: Equatable {
                 ? String(localized: "The chain shows where it arrived, not where from.")
                 : worthLine(f.usd),
             sentence: placeSentence(unshield ? String(localized: "Arrived")
-                                             : String(localized: "Shielded"), f),
+                                             : String(localized: "Made private"), f),
             // Out of the pool is UNshielded: "Shielded" over an
             // unshield said the opposite of what happened.
             stamp: unshield ? .unshielded : .shielded,

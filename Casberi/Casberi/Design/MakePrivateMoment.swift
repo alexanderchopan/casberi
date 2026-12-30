@@ -536,7 +536,7 @@ private struct MakePrivatePocket: View {
                 HStack(spacing: DS.Space.s2) {
                     TimelineView(.everyMinute) { now in
                         Text(verbatim: moment.stopped ?? (inside ? String(localized: "Private")
-                            : proving ? String(localized: "Making the proof")
+                            : proving ? String(localized: "Preparing")
                             : PrivatePlaces.wait(moment.place, symbol: moment.symbol, waited: now.date.timeIntervalSince(since))))
                             .dsText(.label15)
                             .foregroundStyle(moment.tint.ink.opacity(0.8))

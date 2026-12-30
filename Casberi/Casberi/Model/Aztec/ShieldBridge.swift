@@ -642,7 +642,7 @@ extension ShieldBridge {
         guard let asset = assets.first(where: { $0.symbol == exit.symbol }) else { return }
         switch await state(of: exit) {
         case .waiting:
-            throw Failure(message: String(localized: "Aztec's proof is not on Ethereum yet"))
+            throw Failure(message: String(localized: "Aztec is still carrying it to Ethereum"))
         case .done:
             AztecAccountStore.shared.markExitWithdrawn(exit.transaction, withdrawal: "consumed")
         case .ready(let calldata) where exit.unlinked == true:

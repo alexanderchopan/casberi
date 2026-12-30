@@ -80,7 +80,7 @@ final class TacitFarmJoin {
     /// The slip's three steps (`MoveSlip`), in Tacit's words.
     static var plan: PrivateSendSteps.Plan {
         PrivateSendSteps.Plan(steps: [
-            PrivateSendSteps.Step(key: .proving, running: String(localized: "Tacit is proving your share"), done: String(localized: "Tacit proved your share")),
+            PrivateSendSteps.Step(key: .proving, running: String(localized: "Tacit is checking your share"), done: String(localized: "Tacit checked your share")),
             .signing,
             PrivateSendSteps.Step(key: .sent, running: String(localized: "Adding it to the farm"), done: String(localized: "In the farm")),
         ])

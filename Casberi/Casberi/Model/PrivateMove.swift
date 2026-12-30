@@ -72,7 +72,7 @@ final class PrivateMove {
         let lost = TorFallback.shared.relayWasRefused(since: began)
         guard handedOver else { return lost ? String(localized: "Tor refused the relay: try again in a minute") : said }
         guard Self.mayHaveGone(error, since: began) else { return said }
-        return MoveFailure.words(lost ? String(localized: "0xBow's relayer did not answer") : said, moved: .maybe)
+        return MoveFailure.words(lost ? String(localized: "Privacy Pools did not answer") : said, moved: .maybe)
     }
 
     /// Whether the relayer has this run's proof, or may have.
@@ -997,8 +997,8 @@ final class PrivateMove {
         func failure(on network: PrivacyNetwork) -> String? {
             switch self {
             case .fee: nil
-            case .refused: String(localized: "0xBow's relayer refused to quote")
-            case .unanswered: String(localized: "0xBow's relayer did not answer")
+            case .refused: String(localized: "Privacy Pools would not price it")
+            case .unanswered: String(localized: "Privacy Pools did not answer")
             case .noPool: String(localized: "Private ETH is not served on \(network.name)")
             }
         }
@@ -1132,7 +1132,7 @@ final class PrivateMove {
                             var fee = quotedFee
                             if fee == nil, let pool = network.yieldPool(for: Self.eth) { fee = await Self.relayerFee(pool, network: network) }
                             guard let quote = fee else {
-                                throw YourAccountChain.Failure(message: String(localized: "0xBow's relayer did not answer"))
+                                throw YourAccountChain.Failure(message: String(localized: "Privacy Pools did not answer"))
                             }
                             stage = .sending
                             if away {
@@ -1561,18 +1561,18 @@ final class PrivateMove {
             // Refused is not silent (2026-11-26, user: "one time i get
             // rejected"): the relayer's own reason, as it gave it.
             if throttled(failure) {
-                return String(localized: "0xBow's relayer is busy. Nothing sent. Retry in a minute.")
+                return String(localized: "Privacy Pools is busy. Nothing sent. Retry in a minute.")
             }
             if staleFee(failure) {
-                return String(localized: "Gas rose past 0xBow's quote. Nothing sent. Retry.")
+                return String(localized: "Gas rose past the fee quoted. Nothing sent. Retry.")
             }
             if failure.name == "RelayerRejected" {
                 let why = relayerReason(failure.message)
-                return why.map { String(localized: "0xBow's relayer refused it: \($0)") }
-                    ?? String(localized: "0xBow's relayer refused it") + " (\(failure.message.prefix(160)))"
+                return why.map { String(localized: "Privacy Pools refused it: \($0)") }
+                    ?? String(localized: "Privacy Pools refused it") + " (\(failure.message.prefix(160)))"
             }
             if failure.name.hasPrefix("Relayer") {
-                return String(localized: "0xBow's relayer did not answer") + " (\(failure.name))"
+                return String(localized: "Privacy Pools did not answer") + " (\(failure.name))"
             }
             if failure.name.localizedCaseInsensitiveContains("BelowMinimum") {
                 return String(localized: "Below the pool's smallest deposit")
@@ -1671,16 +1671,16 @@ enum RelayerRefusal: Equatable {
 
     static func words(_ kind: RelayerRefusal) -> String {
         switch kind {
-        case .busy: String(localized: "0xBow's relayer is busy. Nothing sent. Retry in a minute.")
-        case .budgetShort: String(localized: "Gas is above what 0xBow pays. Nothing sent. Try later.")
-        case .staleFee: String(localized: "Gas rose past 0xBow's quote. Nothing sent. Retry.")
+        case .busy: String(localized: "Privacy Pools is busy. Nothing sent. Retry in a minute.")
+        case .budgetShort: String(localized: "Gas is above what Privacy Pools pays. Nothing sent. Try later.")
+        case .staleFee: String(localized: "Gas rose past the fee quoted. Nothing sent. Retry.")
         case .inFlight: String(localized: "An earlier send is still on its way. Wait for your balance.")
-        case .outOfGas: String(localized: "0xBow can't pay Ethereum gas now. Nothing sent. Try later.")
-        case .staleRoot: String(localized: "The approved set just updated. Nothing was sent: try again.")
+        case .outOfGas: String(localized: "Privacy Pools can't pay Ethereum gas now. Nothing sent. Try later.")
+        case .staleRoot: String(localized: "Privacy Pools' approvals just updated. Nothing was sent: try again.")
         case .wouldRevert(let name):
             name.map { String(localized: "Ethereum would refuse it (\($0)). It may be on its way already: wait for your balance.") }
                 ?? String(localized: "Ethereum would refuse it. It may be on its way already: wait for your balance.")
-        case .unreachable: String(localized: "0xBow didn't answer. Nothing sent. Retry in a minute.")
+        case .unreachable: String(localized: "Privacy Pools didn't answer. Nothing sent. Retry in a minute.")
         }
     }
 }
