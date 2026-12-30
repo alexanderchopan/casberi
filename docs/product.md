@@ -1325,7 +1325,9 @@ accounts added there.
 
 **No categories on screen.** Everything Casberi links is money, so
 Build, Social, Media, Life and Wallet name nothing a person looks for: no
-filter, heading or search result says one. The code still sorts apps by them.
+filter, heading or search result says one. The code still sorts apps by them. In
+search only your own name and Contacts have a heading, and they come last, so
+no app or token reads as a contact.
 
 **The count.** The catalogue, plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,

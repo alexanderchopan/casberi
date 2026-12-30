@@ -82,6 +82,17 @@ check(g.map(\.name) == ["Markets", "Wallet", "Day", "Agents", "Social"], "then t
 check(!g.contains { $0.name == "Reading" }, "a sentence with the letters inside a word is no hit")
 let standing = TraySearch.groups(meta, query: "meta", standing: "Day", dockOrder: dock)
 check(standing.first?.name == "Day", "the group you stand in leads")
+let people: [C] = [
+    C(index: 0, group: TraySearch.contacts, name: "Meta"),
+    C(index: 1, group: TraySearch.you, name: "Meta"),
+    C(index: 2, group: "Wallet", name: "Metal", tier: .money),
+    C(index: 3, group: "Zebra", name: "Metals"),
+]
+for at in [nil, TraySearch.you, "Wallet"] {
+    let p = TraySearch.groups(people, query: "meta", standing: at, dockOrder: dock).map(\.name)
+    check(p == ["Wallet", "Zebra", TraySearch.you, TraySearch.contacts],
+          "the groups with a heading come last, even on an exact name (\(p))")
+}
 let spotify: [C] = [
     C(index: 0, group: "Markets", name: "Spotify", aliases: ["SPOT"], tier: .money),
     C(index: 1, group: "Media", name: "Spotify"),

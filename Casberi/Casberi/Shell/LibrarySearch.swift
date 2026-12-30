@@ -997,7 +997,7 @@ struct LibrarySearch: View {
     /// meta it could show it in markets, day (calendar if i had), agents and
     /// so on"). Every kind becomes candidates and `TraySearch` groups them:
     /// the place you stand in first, a group holding the exact name next,
-    /// then You, Markets and the dock's order. When nothing matches, the
+    /// then the dock's order, then You and Contacts. When nothing matches, the
     /// names closest to the words, under "Closest to".
     private func search(_ words: String) -> [Found] {
         let titled = thingHits(words)
@@ -1012,7 +1012,8 @@ struct LibrarySearch: View {
         if !groups.isEmpty {
             return groups.map { g in
                 // Only your own name and Contacts head a group. The rest are
-                // sorted by the catalogue's kinds, which nothing on screen names.
+                // sorted by the catalogue's kinds, which nothing on screen names,
+                // so they come first: under a heading they would read as its rows.
                 Found(id: g.name, title: g.name == TraySearch.you ? HomeScope.title
                           : g.name == TraySearch.contacts ? g.name : "",
                       glyph: g.name == TraySearch.contacts ? "person.2" : nil,

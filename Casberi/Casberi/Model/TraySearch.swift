@@ -154,8 +154,11 @@ enum TraySearch {
     ///
     /// - **Which group leads:** the one you are standing in, then any holding
     ///   a hit whose own name is the words ("meta" leads with Markets; an app
-    ///   before a stock of the same name), then You, Markets and the
+    ///   before a stock of the same name), then the
     ///   dock's categories in the dock's order, then the rest A–Z.
+    /// - **Which close it:** You, then Contacts, whatever they match. They
+    ///   are the two groups drawn with a heading, and a row under a heading
+    ///   reads as that heading's: an app after Contacts was a second contact.
     /// - **Inside a group:** an exact match, then tier (names, money, things,
     ///   apps to add), then
     ///   how well it matched, then the caller's order.
@@ -197,11 +200,11 @@ enum TraySearch {
             let tiers = found.filter { match($0.0.name, query) == .exact }.map(\.0.tier.rawValue)
             if let best = tiers.min() { exact[g] = best }
         }
-        // Contacts after You: the people the words name, never
-        // under your own name. Markets is deleted.
-        let fixed = [you, contacts] + dockOrder.filter { $0 != you && $0 != contacts }
+        let fixed = dockOrder
         func rank(_ g: String) -> (Int, Int, Int, String) {
             let at = fixed.firstIndex(of: g) ?? fixed.count
+            if g == you { return (3, 0, 0, g) }
+            if g == contacts { return (4, 0, 0, g) }
             if g == standing { return (0, 0, 0, g) }
             if let tier = exact[g] { return (1, tier, at, g) }
             return (2, 0, at, g)
