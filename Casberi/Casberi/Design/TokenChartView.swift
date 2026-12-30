@@ -253,6 +253,12 @@ struct TokenChartPlot: View {
     /// the top tenth of its box (a slab); floored at the low, the line
     /// keeps the whole box and the fill falls through the height under it.
     var fillsToLow = false
+    /// **THE LINE IS THE LIT EDGE OF A SLAB.** A price or a balance over
+    /// time stands on a body, so it has a thickness and a floor and is not a
+    /// stroke on nothing. The slab stands under the line's lowest point, on
+    /// a base as a key does. The accent's fade under a line is not drawn
+    /// with it.
+    var slab = false
     /// Moments to mark on the curve (transactions) — empty
     /// everywhere but the wallet balance line.
     var marks: [TokenChartMark] = []
@@ -332,8 +338,16 @@ struct TokenChartPlot: View {
         if let flatDomain {
             plot(fill: 0).chartYScale(domain: flatDomain)
         } else {
-            plot(fill: fillOpacity).chartYScale(domain: .automatic(includesZero: false))
+            plot(fill: slab ? 0 : fillOpacity).chartYScale(domain: .automatic(includesZero: false))
         }
+    }
+
+    /// Where the slab's foot is, in the series' own units.
+    private var slabFloor: Double? {
+        let all = chart.closes + behind
+        guard slab, let lo = all.min(), let hi = all.max() else { return nil }
+        if let flatDomain { return flatDomain.lowerBound }
+        return lo - (hi - lo) * 0.3
     }
 
     private func plot(fill: Double) -> some View {
@@ -341,7 +355,21 @@ struct TokenChartPlot: View {
         // samples (see TokenChartMark), and a proxy can only place a value in
         // its scale's own type.
         Chart {
-            // The line behind first, so the line draws over it.
+            // The slab under everything: its face is opaque.
+            if let floor = slabFloor {
+                ForEach(Array(chart.closes.enumerated()), id: \.offset) { i, close in
+                    AreaMark(x: .value("t", Double(i)), yStart: .value("floor", floor),
+                             yEnd: .value("price", close), series: .value("series", "slab"))
+                        .interpolationMethod(interpolation)
+                        .foregroundStyle(ChartForm.slab)
+                }
+                RuleMark(xStart: .value("t", 0.0), xEnd: .value("t", Double(max(chart.closes.count - 1, 0))),
+                         y: .value("floor", floor))
+                    .foregroundStyle(KeyFace.base)
+                    .lineStyle(StrokeStyle(lineWidth: ChartForm.slabBase))
+                    .offset(y: ChartForm.slabBase / 2)
+            }
+            // The line behind next, so the line draws over it.
             ForEach(Array(behind.enumerated()), id: \.offset) { j, value in
                 LineMark(x: .value("t", behindX(j)), y: .value("price", value),
                          series: .value("series", "behind"))
@@ -1128,7 +1156,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                               // The fill falls to the series' low, never to
                               // zero: to zero it pinned every
                               // price line to the top of its box.
-                              fillsToLow: true,
+                              fillsToLow: true, slab: true,
                               watchedX: watchedX(chart), levels: levels)
             // Draw-on reveal, replayed per range — a range switch is a
             // data arrival (the GenTokenRow entrance, shared).

@@ -10,6 +10,30 @@ import SwiftUI
 /// one point and the faces stay flat, because a soft wide edge turns a card
 /// to clay. Bubbles stay flat: cards are yours and the thread is the feed,
 /// and a bubble alone on black has nothing behind it to shade.
+/// **A CHART IS A THING, NOT A DIAGRAM.** Each takes the one form that says
+/// what it is: months you press are keys, a spend is a receipt, one line over
+/// time is the lit edge of a slab, and lines compared lie on the card as
+/// wires. Thickness only: light from above, shade under, black alone.
+enum ChartForm {
+    /// A slab's face: above the card's grey from its lit edge to its foot,
+    /// since a face that fell below it read as a fade and not a body. It
+    /// stands on a base, as a key does.
+    static let slabTop = Color.adaptive(dark: DSGrey.key, light: DSPale.key)
+    static let slabFoot = KeyFace.onCard
+    static let slabBase: CGFloat = 4
+    static var slab: LinearGradient { LinearGradient(colors: [slabTop, slabFoot], startPoint: .top, endPoint: .bottom) }
+    /// The shade a wire casts on what it lies on.
+    static let wireShade: CGFloat = 2
+    static let wireDrop: CGFloat = 3
+}
+
+extension View {
+    /// The shade under a line drawn as a wire.
+    func wireShade() -> some View {
+        shadow(color: DS.cardShadow, radius: ChartForm.wireShade, x: 0, y: ChartForm.wireDrop)
+    }
+}
+
 enum CardThickness {
     /// The light on a grey surface's edge.
     static let greyEdge = 0.10

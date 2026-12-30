@@ -151,6 +151,21 @@ struct WatchlistCompareChart<Head: View>: View {
         Chart {
             // No green and red halves: the lines and their
             // labels say up and down; a box under them read as two panels.
+            // One line alone is the lit edge of a slab, as a price is
+            // anywhere; several are wires, since slabs would hide each other.
+            if lines.count == 1, let line = lines.first {
+                ForEach(Array(line.values.enumerated()), id: \.offset) { i, v in
+                    AreaMark(x: .value("t", Double(i) / Double(max(line.values.count - 1, 1))),
+                             yStart: .value("floor", domain.lowerBound), yEnd: .value("percent", v),
+                             series: .value("token", "slab"))
+                        .interpolationMethod(.monotone)
+                        .foregroundStyle(ChartForm.slab)
+                }
+                RuleMark(xStart: .value("t", 0.0), xEnd: .value("t", 1.0), y: .value("floor", domain.lowerBound))
+                    .foregroundStyle(KeyFace.base)
+                    .lineStyle(StrokeStyle(lineWidth: ChartForm.slabBase))
+                    .offset(y: ChartForm.slabBase / 2)
+            }
             ForEach(lines) { line in
                 ForEach(Array(line.values.enumerated()), id: \.offset) { i, v in
                     LineMark(x: .value("t", Double(i) / Double(max(line.values.count - 1, 1))),
@@ -159,6 +174,9 @@ struct WatchlistCompareChart<Head: View>: View {
                         .interpolationMethod(.monotone)
                         .foregroundStyle(line.hue)
                         .lineStyle(StrokeStyle(lineWidth: line.hue == DS.textPrimary ? 2.6 : 2, lineCap: .round, lineJoin: .round))
+                        // Wires lying on the card: where two cross, the
+                        // shade says which is over which.
+                        .shadow(color: lines.count > 1 ? DS.cardShadow : .clear, radius: ChartForm.wireShade, x: 0, y: ChartForm.wireDrop)
                 }
                 if let scrub, line.hue == DS.textPrimary, line.values.indices.contains(scrub) {
                     let x = Double(scrub) / Double(max(line.values.count - 1, 1))

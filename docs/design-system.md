@@ -168,8 +168,11 @@ Widgets keep their own `widget*` rungs. A tile is a piece of Home: its ground is
 | The card a list stands in | `SectionPanelGroup` in a `List`, `dsListCard()` outside one |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |
 | Marks by size; holdings by value | `DSCirclePack`; `HoldingsTreemap` |
-| A price over time | `TokenChartView`: one plain white line, nothing under it |
+| A price or a balance over time | `TokenChartView`, `HomeBalanceLine`: one white line, the lit edge of a grey slab standing on a base (`slab`) |
+| Several lines on one scale | `WatchlistCompareChart`, `FeesLinesChart`: wires lying on the card, each casting a black shade; one line alone is a slab |
 | The iPad | `PadPhoneColumn`; sheets `padSheet()` |
+
+**A chart is a thing, not a diagram** (`ChartForm`). Each takes the one form that says what it is, and thickness is the only means: light from above, a base or a shade under, black alone, never perspective or colour. Months you press are keys. One line over time is the lit edge of a slab, so it has a body and a floor; its face stays above the card's grey to its foot, since a face that fell below it read as a fade. Lines compared are wires, because slabs would hide each other, and where two cross the shade says which is over which. Months that open nothing stay bars with the light on their tops. Verdicts and progress (Walletbeat's and L2beat's bars and ring, a private move's ring) stay flat: they are not amounts.
 
 There are three pills only: `Chip`, a choice; `DSStamp`, a fact; and `DSAskButton`, the act that answers an ask. A list row never presents its own sheet: one screen gets one `.sheet`. On the phone a page pushes and a thing rises as a sheet.
 

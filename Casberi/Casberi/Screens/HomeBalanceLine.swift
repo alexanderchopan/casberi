@@ -30,7 +30,7 @@ struct HomeBalanceLine: View {
     var body: some View {
         if let chart = TokenChart.from(samples: points) {
             TokenChartPlot(chart: chart, accent: DS.textPrimary, height: height, pulses: false,
-                           lineWidth: 2, fillOpacity: 0, endpointDot: true,
+                           lineWidth: 2, fillOpacity: 0, endpointDot: true, slab: true,
                            cursorIndex: scrub,
                            onScrub: touchable ? { at in
                                withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : DS.Motion.swap) {

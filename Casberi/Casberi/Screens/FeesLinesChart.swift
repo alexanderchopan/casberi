@@ -35,6 +35,8 @@ struct FeesLinesChart: View {
                         .offsetBy(dx: 0, dy: inset)
                         .stroke(DS.textPrimary.opacity(Self.inks[min(i, Self.inks.count - 1)]),
                                 style: StrokeStyle(lineWidth: Self.stroke, lineCap: .round, lineJoin: .round))
+                        // A wire a network, lying on the card.
+                        .wireShade()
                 }
                 ForEach(Array(drawn.enumerated()), id: \.element.network) { i, band in
                     FeedScreen.feeNetworkMark(band.network, size: Self.markSize)
