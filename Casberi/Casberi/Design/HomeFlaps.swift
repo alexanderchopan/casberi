@@ -7,9 +7,12 @@ import SwiftUI
 /// flaps that changed turn. A figure that rolled whole said "this is new"
 /// about digits that had not moved.
 ///
-/// A flap is a step darker than its plate, with the seam it folds on and no
-/// more: no gloss and no shadow. Words stay words ("new"), and a currency sign
-/// stands outside the flaps, small and raised as it is beside the balance.
+/// A flap stands off its plate: a step lighter than it, the light on its top
+/// edge, the seam it folds on either side of the digit, and its lower leaf in
+/// a little shade. A step darker than the plate, with the seam behind the
+/// digit, the flaps were lost on the dark plate and the board read as a
+/// second typeface and nothing more. Words stay words ("new"), and a currency
+/// sign stands outside the flaps, small and raised as it is beside the balance.
 struct HomeFlaps: View {
     let words: String
     let ink: Color
@@ -28,7 +31,7 @@ struct HomeFlaps: View {
                     Text(verbatim: part.words).dsText(.price20).foregroundStyle(ink)
                 case .flaps:
                     let cells = Array(part.words)
-                    HStack(spacing: 1) {
+                    HStack(spacing: 2) {
                         // Named from the right, where the small digits are: a
                         // figure that grows a digit turns none of the others.
                         ForEach(Array(cells.enumerated()), id: \.offset) { n, one in
@@ -89,9 +92,12 @@ private struct HomeFlap: View {
     let tall: CGFloat
     @Environment(\.accessibilityReduceMotion) private var still
 
-    /// Set into the plate: its grey, darkened, whatever plate it is on.
-    static let face = Color.adaptive(dark: "#0000008c", light: "#0000000f")
-    static let seam = Color.adaptive(dark: "#000000", light: "#0000001a")
+    /// Off the plate: your reply's grey in dark, white in light.
+    static let face = Color.adaptive(dark: DSGrey.lifted, light: "#ffffff")
+    static let seam = Color.adaptive(dark: "#000000", light: "#00000033")
+    /// The lower leaf hangs below the fold, out of the light.
+    static let under = Color.adaptive(dark: "#00000029", light: "#0000000a")
+    private static let shape = RoundedRectangle(cornerRadius: DS.Radius.mark + 1, style: .continuous)
     /// A comma or a point takes half a flap, a percent sign a wider one.
     private var width: CGFloat { ",.".contains(char) ? wide * 0.55 : char == "%" ? wide * 1.3 : wide }
 
@@ -101,10 +107,14 @@ private struct HomeFlap: View {
             .lineLimit(1).fixedSize()
             .frame(width: width, height: tall)
             .background {
-                RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous).fill(Self.face)
-                    // The seam it folds on.
+                Self.shape.fill(Self.face)
+                    .overlay(alignment: .bottom) { Rectangle().fill(Self.under).frame(height: tall / 2) }
+                    // The seam it folds on, behind the digit: across it,
+                    // the figure looked struck out.
                     .overlay { Rectangle().fill(Self.seam).frame(height: 1) }
+                    .clipShape(Self.shape)
             }
+            .cardEdge(Self.shape, light: KeyFace.light)
             // Under Reduce Motion the digit changes where it stands.
             .keyframeAnimator(initialValue: 0.0, trigger: still ? " " : char) { flap, turned in
                 flap.rotation3DEffect(.degrees(turned), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
