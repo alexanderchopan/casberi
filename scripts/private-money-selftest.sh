@@ -1110,8 +1110,7 @@ check(!made(FreshTx.railgunProxy, "0x12345678" + String(repeating: "ab", count: 
 check(FreshAddress.senderBase > 1_000_000, "a fresh sender's index is far from every receive address")
 check(!made(FreshTx.railgunProxy, shieldData, "0x0", testnetWithPools), "a fresh key shields into Railgun off Ethereum")
 check(!FreshTx.railgunTokens.contains { $0.symbol == "USDC" || $0.symbol == "ETH" }, "ETH or USDC is watched for Railgun, not Privacy Pools")
-check(FreshTx.railgunTokens.map(\.symbol) == ["DAI", "USDT", "USDe", "WBTC", "WETH"], "a fresh address is watched for other tokens than the dollars and wrapped coins people are paid in")
-check(FreshTx.railgunToken(symbol: "USDe")?.contract == "0x4c9edd5852cd905f086c759e8383e09bff1e68b3" && FreshTx.railgunToken(symbol: "USDe")?.decimals == 18, "USDe is not Ethena's dollar on Ethereum, 18 places")
+check(FreshTx.railgunTokens.map(\.symbol) == ["DAI", "USDT", "WBTC", "WETH"], "a fresh address is watched for other tokens than the dollars and wrapped coins people are paid in")
 check(FreshTx.railgunRetired.map(\.symbol) == ["LINK", "UNI", "AAVE"] && FreshTx.railgunToken(symbol: "LINK")?.decimals == 18, "a token once watched no longer reads as Railgun's at an address that holds it")
 let linkApprove = FreshTx.railgunApproval(FreshTx.railgunToken(symbol: "LINK")!, amount: "1000000000000000000")!
 check(made(linkApprove.to, linkApprove.data, "0x0"), "an address already seen holding LINK can no longer move it into Railgun")
@@ -1356,7 +1355,7 @@ mutate "the Shield key pays anyone" "$FTX" 's/if d\.hasPrefix\("0xa9059cbb"\) \{
 mutate "the Shield key approves any spender" "$FTX" 's/if d\.hasPrefix\("0x095ea7b3"\) \{ return who == pair\.portal \}/if d.hasPrefix("0x095ea7b3") { return true }/'
 mutate "a native deposit may carry nothing" "$FTX" 's/d\.hasPrefix\(nativeDeposit\) && !carried\.isEmpty/d.hasPrefix(nativeDeposit)/'
 mutate "a token no longer watched is stranded where it already arrived" "$FTX" 's/if \(railgunTokens \+ railgunRetired\)\.contains\(where: \{ \$0\.contract\.lowercased\(\) == t \}\)/if railgunTokens.contains(where: { \$0.contract.lowercased() == t })/'
-mutate "USDe is not watched at a fresh address" "$FTX" 's/ +\.init\(symbol: "USDe"[^\n]*\n//'
+mutate "LINK is asked after at every fresh address again" "$FTX" 's/(\.init\(symbol: "WETH", contract: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", decimals: 18\),\n)/$1        .init(symbol: "LINK", contract: "0x514910771af9ca656af840dff83e8264ecf986ca", decimals: 18),\n/'
 mutate "the fresh gas is not kept back on Ethereum" "$FRESH" 's/let budget = have - reserve\n/let budget = have\n/'
 mutate "too little forgets the pool's minimum" "$FRESH" 's/guard budget >= max\(floor, reserve, 1\) else/guard budget >= max(reserve, 1) else/'
 mutate "the minimum forgets the rate" "$FRESH" 's/var worth = shares \* rate \/ scale, up = Decimal\(\)/var worth = shares, up = Decimal()/'
@@ -1616,6 +1615,8 @@ use "Casberi/Casberi/Model/ReceiveWords.swift" ': String(localized: "USDC and US
 use "$FRESHV" 'if case .failed = entry.state, !shortOfGas.contains(entry.id), !retrying.contains(entry.id) {' "a failed move on Receive has no Try again (hidden only while it is trying)"
 # A line a network (2026-12-24): USDG moves in from Robinhood alone, USDC never from it.
 use "Casberi/Casberi/Screens/ReceivePlace.swift" 'onHome ? [.init(label: "Ethereum, Base", value: "ETH, USDC"), .init(label: "Robinhood", value: "ETH, USDG")]' "Receive no longer says which token Privacy Pools takes on which network"
+use "Casberi/Casberi/Screens/ReceivePlace.swift" 'let tokens = FreshTx.railgunTokens.map(\.symbol).joined(separator: ", ")' "Receive names the tokens moved into Railgun by hand, so the card can name one the address is not watched for"
+use "Casberi/Casberi/Screens/ReceivePlace.swift" '.init(label: "Robinhood", value: "ETH, USDG")] + railgunTakes' "Receive no longer says which tokens the address moves into Railgun"
 use "Casberi/Casberi/Model/ReceiveWords.swift" '? String(localized: "USDC on Base and USDG need ETH sent too")' "Privacy Pools' gas line is hidden again by private ETH, which pays it on Ethereum alone"
 ! grep -q 'value: String(localized: "In about an hour")' Casberi/Casberi/Model/ReceiveWords.swift || { echo "✗ Receive gives Railgun's address the hour of a move in from a public account"; exit 1; }
 use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .aztec: String(localized: "From Aztec only")' "the Aztec address lost its rule on Receive"

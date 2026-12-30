@@ -368,10 +368,18 @@ enum ReceivePools {
             : [PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? ""]
     }
 
+    /// What the same address moves into Railgun on Ethereum, said where
+    /// the address is given out: the tokens it is watched for, read off
+    /// the list itself so the card never names one that is not moved.
+    private static var railgunTakes: [ReceiveWords.Fact] {
+        let tokens = FreshTx.railgunTokens.map(\.symbol).joined(separator: ", ")
+        return [.init(label: "Ethereum", value: String(localized: "\(tokens), into Railgun"))]
+    }
+
     /// What a one-time address moves in, a line a network: USDC on Base and
     /// Ethereum, USDG on Robinhood (`FreshTx.homeOrigins`).
     static var takes: [ReceiveWords.Fact] {
-        onHome ? [.init(label: "Ethereum, Base", value: "ETH, USDC"), .init(label: "Robinhood", value: "ETH, USDG")]
+        onHome ? [.init(label: "Ethereum, Base", value: "ETH, USDC"), .init(label: "Robinhood", value: "ETH, USDG")] + railgunTakes
             : [.init(label: PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? "", value: "ETH")]
     }
 }

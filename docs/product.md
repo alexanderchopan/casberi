@@ -476,7 +476,10 @@ Make private and Bridge live inside those pages.
   address is copied. A line that says nothing is not drawn ("Earns ·
   Nothing" went); Privacy Pools says what it takes a line a network
   (2026-12-24: "Ethereum, Base · ETH, USDC", "Robinhood · ETH, USDG"; a
-  dollar on the wrong one is never moved in), and its Gas line always
+  dollar on the wrong one is never moved in), then the tokens the same
+  address moves into Railgun ("Ethereum · DAI, USDT, WBTC, WETH, into
+  Railgun"), read off the list it is watched for so the card names none
+  that is not moved, and its Gas line always
   stands: private ETH pays a token's gas on Ethereum alone. Every card answers in one
   order (2026-12-24, owner: "Standardize them"): who can pay it under its
   name ("From any wallet", "From Aztec only"), then Takes, At least, Ready,
@@ -1138,7 +1141,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   address of yours" choice (2026-12-10) is gone: it made one address per
   exit that Move could not spend from; one already made keeps its key in
   Export keys. Move warns when an exit's amount or timing matches a deposit.
-- A one-time Receive address moves more than ETH and USDC. DAI, USDT, USDe,
+- A one-time Receive address moves more than ETH and USDC. DAI, USDT,
   WBTC or WETH paid to it on Ethereum, $10 worth or more, goes into Railgun,
   its gas paid from your private ETH. The list is the dollars and wrapped
   coins people are paid in, and it is short because a node cannot list what

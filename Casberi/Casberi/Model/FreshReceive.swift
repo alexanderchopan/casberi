@@ -580,7 +580,7 @@ final class FreshReceive {
 
     /// **ANY OTHER TOKEN AT A FRESH ADDRESS MOVES INTO RAILGUN (Railgun ruling,
     /// item 7).** The listed tokens (`FreshTx.railgunTokens`: DAI, USDT,
-    /// USDe, WBTC, WETH) are each
+    /// WBTC, WETH) are each
     /// asked by `balanceOf`; the first paid $10 worth or more moves. Your
     /// private ETH pays its gas, relayed, as USDC's does (no link to your
     /// account); then the address approves Railgun's proxy for exactly what

@@ -199,8 +199,6 @@ enum FreshTx {
     static let railgunTokens: [RailgunToken] = [
         .init(symbol: "DAI", contract: "0x6b175474e89094c44da98b954eedeac495271d0f", decimals: 18),
         .init(symbol: "USDT", contract: "0xdac17f958d2ee523a2206206994597c13d831ec7", decimals: 6),
-        // Ethena's dollar (`symbol()` and `decimals()` read off Ethereum).
-        .init(symbol: "USDe", contract: "0x4c9edd5852cd905f086c759e8383e09bff1e68b3", decimals: 18),
         .init(symbol: "WBTC", contract: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", decimals: 8),
         .init(symbol: "WETH", contract: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", decimals: 18),
     ]
@@ -218,7 +216,7 @@ enum FreshTx {
 
     /// What a private swap inside Railgun buys: its own list, so what a
     /// fresh address is watched for can change without changing it.
-    static let railgunSwapBuys: [RailgunToken] = railgunTokens.filter { $0.symbol != "USDe" } + railgunRetired
+    static let railgunSwapBuys: [RailgunToken] = railgunTokens + railgunRetired
 
     static func railgunToken(symbol: String?) -> RailgunToken? {
         guard let symbol else { return nil }
