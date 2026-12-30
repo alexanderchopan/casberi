@@ -365,7 +365,8 @@ Make private and Bridge live inside those pages.
   takes ETH, and TAC and DAI bought with it. **Tacit's first pool (V1) is
   offered for nothing new** (owner, 2026-12-30): Tacit's own app stopped
   putting money there on 2026-12-29 with no reason given, so neither TAC, nor
-  ETH sent to its address, nor Swap's private TAC goes in from here. Receive gives out
+  ETH sent to its address, nor Swap's private TAC goes in from here. A past send to it is
+  not offered again under Recent. Receive gives out
   no address of that pool: its Tacit card copies your Tacit ID ("From Tacit
   only"), and any wallet pays Starfish's Get. What is
   there is still sent, taken out and moved to Starfish, and farms stay, as on

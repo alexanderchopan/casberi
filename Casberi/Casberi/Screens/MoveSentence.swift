@@ -5597,8 +5597,12 @@ struct MoveSentence: View, Equatable {
         let at: Date
 
         static func key(_ account: String) -> String { "move.again.\(account.lowercased())" }
-        static func read(_ account: String) -> Again? {
-            UserDefaults.standard.data(forKey: key(account)).flatMap { try? JSONDecoder().decode(Again.self, from: $0) }
+        /// Nil too for ETH sent to Tacit's first pool, while that is shut. By
+        /// its name as well: the pool's address may not be read yet.
+        @MainActor static func read(_ account: String) -> Again? {
+            guard let a = UserDefaults.standard.data(forKey: key(account)).flatMap({ try? JSONDecoder().decode(Again.self, from: $0) }),
+                  !TacitFirstPool.isShut(a.address), TacitFirstPool.takesDeposits || a.to != TacitAccount.name else { return nil }
+            return a
         }
         static func remember(_ batch: [Chain.Item], account: String) {
             guard batch.count == 1, case .send(let p) = batch[0],
@@ -7701,7 +7705,7 @@ struct MoveSentence: View, Equatable {
         // The person the line above goes to leads, said so.
         let above = keptSends.last.flatMap { p in WalletWatch.sameAddress(p.to, resolved?.address ?? "") ? nil : p }
         return DSBubbleStack {
-            let recent = q.isEmpty ? recentTo.filter { a in
+            let recent = q.isEmpty ? recentTo.filter { !TacitFirstPool.isShut($0) }.filter { a in
                 !(above.map { WalletWatch.sameAddress($0.to, a) || $0.toName?.caseInsensitiveCompare(a) == .orderedSame } ?? false)
             } : []
             let privateNet = Self.poolsNetworkName

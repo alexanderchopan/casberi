@@ -33,6 +33,13 @@ enum TacitWalk {
 /// page. The code stays, rehearsed nightly, for the day it opens again.
 enum TacitFirstPool {
     static let takesDeposits = false
+
+    /// Whether `address` is the pool's own, while it takes nothing new: a send
+    /// made there before is not offered again.
+    @MainActor static func isShut(_ address: String) -> Bool {
+        guard !takesDeposits, let pool = TacitAccount.shared.reading?.receive, !pool.isEmpty else { return false }
+        return pool.caseInsensitiveCompare(address) == .orderedSame
+    }
 }
 
 @MainActor @Observable
