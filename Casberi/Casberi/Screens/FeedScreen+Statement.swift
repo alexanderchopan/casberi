@@ -419,7 +419,7 @@ struct StatementMonthBars: View {
                                 .lineLimit(1).minimumScaleFactor(0.8)
                                 .frame(height: Self.name)
                         }
-                        .padding(.horizontal, 2)
+                        .padding(.horizontal, DS.Space.hair)
                         .frame(maxWidth: .infinity)
                         .frame(height: words + DS.Space.s1 + Self.height(month.usd, of: top, in: room - DS.Space.s1))
                     }
