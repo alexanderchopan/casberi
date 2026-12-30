@@ -258,9 +258,9 @@ struct KeyFace: ViewModifier {
     /// A bar's key standing on a card, where a key's own grey is the card's:
     /// the grey Copy comes out at on its card, said outright so the base
     /// behind the face cannot show through it.
-    static let onCard = Color.adaptive(dark: "#262628", light: DSPale.card)
+    static let onCard = Color.adaptive(dark: DSGrey.keyOnCard, light: DSPale.card)
     /// The picked one of those.
-    static let pushedOnCard = Color.adaptive(dark: "#343436", light: DSPale.key)
+    static let pushedOnCard = Color.adaptive(dark: DSGrey.pickedOnCard, light: DSPale.key)
     /// The base, a shade under the face.
     static let base = Color.adaptive(dark: DSGrey.base, light: DSPale.base)
     /// The grey that fills a hold as it is held. It is watched, so it stays

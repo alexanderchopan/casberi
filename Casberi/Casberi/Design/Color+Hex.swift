@@ -64,8 +64,12 @@ enum DSGrey {
     static let behind = "#18181b"
     /// A card in front, what is said to you, paper.
     static let card = "#1c1c1e"
+    /// A bar's key standing on a card, where a key's own grey is the card's.
+    static let keyOnCard = "#262628"
     /// Your reply, a press, a slip.
     static let lifted = "#2c2c2e"
+    /// The picked key of a bar that stands on a card.
+    static let pickedOnCard = "#343436"
     /// A button that stands among bubbles, a step over your reply's grey.
     static let key = "#3a3a3c"
 }

@@ -76,7 +76,7 @@ All tokens live in `Design/DesignTokens.swift`, `Design/Color+Hex.swift` and `Sh
 | Size | `DS.Face.badge` 20 · `row` 30 · `seat` 46 · `profile` 76; `DS.Hit.min` 44 | a row is a 30pt lead in a 32pt head; an app's or a bank's mark is round at 30 and under, and keeps its own shape only on a sheet's head and a seat |
 | Motion | `DS.Motion.standard` · `glide` · `press` · `folder` · `turn` · `slip` · `stamp` · `fade` · `draw` · `swap` · `pulse` · `breathe` · `progress(d)` · `follow` | never a literal curve (`design-motion-audit.py`) |
 
-**Six greys, darkest first** (`DSGrey`, dark theme). A surface takes one of these and never a hex of its own.
+**Eight greys, darkest first** (`DSGrey`, dark theme). A surface takes one of these and never a hex of its own.
 
 | Step | Hex | For |
 |---|---|---|
@@ -84,7 +84,9 @@ All tokens live in `Design/DesignTokens.swift`, `Design/Color+Hex.swift` and `Sh
 | `well` | `#121214` | a list's card, a card you hold on Home and Move, the farthest card of a stack |
 | `behind` | `#18181b` | the card behind the one in front |
 | `card` | `#1c1c1e` | a key's face, a page's opening, what is said to you, the field you're in, paper |
+| `keyOnCard` | `#262628` | a bar's key standing on a card, where a key's own grey is the card's (the month keys) |
 | `lifted` | `#2c2c2e` | your reply, a press, the picked key of a bar, a note in its pocket, a signer's card on its sheet |
+| `pickedOnCard` | `#343436` | the picked key of a bar that stands on a card |
 | `key` | `#3a3a3c` | the grey that fills a hold as it is held |
 
 A card you hold is `well`, the same grey as the plate a list stands on (owner: "darker is for sure better"). On `card` the cards were the brightest ground on Home; on `well` they and the lists under them are one material, and a card is told from a list by its lit edge and its shade, not by its grey. A page's opening, a bubble and a receipt keep `card`.
