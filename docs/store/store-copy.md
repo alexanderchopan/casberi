@@ -57,6 +57,29 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
+### iOS What's New (5.0.16, build 1269)
+
+Home
+• Contacts is one list, and New contact is its first row.
+• A contact's page and a token's page open with what you can do: Send, Copy, Swap and the rest in one row of buttons.
+• After you add someone, tap their name and their page opens.
+• Link an account, Follow a wallet, Watch a token and Track a subscription open the same way from every page.
+
+Move money
+• Receive has a back button, and a swipe right turns your cards back.
+• Send warns you when a Privacy Pools send could be tied to your earlier sends.
+• Status and error messages say what happened and what to do next, in plain words.
+
+Tacit
+• Make private moves the TAC you hold into Starfish.
+• Nothing new goes into Tacit's first pool, as on Tacit's own app. What you have there can still be sent, taken out or moved to Starfish.
+• Receive shows your Tacit ID.
+
+Design
+• Each private move in your month reads as every other row: name, what happened, amount.
+• App names under their icons no longer run into each other at larger text.
+• In Search, Contacts comes last.
+
 ### iOS What's New (5.0.15, build 1268)
 
 Home

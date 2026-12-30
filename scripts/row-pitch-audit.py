@@ -40,13 +40,14 @@ SITE = re.compile(r"minHeight:\s*([1-9]\d*(?:\.\d+)?|DS\.Hit\.min)\b")
 ALLOWED = {
     "Casberi/Casberi/Screens/AccountDetailSheet.swift": 1,
     "Casberi/Casberi/Screens/AddressBookViews.swift": 2,
-    "Casberi/Casberi/Screens/AddressesScreen.swift": 1,
+    "Casberi/Casberi/Screens/AddressesScreen.swift": 2,  # + Remove from Contacts, a word you press
     "Casberi/Casberi/Screens/AztecBrowser.swift": 1,
     "Casberi/Casberi/Screens/CategoryOrderSheet.swift": 1,
     "Casberi/Casberi/Screens/ChatFace.swift": 1,
     # Thread bubbles (owner, mock C, 2026-12-20): a bubble is a tap target
     # of its own height, not a list row at the feed pitch.
     "Casberi/Casberi/Screens/SettingsPlate.swift": 1,
+    "Casberi/Casberi/Screens/ReceiveAsks.swift": 1,  # From any wallet, a word you press
     "Casberi/Casberi/Screens/CheckSheets.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+DaySections.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift": 1,
