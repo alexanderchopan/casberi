@@ -469,7 +469,7 @@
      "tap": "button:^Track"
     }
    ],
-   "anchor": "text:=Track a subscription",
+   "anchor": "button:=Track Spotify",
    "afterSwipe": "button:=Send"
   },
   {

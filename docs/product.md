@@ -922,6 +922,9 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   price, the dearest two, is also an ask in Home's Needs you, last: "Netflix
   charges you $15 a month". Track it adds it; the bubble's long press says "Not
   a subscription", and it is never asked again (`SubscriptionAsks`).
+  Track on a charge opens with its price filled in, on Year when the last one
+  was a year ago: you already have the figure in front of you. The form is in
+  dollars, so a charge in another currency leaves the price to you.
 - **The icon's long press (2026-12-18):** Move, Risks (its count, "7 new",
   as Home's list says it), Transactions and Hide balances (Show balances
   while hidden, switched before the first frame). Require Face ID under them

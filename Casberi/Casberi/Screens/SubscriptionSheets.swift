@@ -169,6 +169,9 @@ struct SubscriptionAddTray: View {
         // On the price from the first frame, never the list for one.
         _picked = State(initialValue: prefill)
         _site = State(initialValue: prefill?.site ?? "")
+        _price = State(initialValue: prefill?.price.map(Self.typed) ?? "")
+        _yearly = State(initialValue: prefill?.yearly ?? false)
+        _renews = State(initialValue: Self.firstRenewal(yearly: prefill?.yearly ?? false))
     }
 
     init(editing manual: Subscriptions.Manual) {
@@ -177,7 +180,7 @@ struct SubscriptionAddTray: View {
         self.editing = manual
         _picked = State(initialValue: pick)
         _site = State(initialValue: manual.site ?? "")
-        _price = State(initialValue: manual.amount.formatted(.number.grouping(.never).precision(.fractionLength(0...2))))
+        _price = State(initialValue: Self.typed(manual.amount))
         _yearly = State(initialValue: manual.yearly)
         _renews = State(initialValue: manual.anchor)
         _renewsTouched = State(initialValue: true)
@@ -210,6 +213,16 @@ struct SubscriptionAddTray: View {
     struct Pick: Equatable {
         var name: String
         var site: String?
+        /// What a charge you opened this from cost, in dollars, and how often
+        /// it comes: the form starts on them.
+        var price: Double? = nil
+        var yearly = false
+    }
+
+    /// A price as the field holds it: "12", "11.99", never "9.5".
+    private static func typed(_ amount: Double) -> String {
+        let whole = amount.rounded() == amount
+        return amount.formatted(.number.grouping(.never).precision(.fractionLength(whole ? 0 : 2)))
     }
 
     /// Standing in the Add thread rather than a tray of its own.
@@ -256,7 +269,8 @@ struct SubscriptionAddTray: View {
             }
         }
         .task {
-            if prefill != nil, picked != nil, editing == nil { focus = .price }
+            // A price already there leaves the keyboard down, Track in view.
+            if prefill != nil, picked != nil, editing == nil, price.isEmpty { focus = .price }
             await SubscriptionsReading.shared.refresh(modelContext)
         }
     }
