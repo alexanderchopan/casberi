@@ -57,10 +57,7 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (5.0.14, submitted for review 2026-12-29)
-
-Grouped by where a change lives in the app, so the list shows how the app is laid out. It repeats 5.0.13's news,
-which went out the same day ungrouped and can't be edited on a released version.
+### iOS What's New (5.0.15, build 1267)
 
 Home
 • Your month is a calendar page: what you spent, what came in and every transaction, day by day. Tap an earlier month and the page turns to it.
@@ -75,8 +72,11 @@ Move money
 • Hold to send. Your receipt lifts while the money moves and is stamped when it arrives.
 • A move running in the background shows in one bar at the bottom, then joins your month.
 • Withdraw what you rounded up, or make it private.
+• Tap Make it earn to see where a token can earn, side by side.
+• The address Privacy Pools gives you also takes DAI, USDT, WBTC and WETH on Ethereum, and moves them into Railgun.
 
 Private accounts
+• When money arrives, tap Make private and choose how much goes to each private account.
 • Compare private accounts side by side: what each one hides, how soon it is ready, what it costs and what it earns.
 • Private and Public are kept apart when you send, swap and earn, so you always see which is which.
 • Private sends warn you about a lookalike address and a first send.
@@ -101,6 +101,7 @@ Fixed
 • Casberi opens on iPad again. It could open to a black screen.
 • Private sends that need a little ETH for the fee go through. They could be refused every time.
 • You can send more than about 1 ETH at once. Larger sends could be refused.
+• Tacit farms show the day they stopped paying, and you can only deposit into one that still pays.
 
 Changed
 • Casberi no longer takes new notes and is no longer in the share menu. You can still read the notes you have.
