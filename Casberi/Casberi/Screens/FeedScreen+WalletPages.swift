@@ -274,7 +274,7 @@ extension FeedScreen {
             // listed on Home when it is lit; with none followed, the verb.
             if onAll, following.isEmpty {
                 walletDoor(.following, name: String(localized: "Follow a wallet"),
-                           act: { feedSheet = .walletFollow })
+                           act: { homeAdd(.follow) })
             }
             // **EVERY APP NAMES ITS ACCOUNT (user: "you would
             // think all of them have an account row naming the account too").**
@@ -475,7 +475,7 @@ extension FeedScreen {
                        figureTone: mover.map { $0.change.tone == .up ? DS.confirmInk : DS.destructiveInk }
                            ?? DS.textSecondary,
                        height: cardHeight) {
-                if tokens.isEmpty { feedSheet = .watchToken } else { chrome.walletSection = .watchlist }
+                if tokens.isEmpty { homeAdd(.watch) } else { chrome.walletSection = .watchlist }
             }
         }
         // HOME FITS ONE SCREEN (user, 2026-11-14: "i wish the home tiles

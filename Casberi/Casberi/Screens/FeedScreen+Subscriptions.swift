@@ -34,7 +34,7 @@ extension FeedScreen {
         NSLog("[Casberi] subscriptionsSheet: %@ (%d items: %@)", raw, items.count,
               items.map { "\($0.name) \($0.monthly ?? -1)" }.joined(separator: ", "))
         if raw == "add" {
-            feedSheet = .subscriptionAdd
+            homeAdd(.subscription)
         } else if let item = items.first(where: { $0.name.localizedCaseInsensitiveCompare(raw) == .orderedSame }) {
             feedSheet = .subscription(item.id)
         }

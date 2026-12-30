@@ -656,34 +656,6 @@
    "anchor": "text:^Since "
   },
   {
-   "id": "wallet-track-subscription",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#subscriptionAdd"
-   ],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "subscriptions"
-   ],
-   "steps": [
-    {
-     "wait": 8
-    },
-    {
-     "swipeUp": 3
-    },
-    {
-     "tap": "button:=Track a subscription"
-    }
-   ],
-   "anchor": "field:?Any name",
-   "swipe": false,
-   "control": "button:=Close",
-   "afterControl": "button:=Track a subscription"
-  },
-  {
    "id": "wallet-aztec-gas",
    "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#aztecGas"
@@ -776,61 +748,6 @@
     }
    ],
    "anchor": "text:=Networks"
-  },
-  {
-   "id": "wallet-follow",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#walletFollow"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 4
-    },
-    {
-     "swipeUp": 2
-    },
-    {
-     "wait": 1
-    },
-    {
-     "tap": "button:=Follow a wallet"
-    },
-    {
-     "wait": 1
-    }
-   ],
-   "anchor": "field:?Address or name",
-   "swipe": false,
-   "control": "button:=Close",
-   "afterControl": "button:=Follow a wallet"
-  },
-  {
-   "id": "watch-token",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#watchToken"
-   ],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "watchlist"
-   ],
-   "steps": [
-    {
-     "wait": 6
-    },
-    {
-     "tap": "button:^Watch a token"
-    }
-   ],
-   "anchor": "field:?Name or address",
-   "swipe": false,
-   "control": "button:=Close",
-   "afterControl": "button:^Watch a token"
   },
   {
    "id": "notes-trash",

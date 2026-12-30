@@ -96,7 +96,7 @@ extension FeedScreen {
                                    glyph: ScopeTileGlyph.move) { chrome.moveTray = true })
         }
         return adds + [SectionAdd(label: String(localized: "Follow a wallet"),
-                    glyph: ScopeTileGlyph.wallets) { feedSheet = .walletFollow },
+                    glyph: ScopeTileGlyph.wallets) { homeAdd(.follow) },
          SectionAdd(label: String(localized: "Connect an app"),
                     glyph: ScopeTileGlyph.apps) {
             route.openCategory = CategoryFold.walletRoom

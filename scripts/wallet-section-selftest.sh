@@ -409,8 +409,8 @@ grep -q "if let showing { crown(showing) }" "$CHROME" \
 # wallet hands the chrome an account act that raises the Watch tray,
 # hands it no verbs, and the menu draws the act before every account (user:
 # "it shouldn't go at the bottom b/c someone may have tons of things there").
-[[ "$chrome_fn" == *"accountAction:"* && "$chrome_fn" == *"feedSheet = .walletFollow"* ]] \
-  || fail "drift: Watch a wallet is not handed to the Accounts pill, or no longer raises the Watch tray"
+[[ "$chrome_fn" == *"accountAction:"* && "$chrome_fn" == *"homeAdd(.follow)"* ]] \
+  || fail "drift: Follow a wallet is not handed to the Accounts pill, or no longer raises Home's thread"
 [[ "$chrome_fn" != *"verbs:"* ]] \
   || fail "drift: the wallet hands the chrome verb tiles again — Watch is the Accounts list's first row"
 # The Wallet's Follow is raised from any room through
@@ -741,7 +741,7 @@ guard FeedScreen.swift "chrome.openFollowedWallet(address)" \
 grep -q 'chrome.landOnAccount(landOn)' Casberi/Casberi/Screens/WalletFollowSheet.swift \
   && grep -q 'if followedPickOnHome { chrome.landWallet(on: .followedWallet)' Casberi/Casberi/Shell/MainSurface.swift \
   || fail "drift: a followed account lands on the Wallet's old Home again, not its own page"
-guard FeedScreen+WalletHome.swift "glyph: ScopeTileGlyph.wallets) { feedSheet = .walletFollow }" \
+guard FeedScreen+WalletHome.swift "glyph: ScopeTileGlyph.wallets) { homeAdd(.follow) }" \
   "the Accounts header's + no longer raises Follow a wallet"
 guard FeedScreen+WalletHome.swift "route.present(.apps)" \
   "Connect an app no longer lands on the catalogue"

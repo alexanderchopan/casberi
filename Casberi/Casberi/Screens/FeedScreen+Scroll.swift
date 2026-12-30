@@ -1712,7 +1712,7 @@ extension FeedScreen {
         // with a head adds from its head.
         if shape == .wallet, category == Self.subscriptionsName {
             adds = [SectionAdd(label: SubscriptionWords.track, glyph: SubscriptionWords.planGlyph) {
-                feedSheet = .subscriptionAdd
+                homeAdd(.subscription)
             }]
         }
         // **THE WALLET'S ACCOUNTS LIST ADDS FROM ITS HEADER:**

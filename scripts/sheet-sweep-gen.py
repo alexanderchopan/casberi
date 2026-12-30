@@ -156,10 +156,6 @@ ENTRIES = [
          "text:=Edit alert", "button:^Rises to ", swipe_to=SEARCH),
   # ---- The Wallet: every tile is the Wallet's page; what a tile raises rises over it ----
   rises("wallet-subscription", [FS+"subscription"], [D], WALLET+[{"tap": "button:^Subscriptions. "}, {"tap": "button:^Netflix, $12.99"}], "text:=Paid so far"),
-  rises("wallet-track-subscription", [FS+"subscriptionAdd"], [D], WALLET+[{"tap": "button:^Subscriptions. "}, {"tap": "button:=Track a subscription"}],
-        "field:?Any name"),
-  # Home's Follow a wallet row, the tray Library's Wallet plus raised until 2026-10-30.
-  rises("wallet-follow", [FS+"walletFollow"], [D], [{"wait": 2}]+WALLET+[{"tap": "button:^Follow a wallet"}], "field:?Address or name"),
   # The history is a page pushed on the pager; a row's thing rises over it.
   rises("wallet-history-thing", ["Screens/WalletHistoryScreen.swift:sheetThing"], [D], HISTORY+[{"tap": "button:^Sent to Savings, "}], "button:=Share, Share"),
   rises("markets-follow-company", [FS+"watchAdd"], [D], MARKETS+[{"tap": "button:=Follow"}], GRAB),

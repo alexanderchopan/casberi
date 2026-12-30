@@ -576,8 +576,8 @@ extension FeedScreen {
         // A card arrives through its app: the catalogue, Wallet's
         // apps first (Spending's start box).
         case .card:         route.present(.apps)
-        case .subscription: feedSheet = .subscriptionAdd
-        case .wallet:       feedSheet = .walletFollow
+        case .subscription: homeAdd(.subscription)
+        case .wallet:       homeAdd(.follow)
         }
     }
 

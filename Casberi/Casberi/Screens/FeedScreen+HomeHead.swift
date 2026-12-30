@@ -113,7 +113,7 @@ extension FeedScreen {
                 .onChange(of: chrome.walletFollowPending, initial: true) { _, pending in
                     guard pending else { return }
                     chrome.walletFollowPending = false
-                    feedSheet = .walletFollow
+                    homeAdd(.follow)
                 }
             // Three groups (user: "balance and card; account and watchlist;
             // feed and chips"): the two lines stand close as one row, and

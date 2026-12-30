@@ -35,8 +35,12 @@ grep -q 'WalletFollow.resolve(' "$SHEET" \
   || { echo "✗ the Follow tray no longer resolves through WalletFollow — two spellings of one follow"; exit 1; }
 grep -q 'WalletFollow.resolve(' Casberi/Casberi/Screens/WalletWatchField.swift \
   || { echo "✗ the account page's field no longer resolves through WalletFollow"; exit 1; }
-grep -q 'feedSheet = .walletFollow' "$ROOM" \
-  || { echo "✗ Watch a wallet no longer raises the tray in the room"; exit 1; }
+grep -q 'homeAdd(.follow)' "$ROOM" \
+  || { echo "✗ Follow a wallet is no longer raised in the room"; exit 1; }
+# One design: the room's doors raise Home's thread, never a tray of their own.
+if grep -q 'feedSheet = .walletFollow' "$ROOM"; then
+  echo "✗ the room raises its own Follow tray again, a second way to the same list"; exit 1
+fi
 grep -q 'percent_1d' "$ZERION" \
   || { echo "✗ Zerion's day change is no longer read"; exit 1; }
 grep -q 'HoldingMoves.note(' "$INGEST" \

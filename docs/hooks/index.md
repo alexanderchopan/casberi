@@ -9,10 +9,10 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-chipStats "<source:n[,…]>"|clear` — seed the source strip's tap-learning counters (`Model/ChipMemory.swift`); every mount NSLogs `chipLabels:`.
 - `-openRoom "<seat name>"` — land in a source's room headlessly at mount (`RootShell.openRoomIfRequested`; NSLogs `openRoom:`). Pair with `-demoEnter YES` on a prior launch for a furnished room.
 - `-walletScope <address | seat:Name>` — pick an account or app in the Wallet's menu (`RoomAccounts`); Safe, Privacy Pools, Railgun have no pick, their tiles land in Holdings › Private or Your account
-- `-walletFollow YES` — raise the Wallet's Watch tray (was Follow; the Accounts pill's first row ) at mount (NSLogs `walletFollow:`): suggestions from your moves and book, the field at the bottom
+- `-walletFollow YES` — raise Follow a wallet, in Home's thread (the tray is gone), at mount (NSLogs `walletFollow:`): suggestions from your moves and book, the field at the bottom
 - `-watchlistAdd` `-watchlistProbe` `-watchToken` `-watchlistSearch` `-watchedToken` `-watchHeldSample` — the Wallet's watchlist → docs/hooks/wallet.md
 - `-delegationSheet YES|unknown|<0x…>` — with `-openRoom Wallet -openSection permissions`, raise a delegation's sheet: Revoke opens the app that set it (MetaMask, only if installed), an unknown contract says "Unknown" (NSLogs `delegationSheet:`)
-- `-subscriptionsSheet add|<name>` — with `-openRoom Wallet -openSection subscriptions` (a tile again), raise the add tray or one subscription's sheet once the tile has read (NSLogs `subscriptionsSheet:` with every item)
+- `-subscriptionsSheet add|<name>` — with `-openRoom Wallet -openSection subscriptions` (a tile again), raise Track a subscription in Home's thread, or one subscription's sheet, once the tile has read (NSLogs `subscriptionsSheet:` with every item)
 - `-subscriptionTrack "<Name>:<price>"` — track one by hand, to drive Edit
 - `-serviceDoor "plan:<plan name>"` — with `-openRoom`, take a service door 8s after mount (`ShellChrome.open`): the other room, its Subscriptions tile, the sheet (NSLogs `serviceDoor:`)
 - **One identity per service (`Model/ServiceIdentity.swift`, `service-identity-selftest.sh`): a plan is an app by NAME; `ServiceLinks` draws the doors, no price outside the Wallet**

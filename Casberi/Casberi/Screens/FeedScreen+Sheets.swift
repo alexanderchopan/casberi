@@ -36,8 +36,6 @@ extension FeedScreen {
         case nftPicks(address: String, label: String)
         /// The Feed's sections in order, from its Reorder tile.
         case feedOrder
-        /// The Wallet's Follow, the Watch tile.
-        case walletFollow
         /// One place's charges, from its Places row (2026-12-07).
         case spendingPlace(String, month: Date? = nil)
         case walletTokens
@@ -47,13 +45,9 @@ extension FeedScreen {
         case onItsWay(OnItsWay.Item)
         /// One claim link, by its address (docs/specs/claim-links-spec.md).
         case claimLink(String)
-        /// Watch a token.
-        case watchToken
         /// Home's +: every add.
         /// One subscription, by its key.
         case subscription(String)
-        /// Track a subscription by hand (the verb).
-        case subscriptionAdd
         /// Track a subscription, opened on one app: raised once on the
         /// arrival a first connect made.
         case subscriptionTrack(String)
@@ -76,15 +70,12 @@ extension FeedScreen {
             case .walletToken(let symbol): "walletToken:\(symbol)"
             case .walletHolding(let h): "walletHolding:\(h.id)"
             case .feedOrder: "feedOrder"
-            case .walletFollow: "walletFollow"
             case .spendingPlace(let name, _): "spendingPlace:\(name)"
             case .walletTokens: "walletTokens"
             case .aztecGas: "aztecGas"
             case .onItsWay(let item): "onItsWay:\(item.id)"
             case .claimLink(let id): "claimLink:\(id)"
-            case .watchToken: "watchToken"
             case .subscription(let id): "subscription:\(id)"
-            case .subscriptionAdd: "subscriptionAdd"
             case .subscriptionTrack(let app): "subscriptionTrack:\(app)"
             case .nftPicks(let address, _): "nftPicks:\(address)"
             case .delegation(let d): "delegation:\(d.delegate)"
@@ -260,12 +251,8 @@ extension FeedScreen {
         case .walletHolding(let holding):
             // The verb runs once this sheet has gone.
             WalletHoldingSheet(holding: holding, open: { feedSheet = .thing($0, walk: .none) }) { walletDo($0) }
-        case .walletFollow:
-            WalletFollowSheet(landsOnClose: true)
         case .spendingPlace(let name, let month):
             StatementPlaceTray(name: name, month: month)
-        case .watchToken:
-            WatchTokenSheet(held: walletHeldTokens)
         case .aztecGas:
             AztecGasTray()
         case .claimLink(let id):
@@ -299,12 +286,6 @@ extension FeedScreen {
             }
         case .subscription(let id):
             SubscriptionSheet(id: id)
-        case .subscriptionAdd:
-            // A Catalyst sheet does not inherit the presenter's environment;
-            // the tray reads the connected apps.
-            SubscriptionAddTray()
-                .environment(chrome)
-                .environment(bridges)
         case .subscriptionTrack(let app):
             SubscriptionAddTray(prefill: .init(name: app, site: SubscriptionAddTray.siteByOffer[app]))
                 .environment(chrome)
@@ -393,6 +374,12 @@ extension FeedScreen {
     /// `at`: the row it opens on, its question asked, and `asks` the step of
     /// Settings a door named. `standing`: the room is changing under it, so
     /// it is there at once.
+    /// One of Add something's lists, raised from any door: a page's reply, a
+    /// header's +, an empty state. Each list has one design, Home's thread;
+    /// the tray the Wallet's older doors raised over the same list was a
+    /// second one.
+    func homeAdd(_ item: HomeAddItem) { chrome.homeAdding = homeAdding(at: item) }
+
     func homeAdding(at: HomeAddItem?, asks: SettingsAsk? = nil, standing: Bool = false, fromBubble: Bool = false) -> HomeAdding {
         HomeAdding(items: homeAddable, held: walletHeldTokens, openApp: { name in
             if name == "Contacts" { route.push(.contacts("")); return }

@@ -257,7 +257,7 @@ extension FeedScreen {
                     withAnimation(DS.Motion.standard) { chrome.walletScope = picked }
                 },
                 accountAction: .init(title: String(localized: "Follow a wallet"),
-                                     symbol: "plus") { feedSheet = .walletFollow },
+                                     symbol: "plus") { homeAdd(.follow) },
                 // Home's box is empty: no iPhone or iPad draws the Wallet's old
                 // Home (every pick of it opens a page), so its crown, map and
                 // per-app leads are gone.
@@ -317,12 +317,12 @@ extension FeedScreen {
             .onChange(of: chrome.walletFollowPending, initial: true) { _, pending in
                 guard pending, isActive, pinnedWalletSection == nil else { return }
                 chrome.walletFollowPending = false
-                feedSheet = .walletFollow
+                homeAdd(.follow)
             }
         }
     }
 
-    /// `-walletFollow YES` — raise the Follow tray at mount (a probe;
+    /// `-walletFollow YES` — raise Follow a wallet at mount (a probe;
     /// NSLogs `walletFollow:`). Once per launch; a no-op in Release.
     private func walletFollowProbe() {
         #if DEBUG
@@ -330,7 +330,7 @@ extension FeedScreen {
               UserDefaults.standard.bool(forKey: "walletFollow") else { return }
         Self.walletFollowProbed = true
         NSLog("[Casberi] walletFollow: raised")
-        feedSheet = .walletFollow
+        homeAdd(.follow)
         #endif
     }
 
@@ -343,7 +343,7 @@ extension FeedScreen {
               UserDefaults.standard.bool(forKey: "watchToken") else { return }
         Self.watchTokenProbed = true
         NSLog("[Casberi] watchToken: raised")
-        feedSheet = .watchToken
+        homeAdd(.watch)
         #endif
     }
 
