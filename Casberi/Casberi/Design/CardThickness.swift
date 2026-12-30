@@ -231,6 +231,12 @@ struct KeyFace: ViewModifier {
     /// A key on a card (`keyInside`), which shows through it: Copy. In dark
     /// it comes out at a key's own grey on the card's.
     static let grey = Color.adaptive(dark: "#ffffff0b", light: "#0000000a")
+    /// A bar's key standing on a card, where a key's own grey is the card's:
+    /// the grey Copy comes out at on its card, said outright so the base
+    /// behind the face cannot show through it.
+    static let onCard = Color.adaptive(dark: "#262628", light: DSPale.card)
+    /// The picked one of those.
+    static let pushedOnCard = Color.adaptive(dark: "#343436", light: DSPale.key)
     /// The base, a shade under the face.
     static let base = Color.adaptive(dark: DSGrey.base, light: DSPale.base)
     /// The grey that fills a hold as it is held. It is watched, so it stays
@@ -290,9 +296,13 @@ struct PressKey: ButtonStyle {
 struct PressBar: ButtonStyle {
     let corners: RectangleCornerRadii
     let on: Bool
+    /// The bar stands on a card and not on the page.
+    var onCard = false
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(BarFace(corners: corners, on: on, down: configuration.isPressed))
+        configuration.label.modifier(BarFace(corners: corners, on: on, down: configuration.isPressed,
+                                             face: onCard ? KeyFace.onCard : KeyFace.face,
+                                             pushed: onCard ? KeyFace.pushedOnCard : KeyFace.pushed))
     }
 }
 
@@ -311,6 +321,8 @@ struct BarFace: ViewModifier {
     let corners: RectangleCornerRadii
     let on: Bool
     let down: Bool
+    var face = KeyFace.face
+    var pushed = KeyFace.pushed
 
     func body(content: Content) -> some View {
         let shape = UnevenRoundedRectangle(cornerRadii: corners, style: .continuous)
@@ -318,10 +330,10 @@ struct BarFace: ViewModifier {
         content
             .background {
                 if on {
-                    shape.fill(KeyFace.pushed.shadow(.inner(color: .black.opacity(0.55), radius: 3, x: 0, y: 3)))
+                    shape.fill(pushed.shadow(.inner(color: .black.opacity(0.55), radius: 3, x: 0, y: 3)))
                         .padding(.bottom, -Self.depth)
                 } else {
-                    shape.fill(low ? KeyFace.pushed : KeyFace.face)
+                    shape.fill(low ? pushed : face)
                 }
             }
             .cardEdge(shape, light: KeyFace.light, on: !on && !low)

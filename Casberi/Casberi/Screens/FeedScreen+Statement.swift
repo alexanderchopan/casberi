@@ -364,9 +364,9 @@ extension FeedScreen {
 }
 
 /// The months, oldest first, on one scale. Where a month opens its page they
-/// are keys, since what you press is a key: one bar of them in a ground cut
-/// into the card, each as tall as its month, its sum at the top of its face
-/// and its name at the foot, the month on the page pushed in. Flat bars
+/// are keys, since what you press is a key: one bar of them standing on the
+/// card, each as tall as its month, its sum at the top of its face and its
+/// name at the foot, the month on the page pushed in. Flat bars
 /// looked like something to read, and nothing said a month could be pressed.
 /// Where a month opens nothing they stay bars, past months in pour ink and
 /// this one a step brighter: a key that did nothing would be a dead control.
@@ -387,27 +387,15 @@ struct StatementMonthBars: View {
         if onOpen == nil { bars } else { keys }
     }
 
-    /// The gap between the ground's edge and its keys.
-    private static let inset: CGFloat = 6
     /// The line a key's month stands on, at its foot.
     private static let name: CGFloat = 30
-    /// The ground the keys stand in: the grey behind a card, so a key in a
-    /// card's own grey is seen on the card.
-    private static let ground = Color.adaptive(dark: DSGrey.well, light: DSPale.lifted)
-
-    /// Round where the bar ends, nearly square at a seam; a top is a bar's own.
-    private static func corners(first: Bool, last: Bool) -> RectangleCornerRadii {
-        let foot = DS.Radius.card - inset, joint = MoveBarKey.joint
-        return .init(topLeading: first ? DS.Radius.inner : joint, bottomLeading: first ? foot : joint,
-                     bottomTrailing: last ? foot : joint, topTrailing: last ? DS.Radius.inner : joint)
-    }
 
     private var keys: some View {
         let top = max(months.map(\.usd).max() ?? 0, 1)
         let sums = mask == nil && !typeSize.isAccessibilitySize
         let words = Self.name + (sums ? Self.sum : 0)
         return GeometryReader { geo in
-            let room = max(0, geo.size.height - Self.inset * 2 - BarFace.depth - words)
+            let room = max(0, geo.size.height - BarFace.depth - words)
             HStack(alignment: .bottom, spacing: MoveBarKey.seam) {
                 ForEach(Array(months.enumerated()), id: \.element.start) { i, month in
                     let on = picked.map { $0 == month.start } ?? (i == months.count - 1)
@@ -435,7 +423,10 @@ struct StatementMonthBars: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: words + DS.Space.s1 + Self.height(month.usd, of: top, in: room - DS.Space.s1))
                     }
-                    .buttonStyle(PressBar(corners: Self.corners(first: i == 0, last: i == months.count - 1), on: on))
+                    // On the card, so a step off its grey; a key in a ground
+                    // cut into the card was a box in a box.
+                    .buttonStyle(PressBar(corners: MoveBarKey.corners(first: i == 0, last: i == months.count - 1, end: DS.Radius.inner),
+                                          on: on, onCard: true))
                     // The month on the page is down already.
                     .allowsHitTesting(!on)
                     .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
@@ -444,12 +435,7 @@ struct StatementMonthBars: View {
                     .chartArrival(index: i, reduceMotion: reduceMotion)
                 }
             }
-            .padding(Self.inset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        }
-        .background {
-            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
-                .fill(Self.ground.shadow(.inner(color: .black.opacity(0.45), radius: 3, x: 0, y: 2)))
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(said)

@@ -109,8 +109,8 @@ struct MoveBarKey: View {
     let act: () -> Void
     @ScaledMetric(relativeTo: .subheadline) private var glyphLine: CGFloat = 20
 
-    static func corners(first: Bool, last: Bool) -> RectangleCornerRadii {
-        let start = first ? DS.Radius.card : joint, end = last ? DS.Radius.card : joint
+    static func corners(first: Bool, last: Bool, end round: CGFloat = DS.Radius.card) -> RectangleCornerRadii {
+        let start = first ? round : joint, end = last ? round : joint
         return .init(topLeading: start, bottomLeading: start, bottomTrailing: end, topTrailing: end)
     }
 
