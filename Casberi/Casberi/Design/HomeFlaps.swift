@@ -92,9 +92,11 @@ private struct HomeFlap: View {
     let tall: CGFloat
     @Environment(\.accessibilityReduceMotion) private var still
 
-    /// Off the plate: your reply's grey in dark, white in light.
-    static let face = Color.adaptive(dark: DSGrey.lifted, light: "#ffffff")
-    static let seam = Color.adaptive(dark: "#000000", light: "#00000033")
+    /// Off the plate: your reply's grey in dark, the picked key's in light.
+    /// White in light was lost on the near-white plate, and its seam stood
+    /// alone under the digits like a line struck through them.
+    static let face = Color.adaptive(dark: DSGrey.lifted, light: DSPale.key)
+    static let seam = Color.adaptive(dark: "#000000", light: "#00000024")
     /// The lower leaf hangs below the fold, out of the light.
     static let under = Color.adaptive(dark: "#00000029", light: "#0000000a")
     private static let shape = RoundedRectangle(cornerRadius: DS.Radius.mark + 1, style: .continuous)
