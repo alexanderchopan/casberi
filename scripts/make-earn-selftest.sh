@@ -99,4 +99,24 @@ grep -q 'canEarn(symbol\.uppercased(), on: d\.network) else { return nil }' "$MO
 for f in Casberi/Casberi/Screens/WalletTokenSheet.swift Casberi/Casberi/Screens/WalletTokens.swift; do
   grep -q 'MoveSentence\.earnAskDraft(' "$f" || fail "Make it earn has no link in $f, beside Make private's"
 done
+# Privacy Pools' rate: a miss of one node left a dash on USDC, and held it there
+# for a minute. The standby is asked, only a whole answer is held for a minute,
+# a read under way is waited for, and a missed one keeps the rate just read.
+STORE=Casberi/Casberi/Model/PrivateMoneyStore.swift
+standby() { grep -q 'guard let standby = network\.standbyRpcUrl else { return nil }' "$1" && grep -q 'return await call(node: standby, to: to, data: data)' "$1"; }
+held_whole() { grep -q 'if reads\.allSatisfy({ $0\.apy != nil && $0\.rate != nil }) { yieldRead\[network\.chainId\] = Date() }' "$1" && [[ $(grep -c 'yieldRead\[network\.chainId\] = ' "$1") -eq 1 ]]; }
+waited() { grep -q 'if let task = yieldReading\[network\.chainId\] { return task }' "$1" && grep -q 'for task in running { await task\.value }' "$1"; }
+kept() { grep -q 'timeIntervalSince(apyRead\[r\.key\] ?? \.distantPast) > 600 { apys\[r\.key\] = nil }' "$1"; }
+drift() {
+  local why="$1" check="$2" expr="$3"
+  "$check" "$STORE" || fail "$why"
+  cp "$STORE" "$work/d.swift"; perl -0pi -e "$expr" "$work/d.swift"
+  cmp -s "$STORE" "$work/d.swift" && fail "mutation matched nothing: $why"
+  "$check" "$work/d.swift" && fail "mutation SURVIVED — $why"
+  print "  ok   catches  $why"
+}
+drift "one node's miss is the last word"      standby    's/return await call\(node: standby[^\n]*/return nil/'
+drift "a missed read is held for a minute"    held_whole 's/if reads\.allSatisfy\([^\n]*\) \{ (yieldRead[^\n]*) \}/$1/'
+drift "a read under way is not waited for"    waited     's/for task in running \{ await task\.value \}//'
+drift "a miss takes the rate off the page"    kept       's/if Date\(\)\.timeIntervalSince\(apyRead[^{]*\{ (apys\[r\.key\] = nil) \}/$1/'
 print "✓ Make it earn: who pays on what, the four columns, and its links"

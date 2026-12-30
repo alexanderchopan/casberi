@@ -47,7 +47,13 @@ final class PrivateMoneyStore {
     @ObservationIgnored private var poolSeen: Set<String> = []
 
     func seenInPool(_ commitment: String) -> Bool { poolSeen.contains(commitment.lowercased()) }
-    @ObservationIgnored private var yieldRead: Date = .distantPast
+    /// When each network's pools last ALL answered: a miss is asked again at
+    /// the next look, never held for a minute as if it were a reading.
+    @ObservationIgnored private var yieldRead: [Int: Date] = [:]
+    /// When each pool's rate was read, by lower-cased share.
+    @ObservationIgnored private var apyRead: [String: Date] = [:]
+    /// The read in hand on each network, waited for rather than skipped.
+    @ObservationIgnored private var yieldReading: [Int: Task<Void, Never>] = [:]
 
     /// **CHECKED AGAINST ETHEREUM.** False once the last check
     /// proved the notes read do not match the chain: a tree's root the
@@ -288,22 +294,36 @@ final class PrivateMoneyStore {
     }
 
     /// Reads every yield pool's exchange rate, fee and Aave's rate, on each
-    /// network a note is on, at most once a minute: three calls a pool to the
-    /// network's node, through the engine's door (Tor, a receipt each).
+    /// network a note is on, at most once a minute once it has answered:
+    /// four calls a pool, through the engine's door (Tor, a receipt each).
     func readYield(force: Bool = false, including network: PrivacyNetwork? = nil) async {
-        guard !DemoMode.isActive, force || Date().timeIntervalSince(yieldRead) > 60 else { return }
+        guard !DemoMode.isActive else { return }
         let chains = Set(notes.map(\.chainId) + (network.map { [$0.chainId] } ?? []))
-        let networks = chains.compactMap(PrivacyNetwork.forChain).filter { !$0.yield.isEmpty }
+        let networks = chains.compactMap(PrivacyNetwork.forChain).filter {
+            !$0.yield.isEmpty && (force || Date().timeIntervalSince(yieldRead[$0.chainId] ?? .distantPast) > 60)
+        }
         guard !networks.isEmpty else { return }
-        yieldRead = Date()
+        // A page that opens while Home is still reading waits for that read:
+        // returning at once left it saying "Couldn't check" over a read on
+        // its way.
+        let running = networks.map { network in
+            if let task = yieldReading[network.chainId] { return task }
+            let task = Task { await readYield(on: network) }
+            yieldReading[network.chainId] = task
+            return task
+        }
+        for task in running { await task.value }
+        // What Round-ups' next move needs, an account's first included.
+        if network?.chainId == PrivacyNetwork.ethereum.chainId { await RoundUpsFirstMove.shared.read() }
+    }
+
+    private func readYield(on network: PrivacyNetwork) async {
+        defer { yieldReading[network.chainId] = nil }
         // **AT ONCE, NOT IN TURN (2026-11-27, user: "it says 'reading
-        // ethereum' and that always takes a while").** Five calls a pool, two
-        // pools, each over Tor, were asked one after another; every call and
-        // every pool now goes at once.
+        // ethereum' and that always takes a while").** Every call and every
+        // pool goes at once: one after another, over Tor, took a while.
         let reads = await withTaskGroup(of: YieldRead.self) { group in
-            for network in networks {
-                for pool in network.yield { group.addTask { await Self.readPool(pool, on: network) } }
-            }
+            for pool in network.yield { group.addTask { await Self.readPool(pool, on: network) } }
             return await group.reduce(into: [YieldRead]()) { $0.append($1) }
         }
         for r in reads {
@@ -311,17 +331,19 @@ final class PrivateMoneyStore {
             if let floor = r.floor { minimums[r.key] = floor }
             if let vetting = r.vetting { vettingBps[r.key] = vetting }
             guard let apy = r.apy, let fee = r.fee else {
-                apys[r.key] = nil
+                // A missed read says nothing about the rate read minutes ago;
+                // past ten, it is not today's figure to quote.
+                if Date().timeIntervalSince(apyRead[r.key] ?? .distantPast) > 600 { apys[r.key] = nil }
                 continue
             }
             apys[r.key] = apy
+            apyRead[r.key] = Date()
             feeBps[r.key] = fee
             #if DEBUG
             NSLog("privateMoney| yield | %@ | rate %@ | fee %d bps | %.4f%%", r.symbol, rates[r.key] ?? "-", fee, apy * 100)
             #endif
         }
-        // What Round-ups' next move needs, an account's first included.
-        if network?.chainId == PrivacyNetwork.ethereum.chainId { await RoundUpsFirstMove.shared.read() }
+        if reads.allSatisfy({ $0.apy != nil && $0.rate != nil }) { yieldRead[network.chainId] = Date() }
     }
 
     private struct YieldRead: Sendable {
@@ -357,9 +379,17 @@ final class PrivateMoneyStore {
         return YieldRead(key: pool.share.lowercased(), symbol: pool.symbol, rate: rate, floor: floor, fee: fee, apy: apy, vetting: vetting)
     }
 
-    /// One `eth_call` to the network's node through the engine's door.
+    /// One `eth_call` through the engine's door: the network's node, then its
+    /// standby. MEV Blocker answers "temporarily unavailable" now and then,
+    /// and one miss of four took the whole rate off the page.
     private static func call(_ network: PrivacyNetwork, to: String, data: String) async -> String? {
-        guard let url = URL(string: network.rpcUrl) else { return nil }
+        if let answer = await call(node: network.rpcUrl, to: to, data: data) { return answer }
+        guard let standby = network.standbyRpcUrl else { return nil }
+        return await call(node: standby, to: to, data: data)
+    }
+
+    private static func call(node: String, to: String, data: String) async -> String? {
+        guard let url = URL(string: node) else { return nil }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
