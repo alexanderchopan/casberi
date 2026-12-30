@@ -66,6 +66,7 @@ Home
 • Link an account, Follow a wallet, Watch a token and Track a subscription open the same way from every page.
 
 Move money
+• Receive asks who is paying and in which token, and the cards that fit stay lit.
 • Receive has a back button, and a swipe right turns your cards back.
 • Send warns you when a Privacy Pools send could be tied to your earlier sends.
 • Status and error messages say what happened and what to do next, in plain words.
