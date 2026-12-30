@@ -265,7 +265,9 @@ struct ReceiveCard<Content: View>: View {
     /// shows on a shut one. VoiceOver always hears the rule (`spoken`).
     private var said: String {
         // Nothing to copy: the line is why.
-        guard open || copy == nil else { return news?.words ?? says ?? "" }
+        // Shut and dark, it says what it would take: why is read off the
+        // card, without opening it.
+        guard open || copy == nil else { return news?.words ?? says ?? lacks ?? "" }
         // Asked, the open card leads with its answer: what it would take
         // where it does not fit, who can pay it for this where it does.
         return [copied ? tail : nil, lacks ?? says ?? line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")

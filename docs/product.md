@@ -293,20 +293,29 @@ does,** in the bubbles Send asks From and To with, because the token and the
 network it comes over are what someone being paid knows, reading every place's
 lines to find the one that takes USDC on Base took knowing the places already,
 and a control already learned on Send needs no learning here. Rows of marks and
-chips under the keys were tried first and read as decoration. Neither has to be
-picked. A picker's list takes the cards' place, a row a token or a network, and
-each row ends in the marks of the places that take it, so the list compares the
-places before anything is picked; the token list ends in a field for a token it
-does not name, since Railgun and Safe take any. Pick a token and the cards come
-back at once, the ones that take it lit; a network narrows them to the ones that
-take it there (`ReceiveAsk`): one address must fit both, never one for the
-token and another for the network, and an address whose lines name no network
-answers none. Each lit card says who can pay it ("From any wallet", "From
-Railgun only"), the line that stops a payment sent to the wrong place. Where
+chips under the keys were tried first and read as decoration. Unpicked they read
+"Any token" and "Any network": neither has to be picked, and "Choose" read as
+a field to fill. A pick is taken back at its bubble's end. A picker's list
+takes the cards' place, a row a token or a network, and each row ends in the
+marks of the places that take it, every place in a column of its own, so the
+list reads as a table of the places before anything is picked. The tokens you
+hold lead the token list, which ends in a field for a token it does not name,
+since Railgun and Safe take any. Pick a token and the cards come back at once,
+the ones that take it lit, answering one after another down the stack; a
+network narrows them to the ones that take it there (`ReceiveAsk`): one address
+must fit both, never one for the token and another for the network, and an
+address whose lines name no network answers none. Each lit card says who can pay it ("From any wallet or
+exchange", "From Railgun only"), the line that stops a payment sent to the
+wrong place; "or exchange" because most payments come from one and "wallet"
+left people asking whether it counts. Where
 one card is left lit it opens, since nothing is left to choose between. A dark
-card gives up its Copy while it is shut, and opened it says what it would take
-("USDC on Aztec only"). The pickers narrow each other, and a pick that would
-leave no card lit lets the other go. Share sends the address with what was
+card gives up its Copy while it is shut and says what it would take in its
+place ("USDC on Aztec only"), so why is read off the card. The pickers narrow
+each other, and a pick that would leave no card lit lets the other go, unless
+Safe in the Public view answers it: then the pick stands, the private cards
+go dark, and one row under the keys, "Safe takes it", goes to Public, so no
+view is left dark with its answer one view away. Receive's own page asks the
+same way, with Private and Public both under the pickers. Share sends the address with what was
 asked before it ("USDC on Base"), the two things that send a payment astray;
 Privacy Pools shares the address Copy last made, never a new one, and its end
 stands beside Copied to check by, as every card's does. Nothing is picked,

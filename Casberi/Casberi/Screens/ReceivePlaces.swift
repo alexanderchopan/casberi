@@ -128,7 +128,7 @@ struct ReceivePlaces: View {
             if home {
                 homeCards(order: order, ids: ids, shared: shared, at: at)
             } else {
-                groups(order: order, shared: shared, at: at, privateShown: privateShown)
+                page(order: order, shared: shared, at: at, privateShown: privateShown)
             }
         }
         // Privacy Pools' minimums, rates and fee for its lines, read once a
@@ -165,8 +165,9 @@ struct ReceivePlaces: View {
             if privateShown {
                 MoveGroupWord(String(localized: "Private"))
                 VStack(spacing: 0) {
-                    ForEach(order, id: \.self) { id in
+                    ForEach(Array(order.enumerated()), id: \.element) { n, id in
                         card(id, ids: order, shared: shared, position: at(id))
+                            .receiveAnswers(HomeReceive.shared.ask, Self.doors(id), turn: n)
                     }
                 }
                 .environment(\.homeStack, HomeStack(cards: order.count, lines: HomeHeadShape.lines))
@@ -185,8 +186,59 @@ struct ReceivePlaces: View {
                         copy: nowhere ? nil : copyPublic, copied: copied == "public") {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }
             }
+            .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), turn: order.count)
         }
         .padding(.horizontal, -MovePlaceCards.out)
+    }
+
+    /// **RECEIVE'S OWN PAGE ASKS AS HOME DOES.** Token and Network stand in
+    /// the air over the first card, where Home's stand over its cards, and a
+    /// picker's list takes the groups' place. Private and Public are both on
+    /// this page, so every place that answers is in the one list.
+    @ViewBuilder
+    private func page(order: [String], shared: Binding<String>, at: @escaping (String) -> (index: Int, count: Int)?,
+                      privateShown: Bool) -> some View {
+        let receive = HomeReceive.shared
+        let places: [(id: String, doors: [ReceiveAsk.Door])] = order.map { (id: $0, doors: Self.doors($0)) }
+            + [(id: "public", doors: Self.doors("public", safeOn: networks.map(\.name)))]
+        let asks = places.count > 1
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if asks {
+                    ReceivePickers(ask: receive.ask, picking: receive.picking) { side in
+                        withAnimation(DS.Motion.standard) { receive.picking = receive.picking == side ? nil : side }
+                    } clear: { side in
+                        withAnimation(DS.Motion.standard) { receive.ask = receive.ask.without(side == .token) }
+                    }
+                }
+            }
+            // The first card stands where Home's does.
+            .frame(height: Self.seat, alignment: .leading)
+            if asks, let pick = receive.picking {
+                ReceivePickList(pick: pick, places: places, held: Self.heldPrivately, ask: receive.ask) { next in
+                    withAnimation(reduceMotion ? nil : DS.Motion.standard) {
+                        receive.ask = next
+                        receive.picking = nil
+                        if let one = next.only(places) { front = one }
+                    }
+                }
+                .padding(.horizontal, -MovePlaceCards.out)
+                .transition(.opacity)
+            } else {
+                groups(order: order, shared: shared, at: at, privateShown: privateShown)
+            }
+        }
+        .modifier(ReceiveTravelSpace())
+        // What was picked is this visit's.
+        .onAppear { receive.ask = ReceiveAsk(); receive.picking = nil }
+        .onDisappear { receive.ask = ReceiveAsk(); receive.picking = nil }
+    }
+
+    /// The tokens held in the private places, for the token list's lead.
+    @MainActor static var heldPrivately: [String] {
+        PrivateMoneyStore.shared.rows.filter { $0.kind == .held }.map(\.symbol)
+            + RailgunHoldings.shared.shown.map(\.symbol)
+            + AztecAccountStore.shared.privateHeld.map(\.name)
     }
 
     // MARK: - Home
@@ -199,14 +251,14 @@ struct ReceivePlaces: View {
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
                     card(id, ids: ids, shared: shared, position: at(id))
-                        .receiveAnswers(HomeReceive.shared.ask, Self.doors(id))
+                        .receiveAnswers(HomeReceive.shared.ask, Self.doors(id), turn: n)
                         .modifier(HomeCardTurn(place: n, back: true))
                         .modifier(CardDepth(ahead: ids.count - 1 - n))
                 }
             }
             if ids.contains("public") {
                 card("public", ids: ids, shared: shared, position: at("public"))
-                    .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)))
+                    .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), turn: order.count)
                     .modifier(HomeCardTurn(place: order.count, back: true))
             }
         }
@@ -492,13 +544,15 @@ extension View {
     /// stands. Darker, never see-through: the card over it showed in it. It
     /// keeps its face, a step off the page, so it is still a card to open. A
     /// lit one says who can pay it for what was asked (`ReceiveCard`).
-    func receiveAnswers(_ ask: ReceiveAsk, _ doors: [ReceiveAsk.Door]) -> some View {
+    /// `turn` is the card's place in the stack: the cards answer one after
+    /// another, top down, so the eye is led to the ones left lit.
+    func receiveAnswers(_ ask: ReceiveAsk, _ doors: [ReceiveAsk.Door], turn: Int = 0) -> some View {
         let lit = ask.answers(doors)
         return colorMultiply(lit ? .white : DSDim.stepsBack)
             .environment(\.receiveSays, ask.who(doors).map(ReceiveWords.from))
             .environment(\.receiveLacks, ask.lacks(doors).map(ReceiveWords.lacks))
             .environment(\.receiveAsked, lit ? ReceiveWords.asked(ask) : nil)
             .environment(\.receiveDark, !lit)
-            .animation(DS.Motion.standard, value: lit)
+            .animation(DS.Motion.standard.delay(Double(turn) * 0.06), value: lit)
     }
 }

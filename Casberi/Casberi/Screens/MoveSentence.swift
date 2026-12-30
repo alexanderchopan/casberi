@@ -10185,9 +10185,9 @@ struct MoveSentence: View, Equatable {
                 ReceiveDeckScroll(front: receiveFront) {
                     ReceivePlaces(account: account, networks: receiveNetworks, front: $receiveFront,
                                   payGas: { address, eth in payGas(address, eth) })
+                        // The air over its first card is the page's own
+                        // (`ReceivePlaces.page`): Token and Network stand in it.
                         .padding(.horizontal, MovePlaceCards.out)
-                        // The first card stands where Home's does.
-                        .padding(.top, ReceivePlaces.seat)
                 }
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollIndicators(.hidden)

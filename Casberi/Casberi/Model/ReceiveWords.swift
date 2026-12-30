@@ -155,22 +155,24 @@ enum ReceiveWords {
         switch place {
         case .aztec: String(localized: "From Aztec only")
         case .railgun: String(localized: "From Railgun only")
-        case .pools: String(localized: "From any wallet")
+        case .pools: String(localized: "From any wallet or exchange")
         case .tacitDeposit:
             // Each network has its own address, so it is named.
             // Its rows name the token and the network; the
             // head's longer line was cut short beside Copy (2026-12-24).
-            String(localized: "From any wallet")
+            String(localized: "From any wallet or exchange")
         case .tacit, .tacitETH: String(localized: "From Tacit only")
         case .starfish: ReceiveAsk.Door.starfish.takes.words
-        case .public: String(localized: "From any wallet")
+        case .public: String(localized: "From any wallet or exchange")
         }
     }
 
     /// Who can pay a card for what Receive was asked, said on the lit card.
     static func from(_ who: ReceiveAsk.From) -> String {
         switch who {
-        case .anyWallet: String(localized: "From any wallet")
+        // An exchange is where most payments come from, and "wallet" left
+        // people asking whether one counts.
+        case .anyWallet: String(localized: "From any wallet or exchange")
         case .aztec: String(localized: "From Aztec only")
         case .railgun: String(localized: "From Railgun only")
         case .tacit: String(localized: "From Tacit only")
@@ -193,7 +195,9 @@ enum ReceiveWords {
     static func lacks(_ lack: ReceiveAsk.Lack) -> String {
         switch lack {
         case .token(let takes):
-            return String(localized: "Takes \(takes.joined(separator: ", "))")
+            // A long list is cut to what a card's line holds, with its count.
+            guard takes.count > 4 else { return String(localized: "Takes \(takes.joined(separator: ", "))") }
+            return String(localized: "Takes \(takes.prefix(3).joined(separator: ", ")) and \(takes.count - 3) more")
         case .network(let token?, let on):
             return String(localized: "\(token) on \(on.joined(separator: ", ")) only")
         case .network(nil, let on):

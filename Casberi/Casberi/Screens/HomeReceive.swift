@@ -39,6 +39,12 @@ import SwiftUI
         ReceivePlaces.shown(HoldingsFold.shared.lens).map { (id: $0, doors: ReceivePlaces.doors($0)) }
     }
 
+    /// Safe's addresses, while the view shows the private cards alone: a pick
+    /// only Safe answers is kept, and the view points to it.
+    static var reach: [ReceiveAsk.Door] {
+        places.contains { $0.id == "public" } ? [] : ReceivePlaces.doors("public")
+    }
+
     /// A pick was made: the cards come back, and the one card left lit opens,
     /// since there is nothing left to choose between.
     func asked(_ next: ReceiveAsk) {
@@ -461,18 +467,50 @@ struct HomeReceivePicks: ViewModifier {
     private func pickers(_ receive: HomeReceive) -> some View {
         ReceivePickers(ask: receive.ask, picking: receive.picking) { side in
             withAnimation(DS.Motion.standard) { receive.picking = receive.picking == side ? nil : side }
+        } clear: { side in
+            withAnimation(DS.Motion.standard) { receive.asked(receive.ask.without(side == .token)) }
         }
         .transition(.opacity)
+    }
+}
+
+/// **NO PRIVATE CARD TAKES IT, AND SAFE DOES.** Every card dark with nothing
+/// said would leave someone stuck in a view whose answer is in the next one.
+/// One row under the keys names Safe and goes to Public, where its card
+/// stands with its Copy. It names a place that answers; it ranks none.
+struct HomeReceiveElsewhere: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let receive = HomeReceive.shared
+        if receive.on, receive.picking == nil,
+           receive.ask.elsewhere(HomeReceive.places.map(\.doors), HomeReceive.reach) {
+            HomeHoldingLine(name: String(localized: "Safe takes it"), fact: String(localized: "Public"), act: {
+                receive.stays()
+                withAnimation(reduceMotion ? nil : DS.Motion.standard) { HoldingsFold.shared.pick(.publicly) }
+            }) {
+                AssetMark(name: "Safe", size: DS.Mark.row)
+            }
+            .padding(.horizontal, DS.Space.s4)
+            .homePlaceCards()
+            .transition(.opacity)
+        }
     }
 }
 
 /// The list the open picker asks from, in the cards' place.
 struct HomeReceivePickList: View {
     let pick: HomeReceive.Pick
+    /// The tokens in your public account, biggest first.
+    var held: [String] = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ReceivePickList(pick: pick, places: HomeReceive.places, ask: HomeReceive.shared.ask) { next in
-            withAnimation(DS.Motion.standard) { HomeReceive.shared.asked(next) }
+        ReceivePickList(pick: pick, places: HomeReceive.places, reach: HomeReceive.reach,
+                        held: held + ReceivePlaces.heldPrivately, ask: HomeReceive.shared.ask) { next in
+            // The picked mark goes from its row to its bubble.
+            withAnimation(reduceMotion ? nil : DS.Motion.standard) { HomeReceive.shared.asked(next) }
         }
+        .homePlaceCards()
     }
 }

@@ -147,7 +147,8 @@ extension FeedScreen {
             Group {
                 // A picker's list stands where the cards do.
                 if HomeReceive.shared.on, let pick = HomeReceive.shared.picking {
-                    HomeReceivePickList(pick: pick)
+                    HomeReceivePickList(pick: pick, held: (portfolioShown?.tokensOnly(appsApart: false).positions ?? [])
+                        .filter { $0.usd > 0 }.map(\.symbol))
                 } else if homePlated || HomeReceive.shared.backs { homeHoldingList() } else { homeHoldingsPlaceholder }
             }
             // The rows' own air makes up the rest; a card's edge is hard, so
@@ -160,12 +161,14 @@ extension FeedScreen {
         // The keys step away while a list is picked from.
         if !(HomeReceive.shared.on && HomeReceive.shared.picking != nil) {
         HomeMoveKeys().homePlaceCards()
+        HomeReceiveElsewhere()
         HomePickPrivate()
         }
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, lensOn ? 0 : WalletCardFace.headAir)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(ReceiveTravelSpace())
         // Its own height whatever the row offers: offered less, the rows'
         // room gave way and the cards ran down into the foot.
         .fixedSize(horizontal: false, vertical: true)
