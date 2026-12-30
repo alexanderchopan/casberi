@@ -236,11 +236,12 @@ struct SourcesQuickStrip: View {
                                     .dsText(.label15).foregroundStyle(DS.textSecondary)
                                     .accessibilityLabel(Text(verbatim: name))
                                     // Its own width, centred under the icon,
-                                    // so a long name never widens the row; two
-                                    // words take two lines, or "Apple Wallet"
-                                    // ran into "Calendar".
+                                    // so a long name never widens the row; each
+                                    // word takes its line, or "Apple Wallet" ran
+                                    // into "Calendar" and "App Store Connect"
+                                    // lost its last word.
                                     .multilineTextAlignment(.center)
-                                    .lineLimit(name.contains(" ") ? 2 : 1)
+                                    .lineLimit(name.split(separator: " ").count)
                                     .fixedSize()
                                     .frame(width: DS.Face.seat, alignment: .top)
                             }
