@@ -458,7 +458,7 @@ extension View {
     /// stands. Darker, never see-through: the card over it showed in it. It
     /// keeps its face, a step off the page, so it is still a card to open.
     func receiveAnswers(_ lit: Bool) -> some View {
-        colorMultiply(lit ? .white : Color(white: 0.42))
+        colorMultiply(lit ? .white : DSDim.stepsBack)
             .animation(DS.Motion.standard, value: lit)
     }
 }

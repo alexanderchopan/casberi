@@ -74,6 +74,12 @@ enum DSGrey {
     static let key = "#3a3a3c"
 }
 
+/// What a card is multiplied by when it steps back: on Receive, one that does
+/// not answer what was asked. Darker, never see-through, and still a card.
+enum DSDim {
+    static let stepsBack = Color(white: 0.42)
+}
+
 /// The greys of the light theme, lightest first. The page is white and every
 /// surface is a breath off it: on a grey page with grey cards the theme read
 /// as stock. What has thickness (a card, a key) is found by its shade and its
