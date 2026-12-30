@@ -264,7 +264,9 @@ final class PhoneTests {
     static let nightly: Set<String> = ["send-base", "send-eth", "swap", "sweep", "lend", "lend-back", "olla", "olla-back", "pools-usdc",
                                        "sf-eth", "sf-buy", "sf-in"]
 
-    static let yours = tests.filter { !nightly.contains($0.id) }
+    /// Tacit's swap is only rehearsed while Casberi doesn't offer it: nobody
+    /// puts real money where Tacit takes no more.
+    static let yours = tests.filter { !nightly.contains($0.id) && ($0.id != "tacit-swap" || TacitSwap.offered) }
 
     static var sections: [(String, [Test])] {
         yours.reduce(into: []) { out, t in

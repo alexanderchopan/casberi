@@ -29,6 +29,12 @@ enum TacitWalk {
 final class TacitSwap {
     static let shared = TacitSwap()
 
+    /// **NOT OFFERED:** the swap puts new ETH into Tacit's first pool, and
+    /// Tacit's own app stopped doing that, with no reason given. What is
+    /// already there is still sent, taken out and moved to Starfish. The code
+    /// stays, rehearsed nightly, for the day Tacit takes deposits there again.
+    static let offered = false
+
     /// What the private choice buys, as Swap names it.
     static let tokens = ["TAC", "USD", "BTC"]
 

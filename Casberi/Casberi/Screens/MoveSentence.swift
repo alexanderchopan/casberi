@@ -7628,7 +7628,7 @@ struct MoveSentence: View, Equatable {
 
     private var tacitSwapPlace: [MoveTokenPlace] {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        guard verb == .swap, TacitAccount.shared.connected, !DemoMode.isActive || TacitWalk.on, TacitWalk.account != nil,
+        guard TacitSwap.offered, verb == .swap, TacitAccount.shared.connected, !DemoMode.isActive || TacitWalk.on, TacitWalk.account != nil,
               network == Op.ethereum, with == nil || with?.token.contract == nil else { return [] }
         let tokens = TacitSwap.tokens.filter { q.isEmpty || $0.lowercased().hasPrefix(q) || "tacit".hasPrefix(q) || String(localized: "Private").lowercased().hasPrefix(q) }
         guard !tokens.isEmpty else { return [] }

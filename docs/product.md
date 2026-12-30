@@ -462,10 +462,11 @@ Make private and Bridge live inside those pages.
   never its Ethereum one: a name with neither is refused ("has no address
   on Base"), since a Safe's address differs by network.
 - **Swap:** straight to the exchanges (Uniswap, Aerodrome), across networks
-  through Across; limit orders through CoW. ETH on Ethereum also buys TAC,
-  USD or BTC privately (2026-12-08; Tacit's wrapped BTC, held in your Tacit account, not Bitcoin itself): Tacit is a Private place in Swap's
-  list, its pick a page that quotes Tacit's pool, its relay's tip and the
-  fee, then one transaction to Tacit's router lands it in your Tacit account.
+  through Across; limit orders through CoW. ETH into private TAC, USD or BTC
+  is not offered: that swap puts new money into Tacit's first pool, and
+  Tacit's own app stopped doing so on 2026-12-29 with no reason given. Private
+  TAC from ETH is Starfish's Add. TAC already in the first pool is still sent,
+  taken out and moved to Starfish.
   **Sweep's** Network and Under stand in Swap's well, mark then word over answer; its receipt is Swap's
   (2026-12-07): what leaves over what comes back, large; its Network and
   Under pickers stand over the paper and its tokens are a list under it.

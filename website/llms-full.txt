@@ -980,7 +980,6 @@ In To, pick a token on another network.
 | Railgun | Any token it holds | Any token Uniswap lists on Ethereum | Stays in Railgun |
 | Privacy Pools | ETH, USDC, USDT | ETH, USDC, USDT | Waits for 0xBow's approval |
 | Starfish (Tacit) | ETH, DAI, wstETH | ETH, DAI, wstETH | Hold a second time to finish |
-| Tacit | ETH in your public account | TAC | Held in Tacit |
 | Aztec | No swaps | — | — |
 
 ### Turn small tokens into ETH
