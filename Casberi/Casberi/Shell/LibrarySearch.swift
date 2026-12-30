@@ -516,18 +516,15 @@ struct LibrarySearch: View {
     /// every app and account in it — the same items and the same acts the
     /// rows draw, so a hit lands where its icon would.
     private var nameHits: [Hit] {
-        // A door that is a category is found as its category:
-        // "wallet" was Wallet under your name and again under Wallet.
+        // Wallet is where you already are, never a result.
         // Notes is found only while you still have notes: nothing writes one,
         // so with none its page would be a door onto nothing.
         let places = youDoors.filter { $0.key != Pinboard.room || HomeChat.shared.notes > 0 }
-        var hits = places.filter { !categories.contains($0.word) }.map { door in
+        var hits = places.filter { $0.key != CategoryFold.walletRoom }.map { door in
             Hit(id: "you:" + door.key, group: TraySearch.you,
                 name: door.word, mark: .face(.place(door.glyph)), act: door.act)
         }
         for category in categories {
-            hits.append(Hit(id: "cat:" + category, group: category, name: category,
-                            mark: .glyph(CategoryFold.glyph(for: category))) { pickCategory(category) })
             for item in folder(for: category).items {
                 hits.append(Hit(id: category + ":" + item.id, group: category, name: item.name,
                                 aliases: Self.maker(item.name), mark: .face(item.face), act: item.act))
@@ -780,13 +777,13 @@ struct LibrarySearch: View {
 
     /// The tray closes, then Settings rises on what was found.
     /// GENERATIVE SEARCH LEADS: what the words could make a
-    /// page of — a person, an app you have, a category, a span, the words —
+    /// page of — a person, an app you have, a span, the words —
     /// each a row that composes that page over the Feed.
     private func pivotFound(_ words: String) -> [Found] {
         let apps = bridges.bridges.filter { $0.status != .paused }.map(\.name)
         // A person is offered once, as a chip above: "Everything
         // with Sam" as a row too said Sam three times.
-        let offers = PivotCompose.resolve(words, apps: apps, categories: categories).filter {
+        let offers = PivotCompose.resolve(words, apps: apps).filter {
             if case .person = $0.subject { return false }
             return true
         }
@@ -803,7 +800,6 @@ struct LibrarySearch: View {
         switch q.subject {
         case .person: .glyph("person")
         case .app(let name): .face(.app(name))
-        case .category(let name): .glyph(CategoryFold.glyph(for: name))
         case .words, .span: .glyph("text.magnifyingglass")
         }
     }
@@ -1015,13 +1011,15 @@ struct LibrarySearch: View {
                                        dockOrder: CategoryOrder.current)
         if !groups.isEmpty {
             return groups.map { g in
-                Found(id: g.name, title: g.name == TraySearch.you ? HomeScope.title : g.name,
-                      glyph: g.name == TraySearch.you ? nil
-                          : g.name == TraySearch.contacts ? "person.2" : CategoryFold.glyph(for: g.name),
+                // Only your own name and Contacts head a group. The rest are
+                // sorted by the catalogue's kinds, which nothing on screen names.
+                Found(id: g.name, title: g.name == TraySearch.you ? HomeScope.title
+                          : g.name == TraySearch.contacts ? g.name : "",
+                      glyph: g.name == TraySearch.contacts ? "person.2" : nil,
                       hits: g.hits.map { said(hits[$0.index], for: words) })
             }
         }
-        let pool = nameHits.filter { !$0.id.hasPrefix("cat:") } + addHits
+        let pool = nameHits + addHits
         let near = TraySearch.closest(words, among: pool.map(\.name))
         var out: [Found] = []
         // A typo in a thing's word: what the word it meant finds (item 3).

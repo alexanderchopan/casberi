@@ -11,9 +11,9 @@
 # not found) is reported ✗ with the step; read it before assuming the app broke,
 # since a renamed label breaks a journey the same way.
 #
-# Usage: scripts/journeys.sh [journey ...]     e.g. scripts/journeys.sh find note
+# Usage: scripts/journeys.sh [journey ...]     e.g. scripts/journeys.sh find share
 #   No names: every journey. A name is a test method without `test`, lowercased:
-#   find, note, share, spending, stoptracking, stripe, subscription,
+#   find, share, spending, stoptracking, stripe, subscription,
 #   wallet. Two sweeps are opt-in:
 #   `catalog` (every app's first step) and `sheets` (every sheet,
 #   tray and cover opened and closed; JOURNEYS_SHEETS="id,id"
@@ -35,7 +35,7 @@ DEVICE_ID="$(python3 "$ROOT/scripts/sim-device.py" "${JOURNEYS_DEVICE:-iPhone 17
   print -P "%F{red}✗ could not resolve a simulator — see above%f"; exit 1; }
 SHA=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)
 
-typeset -A METHOD=(note testNote find testFind
+typeset -A METHOD=(find testFind
                    spending testSpending subscription testSubscription
                    wallet testWallet stripe testStripe
                    share testShare stoptracking testStopTracking catalog testCatalog)
@@ -57,8 +57,8 @@ else
   done
 fi
 
-# A clean install per run: a journey that tracks a subscription or writes a
-# note leaves it behind, and the next run would walk a different path. The
+# A clean install per run: a journey that tracks a subscription
+# leaves it behind, and the next run would walk a different path. The
 # test target reinstalls the app; each journey launches with its own state.
 "$ROOT/scripts/sim-turn.py" hold $$ "$DEVICE_ID" || exit 1
 xcrun simctl boot "$DEVICE_ID" 2>/dev/null

@@ -2260,7 +2260,7 @@ struct RootShell: View {
             guard !words.trimmingCharacters(in: .whitespaces).isEmpty else { return }
             if ContactIndexSources.contacts.isEmpty { _ = ContactIndexSources.rebuild(context: modelContext) }
             let apps = bridges.bridges.filter { $0.status != .paused }.map(\.name)
-            let q = PivotCompose.resolve(words, apps: apps, categories: CategoryOrder.current).first
+            let q = PivotCompose.resolve(words, apps: apps).first
                 ?? PivotQuery(subject: .words(words))
             openPage(q)
         // casberi://brief — the agent, raised onto the brief (2026-07-25).
@@ -2501,7 +2501,7 @@ private struct AppSheetHost: ViewModifier {
             try? await Task.sleep(for: .seconds(6))
             _ = ContactIndexSources.rebuild(context: modelContext)
             let apps = bridges.bridges.filter { $0.status != .paused }.map(\.name)
-            let offers = PivotCompose.resolve(words, apps: apps, categories: CategoryOrder.current)
+            let offers = PivotCompose.resolve(words, apps: apps)
             for q in offers { NSLog("[Casberi] pivot| %@ | %@", words, q.offer) }
             if let first = offers.first {
                 let found = PivotCompose.things(for: first, context: modelContext)

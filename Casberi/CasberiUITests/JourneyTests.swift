@@ -44,40 +44,16 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Write a note from Home: the +, Notes, the words, Send; you land in
-    /// the note, and All notes is at its foot.
-    @MainActor func testNote() {
-        let w = Walk("note", launch: Walk.demo, test: self)
-        w.tap(w.visible(.button, "label == %@", "Add"), "+ on Home")
-        w.tap(w.visible(.button, "label == %@", "Notes"), "Notes")
-        // The field at the foot is focused as the question is asked.
-        w.type("Buy film", "type the note")
-        w.tap(w.visible(.button, "label == %@", "Send"), "Send")
-        // Send opens the note with the keyboard up, which covers All notes.
-        w.tap(w.visible(.button, "label == %@", "Done"), "Done")
-        w.tap(w.visible(.button, "label == %@", "All notes"), "All notes")
-        w.see(w.el(.any, "label CONTAINS %@", "Buy film"), "note in Notes")
-        w.finish()
-    }
-
-    /// This month's spending, from the Feed. Spending counts the calendar
-    /// month only, so on the first days of a month the demo may have none
-    /// and the journey breaks at the Spending row: that is the calendar, not
-    /// the app.
+    /// This month's spending: the month on Home, whose page draws what each
+    /// month came to.
     @MainActor func testSpending() {
         let w = Walk("spending", launch: Walk.demo, test: self)
-        // Spending is a row in Home's Wallet section; the bar is
-        // Move alone, so there is no Wallet tab to take first.
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
-        // The Statement slip's total is Spent, this month's (2026-12-06):
-        // "Spent in December" once the month is named (`walletStatementFigure`).
-        w.see(w.el(.staticText, "label BEGINSWITH %@", "Spent"), "Statement's Spent")
+        openMonth(w)
+        w.see(w.el(.any, "label == %@", "Spent each month"), "the month's spending")
         w.finish()
     }
 
-    /// Track a subscription by hand, from the Library tab and the
-    /// plus on Sources' Subscriptions count. Hulu is in
+    /// Track a subscription by hand, from the month on Home. Hulu is in
     /// the catalogue's Popular group and nowhere in the demo, so it is not
     /// already tracked. Return in the tray's search picks the exact catalogue
     /// match; the price field may or may not take focus on its own, and is
@@ -85,17 +61,9 @@ final class JourneyTests: XCTestCase {
     /// reads "Tracking Hulu".
     @MainActor func testSubscription() {
         let w = Walk("subscription", launch: Walk.demo, test: self)
-        // Day's header +: Library's Subscriptions count is
-        // deleted.
-        // The Feed's section tiles take you to Day's section,
-        // whose header carries the + (`SectionAddControl`).
-        // Home draws no Day section and no + since categories became words
-        // on Activity. Subscriptions stand whole on Spending's
-        // page, Track last (f3fbdb83b, "as Cash App does"): Home's Spending
-        // row, then Track, which leads the page since 2026-12-18
+        // Subscriptions is a row on the month's page, and Track leads its own
         // (scrollUntil returns at once when it is already in view).
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
+        openMonth(w)
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Track a subscription"), "Track on Subscriptions")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
@@ -208,18 +176,13 @@ final class JourneyTests: XCTestCase {
     }
 
     /// STOP TRACKING a plan you track by hand (only those can stop; a card's
-    /// plan is the card's): Sources › Subscriptions › hold Hulu › Stop
+    /// plan is the card's): the month on Home › Subscriptions › hold Hulu › Stop
     /// tracking, the row's own menu. Hulu is tracked by
     /// `-subscriptionTrack` as the walk's setup.
     @MainActor func testStopTracking() {
         let w = Walk("stoptracking", launch: Walk.demo + ["-subscriptionTrack", "Hulu:15.99"], test: self)
-        // The Wallet's Spending lists Subscriptions;
-        // Library's count is deleted.
-        // Spending is a row in Home's Wallet section; the bar is
-        // Move alone, so there is no Wallet tab to take first.
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
-        // Subscriptions stand whole on Spending's page (f3fbdb83b); each plan
+        openMonth(w)
+        // Subscriptions stand whole on their page; each plan
         // is one button named for it first ("Hulu, $15.99, Renews …"), its
         // menu holding Stop tracking.
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
@@ -228,6 +191,14 @@ final class JourneyTests: XCTestCase {
         w.tap(w.visible(.button, "label == %@", "Stop tracking"), "Stop tracking")
         w.gone(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), within: 8, "Hulu gone")
         w.finish()
+    }
+
+    /// The month on Home, one button named for it first ("December. You spent
+    /// $1,770 in December"): its name alone opens the label, whatever was spent.
+    @MainActor private func openMonth(_ w: Walk) {
+        let month = Date.now.formatted(.dateTime.month(.wide))
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", month), "\(month) on Home")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", month), month)
     }
 
     /// An app by name, found as a person finds it: Library's field (

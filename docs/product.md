@@ -1320,9 +1320,9 @@ says in one line what it reads; a card app (MetaMask Card, Plasma One, ether.fi)
 has no page of its own, so its Connect opens the Wallet's, saying it follows the
 accounts added there.
 
-**Categories,** in this order: Wallet · Build (what you earn:
-Stripe, Polar, Dodo Payments, App Store Connect) · Social (Contacts) · Media
-(Walletbeat, ETHBEAT, both Risks' scans and not in the list) · Life (your notes).
+**No categories on screen.** Everything Casberi links is money, so
+Build, Social, Media, Life and Wallet name nothing a person looks for: no
+filter, heading or search result says one. The code still sorts apps by them.
 
 **The count.** The catalogue, plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,

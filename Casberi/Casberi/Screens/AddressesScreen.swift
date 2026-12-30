@@ -31,19 +31,11 @@ struct AddressesSection: View {
 
     @Environment(\.modelContext) private var modelContext
     @State private var contacts: [Contact] = []
-    /// Owned by `AddressesScreen` now: on the phone the tiles ride
-    /// the capsule beside the seat, which is mounted on the SCREEN (the list
-    /// is scroll content, and a capsule on it would sit at the list's end).
-    @Binding var scope: AddressScope
-    /// The scopes this list holds, handed up for that capsule.
     /// Opens a biller's subscription over the screen that holds this list
-    /// (Settings), instead of leaving for the Wallet. Declared
-    /// before `onScopes`, so a trailing closure still means `onScopes`.
+    /// (Settings), instead of leaving for the Wallet.
     var openPlan: ((String) -> Void)? = nil
     /// Keeps somebody by hand: the first disc of the faces.
     var onNew: () -> Void = {}
-    var onScopes: ([AddressScope]) -> Void = { _ in }
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var opened: Contact?
     /// The wallet the naming alert is naming — a `Not named yet` row's own
     /// `Name`, or the resolver's bare address.
@@ -106,15 +98,10 @@ struct AddressesSection: View {
             if !query.isEmpty, let resolved {
                 resolverBlock(resolved)
             }
-            if query.isEmpty, scope.name == nil, let suggestion,
+            if query.isEmpty, let suggestion,
                let a = Self.party(forKey: suggestion.a),
                let b = Self.party(forKey: suggestion.b) {
                 suggestionRow(suggestion, a: a, b: b)
-            }
-            if query.isEmpty, scopes.count > 2, !DSScopeDock<AddressScope>.atBottom(sizeClass) {
-                DSScopeTiles(sections: scopes, active: scope, strip: true) { picked in
-                    withAnimation(DS.Motion.standard) { scope = picked }
-                }
             }
             if contacts.isEmpty {
                 DSEmptyState(headline: DSProse.text("Nobody here yet"),
@@ -135,7 +122,6 @@ struct AddressesSection: View {
         // The index is rebuilt on appear, never in a body. It reads
         // the stores and the ledger only — no network.
         .task { await refresh() }
-        .onChange(of: scopes, initial: true) { _, held in onScopes(held) }
         // The resolver, debounced behind the typing: one web3.bio ask per
         // settled query, only for a query SHAPED like an address, a name or
         // a handle, and only when nobody here already carries it.
@@ -487,27 +473,11 @@ struct AddressesSection: View {
         Task { await refresh() }
     }
 
-    // MARK: - Scopes
-
-    /// The dock's categories that hold at least one contact — plus All —
-    /// A–Z, as the Accounts screen's strip orders them (user, 2026-09-25:
-    /// "alphabetized like they are in the rest of the pages"). Fewer than
-    /// three draws no strip.
-    private var scopes: [AddressScope] {
-        let held = Set(contacts.flatMap(\.categories))
-        return [AddressScope(name: nil)]
-            // The person's category order, as every glass
-            // category bar reads it, not A to Z.
-            + CategoryOrder.sorted(BridgeCatalog.categories.map(\.name).filter { held.contains($0) })
-                .map { AddressScope(name: $0) }
-    }
-
-    /// The rows on screen: the chip's category, then the query, folded over
+    /// The rows on screen: the query, folded over
     /// case and diacritics and matched against the name and every identity.
     private var shown: [Contact] {
         let needle = Self.fold(query)
         return contacts.filter { contact in
-            if let name = scope.name, !contact.categories.contains(name) { return false }
             guard !needle.isEmpty else { return true }
             if Self.fold(contact.name).contains(needle) { return true }
             if contact.identities.contains(where: {
@@ -858,20 +828,10 @@ private struct SamePersonSheet: View {
     }
 }
 
-/// nil is All; otherwise a `BridgeCatalog.categories` name. The Accounts
-/// screen's `CatalogScope`, one type over, for the same reasons it gives.
 private extension Contact {
     /// A Recent row's identity — the contact's id in the Recent group's own
     /// namespace, so the same contact under its letter is a different row.
     var recentKey: String { "recent:" + id }
-}
-
-struct AddressScope: DSTileScope {
-    let name: String?
-    var id: String { name ?? "\u{1}all" }
-    var label: String { name ?? String(localized: "All") }
-    var glyph: String { CategoryFold.glyph(for: name ?? "All") }
-    var summary: String { name ?? String(localized: "Everyone") }
 }
 
 extension Contact {

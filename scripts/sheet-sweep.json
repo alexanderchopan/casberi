@@ -14,16 +14,13 @@
      "wait": 4
     },
     {
-     "tap": "button:=Add"
+     "swipeUp": 2
     },
     {
      "wait": 1
     },
     {
-     "wait": 1
-    },
-    {
-     "tap": "button:=Contacts"
+     "tap": "button:^Contacts. "
     },
     {
      "tap": "button:=New contact"
@@ -46,16 +43,13 @@
      "wait": 4
     },
     {
-     "tap": "button:=Add"
+     "swipeUp": 2
     },
     {
      "wait": 1
     },
     {
-     "wait": 1
-    },
-    {
-     "tap": "button:=Contacts"
+     "tap": "button:^Contacts. "
     },
     {
      "focus": "field:?Search"
@@ -374,7 +368,7 @@
     }
    ],
    "anchor": "button:=Share",
-   "afterSwipe": "button:=Move"
+   "afterSwipe": "button:=Send"
   },
   {
    "id": "share-tray",
@@ -411,17 +405,14 @@
    ],
    "steps": [
     {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Move"
+     "wait": 4
     },
     {
      "tap": "button:=Send"
     }
    ],
-   "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Move"
+   "anchor": "button:^From, ",
+   "afterSwipe": "button:=Send"
   },
   {
    "id": "pivot",
@@ -456,7 +447,7 @@
     }
    ],
    "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Move"
+   "afterSwipe": "field:?Search"
   },
   {
    "id": "thing-track",
@@ -478,8 +469,8 @@
      "tap": "button:^Track"
     }
    ],
-   "anchor": "button:=Track Spotify",
-   "afterSwipe": "button:=Move"
+   "anchor": "text:=Track a subscription",
+   "afterSwipe": "button:=Send"
   },
   {
    "id": "pivot-thing",
@@ -517,7 +508,7 @@
     }
    ],
    "anchor": "text:=Paid out",
-   "afterSwipe": "button:=Move",
+   "afterSwipe": "field:?Search",
    "control": "button:=Back",
    "afterControl": "button:^Payout paid"
   },
@@ -542,7 +533,7 @@
     }
    ],
    "anchor": "link:=Full review on Walletbeat",
-   "afterSwipe": "button:=Move",
+   "afterSwipe": "button:=Send",
    "offscreen": true,
    "control": "button:=Back",
    "afterControl": "button:^What Walletbeat says about Trezor"
@@ -740,7 +731,7 @@
      "tap": "button:^Railgun"
     }
    ],
-   "anchor": "button:=Swap"
+   "anchor": "text:^400 DAI"
   },
   {
    "id": "wallet-on-its-way",
@@ -799,25 +790,22 @@
      "wait": 4
     },
     {
-     "tap": "button:=Add"
+     "swipeUp": 2
     },
     {
      "wait": 1
     },
     {
-     "tap": "button:=Followed wallets"
+     "tap": "button:=Follow a wallet"
     },
     {
      "wait": 1
-    },
-    {
-     "maybe": "button:^Follow a wallet"
     }
    ],
    "anchor": "field:?Address or name",
    "swipe": false,
    "control": "button:=Close",
-   "afterControl": "button:=Add"
+   "afterControl": "button:=Follow a wallet"
   },
   {
    "id": "watch-token",
@@ -890,7 +878,7 @@
      "wait": 4
     },
     {
-     "tap": "button:=Add"
+     "swipeUp": 2
     },
     {
      "wait": 1
@@ -921,7 +909,7 @@
      "wait": 4
     },
     {
-     "tap": "button:=Add"
+     "swipeUp": 2
     },
     {
      "wait": 1
@@ -1002,13 +990,19 @@
      "wait": 4
     },
     {
-     "tap": "button:=Add"
+     "swipeUp": 2
+    },
+    {
+     "wait": 1
+    },
+    {
+     "tap": "button:=Link an account"
     }
    ],
-   "anchor": "button:=Followed wallets",
+   "anchor": "button:=Close",
    "swipe": false,
    "control": "button:=Close",
-   "afterControl": "button:=Add"
+   "afterControl": "button:=Link an account"
   }
  ],
  "exempt": [

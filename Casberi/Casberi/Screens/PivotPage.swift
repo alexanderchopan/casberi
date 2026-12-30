@@ -2,12 +2,12 @@ import SwiftUI
 import SwiftData
 
 /// GENERATIVE SEARCH, v1: a page made from what you typed — a
-/// person, an app, a category, a stretch of time or words — in a page's
-/// shape: its name, the opening card, the tiles, the list in one bubble.
+/// person, an app, a stretch of time or words — in a page's
+/// shape: its name, the opening card, the list in one bubble.
 /// Composed by rules over what you keep, no model: the card names who or
 /// what the page is about, its mark and name from the left, over facts that
 /// are counted, never written; the list leads with the next dated thing,
-/// else runs newest first; the tiles are the categories actually present.
+/// else runs newest first.
 /// Names among the results are chips that make their own page (a pivot);
 /// the way back is the first chip.
 struct PivotPage: View {
@@ -17,7 +17,6 @@ struct PivotPage: View {
     @State private var trail: [PivotQuery] = []
     @State private var things: [Thing] = []
     @State private var composed = false
-    @State private var tile = PivotTile(name: nil)
     @State private var shown = Self.firstRows
     @State private var opened: Thing?
     /// Inside its own stack a thing pushes.
@@ -33,23 +32,12 @@ struct PivotPage: View {
     private var query: PivotQuery { trail.last ?? start }
 
     var body: some View {
-        let rows = filtered
+        let rows = things.live
         let next = PivotCompose.next(in: rows)
         List {
             DSRoomTitleRow(title: query.title, pick: query.pick)
                 .dsRoomTitleListRow(inSheet: true)
             Section { opening(rows, next: next) }
-            if tiles.count > 1 {
-                Section {
-                    DSScopeTiles(sections: tiles, active: tile) { picked in
-                        withAnimation(DS.Motion.standard) {
-                            tile = picked
-                            shown = Self.firstRows
-                        }
-                    }
-                    .dsRoomTilesListRow()
-                }
-            }
             if !related.isEmpty || trail.count > 1 {
                 Section { relatedRow }
             }
@@ -117,7 +105,7 @@ struct PivotPage: View {
             }
         case .app(let name):
             BridgeIcon(name: name, size: DS.Face.shelf, circular: true)
-        case .category, .words, .span:
+        case .words, .span:
             DSGlyphLead(glyph: query.doorGlyph, size: DS.Face.shelf)
         }
     }
@@ -156,21 +144,6 @@ struct PivotPage: View {
             }
         }
         .pivotBubbleRow()
-    }
-
-    // MARK: - Tiles
-
-    /// All, then each category the results hold.
-    private var tiles: [PivotTile] {
-        let present = Set(things.live.compactMap { PivotTile.category(of: $0) })
-        let ordered = CategoryOrder.current.filter { present.contains($0) }
-        return [PivotTile(name: nil)] + ordered.map { PivotTile(name: $0) }
-    }
-
-    private var filtered: [Thing] {
-        let live = things.live
-        guard let name = tile.name else { return live }
-        return live.filter { PivotTile.category(of: $0) == name }
     }
 
     // MARK: - Rows
@@ -229,7 +202,6 @@ struct PivotPage: View {
             DSHaptic.selection()
             withAnimation(DS.Motion.standard) {
                 act()
-                tile = PivotTile(name: nil)
                 shown = Self.firstRows
             }
         } label: {
@@ -250,21 +222,6 @@ struct PivotPage: View {
         }
         related = PivotCompose.related(things.live, excluding: q)
         composed = true
-    }
-}
-
-/// A category as a tile on a composed page; nil is All.
-struct PivotTile: DSTileScope {
-    let name: String?
-    var id: String { name ?? "all" }
-    var label: String { name ?? String(localized: "All") }
-    var summary: String { name ?? String(localized: "Everything found") }
-    var glyph: String { CategoryFold.glyph(for: name ?? "All") }
-
-    /// The tile a thing stands under: its category, Reading's under Media.
-    static func category(of thing: Thing) -> String? {
-        guard let c = BridgeCatalog.category(forSource: thing.source) else { return nil }
-        return c == RoomAccounts.readingRoom ? RoomAccounts.mediaRoom : c
     }
 }
 
@@ -354,8 +311,6 @@ enum PivotCompose {
                     || (word.count >= 3 && PivotWords.wordRange(of: word, in: (thing.authorEmail ?? "").lowercased()) != nil)
                     || (spoken.count >= 3 && PivotWords.wordRange(of: spoken, in: thing.title.lowercased()) != nil)
             })
-        case .category(let name):
-            add(recent.filter { PivotTile.category(of: $0) == name })
         case .words(let words):
             var d = FetchDescriptor<Thing>(predicate: #Predicate {
                 $0.title.localizedStandardContains(words) && $0.capturedAt >= start && $0.capturedAt < end
@@ -412,9 +367,13 @@ enum PivotCompose {
         var out: [Related] = []
         for (c, _) in people.values.sorted(by: { $0.1 > $1.1 }).prefix(4) {
             let r = PivotQuery(subject: .person(id: c.id, name: c.name), span: q.span, spanLabel: q.spanLabel)
-            if r.id != q.id { out.append(Related(query: r, label: c.name, glyph: "person")) }
+            // A contact with an app's name gets no second chip: the app's stands.
+            if r.id != q.id, !apps.keys.contains(where: { $0.caseInsensitiveCompare(c.name) == .orderedSame }) {
+                out.append(Related(query: r, label: c.name, glyph: "person"))
+            }
         }
-        for (app, _) in apps.sorted(by: { $0.value > $1.value }).prefix(4) {
+        // Your own transactions are not an app with a page to go to.
+        for (app, _) in apps.filter({ $0.key != CategoryFold.walletRoom }).sorted(by: { $0.value > $1.value }).prefix(4) {
             let r = PivotQuery(subject: .app(app), span: q.span, spanLabel: q.spanLabel)
             if r.id != q.id { out.append(Related(query: r, label: app, glyph: nil)) }
         }
@@ -424,9 +383,9 @@ enum PivotCompose {
     typealias Related = PivotPage.Related
 
     /// What the words could make a page of, best first:
-    /// a person, an app you have, a category, then the words themselves —
+    /// a person, an app you have, then the words themselves —
     /// each narrowed by a time phrase when one was said.
-    static func resolve(_ words: String, apps: [String], categories: [String]) -> [PivotQuery] {
+    static func resolve(_ words: String, apps: [String]) -> [PivotQuery] {
         let time = PivotWords.timeSpan(in: words)
         let rest = (time?.rest ?? words).trimmingCharacters(in: .whitespaces)
         func q(_ s: PivotQuery.Subject) -> PivotQuery {
@@ -448,9 +407,6 @@ enum PivotCompose {
             }
         }
         if rest.isEmpty { return Array((out + (time == nil ? [] : [q(.span)])).prefix(4)) }
-        if let cat = categories.first(where: { $0.caseInsensitiveCompare(rest) == .orderedSame }) {
-            out.append(q(.category(cat)))
-        }
         let people = ContactIndexSources.contacts
             .filter { !$0.isUnnamed && !ContactIndexSources.isYours($0) }
             .compactMap { c -> (Contact, TraySearch.Match)? in
@@ -481,7 +437,6 @@ extension PivotQuery {
         switch subject {
         case .person(_, let name): String(localized: "Everything with \(name)")
         case .app(let name): String(localized: "Everything from \(name)")
-        case .category(let name): String(localized: "Everything in \(name)")
         case .words(let w): String(localized: "Everything that says “\(w)”")
         case .span: String(localized: "Everything from \(spanLabel ?? "")")
         }
@@ -536,7 +491,6 @@ extension PivotQuery {
         switch subject {
         case .person: "person"
         case .app: "square.grid.2x2"
-        case .category(let name): CategoryFold.glyph(for: name)
         case .words, .span: "text.magnifyingglass"
         }
     }

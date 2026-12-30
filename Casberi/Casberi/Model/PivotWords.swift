@@ -3,7 +3,7 @@ import Foundation
 /// GENERATIVE SEARCH, v1: words become a page, with no model.
 ///
 /// What you type is resolved on the phone into the things a page can be made
-/// of — a person, an app, a category, a stretch of time, or plain words —
+/// of — a person, an app, a stretch of time, or plain words —
 /// and the page is composed by rules over what you already keep (`PivotPage`).
 /// Nothing here guesses: a name resolves only to something the app holds, a
 /// time phrase only to a calendar span, and anything left over is matched as
@@ -15,8 +15,6 @@ struct PivotQuery: Identifiable, Hashable, Sendable {
         case person(id: String, name: String)
         /// An app or service, by its catalogue name.
         case app(String)
-        /// A dock category.
-        case category(String)
         /// Words, matched in titles, senders and handles.
         case words(String)
         /// Nothing but the time span.
@@ -35,7 +33,6 @@ struct PivotQuery: Identifiable, Hashable, Sendable {
         let s: String = switch subject {
         case .person(let id, _): "person:" + id
         case .app(let name): "app:" + name
-        case .category(let name): "cat:" + name
         case .words(let w): "words:" + w.lowercased()
         case .span: "span"
         }
@@ -47,7 +44,6 @@ struct PivotQuery: Identifiable, Hashable, Sendable {
         switch subject {
         case .person(_, let name): name
         case .app(let name): name
-        case .category(let name): name
         case .words(let w): "“\(w)”"
         case .span: spanLabel ?? ""
         }

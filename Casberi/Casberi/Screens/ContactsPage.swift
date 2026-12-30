@@ -22,7 +22,6 @@ struct ContactsPage: View {
     var query: String = ""
 
     @State private var typed = ""
-    @State private var scope = AddressScope(name: nil)
     @State private var sheet: ContactsSheet?
     @State private var revision = 0
     @FocusState private var searchFocused: Bool
@@ -59,7 +58,7 @@ struct ContactsPage: View {
     private var everyone: some View {
         VStack(alignment: .leading, spacing: DSRoomChassis.leadGap) {
             importRow
-            AddressesSection(query: typed, scope: $scope,
+            AddressesSection(query: typed,
                              openPlan: { id in sheet = .plan(id) },
                              onNew: { sheet = .newContact })
                 .id(revision)
