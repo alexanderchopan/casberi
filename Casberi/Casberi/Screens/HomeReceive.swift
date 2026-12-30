@@ -325,11 +325,12 @@ struct HomeMakePrivate: View {
 
 /// The words, one drawing for both places that say them under the keys.
 struct HomePrivateVerb: View {
+    var word = MakePrivateChat.title
     let act: () -> Void
 
     var body: some View {
         Button(action: act) {
-            Text("Make private")
+            Text(verbatim: word)
                 .dsText(.body20).fontWeight(.semibold)
                 .foregroundStyle(DS.moveInk)
                 .frame(minHeight: DS.Hit.min)

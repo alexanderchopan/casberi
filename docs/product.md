@@ -405,8 +405,9 @@ Make private and Bridge live inside those pages.
 - **Make it earn is the same page, asking the other question.** Someone
   with idle USDC wants to know what it would earn and where, for that token;
   Earn's Deposit asks for a place first, so each place could only say a range
-  across every token it takes ("12–833%"). A token's page and its long press
-  open it beside Make private, wherever a place pays on the token. It is Make
+  across every token it takes ("12–833%"). A token's page, its long press
+  and the words under Home's keys while a token is picked open it beside
+  Make private, wherever a place pays on the token. It is Make
   private's matrix with Earns first: Earns, Hides, Ready, Cost. The places
   are the private ones that pay on the token, by the same facts as Make
   private so the two pages never disagree, and the public one that lends it

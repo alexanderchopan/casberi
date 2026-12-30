@@ -195,20 +195,37 @@ import SwiftUI
     var privateDraft: MoveSentence.Draft? {
         token.flatMap { t in t.spend.flatMap { MoveSentence.anyPrivateDraft(symbol: t.symbol, parts: $0.parts, account: $0.account) } }
     }
+
+    /// Make it earn, with the token answered.
+    var earnDraft: MoveSentence.Draft? {
+        token.flatMap { t in t.spend.flatMap { MoveSentence.earnAskDraft(symbol: t.symbol, parts: $0.parts, account: $0.account) } }
+    }
 }
 
 /// **MAKE IT PRIVATE,** under the keys while a token is picked that a private
-/// place takes. Not at rest, where it would be a sixth act on a screen that is
-/// your money. Its own view, so a pick never redraws Home.
+/// place takes, and Make it earn beside it while a place pays on the token:
+/// the two are offered together wherever a token is said. Not at rest, where
+/// they would be more acts on a screen that is your money. Its own view, so a
+/// pick never redraws Home.
 struct HomePickPrivate: View {
     @Environment(ShellChrome.self) private var chrome
 
     var body: some View {
-        if HomePick.shared.privateDraft != nil {
-            HStack(spacing: 0) {
-                HomePrivateVerb {
-                    guard let draft = HomePick.shared.privateDraft else { return }
-                    MoveGrow.shared.open(.send, chrome, draft: draft)
+        let hides = HomePick.shared.privateDraft != nil
+        let earns = HomePick.shared.earnDraft != nil
+        if hides || earns {
+            HStack(spacing: DS.Space.s6) {
+                if hides {
+                    HomePrivateVerb {
+                        guard let draft = HomePick.shared.privateDraft else { return }
+                        MoveGrow.shared.open(.send, chrome, draft: draft)
+                    }
+                }
+                if earns {
+                    HomePrivateVerb(word: MakePrivateChat.earnTitle) {
+                        guard let draft = HomePick.shared.earnDraft else { return }
+                        MoveGrow.shared.open(.send, chrome, draft: draft)
+                    }
                 }
                 Spacer(minLength: 0)
             }
