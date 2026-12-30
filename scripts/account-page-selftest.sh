@@ -198,10 +198,10 @@ grep -q 'DSOpening(spacing: DS.Space.s1) { card }' "$TMP/page-bare.swift" \
 if grep -q '\.dsRoomBox()' "$TMP/page-bare.swift"; then
   echo "✗ the account page's head is back in the room's centred box (dsRoomBox)"; exit 1
 fi
-# Its verbs are replies on your side since 2026-12-22 (`DSReplyActs`), as an
-# account's Send and a transaction's Share are; they were the rooms' tiles.
-grep -q 'DSReplyActs(acts: shown.map' "$TMP/page-bare.swift" \
-  || { echo "✗ the account page's verbs are not replies on your side (DSReplyActs)"; exit 1; }
+# Its verbs are one bar of keys under the card (`DSVerbKeys`), as a contact's
+# page and a token's have; replies on your side did not match those pages.
+grep -q 'DSVerbKeys(keys: shown.map' "$TMP/page-bare.swift" \
+  || { echo "✗ the account page's verbs are not the bar of keys under its card (DSVerbKeys)"; exit 1; }
 grep -q 'BridgeIcon(name: name, size: DS.Mark.hero, circular: true)' "$TMP/page-bare.swift" \
   || { echo "✗ the box's mark is not on DS.Mark.hero"; exit 1; }
 

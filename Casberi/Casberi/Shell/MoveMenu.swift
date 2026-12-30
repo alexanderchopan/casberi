@@ -105,6 +105,8 @@ struct MoveBarKey: View {
     var ink: Color? = nil
     /// It stays down: what it opened is showing.
     var on = false
+    /// Nothing to do yet: grey, and it does not answer.
+    var waits = false
     let first: Bool
     let last: Bool
     let act: () -> Void
@@ -127,7 +129,7 @@ struct MoveBarKey: View {
                 }
                 Text(verbatim: word)
                     .dsText(.label15).fontWeight(.semibold)
-                    .foregroundStyle(DS.textPrimary)
+                    .foregroundStyle(waits ? DS.textSecondary : DS.textPrimary)
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -135,6 +137,7 @@ struct MoveBarKey: View {
             .frame(maxWidth: .infinity, minHeight: Self.tall)
         }
         .buttonStyle(PressBar(corners: Self.corners(first: first, last: last), on: on))
+        .disabled(waits)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

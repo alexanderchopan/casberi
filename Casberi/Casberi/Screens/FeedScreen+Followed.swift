@@ -279,33 +279,34 @@ extension FeedScreen {
         let name = walletFollowingSlots.first { WalletWatch.sameAddress($0.id, address) }?.name
             ?? WalletStore.shortAddress(address)
         let hex = wallet.resolvedForm(of: address) ?? address
-        var acts: [DSReplyActs.Act] = []
+        var acts: [DSVerbKeys.Key] = []
         // Nothing here can be sent to a Bitcoin address.
         if YourAccountDemo.shownAddress != nil, !BitcoinAddress.isWatchable(hex) {
-            acts.append(.init(String(localized: "Send"), id: "send") {
+            acts.append(.init(id: "send", word: String(localized: "Send")) {
                 DSHaptic.selection()
                 chrome.moveDraft = MoveSentence.sendDraft(to: hex)
                 chrome.moveTray = true
             })
         }
-        acts.append(.init(String(localized: "Copy address"), id: "copy") {
+        acts.append(.init(id: "copy", word: String(localized: "Copy address")) {
             DSPasteboard.copy(hex)
             DSHaptic.tap()
             chrome.flash(String(localized: "Copied"), detail: String(localized: "\(name)'s address"))
         })
         // The way out stands on its page (owner, 2026-12-23): Settings'
         // Following, where it was, is gone.
+        // Last in the bar: the likeliest leads.
         if let entry = WalletUnwatch.entry(for: address) {
-            acts.insert(.init(String(localized: "Stop following"), id: "stop", quiet: true) {
+            acts.append(.init(id: "stop", word: String(localized: "Stop following")) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {
                     chrome.walletScope = nil
                     chrome.walletSection = .home
                 }
                 WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)
-            }, at: 0)
+            })
         }
-        return Section { DSReplyActs(acts: acts, line: true).walletRepliesRow() }
+        return Section { DSVerbKeys(keys: acts, across: 3).walletRepliesRow() }
     }
 
     /// Its three newest moves, then the door to all of them.

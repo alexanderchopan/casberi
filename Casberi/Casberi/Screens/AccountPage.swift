@@ -447,14 +447,14 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             // Verbs, so none ever lights — the user, of a filled
             // primary in the mockup: "don't have it be blue if it's not
             // active".
-            // **WHAT YOU CAN DO STANDS ON YOUR SIDE (owner, 2026-12-22, "the
-            // other suggestions … seem fine to change").** They were small
-            // told chips at the left edge; an account's Send and a
-            // transaction's Share are replies on the right (`DSReplyActs`).
-            DSReplyActs(acts: shown.map { tile in
-                .init(tile.label, id: tile.id, waits: !tile.enabled) { if tile.enabled { tile.act() } }
-            }, line: true)
-            .padding(.horizontal, DSRoomChassis.inset)
+            // One bar of keys under the card, as a contact's page and a
+            // token's have (`DSVerbKeys`): as replies hugging their words
+            // on the right, the page you set an account up on did not match
+            // the page you open a contact on.
+            DSVerbKeys(keys: shown.map { tile in
+                .init(id: tile.id, word: tile.label, waits: !tile.enabled) { if tile.enabled { tile.act() } }
+            }, across: 4)
+            .padding(.horizontal, HomeSlipPaper.margin)
             .padding(.top, DSRoomChassis.leadGap)
             .settleIn(delay: 0.08)
             .frameRow()

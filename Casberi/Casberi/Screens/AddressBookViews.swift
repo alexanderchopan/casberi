@@ -1194,34 +1194,34 @@ struct AddressCard: View {
     @ViewBuilder
     private var actionTiles: some View {
         let copyValue = reachLines.first?.clipboard
-        // What you can do with an address is on your side, as on a
-        // transaction's sheet: replies, the likeliest last. The glyph tiles
-        // and the pinned slab were this card's own parts.
+        // What you can do with an address is one bar of keys, the
+        // likeliest first, as a contact's page has (`DSVerbKeys`). The glyph
+        // tiles and the pinned slab were this card's own parts.
         VStack(alignment: .trailing, spacing: DS.Space.s2) {
             if hasOverflow { overflowMenu }
-            DSReplyActs(acts: replies(copyValue), line: true)
+            DSVerbKeys(keys: replies(copyValue), across: 4)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, DS.Space.s4)
         .padding(.bottom, DS.Space.s6)
     }
 
-    private func replies(_ copyValue: String?) -> [DSReplyActs.Act] {
-        var out: [DSReplyActs.Act] = []
-        if let link = explorerLink {
-            out.append(.init(String(localized: "Explorer"), quiet: true) { openURL(link.url) })
+    private func replies(_ copyValue: String?) -> [DSVerbKeys.Key] {
+        var out: [DSVerbKeys.Key] = []
+        if let onSend, ContactSheet.sendable(current.address) {
+            out.append(.init(id: "send", word: String(localized: "Send")) { onSend(current.address) })
         }
         if let copyValue {
-            out.append(.init(String(localized: "Copy")) { didCopy(copyValue) })
+            out.append(.init(id: "copy", word: String(localized: "Copy")) { didCopy(copyValue) })
         }
         if bottomBarShown {
             // Who is this: someone you have, else the name in place.
-            out.append(.init(String(localized: "Name")) {
+            out.append(.init(id: "name", word: String(localized: "Name")) {
                 if canRename, AddToContact.asks(for: entry.address) { askingWho = true } else { beginRename() }
             })
         }
-        if let onSend, ContactSheet.sendable(current.address) {
-            out.append(.init(String(localized: "Send")) { onSend(current.address) })
+        if let link = explorerLink {
+            out.append(.init(id: "explorer", word: String(localized: "Explorer")) { openURL(link.url) })
         }
         return out
     }

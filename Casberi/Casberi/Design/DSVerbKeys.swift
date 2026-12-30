@@ -4,14 +4,19 @@ import SwiftUI
 /// page is about stands under its head as bars of equal keys on the page's
 /// own edges, as Home's keys stand under the balance. Hugging their words at
 /// the foot, four of them wrapped into ragged lines of four widths that
-/// floated over the rows and covered what was there. A token's page and a
-/// contact's draw this.
+/// floated over the rows and covered what was there. Every page you go to
+/// for a thing you keep draws this: a token, a contact, an account you link,
+/// a wallet you follow, an address, Round-ups. A sheet that reports one
+/// event (a transaction, a reading, an ask) is still answered with replies
+/// (`DSReplyActs`): those are answers, said once.
 struct DSVerbKeys: View {
     struct Key: Identifiable {
         let id: String
         let word: String
         /// Home's glyph for the same verb; nil for a key that is words alone.
         var glyph: String? = nil
+        /// Nothing to do yet: grey, and it does not answer.
+        var waits = false
         let act: () -> Void
     }
 
@@ -37,7 +42,7 @@ struct DSVerbKeys: View {
                 let glyphs = row.allSatisfy { $0.glyph != nil }
                 HStack(spacing: MoveBarKey.seam) {
                     ForEach(row) { key in
-                        MoveBarKey(word: key.word, glyph: glyphs ? key.glyph : nil,
+                        MoveBarKey(word: key.word, glyph: glyphs ? key.glyph : nil, waits: key.waits,
                                    first: key.id == row.first?.id, last: key.id == row.last?.id) {
                             DSHaptic.selection()
                             key.act()

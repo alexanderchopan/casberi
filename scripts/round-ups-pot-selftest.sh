@@ -208,7 +208,7 @@ grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Mo
 # Its page takes it out: Withdraw is the pot's own, never what you lent beside it, and its count comes down.
 L="Casberi/Casberi/Model/LendMove.swift"; H="Casberi/Casberi/Screens/FeedScreen+WalletLent.swift"; N="Casberi/Casberi/Screens/RoundUpsMoveNow.swift"
 grep -qF 'return [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPrivate] : [])' "$H" \
-  && grep -qF 'DSReplyActs(acts: walletRoundUpsVerbs.map { verb in .init(verb.word) { walletDo(verb) } }, line: true)' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
+  && grep -qF 'DSVerbKeys(keys: walletRoundUpsVerbs.map { verb in .init(id: verb.word, word: verb.word) { walletDo(verb) } })' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
   || { echo "✗ Round-ups' page has no way out"; exit 1; }
 # Its row in the card opens the Round-ups page, never a token page of its own.
 grep -qF 'return Button { walletOpenRoundUps() } label: {' "$H" && grep -qF 'opens: { walletOpenRoundUps() })' Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift \

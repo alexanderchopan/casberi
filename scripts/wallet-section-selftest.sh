@@ -703,7 +703,7 @@ deny WalletHome "walletDoor(.following, figure:" \
 grep -q -- 'guard stage == .follow else { return false }' Casberi/Casberi/Screens/HomeAddChat.swift \
   && grep -q -- 'close { chrome.landOnAccount(address) }' Casberi/Casberi/Screens/HomeAddChat.swift \
   || fail "drift: a wallet you follow no longer opens from the +'s Wallets, the one list of them (2026-12-23)"
-grep -q -- 'String(localized: "Stop following"), id: "stop"' Casberi/Casberi/Screens/FeedScreen+Followed.swift \
+grep -q -- 'id: "stop", word: String(localized: "Stop following")' Casberi/Casberi/Screens/FeedScreen+Followed.swift \
   || fail "drift: a followed wallet's page lost Stop following (2026-12-23)"
 # The switch: three words, Following lit for any wallet you follow, its lit
 # word a way back (a second tap on Following leaves one wallet for all).

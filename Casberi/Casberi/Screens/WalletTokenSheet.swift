@@ -161,9 +161,10 @@ struct WalletTokenSheet: View {
                   route: chartRoute,
                   accounts: Set(position.holders.map { $0.address.lowercased() }),
                   verbs: [send.map { d in .init(word: String(localized: "Send"), glyph: MoveMenu.Verb.send.glyph) { ask(d) } },
-                          swap.map { d in .init(word: String(localized: "Swap"), glyph: MoveMenu.Verb.swap.glyph) { ask(d) } },
-                          hide.map { d in .init(word: String(localized: "Make private")) { ask(d) } },
-                          earn.map { d in .init(word: MakePrivateChat.earnTitle) { ask(d) } }].compactMap { $0 },
+                          swap.map { d in .init(word: String(localized: "Swap"), glyph: MoveMenu.Verb.swap.glyph) { ask(d) } }]
+                      .compactMap { $0 },
+                  asks: [hide.map { d in .init(word: MakePrivateChat.title) { ask(d) } },
+                         earn.map { d in .init(word: MakePrivateChat.earnTitle) { ask(d) } }].compactMap { $0 },
                   open: open) {
             // In one place, the line above says it.
             if lone == nil {
