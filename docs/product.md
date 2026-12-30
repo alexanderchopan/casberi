@@ -526,7 +526,9 @@ Make private and Bridge live inside those pages.
   gives up against the market is said, and one tick asks for it, as on every
   Move page: from 15% given up, or an unchecked price. It is a Move page
   in the tray (From, To, Amount, 25% · 50% · Max). A farm with no ETH side
-  still opens Tacit's site.
+  still opens Tacit's site. Deposit lists a farm only while it pays, since
+  an ended one would take ETH and earn nothing; Withdraw keeps it, with the
+  day it ended. Each farm has its own last day.
   Withdraw takes all of it out, private in Tacit. Where the position has
   earned TAC, Amount also offers **What it earned**: only that is claimed,
   and the position stays in the farm.

@@ -1012,10 +1012,9 @@ enum TacitEngineWire {
             let b: String
             let reserveA: String
             let reserveB: String
+            /// When its rewards end or ended, in Unix seconds; nil unread.
+            let ends: Double?
         }
-        let active: Bool
-        /// Seconds until this round of rewards ends.
-        let remaining: Int
         let pools: [Pool]
         let ms: Int
     }

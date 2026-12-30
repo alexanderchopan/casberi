@@ -223,7 +223,7 @@ enum TacitEngineProbe {
                         // Keyless: what Earn reads with no account open.
                         let t = Date()
                         let r = try await TacitEngine.shared.farms()
-                        log("farms", ms(t), "\(r.pools.count) pools · active \(r.active) · \(r.pools.map(\.pair).joined(separator: ","))")
+                        log("farms", ms(t), "\(r.pools.count) pools · " + (TacitFarms.reading(r, at: .now)?.pools ?? []).map { "\($0.pair) \(TacitFarms.dayLine($0) ?? "day unread")" }.joined(separator: ", "))
                     case "join":
                         // Keyless: Earn's farm-join quote (2026-12-08), 0.01 ETH
                         // into each farm with ETH on one side, from an empty

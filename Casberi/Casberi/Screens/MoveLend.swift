@@ -862,7 +862,7 @@ struct MoveLendSentence<Head: View>: View {
 
     /// **TACIT'S FARMS (user, 2026-11-26: "Farms in Earn").**
     /// Each pool Tacit pays TAC to, at the rate its own pools price, highest
-    /// first; Withdraw lists the ones you are in. A farm is entered and left
+    /// first, while it pays; Withdraw lists the ones you are in, ended or not. A farm is entered and left
     /// on Tacit's own page, so a row opens it: Casberi reads, Tacit moves.
     /// Shown while a Tacit account is connected, as Tacit's own row,
     /// under Private with it (user, 2026-12-08: "if private they should be
@@ -873,17 +873,14 @@ struct MoveLendSentence<Head: View>: View {
         let tacit = TacitAccount.shared
         guard self.tacit != nil, tacit.connected, let farms = tacit.farms else { return [] }
         let mine = tacit.reading?.farmed ?? []
-        let pools = farms.pools
-            .filter { p in move.mode == .lend || mine.contains { $0.lpAsset == p.lpAsset } }
+        let pools = TacitFarms.offered(farms, depositing: move.mode == .lend, mine: mine)
             .sorted { (TacitFarms.rate($0, in: farms) ?? 0) > (TacitFarms.rate($1, in: farms) ?? 0) }
-        // The rate and the day it stops, beside the pool it is for.
-        let day = farms.endsAt.formatted(.dateTime.month(.abbreviated).day())
-        let until = TacitFarms.untilDay(farms).map { String(localized: "to \($0)") } ?? String(localized: "ended \(day)")
         return pools.map { p in
             let held = mine.first { $0.lpAsset == p.lpAsset }
             return MoveTokenChoice(id: "farm|\(p.lpAsset)", symbol: TacitFarms.name(p.pair), network: String(localized: "Ethereum"),
                                    sub: held.flatMap { tacit.farmUSD($0) }.map { MoveSentence.money($0, whole: true) },
-                                   line: [TacitFarms.rateWords(TacitFarms.rate(p, in: farms)), until].compactMap { $0 }.joined(separator: " ")) {
+                                   // The rate and the day it stops, beside the pool it is for.
+                                   line: [TacitFarms.rateWords(TacitFarms.rate(p, in: farms)), TacitFarms.dayLine(p)].compactMap { $0 }.joined(separator: " ")) {
                 // Withdrawing, your position's own page; depositing ETH, Tacit's
                 // zap here (2026-12-08); a farm with no ETH side, Tacit's site.
                 if move.mode == .takeBack, held != nil, let farm { farm(p.lpAsset) }
@@ -1172,9 +1169,8 @@ struct MoveLendSentence<Head: View>: View {
                 let usd = tacitAccount.farmUSD(position)
                 let earned = tacitAccount.tacPrice.map { position.pendingTAC * $0 }
                 // The rate stops on a day: said beside it (user, 2026-11-27).
-                let until = TacitFarms.untilDay(farms).map { String(localized: "to \($0)") }
                 // One line, never clipped (2026-11-27): the rate and its day.
-                let line = [TacitFarms.rateWords(rate), until].compactMap { $0 }.joined(separator: " ")
+                let line = [TacitFarms.rateWords(rate), TacitFarms.dayLine(pool)].compactMap { $0 }.joined(separator: " ")
                 out.append(Earning(choice: MoveTokenChoice(id: "earning|farm|\(position.lpAsset)", symbol: TacitFarms.name(position.pair),
                                                            network: String(localized: "Ethereum"),
                                                            sub: usd.map { MoveSentence.money($0, whole: true) }, line: line) {

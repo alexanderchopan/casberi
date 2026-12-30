@@ -452,14 +452,18 @@ const methods = {
   async farms() {
     const t = now();
     const ux = poolUx();
-    const a = await ux.farmProgram().aprInputs();
+    const program = ux.farmProgram();
+    // Each farm's own last day, past ones too: a farm with a controller of its
+    // own ends on its own day, and an ended one says when it did.
+    const [a, p0] = await Promise.all([program.aprInputs(), program.program()]);
+    const ends = new Map(p0.pools.map((p) => [p.pid, Number(p.epoch ? p.epoch.periodFinish : p0.epoch.periodFinish) || null]));
     return {
-      active: !!a.epochActive, remaining: Number(a.remainingSeconds || 0),
       pools: a.pools.filter((p) => p.amm).map((p) => ({
         pair: String(p.pair || ''), lpAsset: String(p.lpAsset).toLowerCase(),
         perYear: hex(p.tacPerYearUnits), staked: hex(p.stakedShares), shares: hex(p.amm.totalShares),
         a: String(ux.tickerOf(p.amm.assetA) || ''), b: String(ux.tickerOf(p.amm.assetB) || ''),
         reserveA: hex(p.amm.reserveA), reserveB: hex(p.amm.reserveB),
+        ends: ends.get(p.pid) ?? null,
       })),
       ms: Math.round(now() - t),
     };

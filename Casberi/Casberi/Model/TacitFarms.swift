@@ -23,14 +23,17 @@ enum TacitFarms {
         let b: String
         let reserveA: Double
         let reserveB: Double
+        /// When its rewards end, or ended: each farm has its own day. Nil when
+        /// it was not read, and it is then not said to pay.
+        let endsAt: Date?
         var id: String { lpAsset }
+
+        /// Judged now, not when it was read: a kept reading outlives a round.
+        func pays(at now: Date) -> Bool { endsAt.map { $0 > now } ?? false }
     }
 
     struct Reading: Codable, Equatable {
         let pools: [Pool]
-        /// False once this round of rewards has ended: every rate is then nil.
-        let active: Bool
-        let endsAt: Date
         let asOf: Date
     }
 
@@ -55,10 +58,11 @@ enum TacitFarms {
                   let shares = TacitEngineWire.number(p.shares), let ra = TacitEngineWire.number(p.reserveA),
                   let rb = TacitEngineWire.number(p.reserveB), !p.pair.isEmpty else { return nil }
             return Pool(pair: p.pair, lpAsset: p.lpAsset.lowercased(), tacPerYear: year / unit, staked: staked, shares: shares,
-                        a: p.a, b: p.b, reserveA: ra / unit, reserveB: rb / unit)
+                        a: p.a, b: p.b, reserveA: ra / unit, reserveB: rb / unit,
+                        endsAt: p.ends.map { Date(timeIntervalSince1970: $0) })
         }
         guard !pools.isEmpty else { return nil }
-        return Reading(pools: pools, active: wire.active, endsAt: now.addingTimeInterval(TimeInterval(max(0, wire.remaining))), asOf: now)
+        return Reading(pools: pools, asOf: now)
     }
 
     static func position(_ wire: TacitEngineWire.Farmed.Position) -> Position? {
@@ -91,8 +95,8 @@ enum TacitFarms {
     /// A year's TAC over what the bonded shares are worth, as a fraction
     /// (2.02 is 202%); nil when rewards ended, nobody is bonded, or the pool
     /// cannot be priced.
-    static func rate(_ pool: Pool, in reading: Reading) -> Double? {
-        guard reading.active, pool.shares > 0, pool.staked > 0,
+    static func rate(_ pool: Pool, in reading: Reading, now: Date = .now) -> Double? {
+        guard pool.pays(at: now), pool.shares > 0, pool.staked > 0,
               let worth = worthTAC(pool, ethInTAC: ethInTAC(reading.pools)) else { return nil }
         let bonded = worth * min(1, pool.staked / pool.shares)
         guard bonded > 0 else { return nil }
@@ -139,7 +143,7 @@ enum TacitFarms {
     }
 
     /// **A FARM YOU ARE IN STOPS PAYING.** Needs you says it a
-    /// week before this round's rewards end, and once they have while you
+    /// week before its rewards end, and once they have while you
     /// are still in: the position keeps its coins and earns nothing more
     /// unless Tacit adds a round. Never for a farm you are not in.
     struct Ask: Equatable, Identifiable {
@@ -155,10 +159,11 @@ enum TacitFarms {
 
     static func asks(_ positions: [Position], in reading: Reading?, now: Date = .now) -> [Ask] {
         guard let reading else { return [] }
-        let ended = !reading.active || reading.endsAt <= now
-        guard ended || reading.endsAt.timeIntervalSince(now) <= askAhead else { return [] }
-        return positions.filter { $0.shares > 0 && $0.loose != true }.map {
-            Ask(lpAsset: $0.lpAsset, pair: name($0.pair), endsAt: reading.endsAt, ended: ended)
+        return positions.filter { $0.shares > 0 && $0.loose != true }.compactMap { mine in
+            // A day not read is not said to have passed.
+            guard let ends = reading.pools.first(where: { $0.lpAsset == mine.lpAsset })?.endsAt,
+                  ends.timeIntervalSince(now) <= askAhead else { return nil }
+            return Ask(lpAsset: mine.lpAsset, pair: name(mine.pair), endsAt: ends, ended: ends <= now)
         }
     }
 
@@ -189,10 +194,17 @@ enum TacitFarms {
         return out
     }
 
-    /// The day this round of rewards ends, "Dec 19"; nil once it has.
-    static func untilDay(_ reading: Reading, now: Date = .now) -> String? {
-        guard reading.active, reading.endsAt > now else { return nil }
-        return reading.endsAt.formatted(.dateTime.month(.abbreviated).day())
+    /// The day beside a farm's rate: "to Dec 19", or "ended Dec 19".
+    static func dayLine(_ pool: Pool, now: Date = .now) -> String? {
+        guard let ends = pool.endsAt else { return nil }
+        let day = ends.formatted(.dateTime.month(.abbreviated).day())
+        return pool.pays(at: now) ? String(localized: "to \(day)") : String(localized: "ended \(day)")
+    }
+
+    /// The farms a list offers: Deposit only those paying now, since an ended
+    /// one takes ETH and earns nothing; Withdraw every one you are in.
+    static func offered(_ reading: Reading, depositing: Bool, mine: [Position], now: Date = .now) -> [Pool] {
+        reading.pools.filter { p in depositing ? p.pays(at: now) : mine.contains { $0.lpAsset == p.lpAsset } }
     }
 
     /// One coin the DeFi pool holds for you, by name.
@@ -211,19 +223,26 @@ enum TacitFarms {
     /// Tacit's own farm page, where a farm is entered.
     static let page = URL(string: "https://tacit.finance/farm/")!
 
+    private static let demoEnds: Date = {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "tacitFarmsEnded") { return .now.addingTimeInterval(-10 * 86_400) }
+        #endif
+        return .now.addingTimeInterval(22 * 86_400)
+    }()
+
     /// The demo's farms: the real pools as read on 2026-11-26.
     static let demo = Reading(pools: [
         Pool(pair: "TAC/cETH", lpAsset: "0x17c56713a7e4a5d679a71def3ff9fa186f1556ef757b0ee6b7a3ed8c9249ef99", tacPerYear: 202_169,
-             staked: 104_617_537_650, shares: 104_762_795_228, a: "cETH", b: "TAC", reserveA: 25.82, reserveB: 50_013.56),
+             staked: 104_617_537_650, shares: 104_762_795_228, a: "cETH", b: "TAC", reserveA: 25.82, reserveB: 50_013.56, endsAt: demoEnds),
         Pool(pair: "cETH/cUSD", lpAsset: "0xd608b0c3806e782cc213e2d52245c3c2fbef455a10410a1f5ccc61ba45262571", tacPerYear: 121_301,
-             staked: 12_203_290_494, shares: 12_218_544_622, a: "cETH", b: "cUSD", reserveA: 3.763, reserveB: 4_022.36),
+             staked: 12_203_290_494, shares: 12_218_544_622, a: "cETH", b: "cUSD", reserveA: 3.763, reserveB: 4_022.36, endsAt: demoEnds),
         Pool(pair: "cETH/cBTC", lpAsset: "0x0a0cce175bc483945822c8de3d3926e813269f5e1bbe1f9c853e09ed48b68254", tacPerYear: 80_867,
-             staked: 72_942_406, shares: 73_000_719, a: "cETH", b: "cBTC", reserveA: 4.863, reserveB: 0.1105),
+             staked: 72_942_406, shares: 73_000_719, a: "cETH", b: "cBTC", reserveA: 4.863, reserveB: 0.1105, endsAt: demoEnds),
         Pool(pair: "SPX/TAC", lpAsset: "0x6aeed821ff89a3e1416a4e1ae85965dfc1a30478f98a9bd7fadd45ed527d2725", tacPerYear: 24_333,
-             staked: 508_265_522_775, shares: 508_265_523_775, a: "", b: "TAC", reserveA: 9_332.67, reserveB: 2_922.52),
+             staked: 508_265_522_775, shares: 508_265_523_775, a: "", b: "TAC", reserveA: 9_332.67, reserveB: 2_922.52, endsAt: demoEnds),
         Pool(pair: "SPX/cETH", lpAsset: "0x302984ec4f357aed29e6e2be3533ccd72c1e4766e42484f332b3855926af9ad7", tacPerYear: 12_166,
-             staked: 16_832_321_093, shares: 16_834_568_765, a: "cETH", b: "", reserveA: 2.153, reserveB: 13_238.18),
-    ], active: true, endsAt: Date.now.addingTimeInterval(22 * 86_400), asOf: .now)
+             staked: 16_832_321_093, shares: 16_834_568_765, a: "cETH", b: "", reserveA: 2.153, reserveB: 13_238.18, endsAt: demoEnds),
+    ], asOf: .now)
 
     /// The demo's one position: a little TAC/cETH, a few TAC earned.
     static let demoPositions = [Position(pair: "TAC/cETH", lpAsset: "0x17c56713a7e4a5d679a71def3ff9fa186f1556ef757b0ee6b7a3ed8c9249ef99",

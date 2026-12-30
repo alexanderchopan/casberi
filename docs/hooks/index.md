@@ -223,6 +223,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-starfishAs USDC`, `-starfishTo 0x…`, `-starfishPick token|to` — with `-starfishOpen ETH -starfishAmount 0.05`, Take out arriving as another token, at someone's Ethereum address, or with that list open; nothing sent
 - `-tacitAfterSwapSample <TAC>` — the toast a swap that bought TAC shows once it lands, Make private its action, the sheet opening on that amount (`TacitAfterSwap`; NSLogs `tacitAfterSwap|`)
 - `-tacitNameSample "<name.wei>=<tacit1…>"` — on the demo, Send's To answers that .wei name with that Tacit address, as a real name's `finance.tacit` record would
+- `-tacitFarmsEnded YES` — with the demo, Tacit's farms ended ten days ago → docs/hooks/wallet.md
 - `-tacitEngineProbe <step|all>` `-tacitEngineKey <0x…>` `-tacitSample <case>` `-tacitWalk YES` — Tacit, an app: the engine probe and its samples → docs/hooks/wallet.md
 - `-aztecEngineProbe YES|used|recycle|contracts|claims` `-aztecGrantsSample` `-aztecNFTSample` `-aztecArrivingSample` — your Aztec account's engine, headless, and its samples → docs/hooks/wallet.md
 - **Aztec apps are not connected (2026-12-06): an Aztec app's link opens as any link does, nothing stands in Library, and no page gets the relay; authorizations given before stay in Risks with Revoke (`AztecGrantsStore`, `aztec-grants-selftest.sh`). The pinned bundle's `connect-gate.js` and `relay.js` are dead**

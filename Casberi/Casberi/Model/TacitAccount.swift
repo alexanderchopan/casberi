@@ -258,7 +258,7 @@ final class TacitAccount {
     private static let priceKey = "tacit.ethPrice.v1"
     private static let tacPriceKey = "tacit.tacPrice.v1"
     private static let coinPricesKey = "tacit.coinPrices.v1"
-    private static let farmsKey = "tacit.farms.v1"
+    private static let farmsKey = "tacit.farms.v2"
     private var liveFarms: TacitFarms.Reading?
 
     /// Tacit's farms as last read: public facts, kept between
