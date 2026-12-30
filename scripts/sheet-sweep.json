@@ -255,7 +255,7 @@
      "tap": "button:^Track a subscription, Free"
     }
    ],
-   "anchor": "button:=Track Acorns"
+   "anchor": "button:=Change name"
   },
   {
    "id": "acorns-login",
@@ -846,7 +846,7 @@
    ],
    "steps": [
     {
-     "hold": "button:^Composer grammar notes"
+     "hold": "button:^Saturday walk"
     },
     {
      "tap": "button:=Delete"
@@ -861,7 +861,7 @@
      "tap": "button:^Recently deleted"
     }
    ],
-   "anchor": "text:=Composer grammar notes"
+   "anchor": "text:=Saturday walk"
   },
   {
    "id": "your-account-co-signer",
