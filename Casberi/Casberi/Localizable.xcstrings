@@ -477,6 +477,34 @@
         }
       }
     },
+    "Sending the rest later makes them harder to match." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enviar el resto más tarde los hace más difíciles de relacionar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "残りを後で送ると、照合されにくくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "나머지를 나중에 보내면 연결하기 더 어려워집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "稍后再发送剩余部分，会更难匹配。"
+          }
+        }
+      }
+    },
     "Sent %@ from Starfish to %@" : {
       "localizations" : {
         "es" : {
@@ -669,6 +697,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 农场的收益"
+          }
+        }
+      }
+    },
+    "You already sent part of it. Sending here can link those sends to you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya enviaste una parte. Enviar aquí puede vincular esos envíos contigo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "すでに一部を送金済みです。ここに送ると、それらの送金があなたに結び付く可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이미 일부를 보냈습니다. 여기로 보내면 그 송금들이 나와 연결될 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你已发送过其中一部分。发送到这里可能会将那些转账与你关联。"
           }
         }
       }
@@ -11571,6 +11627,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你上一笔 Tacit 操作仍在上链。未发送任何内容。请一分钟后再试"
+          }
+        }
+      }
+    },
+    "Your sends add up to your deposit" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus envíos suman tu depósito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "送金の合計が入金額と一致します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보낸 금액의 합이 입금액과 같습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的转账总和等于你的存款"
           }
         }
       }

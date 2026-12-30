@@ -49,6 +49,10 @@ enum PrivateMoney {
         /// and the network it left. Cleared once the pool shows the note.
         var until: Date? = nil
         var from: Int? = nil
+        /// What is left of a deposit an earlier send took part of: the pool
+        /// shows a spent note under its label. Nil on notes kept before this
+        /// was read, until the next read.
+        var partSent: Bool? = nil
         var id: String { commitment }
     }
 

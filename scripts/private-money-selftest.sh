@@ -156,8 +156,26 @@ check(u.leaks.first == .uniqueAmount(fix: 0.01), "unique amount and its fix")
 let fine = PoolCover.send(amount: 0.1, symbol: "ETH", all: false, recipient: "0xfriend", own: mine, others: others, newest: now.addingTimeInterval(-5 * 86400), now: now)
 check(fine.leaks.isEmpty && fine.cover == 8, "a common send leaks nothing")
 let back = PoolCover.send(amount: 0.01, symbol: "ETH", all: false, recipient: "0xME", own: mine, others: others, newest: nil, now: now)
-check(back.leaks == [.toDepositor], "part back to the depositor")
+check(back.leaks == [.toDepositor(fix: true)], "part back to the depositor")
 check(PoolCover.send(amount: 0.01, symbol: "ETH", all: true, recipient: "0xme", own: mine, others: others, newest: nil, now: now).leaks.isEmpty, "all of it back")
+// A deposit already sent from: its rest back to the depositor, or its last to anyone, and no fix for either.
+func rest(_ notes: [(Double, Bool)], _ spent: Double, all: Bool = false) -> PoolCover.Rest {
+    PoolCover.rest(notes: notes.map { (worth: $0.0, partSent: $0.1) }, spent: spent, all: all)
+}
+check(rest([(0.05, true)], 0.02) == .init(touched: true, emptied: false, held: true), "part of a rest")
+check(rest([(0.05, true)], 0.05) == .init(touched: true, emptied: true, held: true), "the last of a rest")
+check(rest([(0.05, true)], 0.0499, all: true).emptied, "Max takes the last of it")
+check(rest([(0.05, false), (0.02, true)], 0.04) == .init(touched: false, emptied: false, held: true), "a rest the send does not reach")
+check(rest([(0.05, true), (0.02, false)], 0.06) == .init(touched: true, emptied: true, held: true), "a rest emptied on the way")
+check(rest([(0.05, false)], 0.05, all: true) == .init(), "a deposit never sent from")
+func sent(_ to: String, all: Bool, _ r: PoolCover.Rest) -> [PoolCover.Leak] {
+    PoolCover.send(amount: 0.01, symbol: "ETH", all: all, recipient: to, own: mine, others: others, rest: r, newest: nil, now: now).leaks
+}
+check(sent("0xme", all: true, .init(touched: true, emptied: true, held: true)) == [.restToDepositor, .addsUp], "the whole rest back to the depositor")
+check(sent("0xme", all: false, .init(touched: true, emptied: false, held: true)) == [.restToDepositor], "part of the rest back to the depositor")
+check(sent("0xme", all: false, .init(touched: false, emptied: false, held: true)) == [.toDepositor(fix: false)], "all of it is no fix while a rest is held")
+check(sent("0xfriend", all: true, .init(touched: true, emptied: true, held: true)) == [.addsUp], "sends that add up")
+check(sent("0xfriend", all: false, .init(touched: true, emptied: false, held: true)).isEmpty, "part of a rest to a friend")
 check(PoolCover.send(amount: 0.1, symbol: "ETH", all: false, recipient: nil, own: [], others: others, newest: now.addingTimeInterval(-3600), now: now).leaks == [.fresh], "fresh")
 check(PoolCover.send(amount: 0.4, symbol: "ETH", all: false, recipient: nil, own: [], others: others, newest: nil, now: now).leaks == [.thin(2)], "thin, the old deposit out of the window")
 check(PoolCover.send(amount: 0.4, symbol: "ETH", all: false, recipient: nil, own: [], others: [], newest: nil, now: now).cover == nil, "nothing read, nothing said")
@@ -170,14 +188,16 @@ SWIFT
   rm -rf "$d"; return $r
 }
 cover_run "$COVER" || { echo "✗ the cover counts or the leaks are wrong"; exit 1; }
-for m in 's/\$0\.amount >= amount && now/\$0.amount <= amount \&\& now/' 's/if n >= reassuring \{/if n >= 1 {/' 's/if !all, let to/if true, let to/' 's/topics\[1\] as\? String/topics[2] as? String/' 's/filter \{ \$0 < amount \* \(1 - matchBand\) \}/filter { \$0 > amount }/' 's/now\.timeIntervalSince\(newest\) < settleTime/now.timeIntervalSince(newest) > settleTime/'; do
+for m in 's/\$0\.amount >= amount && now/\$0.amount <= amount \&\& now/' 's/if n >= reassuring \{/if n >= 1 {/' 's/else if !all \{/else if true {/' 's/fix: !rest\.held/fix: true/' 's/if rest\.touched \{/if false {/' 's/if rest\.emptied \{/if false {/' 's/all \|\| before <= spent/before <= spent/' 's/topics\[1\] as\? String/topics[2] as? String/' 's/filter \{ \$0 < amount \* \(1 - matchBand\) \}/filter { \$0 > amount }/' 's/now\.timeIntervalSince\(newest\) < settleTime/now.timeIntervalSince(newest) > settleTime/'; do
   perl -0pe "$m" "$COVER" > /tmp/pp-cover-mut.$$.swift; cmp -s "$COVER" /tmp/pp-cover-mut.$$.swift && { echo "✗ mutation did not apply: $m"; exit 1; }
   cover_run /tmp/pp-cover-mut.$$.swift >/dev/null && { echo "✗ SURVIVED  $m"; exit 1; }
 done
 rm -f /tmp/pp-cover-mut.$$.swift
 use "Casberi/Casberi/Screens/MovePrivate.swift" 'let others = all.filter { !PrivateMove.isYours($0.depositor) }' "your own deposits count as cover"
+use "Casberi/Casberi/Screens/MovePrivate.swift" 'newest: notes.filter { $0.partSent != true }' "what a send left reads as a new deposit"
+use "Casberi/Casberi/Model/PrivateMoneyStore.swift" 'partSent: sentFrom.contains(n.label.lowercased())' "a note no longer says its deposit was sent from"
 use "Casberi/Casberi/Model/PoolHistory.swift" 'service: "Privacy Pools")' "the pool's deposits are read outside Privacy Pools' declared, Tor-routed hosts"
-echo "  ok   how hidden: counted on the phone, your own deposits excluded, five leaks, 6 mutations; a longer watch while a deposit waits"
+echo "  ok   how hidden: counted on the phone, your own deposits excluded, seven leaks, 10 mutations; a longer watch while a deposit waits"
 use "Casberi/Casberi/CasberiApp.swift" 'PrivateWatchTask.register()' "the watch is not registered at launch"
 use "Casberi/Casberi/Shell/RootShell.swift" 'PrivateWatchTask.schedule()' "the watch is never scheduled"
 use "Casberi/Casberi/Shell/ProbeHooks.swift" 'Hook(key: "backgroundRefreshProbe")' "the watch has no probe"

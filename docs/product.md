@@ -1214,7 +1214,10 @@ signed by this phone's key with a recovery key and an optional co-signer.
   One amber line, worst first, says what a send gives away, with its fix
   when an amount mends it: an amount only you deposited ("Send 0.01 ETH
   instead"), part of it back to the address that deposited ("Send all of
-  it"), a deposit under a day old, fewer than five deposits covering it.
+  it", offered only while no deposit has been sent from), the rest of a deposit
+  you already sent from back to that address, or the last of one to anyone,
+  since the sends then add up to it (no amount mends either, so neither offers
+  one), a deposit under a day old (what a send left is not a new one), fewer than five deposits covering it.
   Move in's quick amounts are 25%, 50% and Max, as on every amount page, and
   it says when nobody else deposited about as much, with a round amount many
   others did ("Use 0.1 ETH"). It advises, never blocks. A deposit still being

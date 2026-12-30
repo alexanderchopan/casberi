@@ -1231,18 +1231,33 @@ struct MovePrivateSentence<Head: View>: View {
             #endif
             let most = move.most.flatMap(Double.init).map { $0 / pow(10, Double(move.decimals)) }
             let isAll = most.map { amount >= $0 * 0.999 } ?? false
+            // The notes in the order the send spends them, and what it takes
+            // of them: the amount and the relayer's fee, which is what Max
+            // leaves of the whole.
+            let order = store.spendOrder(chainId: move.network.chainId, symbol: move.symbol, limit: PrivateMove.maxInputs)
+                .map { (worth: NSDecimalNumber(decimal: $0.worth).doubleValue / pow(10, Double(move.decimals)), partSent: $0.note.partSent == true) }
+            let fee = most.map { max(order.map(\.worth).reduce(0, +) - $0, 0) } ?? 0
+            let rest = PoolCover.rest(notes: order, spent: amount + fee, all: isAll)
             let read = PoolCover.send(amount: amount, symbol: move.symbol, all: isAll,
                                       recipient: move.tag == nil ? move.recipient : nil,
-                                      own: own, others: others, newest: notes.map(\.at).max(), now: now)
+                                      own: own, others: others, rest: rest,
+                                      // What a send left is not a new deposit.
+                                      newest: notes.filter { $0.partSent != true }.map(\.at).max(), now: now)
             switch read.leaks.first {
             case .uniqueAmount(let fix)?:
                 return HiddenWords(text: String(localized: "Easy to match to your deposit"), soon: true,
                                    why: String(localized: "No one else deposited about this much."),
                                    fix: fix.map { String(localized: "Send \(figure($0)) \(move.symbol) instead") }, sets: fix.map(figure))
-            case .toDepositor?:
+            case .restToDepositor?:
+                return HiddenWords(text: String(localized: "This address made the deposit"), soon: true,
+                                   why: String(localized: "You already sent part of it. Sending here can link those sends to you."))
+            case .addsUp?:
+                return HiddenWords(text: String(localized: "Your sends add up to your deposit"), soon: true,
+                                   why: String(localized: "Sending the rest later makes them harder to match."))
+            case .toDepositor(let fix)?:
                 return HiddenWords(text: String(localized: "This address made the deposit"), soon: true,
                                    why: String(localized: "Sending part back makes the rest easier to trace."),
-                                   fix: String(localized: "Send all of it"), sets: nil)
+                                   fix: fix ? String(localized: "Send all of it") : nil, sets: nil)
             case .fresh?:
                 return HiddenWords(text: String(localized: "Wait a day"), soon: true,
                                    why: String(localized: "Your newest deposit is under a day old: easy to link."))

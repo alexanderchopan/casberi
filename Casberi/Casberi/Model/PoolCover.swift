@@ -14,9 +14,15 @@ import Foundation
 ///   1. `uniqueAmount`: you deposited about what you send, and nobody else
 ///      did. Anyone can match the two. Fix: a common amount under it.
 ///   2. `toDepositor`: part of it goes back to the address that deposited,
-///      which ties the rest to it. Fix: send all of it.
-///   3. `fresh`: your newest deposit is under a day old.
-///   4. `thin`: fewer than `reassuring` deposits cover the send.
+///      which ties the rest to it. Fix: send all of it, unless some of what
+///      that would send is the rest of a deposit already sent from.
+///   3. `restToDepositor`: it goes back to that address out of a deposit you
+///      already sent from, which ties those sends to you. No amount mends it.
+///   4. `addsUp`: it takes the last of a deposit you already sent from, so
+///      the sends add up to it. No amount mends it either: less only leaves
+///      a rest that does the same later.
+///   5. `fresh`: your newest deposit is under a day old.
+///   6. `thin`: fewer than `reassuring` deposits cover the send.
 /// - **Moving in,** `unusualDeposit`: nobody else deposited about this much,
 ///   so sending all of it later is easy to tie back. Fix: a common amount.
 /// - **Common amounts:** the round figures at least `reassuring` other
@@ -90,16 +96,43 @@ enum PoolCover {
 
     enum Leak: Equatable {
         case uniqueAmount(fix: Double?)
-        case toDepositor
+        case toDepositor(fix: Bool)
+        case restToDepositor
+        case addsUp
         case fresh
         case thin(Int)
         case unusualDeposit(fix: Double?)
     }
 
+    /// What a send takes from deposits already sent from.
+    struct Rest: Equatable {
+        /// Some of it is the rest of one.
+        var touched = false
+        /// It takes the last of one.
+        var emptied = false
+        /// You hold one, whether or not this send takes from it.
+        var held = false
+    }
+
+    /// `notes` in the order a send spends them, `spent` the amount and its
+    /// fee, `all` when nothing is left behind.
+    static func rest(notes: [(worth: Double, partSent: Bool)], spent: Double, all: Bool) -> Rest {
+        var out = Rest(held: notes.contains(where: \.partSent))
+        var before = 0.0
+        for note in notes {
+            guard all || before < spent else { break }
+            before += note.worth
+            guard note.partSent else { continue }
+            out.touched = true
+            if all || before <= spent { out.emptied = true }
+        }
+        return out
+    }
+
     /// What a send gives away, worst first, and how many deposits cover it
     /// (nil with no history read).
     static func send(amount: Double, symbol: String, all: Bool, recipient: String?,
-                     own: [Deposit], others: [Deposit], newest: Date?, now: Date) -> (leaks: [Leak], cover: Int?) {
+                     own: [Deposit], others: [Deposit], rest: Rest = Rest(), newest: Date?, now: Date) -> (leaks: [Leak], cover: Int?) {
         guard amount > 0 else { return ([], nil) }
         var leaks: [Leak] = []
         let mine = own.filter { $0.symbol == symbol }
@@ -109,9 +142,10 @@ enum PoolCover {
             let fix = common(symbol: symbol, others: others, now: now).filter { $0 < amount * (1 - matchBand) }.max()
             leaks.append(.uniqueAmount(fix: fix))
         }
-        if !all, let to = recipient?.lowercased(), mine.contains(where: { $0.depositor == to }) {
-            leaks.append(.toDepositor)
+        if let to = recipient?.lowercased(), mine.contains(where: { $0.depositor == to }) {
+            if rest.touched { leaks.append(.restToDepositor) } else if !all { leaks.append(.toDepositor(fix: !rest.held)) }
         }
+        if rest.emptied { leaks.append(.addsUp) }
         if let newest, now.timeIntervalSince(newest) < settleTime { leaks.append(.fresh) }
         guard read else { return (leaks, nil) }
         let n = cover(amount: amount, symbol: symbol, others: others, now: now)

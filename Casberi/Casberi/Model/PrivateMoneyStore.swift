@@ -545,12 +545,17 @@ final class PrivateMoneyStore {
     /// priced on (inputs; one change note per distinct label, 0xBow's
     /// `quote-note-counts.ts`).
     func maxSpend(chainId: Int, symbol: String, limit: Int) -> (worths: [Decimal], inputs: Int, outputs: Int) {
+        let ranked = spendOrder(chainId: chainId, symbol: symbol, limit: limit)
+        return (ranked.map(\.worth), ranked.count, Set(ranked.map { $0.note.label.lowercased() }).count)
+    }
+
+    /// Those notes in the order a send spends them, each with its worth.
+    func spendOrder(chainId: Int, symbol: String, limit: Int) -> [(note: PrivateMoney.Note, worth: Decimal)] {
         let mine = notes.filter { $0.status == .approved && $0.chainId == chainId && $0.symbol == symbol }
         let current = current(on: chainId)
         let ours = mine.contains { $0.root == current } ? mine.filter { $0.root == current } : mine
-        let ranked = ours.compactMap { n in Decimal(string: PrivateMoney.worth(n, rates: rates).amount).map { (n, $0) } }
-            .filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(limit)
-        return (ranked.map(\.1), ranked.count, Set(ranked.map { $0.0.label.lowercased() }).count)
+        return Array(ours.compactMap { n in Decimal(string: PrivateMoney.worth(n, rates: rates).amount).map { (note: n, worth: $0) } }
+            .filter { $0.worth > 0 }.sorted { $0.worth > $1.worth }.prefix(limit))
     }
 
     /// The account a send of `value` (base units) and its relayer's fee
@@ -587,6 +592,10 @@ final class PrivateMoneyStore {
         // or refused (REJECTED): both still hold their money, and Needs you
         // asks about them. SPENT and EXITED are gone.
         // ETH, and on Ethereum each yield pool's shares.
+        // A label with a spent note has been sent from: what still stands under
+        // it is that deposit's rest, not a deposit of its own. The pool says
+        // so on a new phone too.
+        let sentFrom = Set(found.notes.filter { $0.status.uppercased() == "SPENT" }.map { $0.label.lowercased() })
         let unspent = found.notes.filter { ["ACTIVE", "PENDING", "REJECTED"].contains($0.status.uppercased())
             && ($0.tokenId.lowercased() == PrivateMove.eth.lowercased() || Self.isShare($0.tokenId, on: network)) }
         var next: [PrivateMoney.Note] = unspent.map { n in
@@ -602,7 +611,8 @@ final class PrivateMoneyStore {
             return .init(commitment: n.commitment, label: n.label, labelHash: had?.labelHash ?? sameLabel?.labelHash ?? "",
                          symbol: share?.symbol ?? "ETH", amount: PrivateMoney.decimal(hex: n.value), decimals: share?.shareDecimals ?? 18,
                          chainId: network.chainId, tx: had?.tx ?? "", at: had?.at ?? Date(),
-                         status: pool ?? had?.status ?? sameLabel?.status ?? .waiting, root: root, share: share?.share)
+                         status: pool ?? had?.status ?? sameLabel?.status ?? .waiting, root: root, share: share?.share,
+                         partSent: sentFrom.contains(n.label.lowercased()))
         }
         let recent = Date().addingTimeInterval(-600)
         // A note whose transaction is still out (finding 2) stands however
@@ -666,7 +676,7 @@ final class PrivateMoneyStore {
             let n = notes[i]
             notes[i] = .init(commitment: n.commitment, label: n.label, labelHash: hash, symbol: n.symbol, amount: n.amount,
                              decimals: n.decimals, chainId: n.chainId, tx: n.tx, at: n.at, status: n.status, root: n.root,
-                             share: n.share, until: n.until, from: n.from)
+                             share: n.share, until: n.until, from: n.from, partSent: n.partSent)
             save()
         }
     }
