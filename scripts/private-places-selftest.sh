@@ -170,3 +170,10 @@ grep -q 'said: place == \.tacit ? "Tacit V1" : place\.name' "$CHAT" && grep -q '
 grep -q 'ReceiveWords\.facts' "$CHAT" && fail "the thread reads Receive's facts, which describe being paid"
 grep -qi '"[^"]*\bbest\b' "$CHAT" && fail "the thread says best"
 print "  ok   the thread reads this model, never Receive's facts"
+# A send made to Tacit's first pool before it shut is not one tap away.
+SENTENCE="${SENTENCE:-Casberi/Casberi/Screens/MoveSentence.swift}"
+grep -qF '!TacitFirstPool.isShut(a.address), TacitFirstPool.takesDeposits || a.to != TacitAccount.name else { return nil }' "$SENTENCE" \
+  || fail "Send again offers Tacit's first pool while it takes nothing new"
+grep -qF 'recentTo.filter { !TacitFirstPool.isShut($0) }' "$SENTENCE" \
+  || fail "Recent offers Tacit's first pool while it takes nothing new"
+print "  ok   a past send to Tacit's first pool is not offered again"
