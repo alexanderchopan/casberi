@@ -148,7 +148,11 @@ import SwiftUI
         case .send: MoveSentence.holdingDraft(.send, symbol: symbol, parts: spend.parts, account: spend.account)
         case .swap: MoveSentence.holdingDraft(.swap, symbol: symbol, parts: spend.parts, account: spend.account)
         case .buy: MoveSentence.buyDraft(symbol, near: spend.network)
-        case .earn: MoveSentence.earnDraft(symbol, near: spend.network)
+        // The token is said, so Earn answers for it: Make it earn, where each
+        // place says what this token earns. Deposit's list could only say a
+        // range across every token a place takes.
+        case .earn: MoveSentence.earnAskDraft(symbol: symbol, parts: spend.parts, account: spend.account)
+            ?? MoveSentence.earnDraft(symbol, near: spend.network)
         case .receive: nil
         }
     }

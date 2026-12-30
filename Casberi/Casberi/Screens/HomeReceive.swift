@@ -283,7 +283,11 @@ struct HomeMoveKeys: View {
                     if receives {
                         MoveMenu.receive(chrome, reduceMotion: reduceMotion)
                     } else {
-                        MoveGrow.shared.open(verb, chrome, start: start)
+                        // Make it earn is Send's thread asking the other
+                        // question, so it opens as Send does.
+                        var opens = verb
+                        if verb == .earn, case .sentence(let draft)? = start, draft.earns { opens = .send }
+                        MoveGrow.shared.open(opens, chrome, start: start)
                     }
                 }
                 .accessibilityValue(takes ? Text(verbatim: pick.name) : Text(verbatim: ""))

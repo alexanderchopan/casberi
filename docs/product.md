@@ -286,7 +286,9 @@ to Private. Private and Public are two groups on Send, Swap and Earn as well,
 and private cards fill the same space on every page. **Open a card** and the
 keys take its colour and start there: a token on All, a private place, a
 network of Safe's. Earn still asks where, since a place is never picked for
-you, and Make private comes under the keys with the token answered. **Press and
+you: with a token open it is Make it earn, each place saying what that token
+earns, and Make private and Make it earn come under the keys with the token
+answered. **Press and
 hold** is a menu of the same verbs on every row, in every view. The cards never show Copy at rest,
 because what you have is what you came for. **Make private** stands under the
 keys while Receive is on. A few doors off Home open Receive as a page. On Receive each
