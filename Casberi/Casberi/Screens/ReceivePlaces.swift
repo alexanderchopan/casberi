@@ -12,10 +12,11 @@ import SwiftUI
 /// labelled lines (`ReceiveWords.facts`), and Privacy Pools carries its
 /// Status lines there.
 ///
-/// **ASKED, THE CARDS ANSWER (`ReceiveAsk`).** On Home the questions stand
-/// under the keys (`HomeReceiveAsks`): a card with an address that fits what
-/// was asked stays lit and the rest go dark, where they stand. A dark card
-/// still opens.
+/// **ASKED, THE CARDS ANSWER (`ReceiveAsk`).** On Home, Token and Network
+/// stand where the balance does (`HomeReceivePicks`): a card with an address
+/// that fits the token and the network picked stays lit and says who can pay
+/// it, and the rest go dark, where they stand. A dark card still opens, and
+/// says what it would take.
 struct ReceivePlaces: View {
     /// The air over Receive's own page, so its first card stands where Home's
     /// and Move's do (measured against Home).
@@ -64,20 +65,33 @@ struct ReceivePlaces: View {
     /// Every address a card gives out, as what it takes and who can pay it:
     /// what the questions are asked of. Only the addresses the card offers
     /// now, so it is never lit for one it would not give.
-    static func doors(_ id: String) -> [ReceiveAsk.Door] {
+    static func doors(_ id: String, safeOn: [String] = YourAccountOp.networks.filter { !$0.isTest }.map(\.name)) -> [ReceiveAsk.Door] {
         switch id {
         case "aztec": return [.aztec]
-        case "pools": return [.open(ReceivePools.symbols)]
+        case "pools": return ReceivePools.doors
         case "railgun": return [.railgun]
-        case "public": return [.public]
+        case "public": return [.public.on(safeOn)]
         case "tacit":
             guard let tacit = TacitAccount.shared.reading else { return [] }
             var doors: [ReceiveAsk.Door] = [.tacit, .tacitETH]
-            if !tacit.receive.isEmpty, TacitFirstPool.takesDeposits { doors.append(.tacitDeposit) }
+            if !tacit.receive.isEmpty, TacitFirstPool.takesDeposits {
+                doors.append(.tacitDeposit.on([tacit.receiveNetwork].compactMap { $0 }.filter { !$0.isEmpty }))
+            }
             if TacitStarfish.shared.reading != nil { doors.append(.starfish) }
             if starfishOffered { doors.append(.open(TacitStarfish.order)) }
             return doors
         default: return []
+        }
+    }
+
+    /// The name a card wears, by its id.
+    static func name(_ id: String) -> String {
+        switch id {
+        case "aztec": ReceiveWords.name(.aztec)
+        case "pools": ReceiveWords.name(.pools)
+        case "railgun": ReceiveWords.name(.railgun)
+        case "tacit": "Tacit"
+        default: "Safe"
         }
     }
 
@@ -93,6 +107,9 @@ struct ReceivePlaces: View {
     @State private var landed: ReceiveArrivals.Landed?
     /// Railgun's 0zk address once read (demo, a warm engine, or a copy).
     @State private var railgunAddress: String?
+    /// The Privacy Pools address Copy last made here: the card shows its end
+    /// to check by, and Share sends that one, never a new one.
+    @State private var poolsAddress: String?
 
     var body: some View {
         // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
@@ -182,14 +199,14 @@ struct ReceivePlaces: View {
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
                     card(id, ids: ids, shared: shared, position: at(id))
-                        .receiveAnswers(HomeReceive.shared.ask.answers(Self.doors(id)))
+                        .receiveAnswers(HomeReceive.shared.ask, Self.doors(id))
                         .modifier(HomeCardTurn(place: n, back: true))
                         .modifier(CardDepth(ahead: ids.count - 1 - n))
                 }
             }
             if ids.contains("public") {
                 card("public", ids: ids, shared: shared, position: at("public"))
-                    .receiveAnswers(HomeReceive.shared.ask.answers(Self.doors("public")))
+                    .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)))
                     .modifier(HomeCardTurn(place: order.count, back: true))
             }
         }
@@ -223,10 +240,15 @@ struct ReceivePlaces: View {
             // A shut card says its newest Status (spec item 4). Its Copy
             // makes or finds an address never used, open or shut.
             ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
-                        line: ReceiveWords.line(.pools),
+                        line: ReceiveWords.line(.pools), tail: poolsAddress.map { AddressTail.short($0) },
                         front: shared, first: first, covered: covered, position: position,
                         news: ReceivePoolsPlace.news(FreshReceive.shared), arrival: arrived("pools"),
-                        copy: { if ReceivePoolsPlace.copyNew(chrome) { markCopied("pools") } },
+                        address: poolsAddress,
+                        copy: {
+                            guard let made = ReceivePoolsPlace.copyNew(chrome) else { return }
+                            poolsAddress = made
+                            markCopied("pools")
+                        },
                         copied: copied == "pools") {
                 ReceivePoolsPlace(facts: facts(.pools), payGas: { address, eth in payGas(address, eth) })
             }
@@ -237,7 +259,8 @@ struct ReceivePlaces: View {
             ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
                         line: ReceiveWords.line(.railgun), tail: railgunAddress.map { AddressTail.short($0) },
                         front: shared, first: first, covered: covered, position: position,
-                        arrival: arrived("railgun"), copy: copyRailgun, copied: copied == "railgun") {
+                        arrival: arrived("railgun"), address: DemoMode.isActive ? nil : railgunAddress,
+                        copy: copyRailgun, copied: copied == "railgun") {
                 ReceivePlace(facts: facts(.railgun), about: .railgun)
             }
             .task {
@@ -453,12 +476,29 @@ struct MoveHomeBalance: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Who can pay this card for what Receive was asked; nil while nothing is.
+    @Entry var receiveSays: String? = nil
+    /// The card does not answer what was asked: it gives up its Copy.
+    @Entry var receiveDark = false
+    /// What a card that does not answer would take, for its open head.
+    @Entry var receiveLacks: String? = nil
+    /// What was asked, as the words to send with a lit card's address.
+    @Entry var receiveAsked: String? = nil
+}
+
 extension View {
     /// A card that does not answer what Receive was asked goes dark where it
     /// stands. Darker, never see-through: the card over it showed in it. It
-    /// keeps its face, a step off the page, so it is still a card to open.
-    func receiveAnswers(_ lit: Bool) -> some View {
-        colorMultiply(lit ? .white : DSDim.stepsBack)
+    /// keeps its face, a step off the page, so it is still a card to open. A
+    /// lit one says who can pay it for what was asked (`ReceiveCard`).
+    func receiveAnswers(_ ask: ReceiveAsk, _ doors: [ReceiveAsk.Door]) -> some View {
+        let lit = ask.answers(doors)
+        return colorMultiply(lit ? .white : DSDim.stepsBack)
+            .environment(\.receiveSays, ask.who(doors).map(ReceiveWords.from))
+            .environment(\.receiveLacks, ask.lacks(doors).map(ReceiveWords.lacks))
+            .environment(\.receiveAsked, lit ? ReceiveWords.asked(ask) : nil)
+            .environment(\.receiveDark, !lit)
             .animation(DS.Motion.standard, value: lit)
     }
 }

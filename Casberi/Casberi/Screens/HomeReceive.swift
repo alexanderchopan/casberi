@@ -27,9 +27,25 @@ import SwiftUI
     private(set) var backView: HoldingsLens?
     /// The open card, nil or "" for none.
     var front: String?
-    /// What was asked of the cards (`HomeReceiveAsks`): the ones that answer
+    /// What was asked of the cards (`HomeReceivePicks`): the ones that answer
     /// stay lit. Nothing asked while the key is up.
     var ask = ReceiveAsk()
+    /// The picker whose list stands in the cards' place.
+    enum Pick { case token, network }
+    var picking: Pick?
+
+    /// The cards the view shows, with the addresses each gives.
+    static var places: [(id: String, doors: [ReceiveAsk.Door])] {
+        ReceivePlaces.shown(HoldingsFold.shared.lens).map { (id: $0, doors: ReceivePlaces.doors($0)) }
+    }
+
+    /// A pick was made: the cards come back, and the one card left lit opens,
+    /// since there is nothing left to choose between.
+    func asked(_ next: ReceiveAsk) {
+        ask = next
+        picking = nil
+        if let one = next.only(Self.places) { front = one }
+    }
 
     @ObservationIgnored private var run = 0
     /// The view to go back to: Receive pressed on All, which lists tokens and
@@ -60,6 +76,7 @@ import SwiftUI
         withAnimation(DS.Motion.standard) {
             on = now
             ask = ReceiveAsk()
+            picking = nil
         }
         guard !reduceMotion else {
             // No turn: one set of cards gives way to the other with a fade.
@@ -153,14 +170,25 @@ import SwiftUI
 
     /// The back disc and the swipe right, as on every page off Home: the cards
     /// turn back, as the key coming up turns them.
-    func goBack() { set(false, reduceMotion: UIAccessibility.isReduceMotionEnabled) }
+    /// An open list shuts first.
+    func goBack() {
+        if picking != nil {
+            withAnimation(DS.Motion.standard) { picking = nil }
+        } else {
+            set(false, reduceMotion: UIAccessibility.isReduceMotionEnabled)
+        }
+    }
 
     /// A view was picked by hand: nothing to go back to, and both sets of
     /// cards show the view picked, mid-turn too.
+    /// What was picked goes with the view it was picked in: another view has
+    /// other cards, and one with a single card has no pickers to take it back.
     func stays() {
         from = nil
         frontView = nil
         backView = nil
+        ask = ReceiveAsk()
+        picking = nil
     }
 
     /// Your money again, with nothing seen to turn.
@@ -169,6 +197,7 @@ import SwiftUI
         run += 1
         on = false
         ask = ReceiveAsk()
+        picking = nil
         front = nil
         back()
         settle(false)
@@ -370,14 +399,19 @@ struct HomeReceiveFollows: ViewModifier {
                     if asked == "public" { HoldingsFold.shared.pick(.publicly) }
                     try? await Task.sleep(for: .seconds(6))
                     HomeReceive.shared.set(true, reduceMotion: false)
-                    // `-receiveAsk wallet|<symbol>|wallet+<symbol>`: asked once the cards have turned.
+                    // `-receiveAsk <symbol>|<symbol>+<network>|+<network>`: asked once the cards have turned;
+                    // `-receivePick token|network` leaves that picker's list open.
                     if let words = UserDefaults.standard.string(forKey: "receiveAsk") {
                         try? await Task.sleep(for: .seconds(2))
-                        let parts = words.split(separator: "+").map(String.init)
+                        let parts = words.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
                         withAnimation(DS.Motion.standard) {
-                            HomeReceive.shared.ask = ReceiveAsk(anyWallet: parts.contains("wallet"),
-                                                                token: parts.first { $0 != "wallet" })
+                            HomeReceive.shared.asked(ReceiveAsk(token: parts.first.flatMap { $0.isEmpty ? nil : $0 },
+                                                                network: parts.count > 1 ? parts[1] : nil))
                         }
+                    }
+                    if let side = UserDefaults.standard.string(forKey: "receivePick") {
+                        try? await Task.sleep(for: .seconds(1))
+                        withAnimation(DS.Motion.standard) { HomeReceive.shared.picking = side == "network" ? .network : .token }
                     }
                     guard asked != "YES" else { return }
                     try? await Task.sleep(for: .seconds(2))
@@ -390,25 +424,55 @@ struct HomeReceiveFollows: ViewModifier {
     }
 }
 
-/// **WHAT YOU CAN ASK THE CARDS,** under the keys while Receive is down: who is
-/// paying, and in what. Two questions, because those are what someone being
-/// paid has to settle before an address is any use; each is a yes or a no, so
-/// the cards answer by staying lit and nothing has to be read off them. Asked
-/// together, a card must fit both. Only where there is more than one card to
-/// tell apart.
-struct HomeReceiveAsks: View {
+/// **TOKEN AND NETWORK, WHERE THE BALANCE STANDS,** while Receive is down:
+/// the question over the cards that answer it, in the place From and To hold
+/// on Send, so the cards do not move. Your balance is not what you came for
+/// while you are being paid; it is back as the key comes up. Only where there
+/// is more than one card to tell apart.
+struct HomeReceivePicks: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        let receive = HomeReceive.shared
+        let stands = receive.on && HomeReceive.places.count > 1
+        let balance = content
+            .opacity(stands ? 0 : 1)
+            .allowsHitTesting(!stands)
+            .accessibilityHidden(stands)
+        Group {
+            if typeSize > .large {
+                // Larger text: the bubbles take the room they need, and the
+                // cards step down for them, never standing under them.
+                ZStack(alignment: .leading) {
+                    balance
+                    if stands { pickers(receive) }
+                }
+            } else {
+                // The bubbles stand over the balance's room and its air, so
+                // the cards are where they are on Home at rest.
+                balance.overlay(alignment: .leading) {
+                    if stands { pickers(receive) }
+                }
+            }
+        }
+        .animation(DS.Motion.standard, value: stands)
+    }
+
+    private func pickers(_ receive: HomeReceive) -> some View {
+        ReceivePickers(ask: receive.ask, picking: receive.picking) { side in
+            withAnimation(DS.Motion.standard) { receive.picking = receive.picking == side ? nil : side }
+        }
+        .transition(.opacity)
+    }
+}
+
+/// The list the open picker asks from, in the cards' place.
+struct HomeReceivePickList: View {
+    let pick: HomeReceive.Pick
+
     var body: some View {
-        let places = ReceivePlaces.shown(HoldingsFold.shared.lens).map(ReceivePlaces.doors)
-        if places.count > 1 {
-            ReceiveAsks(tokens: ReceiveAsk.offered(places), ask: Binding(get: { HomeReceive.shared.ask },
-                                                                        set: { HomeReceive.shared.ask = $0 }))
-                // Under the cards' names.
-                .padding(.horizontal, HomeThread.lead)
-                .padding(.bottom, DS.Space.s2)
-                // It comes with the cards it asks.
-                .opacity(HomeReceive.shared.drawn ? 1 : 0)
-                .animation(DS.Motion.standard, value: HomeReceive.shared.drawn)
-                .homeChatRow()
+        ReceivePickList(pick: pick, places: HomeReceive.places, ask: HomeReceive.shared.ask) { next in
+            withAnimation(DS.Motion.standard) { HomeReceive.shared.asked(next) }
         }
     }
 }

@@ -44,7 +44,7 @@ struct ReceiveCard<Content: View>: View {
     /// The card's address, for its long press's Copy and Share (spec item
     /// 13). Nil: no long press (an address made or read on the tap).
     var address: String? = nil
-    /// The head's Copy, on the open card (`copies`). Nil draws none: an
+    /// The head's Copy (`copies`). Nil draws none: an
     /// address the account cannot follow.
     var copy: (() -> Void)? = nil
     /// Copy says Copied, and the tail lights, for as long as it holds.
@@ -83,11 +83,40 @@ struct ReceiveCard<Content: View>: View {
     /// to give, nothing happens and nothing dips.
     private var acts: Bool { front != nil || copy != nil }
 
-    /// **COPY IS ON THE OPEN CARD.** Choosing where to be paid and copying an
-    /// address are two acts. Shut, a card is its name, so the stack is read
-    /// as places; open, it says who can pay it and what it takes beside the
-    /// Copy that gives the address out. A long press copies from a shut one.
-    private var copies: Bool { copy != nil && open }
+    /// **COPY IS ON EVERY CARD THAT ANSWERS.** Someone who knows where they
+    /// want to be paid copies in one tap, with nothing asked. Asked a token
+    /// or a network, a card that does not answer gives up its Copy while it
+    /// is shut, so the ones to copy from are the lit ones; open it and Copy
+    /// is back beside who can pay it. A long press copies from any card.
+    private var copies: Bool { copy != nil && (open || !dark) }
+    @Environment(\.receiveDark) private var dark
+
+    /// Asked a token or a network, the card that answers says who can pay it,
+    /// shut: the one line that stops a payment sent to the wrong place.
+    @Environment(\.receiveSays) private var says
+    @Environment(\.receiveLacks) private var lacks
+    @Environment(\.receiveAsked) private var asked
+
+    /// **SHARE, BESIDE COPY ON THE OPEN CARD.** An address is given to
+    /// someone, as often as it is pasted. With a token or a network asked,
+    /// what goes out says so before the address ("USDC on Base"), so whoever
+    /// pays is told the two things that send a payment astray.
+    private var shares: String? {
+        guard open, let address, !address.isEmpty else { return nil }
+        return asked.map { "\($0): \(address)" } ?? address
+    }
+
+    private func shareWord() -> some View {
+        Text("Share")
+            .dsText(.body20)
+            .fontWeight(.semibold)
+            .foregroundStyle(DS.textPrimary)
+            .fixedSize()
+            .padding(.horizontal, DS.Space.s3)
+            .frame(minHeight: HomePlaceBand.chip)
+            .keyInside()
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
 
     private func act() {
         if front == nil { copy?() } else { toggle() }
@@ -127,17 +156,26 @@ struct ReceiveCard<Content: View>: View {
             .buttonStyle(ReceiveCardPress(pressed: $pressed))
             .dsHover()
             .accessibilityLabel(front == nil && copy != nil ? Text("Copy the \(name) address")
-                                : spoken(open ? nil : news?.words ?? line))
+                                : spoken(open ? nil : news?.words ?? (dark ? lacks : says ?? line)))
             .accessibilityHint(shuts ? Text("Hides its lines") : open ? Text(verbatim: "") : Text("Shows its lines"))
             // Copy stands over the head, outside the card's own press, so
             // opening a card never copies. Copy opens it too.
             .overlay(alignment: .topTrailing) {
                 if copies {
-                    copyButton
-                        .frame(height: homePitch * roomy)
-                        // Public's head already copies, and says so.
-                        .accessibilityHidden(front == nil)
-                        .transition(.opacity)
+                    HStack(spacing: DS.Space.s2) {
+                        if let shares {
+                            ShareLink(item: shares) {
+                                shareWord().frame(minHeight: DS.Hit.min).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressKeyInside())
+                            .accessibilityLabel(Text("Share the \(name) address"))
+                        }
+                        copyButton
+                            // Public's head already copies, and says so.
+                            .accessibilityHidden(front == nil)
+                    }
+                    .frame(height: homePitch * roomy)
+                    .transition(.opacity)
                 }
             }
             if let follow {
@@ -214,7 +252,10 @@ struct ReceiveCard<Content: View>: View {
                 AssetMark(name: name, size: DS.Mark.row)
             }
             .environment(\.homeHoldingTall, roomy)
-            if copies { copyWord.hidden() }
+            if copies {
+                if shares != nil { shareWord().hidden().padding(.horizontal, DS.Space.s2) }
+                copyWord.hidden()
+            }
         }
     }
 
@@ -224,8 +265,10 @@ struct ReceiveCard<Content: View>: View {
     /// shows on a shut one. VoiceOver always hears the rule (`spoken`).
     private var said: String {
         // Nothing to copy: the line is why.
-        guard open || copy == nil else { return news?.words ?? "" }
-        return [copied ? tail : nil, line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        guard open || copy == nil else { return news?.words ?? says ?? "" }
+        // Asked, the open card leads with its answer: what it would take
+        // where it does not fit, who can pay it for this where it does.
+        return [copied ? tail : nil, lacks ?? says ?? line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// **COPY IS THE VERBS' OWN BUBBLE (owner, 2026-12-15).** The shape of
@@ -251,6 +294,8 @@ struct ReceiveCard<Content: View>: View {
         // it: who can pay it, where, and its end to check by.
         Button {
             copy?()
+            // Copy opens the card.
+            if front != nil, !open { toggle() }
         } label: {
             copyWord
                 .frame(minHeight: DS.Hit.min)

@@ -263,18 +263,19 @@ struct ReceivePoolsPlace: View {
     }
 
     /// The card's Copy: an address never used, a new one once money has
-    /// reached the last. True when one was copied (the card marks Copied).
-    @MainActor static func copyNew(_ chrome: ShellChrome) -> Bool {
-        guard !DemoMode.isActive else { chrome.flash(YourAccountDemo.actsLater); return false }
+    /// reached the last. The address copied (the card marks Copied, with its
+    /// end to check by), or nil where none was.
+    @MainActor static func copyNew(_ chrome: ShellChrome) -> String? {
+        guard !DemoMode.isActive else { chrome.flash(YourAccountDemo.actsLater); return nil }
         let book = FreshReceive.shared
         guard let entry = book.unusedCurrent() else {
             chrome.flash(book.failure ?? String(localized: "No new address could be made"), tone: .failure)
-            return false
+            return nil
         }
         DSPasteboard.copy(entry.address)
         // One buzz: the flash's success (spec 2026-12-10 item 41).
         chrome.flash(String(localized: "Copied"), detail: String(localized: "New address each time"), tone: .success)
-        return true
+        return entry.address
     }
 
     /// A token waiting for gas, or a failed token move whose address is
@@ -376,10 +377,13 @@ enum ReceivePools {
         return [.init(label: "Ethereum", value: String(localized: "\(tokens), into Railgun"))]
     }
 
-    /// Every token a one-time address moves in, by symbol, as its lines name
-    /// them: what Receive's questions ask of this place (`ReceiveAsk.Door`).
-    static var symbols: [String] {
-        onHome ? ["ETH", "USDC", "USDG"] + FreshTx.railgunTokens.map(\.symbol) : ["ETH"]
+    /// What a one-time address moves in, a door a line of `takes`: the tokens
+    /// and the networks that line names, which is what Receive's questions
+    /// ask of this place (`ReceiveAsk.Door`).
+    static var doors: [ReceiveAsk.Door] {
+        guard onHome else { return [.open(["ETH"], on: takes.map(\.label))] }
+        return [.open(["ETH", "USDC"], on: ["Ethereum", "Base"]), .open(["ETH", "USDG"], on: ["Robinhood"]),
+                .open(FreshTx.railgunTokens.map(\.symbol), on: ["Ethereum"])]
     }
 
     /// Whether the address moves this token into Railgun, not the pool.
@@ -398,7 +402,7 @@ enum ReceivePools {
         }
         // The lines above, read for the token: each network that names it.
         let on = takes.filter { $0.value.components(separatedBy: ", ").contains(asked) }.map(\.label)
-        return on.isEmpty ? nil : [.init(label: String(localized: "On"), value: on.joined(separator: ", "))]
+        return on.isEmpty ? nil : [.init(label: String(localized: "On (network)", defaultValue: "On"), value: on.joined(separator: ", "))]
     }
 
     /// What a one-time address moves in, a line a network: USDC on Base and
@@ -453,7 +457,7 @@ struct ReceiveWithoutAccount: View {
     }
 
     private func copy() {
-        guard ReceivePoolsPlace.copyNew(chrome) else { return }
+        guard ReceivePoolsPlace.copyNew(chrome) != nil else { return }
         withAnimation(DS.Motion.standard) { copied = true }
         Task {
             try? await Task.sleep(for: .milliseconds(1200))

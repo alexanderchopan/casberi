@@ -144,9 +144,7 @@ extension FeedScreen {
         let asks = homeAsks(visible)
         Section {
             // While the cards say where you are paid, nothing else speaks.
-            if HomeReceive.shared.on {
-                HomeReceiveAsks()
-            } else {
+            if !HomeReceive.shared.on {
             homeListReads()
             if !homeBare {
                 homeAddStepRow(visible)

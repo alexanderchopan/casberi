@@ -167,6 +167,40 @@ enum ReceiveWords {
         }
     }
 
+    /// Who can pay a card for what Receive was asked, said on the lit card.
+    static func from(_ who: ReceiveAsk.From) -> String {
+        switch who {
+        case .anyWallet: String(localized: "From any wallet")
+        case .aztec: String(localized: "From Aztec only")
+        case .railgun: String(localized: "From Railgun only")
+        case .tacit: String(localized: "From Tacit only")
+        case .starfish: String(localized: "From Starfish only")
+        }
+    }
+
+    /// What was asked, to send with the address: "USDC on Base".
+    static func asked(_ ask: ReceiveAsk) -> String? {
+        switch (ask.token, ask.network) {
+        case (let token?, let network?): String(localized: "\(token) on \(network)")
+        case (let token?, nil): token
+        case (nil, let network?): String(localized: "On \(network)")
+        case (nil, nil): nil
+        }
+    }
+
+    /// What a card that does not answer would take, said at the head of it
+    /// once it is opened.
+    static func lacks(_ lack: ReceiveAsk.Lack) -> String {
+        switch lack {
+        case .token(let takes):
+            return String(localized: "Takes \(takes.joined(separator: ", "))")
+        case .network(let token?, let on):
+            return String(localized: "\(token) on \(on.joined(separator: ", ")) only")
+        case .network(nil, let on):
+            return String(localized: "Only on \(on.joined(separator: ", "))")
+        }
+    }
+
     /// **WHAT AN ACCOUNT KEEPS PRIVATE (owner, 2026-12-23).** The one line at
     /// the head of its open card: "How your accounts work", Settings' own
     /// page, said this and is gone, and the card is where you choose one. The
@@ -216,7 +250,7 @@ enum ReceiveWords {
     static func facts(_ place: Place, networks: String, poolsTakes: [Fact], pools: Pools,
                       tacitNetwork: String? = nil, poolsGasCovered: Bool = false, asked: String? = nil) -> [Fact] {
         // "Takes" here is what a place accepts; Move uses the word for time (MovePrivate), so its own key.
-        let takes = String(localized: "Takes (accepts)", defaultValue: "Takes"), on = String(localized: "On"), from = String(localized: "From")
+        let takes = String(localized: "Takes (accepts)", defaultValue: "Takes"), on = String(localized: "On (network)", defaultValue: "On"), from = String(localized: "From")
         let ready = String(localized: "Ready"), earns = String(localized: "Earns")
         switch place {
         case .public:

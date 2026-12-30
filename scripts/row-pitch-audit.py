@@ -47,7 +47,6 @@ ALLOWED = {
     # Thread bubbles (owner, mock C, 2026-12-20): a bubble is a tap target
     # of its own height, not a list row at the feed pitch.
     "Casberi/Casberi/Screens/SettingsPlate.swift": 1,
-    "Casberi/Casberi/Screens/ReceiveAsks.swift": 1,  # From any wallet, a word you press
     "Casberi/Casberi/Screens/CheckSheets.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+DaySections.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift": 1,

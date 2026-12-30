@@ -286,19 +286,33 @@ is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
 contact). **Receive** turns the cards you are looking at into where they can be
 paid: your private places on Private, Safe on Public; from All it goes
-to Private. Shut, a card is its name; open, it says who can pay it and what it
-takes, beside Copy: choosing where to be paid and copying an address are two
-acts, and a long press copies from a shut card. **Two questions stand under the
-keys,** "From any wallet" and "Paid in" with a mark a token, because who is
-paying and in what are what someone being paid has to settle, and reading every
-place's lines to find the one that takes USDC from an exchange took knowing the
-places already. Asked, the cards with an address that fits everything stay lit
-and the rest go dark where they stand (`ReceiveAsk`); one address must fit both,
-never one for the payer and another for the token. Nothing is picked, ranked or
-hidden: a dark card still opens and says who can pay it. Privacy Pools, opened
-after a token is asked, says that token's lines alone. Only the questions every
-card can answer from its own lines are asked: Receive states no cost, and
-Railgun's address is never timed, so neither cheapest nor fastest is. The back disc stands at the foot while they are turned, and it or a
+to Private. Every card that answers has Copy, so someone who knows where they
+want to be paid copies in one tap; open, a card says who can pay it and what it
+takes, with Share beside Copy. **Token and Network stand where the balance
+does,** in the bubbles Send asks From and To with, because the token and the
+network it comes over are what someone being paid knows, reading every place's
+lines to find the one that takes USDC on Base took knowing the places already,
+and a control already learned on Send needs no learning here. Rows of marks and
+chips under the keys were tried first and read as decoration. Neither has to be
+picked. A picker's list takes the cards' place, a row a token or a network, and
+each row ends in the marks of the places that take it, so the list compares the
+places before anything is picked; the token list ends in a field for a token it
+does not name, since Railgun and Safe take any. Pick a token and the cards come
+back at once, the ones that take it lit; a network narrows them to the ones that
+take it there (`ReceiveAsk`): one address must fit both, never one for the
+token and another for the network, and an address whose lines name no network
+answers none. Each lit card says who can pay it ("From any wallet", "From
+Railgun only"), the line that stops a payment sent to the wrong place. Where
+one card is left lit it opens, since nothing is left to choose between. A dark
+card gives up its Copy while it is shut, and opened it says what it would take
+("USDC on Aztec only"). The pickers narrow each other, and a pick that would
+leave no card lit lets the other go. Share sends the address with what was
+asked before it ("USDC on Base"), the two things that send a payment astray;
+Privacy Pools shares the address Copy last made, never a new one, and its end
+stands beside Copied to check by, as every card's does. Nothing is picked,
+ranked or hidden: a dark card still opens. Privacy Pools, opened after a token
+is asked, says that token's lines alone. Receive states no cost, and Railgun's
+address is never timed, so neither cheapest nor fastest is asked. The back disc stands at the foot while they are turned, and it or a
 swipe right turns them back. Private and Public are two groups on Send, Swap and Earn as well,
 and private cards fill the same space on every page. **Open a card** and the
 keys take its colour and start there: a token on All, a private place, a

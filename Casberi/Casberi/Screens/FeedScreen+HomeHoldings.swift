@@ -133,6 +133,8 @@ extension FeedScreen {
                 .padding(.bottom, DS.Space.s1)
             }
             homeMoneyStack
+                // Receive's Token and Network stand in its place.
+                .modifier(HomeReceivePicks())
             // Under way's bubble says it, under the cards (`homeUnderWay`).
             if let sending = homeSendLine, !homeUnderWayShown {
                 homeSendText(sending)
@@ -143,7 +145,10 @@ extension FeedScreen {
                     .padding(.top, DS.Space.s2)
             }
             Group {
-                if homePlated || HomeReceive.shared.backs { homeHoldingList() } else { homeHoldingsPlaceholder }
+                // A picker's list stands where the cards do.
+                if HomeReceive.shared.on, let pick = HomeReceive.shared.picking {
+                    HomeReceivePickList(pick: pick)
+                } else if homePlated || HomeReceive.shared.backs { homeHoldingList() } else { homeHoldingsPlaceholder }
             }
             // The rows' own air makes up the rest; a card's edge is hard, so
             // the cards stand clear of the figure's comma.
@@ -152,8 +157,11 @@ extension FeedScreen {
         // The cards fill one height in every view (`HomeStack`), so the keys
         // stand right under them and never move.
         .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : HomeStack.air)
+        // The keys step away while a list is picked from.
+        if !(HomeReceive.shared.on && HomeReceive.shared.picking != nil) {
         HomeMoveKeys().homePlaceCards()
         HomePickPrivate()
+        }
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, lensOn ? 0 : WalletCardFace.headAir)
