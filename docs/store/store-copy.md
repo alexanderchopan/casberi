@@ -57,7 +57,7 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (5.0.15, build 1267)
+### iOS What's New (5.0.15, build 1268)
 
 Home
 • Your month is a calendar page: what you spent, what came in and every transaction, day by day. Tap an earlier month and the page turns to it.
@@ -72,6 +72,7 @@ Move money
 • Hold to send. Your receipt lifts while the money moves and is stamped when it arrives.
 • A move running in the background shows in one bar at the bottom, then joins your month.
 • Withdraw what you rounded up, or make it private.
+• Track a charge as a subscription and its price is already filled in.
 • Tap Make it earn to see where a token can earn, side by side.
 • The address Privacy Pools gives you also takes DAI, USDT, WBTC and WETH on Ethereum, and moves them into Railgun.
 
@@ -95,6 +96,7 @@ Design
 • Your cards are dark, and each one is known by its logo. The light theme is close to white.
 • Your cards stay in one place on every page, and your balance stays at the top as you scroll.
 • The Wallet, Transactions and Watchlist widgets have a new look.
+• Charts have depth. The months are keys you press, a price line stands on a solid base, and the coins in Round-ups have an edge.
 • Swipe right to go back from any page.
 
 Fixed
