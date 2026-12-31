@@ -63,6 +63,6 @@ struct AztecMoveCostTests {
         m.seedForTests(mode: .send, symbol: "USDC", held: "7525000", amount: "", recipient: aztecAddress,
                        prices: prices, feePerL2Gas: fee, gasPriceWei: nil)
         #expect(m.amount(for: .all) == "7.525")
-        #expect(m.amountLine?.hasPrefix("you have $7.5") == true)
+        #expect(m.amountLine?.hasPrefix("You have $7.5") == true)
     }
 }
