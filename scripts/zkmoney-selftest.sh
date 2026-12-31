@@ -763,7 +763,7 @@ awk '/to: ZkMoneyWire.ensRegistry/{e=NR} /resolver = named/{n=NR} /to: resolver,
 awk '/private func groups\(/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.swift > "$TMP/from.txt"
 awk '/private func homeCards\(/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.swift > "$TMP/face.txt"
 ! grep -q 'zk.money' "$TMP/from.txt" && ! grep -q 'zk.money' "$TMP/face.txt" \
-  && awk '!p && /ReceiveCard\(id: "public"/{p=NR} !b && /ForEach\(order/{b=NR} END{exit !(p && b && b<p)}' "$TMP/from.txt" \
+  && awk '!p && /ReceiveCard\(id: "public"/{p=NR} !b && /ForEach\(Array\(order/{b=NR} END{exit !(p && b && b<p)}' "$TMP/from.txt" \
   && awk '!p && /card\("public"/{p=NR} !b && /ForEach\(Array\(order/{b=NR} END{exit !(p && b && b<p)}' "$TMP/face.txt" \
   || { echo "✗ Public came back before the private places, or a zk.money claim came back without reading the link's voucher"; exit 1; }
 

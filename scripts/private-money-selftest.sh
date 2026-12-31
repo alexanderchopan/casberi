@@ -1641,7 +1641,7 @@ use "Casberi/Casberi/Model/ReceiveWords.swift" '? String(localized: "USDC on Bas
 ! grep -q 'value: String(localized: "In about an hour")' Casberi/Casberi/Model/ReceiveWords.swift || { echo "✗ Receive gives Railgun's address the hour of a move in from a public account"; exit 1; }
 use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .aztec: String(localized: "From Aztec only")' "the Aztec address lost its rule on Receive"
 # Every card says who can pay it under its name (owner, 2026-12-24).
-use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .pools: String(localized: "From any wallet")' "Privacy Pools' card no longer says who can pay it under its name"
+use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .pools: String(localized: "From any wallet or exchange")' "Privacy Pools' card no longer says who can pay it under its name"
 # the Aztec account's own page is deleted; Receive holds its address and rule.
 ! grep -rq 'yourAccountShowsAztec' Casberi/Casberi || { echo "✗ the Aztec account's own page is back"; exit 1; }
 # "How your accounts work" left Settings (owner, 2026-12-23): each private
