@@ -10,6 +10,10 @@ import SwiftUI
 
     /// The key is down.
     private(set) var on = false
+    /// Receive is on with more than one card to tell apart: Token and Network
+    /// stand over the cards, the cards stand under Private and Public, and
+    /// Home's view keys step away.
+    var asks: Bool { on && Self.places.count > 1 }
     /// The cards you are paid at are the ones showing, from the middle of
     /// their turn: what comes with them (Make private) comes then.
     private(set) var drawn = false
@@ -34,15 +38,10 @@ import SwiftUI
     enum Pick { case token, network }
     var picking: Pick?
 
-    /// The cards the view shows, with the addresses each gives.
+    /// Every place you are paid at, with the addresses each gives. One
+    /// Receive: no view narrows it.
     static var places: [(id: String, doors: [ReceiveAsk.Door])] {
-        ReceivePlaces.shown(HoldingsFold.shared.lens).map { (id: $0, doors: ReceivePlaces.doors($0)) }
-    }
-
-    /// Safe's addresses, while the view was narrowed by hand to the private
-    /// cards alone: a pick only Safe answers is kept, and the view widens to it.
-    static var reach: [ReceiveAsk.Door] {
-        places.contains { $0.id == "public" } ? [] : ReceivePlaces.doors("public")
+        ReceivePlaces.shown(.all).map { (id: $0, doors: ReceivePlaces.doors($0)) }
     }
 
     /// A pick was made: the cards come back, and the one card left lit opens,
@@ -50,13 +49,6 @@ import SwiftUI
     func asked(_ next: ReceiveAsk) {
         ask = next
         picking = nil
-        // Narrowed to Private by hand, and only Safe answers: every place
-        // comes back, so the answer is on the page and no card is left dark
-        // with nothing said. The view you narrowed to is the one to go back to.
-        if next.elsewhere(Self.places.map(\.doors), Self.reach) {
-            from = from ?? HoldingsFold.shared.lens
-            HoldingsFold.shared.turn(to: .all)
-        }
         if let one = next.only(Self.places) { front = one }
     }
 
@@ -191,10 +183,9 @@ import SwiftUI
         }
     }
 
-    /// A view was picked by hand: nothing to go back to, and both sets of
-    /// cards show the view picked, mid-turn too.
-    /// What was picked goes with the view it was picked in: another view has
-    /// other cards, and one with a single card has no pickers to take it back.
+    /// A view was picked by hand, which only happens once Receive is off,
+    /// its keys being away while it is on: mid-turn back, nothing is left to
+    /// go back to, and both sets of cards show the view picked.
     func stays() {
         from = nil
         frontView = nil
@@ -408,7 +399,6 @@ struct HomeReceiveFollows: ViewModifier {
                 // `-homeReceive YES|<card id>`: Receive is pressed, and that card opened.
                 .task {
                     guard let asked = UserDefaults.standard.string(forKey: "homeReceive"), asked != "NO" else { return }
-                    if asked == "public" { HoldingsFold.shared.pick(.publicly) }
                     try? await Task.sleep(for: .seconds(6))
                     HomeReceive.shared.set(true, reduceMotion: false)
                     // `-receiveAsk <symbol>|<symbol>+<network>|+<network>`: asked once the cards have turned;
@@ -444,9 +434,13 @@ struct HomeReceiveFollows: ViewModifier {
 struct HomeReceivePicks: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// How far the pickers stand above the balance's room, and the cards'
+    /// word reaches up into it: the word's own height and its air.
+    static let lift = MoveGroupWord.height + DS.Space.s1
+
     func body(content: Content) -> some View {
         let receive = HomeReceive.shared
-        let stands = receive.on && HomeReceive.places.count > 1
+        let stands = receive.asks
         let balance = content
             .opacity(stands ? 0 : 1)
             .allowsHitTesting(!stands)
@@ -462,8 +456,10 @@ struct HomeReceivePicks: ViewModifier {
             } else {
                 // The bubbles stand over the balance's room and its air, so
                 // the cards are where they are on Home at rest.
+                // Up into the room the view keys left, by the height of the
+                // word that stands over the first card, as on Send.
                 balance.overlay(alignment: .leading) {
-                    if stands { pickers(receive) }
+                    if stands { pickers(receive).offset(y: -Self.lift) }
                 }
             }
         }
@@ -488,7 +484,7 @@ struct HomeReceivePickList: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ReceivePickList(pick: pick, places: HomeReceive.places, reach: HomeReceive.reach,
+        ReceivePickList(pick: pick, places: HomeReceive.places,
                         held: held + ReceivePlaces.heldPrivately, ask: HomeReceive.shared.ask) { next in
             // The picked mark goes from its row to its bubble.
             withAnimation(reduceMotion ? nil : DS.Motion.standard) { HomeReceive.shared.asked(next) }

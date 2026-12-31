@@ -123,15 +123,24 @@ extension FeedScreen {
                 // stand where Move's do whether the reading is live or old.
                 // The stamp is the balance's: while Receive's pickers stand
                 // in the balance's place it showed through behind them.
-                HomeLensKeys(lens: lens, stamp: HomeReceive.shared.on && HomeReceive.places.count > 1 ? nil : homeLipStamp) { one in
-                    // Receive stays down: All is every place you are paid at,
-                    // Private and Public narrow it to their own.
+                HomeLensKeys(lens: lens, stamp: HomeReceive.shared.asks ? nil : homeLipStamp) { one in
+                    // Pressed while Receive's cards are still turning back:
+                    // both sets show the view picked.
                     HomeReceive.shared.stays()
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { HoldingsFold.shared.pick(one) }
                 }
                 // The cards' edge: one bar, it was seen standing past them.
                 .padding(.trailing, HomePlaceBand.inset - DS.Space.s4)
                 .padding(.bottom, DS.Space.s1)
+                // **ONE RECEIVE: THE VIEWS STEP AWAY WHILE IT IS ON.** Every
+                // place you are paid at is on it, under its own word, so the
+                // three keys had nothing left to do there but hide the card
+                // someone came for. Their room stays, so the cards do not
+                // move, and the pickers stand in it.
+                .opacity(HomeReceive.shared.on ? 0 : 1)
+                .allowsHitTesting(!HomeReceive.shared.on)
+                .accessibilityHidden(HomeReceive.shared.on)
+                .animation(reduceMotion ? nil : DS.Motion.standard, value: HomeReceive.shared.on)
             }
             homeMoneyStack
                 // Receive's Token and Network stand in its place.

@@ -6,15 +6,25 @@ import Foundation
 /// place answers the same questions, in the same order, as labelled lines
 /// under its name, so the places compare down the page:
 ///
-/// - **From:** who can pay it. The line under a private card's name
-///   (`line`), so it is not said twice. Short enough to stand beside Copy
-///   whole: nothing on a card is cut short (owner, 2026-12-24: "no
-///   truncation please"), so Safe's networks are its On line.
-/// - **Takes:** the tokens it accepts, by network where that differs.
-/// - **At least:** its minimum, where it has one (Privacy Pools).
+/// - **From:** who can pay it, the first line of every open card. It stood
+///   by the card's name, under some names and beside others by its length,
+///   which pushed a name to its card's edge and read as a jumble; a head is
+///   its name and its Copy, open or shut. Nothing on a card is cut short, so
+///   Safe's networks are its On line.
+/// - **Takes:** the tokens it accepts, every one named, with its network
+///   where that differs (Privacy Pools): a token sent on a network that does
+///   not take it is never moved in, so the two are never said apart.
+/// - **On:** the networks, where every token is taken on each.
 /// - **Ready:** how long until the money is yours to use.
-/// - **Earns:** what it earns there.
-/// - **Gas:** where a token must bring ETH with it (Privacy Pools).
+/// - **At least:** its minimum, where it has one (Privacy Pools).
+/// - **Gas:** once USDC or USDG is the token asked for, that it must bring
+///   ETH with it (Privacy Pools).
+///
+/// **BEING PAID, AND NOTHING ELSE.** The cards said what each place keeps
+/// private on the way out and what it earns: true, and about what happens
+/// after the money is in, which Make private compares and Send says as it
+/// goes. Under an address they were the lines that took an expert to read,
+/// and every card read differently for them.
 ///
 /// Live figures (Privacy Pools' minimums, its rates and fee) are read by
 /// `PrivateMoneyStore.readYield`; unread, a line says what it can without a
@@ -60,14 +70,6 @@ enum ReceiveWords {
                 feePercent: store.yieldFeePercent(symbol: "USDC"))
         }
 
-        /// "1.2–2.0%", one figure when only one is read.
-        var earnsRange: String? {
-            let read = [ethRate, usdcRate].compactMap { $0 }.filter { $0 > 0 }.sorted()
-            guard let low = read.first, let high = read.last else { return nil }
-            func p(_ r: Double) -> String { (r * 100).formatted(.number.precision(.fractionLength(1))) }
-            return low == high ? "\(p(low))%" : "\(p(low))–\(p(high))%"
-        }
-
         /// "$11 or 0.005 ETH", At least's value.
         var leastWords: String? {
             switch (dollarsAtLeast, ethAtLeast) {
@@ -83,25 +85,6 @@ enum ReceiveWords {
         func leastWords(for asked: String?) -> String? {
             guard let asked else { return leastWords }
             return asked.uppercased() == "ETH" ? ethAtLeast : dollarsAtLeast
-        }
-
-        /// "1.2–2.0%, after a 20% fee", Earns' value; "Interest" unread.
-        var earnsWords: String {
-            guard let range = earnsRange else { return String(localized: "Interest") }
-            return feePercent.map { String(localized: "\(range), after a \($0)% fee") } ?? range
-        }
-
-        /// Earns for the token asked: its own rate where one is read, the
-        /// range for a token with none of its own.
-        func earnsWords(for asked: String?) -> String {
-            let rate: Double? = switch asked?.uppercased() {
-            case "ETH": ethRate
-            case "USDC": usdcRate
-            default: nil
-            }
-            guard let rate, rate > 0 else { return earnsWords }
-            let one = (rate * 100).formatted(.number.precision(.fractionLength(1))) + "%"
-            return feePercent.map { String(localized: "\(one), after a \($0)% fee") } ?? one
         }
 
         /// The pool's smallest deposit, rounded up, with room for the move's
@@ -180,6 +163,22 @@ enum ReceiveWords {
         }
     }
 
+    /// Who can pay, as the value of an open card's From line.
+    static func who(_ from: ReceiveAsk.From) -> String {
+        switch from {
+        case .anyWallet: String(localized: "Any wallet or exchange")
+        case .aztec: String(localized: "Aztec only")
+        case .railgun: String(localized: "Railgun only")
+        case .tacit: String(localized: "Tacit only")
+        case .starfish: String(localized: "Starfish only")
+        }
+    }
+
+    /// An open card's first line: who can pay it.
+    static func paidBy(_ from: ReceiveAsk.From) -> Fact {
+        Fact(label: String(localized: "From"), value: who(from))
+    }
+
     /// What was asked, to send with the address: "USDC on Base".
     static func asked(_ ask: ReceiveAsk) -> String? {
         switch (ask.token, ask.network) {
@@ -192,12 +191,14 @@ enum ReceiveWords {
 
     /// What a card that does not answer would take, said at the head of it
     /// once it is opened.
-    static func lacks(_ lack: ReceiveAsk.Lack) -> String {
+    static func lacks(_ lack: ReceiveAsk.Lack, asked: String? = nil) -> String {
         switch lack {
         case .token(let takes):
-            // A long list is cut to what a card's line holds, with its count.
-            guard takes.count > 4 else { return String(localized: "Takes \(takes.joined(separator: ", "))") }
-            return String(localized: "Takes \(takes.prefix(3).joined(separator: ", ")) and \(takes.count - 3) more")
+            // A list too long for the head's one line is never cut to a
+            // count ("and 4 more" names nothing): the head says what was
+            // asked is not taken, and the card's Takes lines name every one.
+            if takes.count > 4, let asked { return String(localized: "Does not take \(asked)") }
+            return String(localized: "Takes \(takes.joined(separator: ", "))")
         case .network(let token?, let on):
             return String(localized: "\(token) on \(on.joined(separator: ", ")) only")
         case .network(nil, let on):
@@ -205,34 +206,25 @@ enum ReceiveWords {
         }
     }
 
-    /// **WHAT AN ACCOUNT KEEPS PRIVATE (owner, 2026-12-23).** The one line at
-    /// the head of its open card: "How your accounts work", Settings' own
-    /// page, said this and is gone, and the card is where you choose one. The
-    /// Safe's needs none.
-    ///
-    /// **BOTH HALVES, ALWAYS (owner, 2026-12-23: "if you pay someone from your
-    /// aztec address out to ethereum it still shows an address right").** What
-    /// is hidden is hidden inside: any payout lands on Ethereum with its
-    /// address and amount for all to read. Who sends it differs: a relayer
-    /// (Privacy Pools), a broadcaster (Railgun), Tacit itself, and for Aztec
-    /// whoever claims it off the bridge, a one-time address or, without
-    /// private ETH, your public account, which Send says before it goes
-    /// (`finishLinksYou`).
-    ///
-    /// **ONE SHAPE ON ALL FOUR (owner, 2026-12-23, "Apply both").** "Not who
-    /// sent it" is why anyone uses these, and the first lines left it out.
-    /// Privacy Pools has no account-to-account send here, so its line claims
-    /// none, and is the others' second sentence word for word (2026-12-24); Tacit's keeps what its servers read and stays two lines.
-    /// Aztec's claims no "not sender" (2026-12-24): with no private ETH a
-    /// payout is claimed from your public account, which Send says as it
-    /// goes (`finishLinksYou`), never the card (owner: "aztec is complicated").
-    static func about(_ place: Place) -> String? {
+    /// Your Tacit ID's lines: one ID is paid TAC on Tacit's own chain and ETH
+    /// in its pool, each named with where, as Privacy Pools' are.
+    static var tacitID: [Fact] {
+        let takes = String(localized: "Takes (accepts)", defaultValue: "Takes")
+        return [Fact(label: takes, value: String(localized: "\("TAC") on \(ReceiveAsk.Door.tacitChain)")),
+                Fact(label: "", value: String(localized: "\("ETH") on \("Ethereum, Robinhood")"))]
+    }
+
+    /// What one of Tacit's other addresses takes, for its line in the card.
+    static func takes(_ place: Place) -> String {
         switch place {
-        case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount.")
-        case .pools: String(localized: "Paying out shows address and amount, not sender.")
-        case .railgun: String(localized: "Private between Railgun accounts. Paying out shows address and amount, not sender.")
-        case .tacit: String(localized: "Tacit's servers read your TAC. Paying out shows address and amount, not sender.")
-        case .public, .tacitETH, .tacitDeposit, .starfish: nil
+        case .tacit: ReceiveAsk.Door.tacit.takes.words
+        case .tacitETH: ReceiveAsk.Door.tacitETH.takes.words
+        case .tacitDeposit: ReceiveAsk.Door.tacitDeposit.takes.words
+        case .starfish: ReceiveAsk.Door.starfish.takes.words
+        case .public: ReceiveAsk.Door.public.takes.words
+        case .railgun: ReceiveAsk.Door.railgun.takes.words
+        case .aztec: ReceiveAsk.Door.aztec.takes.words
+        case .pools: ""
         }
     }
 
@@ -241,12 +233,9 @@ enum ReceiveWords {
     /// the line names the one this address was read on. Nil (a
     /// reading kept before it was recorded) draws no On line, never a guess.
     ///
-    /// **A LINE THAT SAYS NOTHING IS NOT DRAWN (user, 2026-12-07, of the
-    /// board "Receive · refined": "i like it do it").** "Earns · Nothing"
-    /// stood on five places; Earns stays where there is something. Privacy
-    /// Pools' Gas line is shorter by Ethereum when `poolsGasCovered`: with
-    /// private ETH to pay it, the app tops the address up itself there, and
-    /// only there (2026-12-24).
+    /// **A LINE THAT SAYS NOTHING IS NOT DRAWN.** Privacy Pools' Gas line is
+    /// shorter by Ethereum when `poolsGasCovered`: with private ETH to pay
+    /// it, the app tops the address up itself there, and only there.
     ///
     /// `poolsTakes` is a line a network (`ReceivePools.takes`): "ETH, USDC,
     /// USDG" on "Base, Ethereum, Robinhood" read as any of them on any, and
@@ -254,44 +243,46 @@ enum ReceiveWords {
     static func facts(_ place: Place, networks: String, poolsTakes: [Fact], pools: Pools,
                       tacitNetwork: String? = nil, poolsGasCovered: Bool = false, asked: String? = nil) -> [Fact] {
         // "Takes" here is what a place accepts; Move uses the word for time (MovePrivate), so its own key.
-        let takes = String(localized: "Takes (accepts)", defaultValue: "Takes"), on = String(localized: "On (network)", defaultValue: "On"), from = String(localized: "From")
-        let ready = String(localized: "Ready"), earns = String(localized: "Earns")
+        let takes = String(localized: "Takes (accepts)", defaultValue: "Takes"), on = String(localized: "On (network)", defaultValue: "On")
+        let ready = String(localized: "Ready")
         switch place {
         case .public:
-            return [Fact(label: takes, value: ReceiveAsk.Door.public.takes.words),
+            return [paidBy(.anyWallet), Fact(label: takes, value: ReceiveAsk.Door.public.takes.words),
                     Fact(label: on, value: networks),
                     Fact(label: ready, value: String(localized: "In seconds"))]
         case .pools:
             // Asked a token, the card says that token's lines and nothing
             // about the others: `poolsTakes` is then where it is taken.
-            var lines = poolsTakes
+            var lines = [paidBy(.anyWallet)] + poolsTakes
+            lines.append(Fact(label: ready, value: String(localized: "15 min to a few hours")))
             if let least = pools.leastWords(for: asked) { lines.append(Fact(label: String(localized: "At least"), value: least)) }
-            lines += [Fact(label: ready, value: String(localized: "15 min to a few hours")),
-                      Fact(label: earns, value: pools.earnsWords(for: asked))]
-            // ETH pays its own gas.
-            if asked?.uppercased() != "ETH" {
+            // Said once a dollar is what is being sent: it must bring ETH
+            // with it, and ETH pays its own gas. Unasked, the card is about
+            // every token, and the address says so when one arrives short.
+            if let asked, ["USDC", "USDG"].contains(asked.uppercased()) {
                 lines.append(Fact(label: String(localized: "Gas"), value: poolsGasCovered
                     ? String(localized: "USDC on Base and USDG need ETH sent too")
                     : String(localized: "USDC and USDG need ETH sent too")))
             }
             return lines
         case .railgun:
-            return [Fact(label: takes, value: ReceiveAsk.Door.railgun.takes.words)]
+            return [paidBy(.railgun), Fact(label: takes, value: ReceiveAsk.Door.railgun.takes.words),
+                    Fact(label: on, value: ReceiveAsk.Door.railgun.on.joined(separator: ", "))]
         case .aztec:
-            return [Fact(label: takes, value: ReceiveAsk.Door.aztec.takes.words),
+            return [paidBy(.aztec), Fact(label: takes, value: ReceiveAsk.Door.aztec.takes.words),
+                    Fact(label: on, value: ReceiveAsk.Door.aztec.on.joined(separator: ", ")),
                     Fact(label: ready, value: String(localized: "In about 20 seconds"))]
         // Your Tacit chain address: private TAC, from another Tacit account.
         case .tacit:
-            return [Fact(label: takes, value: ReceiveAsk.Door.tacit.takes.words),
-                    Fact(label: on, value: String(localized: "Tacit chain")),
-                    Fact(label: earns, value: String(localized: "A share of Tacit's fees"))]
+            return [paidBy(.tacit), Fact(label: takes, value: ReceiveAsk.Door.tacit.takes.words),
+                    Fact(label: on, value: String(localized: "Tacit chain"))]
         // Your Tacit address: private ETH, Tacit to Tacit.
         case .tacitETH:
-            return [Fact(label: takes, value: ReceiveAsk.Door.tacitETH.takes.words),
+            return [paidBy(.tacit), Fact(label: takes, value: ReceiveAsk.Door.tacitETH.takes.words),
                     Fact(label: on, value: "Ethereum, Robinhood")]
         // The pool's deposit address: ETH sent here goes private.
         case .tacitDeposit:
-            var lines = [Fact(label: takes, value: ReceiveAsk.Door.tacitDeposit.takes.words)]
+            var lines = [paidBy(.anyWallet), Fact(label: takes, value: ReceiveAsk.Door.tacitDeposit.takes.words)]
             if let tacitNetwork, !tacitNetwork.isEmpty {
                 lines.append(Fact(label: on, value: tacitNetwork))
             }
@@ -299,8 +290,7 @@ enum ReceiveWords {
                     Fact(label: ready, value: String(localized: "In a few minutes"))]
         // Your Starfish address: Tacit's second chain, Starfish to Starfish.
         case .starfish:
-            return [Fact(label: takes, value: ReceiveAsk.Door.starfish.takes.words),
-                    Fact(label: from, value: String(localized: "Another Starfish account")),
+            return [paidBy(.starfish), Fact(label: takes, value: ReceiveAsk.Door.starfish.takes.words),
                     Fact(label: ready, value: String(localized: "In about 5 minutes"))]
         }
     }

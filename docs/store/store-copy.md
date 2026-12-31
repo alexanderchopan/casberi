@@ -57,7 +57,7 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (5.0.16, build 1271)
+### iOS What's New (5.0.16, build 1272)
 
 Home
 • Contacts is one list, and New contact is its first row.
@@ -66,9 +66,10 @@ Home
 • Link an account, Follow a wallet, Watch a token and Track a subscription open the same way from every page.
 
 Move money
-• Receive is one page: every place you can be paid, private and public.
+• Receive is one page: every place you can be paid, under Private and Public.
 • Pick a token and a network, with the same pickers as Send, and the cards that take it stay lit.
 • Every card on Receive has Copy, and an open card has Share.
+• An open card reads the same for every place: who can pay it, what it takes, where and how soon.
 • Receive has a back button, and a swipe right turns your cards back.
 • Send warns you when a Privacy Pools send could be tied to your earlier sends.
 • Status and error messages say what happened and what to do next, in plain words.

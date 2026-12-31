@@ -101,6 +101,7 @@ struct ReceivePlaces: View {
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Which place's Copy reads "Copied" just now.
     @State private var copied: String?
     /// Money that reached a card while the deck showed (spec item 5).
@@ -253,6 +254,8 @@ struct ReceivePlaces: View {
         // Both groups on the page: Safe stands apart, under the private stack.
         let apart = !order.isEmpty && ids.contains("public")
         return VStack(spacing: 0) {
+            // Each group under its word, as Send's are.
+            if apart { MoveGroupWord(String(localized: "Private")).transition(.opacity) }
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
                     card(id, ids: order, shared: shared, position: at(id))
@@ -263,14 +266,24 @@ struct ReceivePlaces: View {
             }
             .environment(\.homeStack, HomeStack(cards: order.count, lines: lines))
             if ids.contains("public") {
+                // The space between the groups says its reason, as Send's
+                // does: a bare gap read as a mistake.
+                if apart {
+                    MoveGroupWord(String(localized: "Public"))
+                        .padding(.top, DS.Space.s4)
+                        .transition(.opacity)
+                }
                 card("public", ids: ["public"], shared: shared, position: at("public"), shuts: apart)
                     .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), turn: order.count)
                     .modifier(HomeCardTurn(place: order.count, back: true))
                     .environment(\.homeStack, apart ? HomeStack() : HomeStack(aloneIn: lines, rows: safeRows))
-                    .padding(.top, apart ? DS.Space.s4 : 0)
             }
         }
         .homePlaceCards()
+        // The word stands in the air the pickers left over the cards, so the
+        // first card is where it stood before Receive turned it. Larger
+        // text has no such air: there the cards step down for the word.
+        .padding(.top, apart && typeSize <= .large ? -MoveGroupWord.height : 0)
     }
 
     // MARK: - The places
@@ -291,7 +304,7 @@ struct ReceivePlaces: View {
                             position: position, arrival: arrived("aztec"),
                             address: DemoMode.isActive ? nil : aztec, copy: { copyAztec(aztec) },
                             copied: copied == "aztec") {
-                    ReceivePlace(facts: facts(.aztec), about: .aztec)
+                    ReceivePlace(facts: facts(.aztec))
                 }
             }
         case "pools":
@@ -320,7 +333,7 @@ struct ReceivePlaces: View {
                         front: shared, first: first, covered: covered, position: position,
                         arrival: arrived("railgun"), address: DemoMode.isActive ? nil : railgunAddress,
                         copy: copyRailgun, copied: copied == "railgun") {
-                ReceivePlace(facts: facts(.railgun), about: .railgun)
+                ReceivePlace(facts: facts(.railgun))
             }
             .task {
                 guard railgunAddress == nil else { return }
@@ -476,17 +489,16 @@ struct ReceivePlaces: View {
 
     private func facts(_ place: ReceiveWords.Place) -> [ReceiveWords.Fact] {
         // Asked a token it takes, Privacy Pools says that token's lines alone.
-        let asked = place == .pools && home ? HomeReceive.shared.ask.token : nil
+        // Receive's own page asks too, so it answers the same way.
+        let asked = place == .pools ? HomeReceive.shared.ask.token : nil
         let one = asked.flatMap { ReceivePools.takes(asked: $0) }
         // A token the address moves into Railgun never enters the pool: its
         // one line, and none of the pool's minimum, time, yield or gas.
-        if let one, let asked, ReceivePools.intoRailgun(asked) { return one }
+        if let one, let asked, ReceivePools.intoRailgun(asked) { return [ReceiveWords.paidBy(.anyWallet)] + one }
         return ReceiveWords.facts(place, networks: networkNames,
                            poolsTakes: one ?? ReceivePools.takes, pools: .current,
                            tacitNetwork: TacitAccount.shared.reading?.receiveNetwork,
                            poolsGasCovered: poolsGasCovered, asked: one == nil ? nil : asked)
-            // The head has just said it.
-            .filter { $0.value != ReceiveWords.line(place) }
     }
 
     /// Private ETH that can top a one-time address up for its gas on
@@ -558,7 +570,7 @@ extension View {
         let lit = ask.answers(doors)
         return colorMultiply(lit ? .white : DSDim.stepsBack)
             .environment(\.receiveSays, ask.who(doors).map(ReceiveWords.from))
-            .environment(\.receiveLacks, ask.lacks(doors).map(ReceiveWords.lacks))
+            .environment(\.receiveLacks, ask.lacks(doors).map { ReceiveWords.lacks($0, asked: ask.token) })
             .environment(\.receiveAsked, lit ? ReceiveWords.asked(ask) : nil)
             .environment(\.receiveDark, !lit)
             .animation(DS.Motion.standard.delay(Double(turn) * 0.06), value: lit)

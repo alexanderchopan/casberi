@@ -21,7 +21,8 @@ struct ReceiveCard<Content: View>: View {
     let id: String
     let name: String
     let mark: String
-    /// What a shut card says under its name: who can pay it, or what it takes.
+    /// Who can pay it, for VoiceOver, and what the head says where there is
+    /// nothing to copy.
     let line: String
     var tail: String? = nil
     /// The page's open private card. Nil: the card is always open, Public's
@@ -91,8 +92,8 @@ struct ReceiveCard<Content: View>: View {
     private var copies: Bool { copy != nil && (open || !dark) }
     @Environment(\.receiveDark) private var dark
 
-    /// Asked a token or a network, the card that answers says who can pay it,
-    /// shut: the one line that stops a payment sent to the wrong place.
+    /// Asked a token or a network, who can pay the card that answers, for
+    /// VoiceOver: the one line that stops a payment sent to the wrong place.
     @Environment(\.receiveSays) private var says
     @Environment(\.receiveLacks) private var lacks
     @Environment(\.receiveAsked) private var asked
@@ -222,6 +223,14 @@ struct ReceiveCard<Content: View>: View {
     /// What the open card says.
     private var lines: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // A card that does not answer says what it would take, over its
+            // lines: the one sentence that says why it is dark.
+            if open, dark, let lacks {
+                Text(verbatim: lacks)
+                    .dsText(.label15)
+                    .foregroundStyle(DS.textPrimary)
+                    .frame(maxWidth: .infinity, minHeight: FeedScreen.homePlacePitch, alignment: .leading)
+            }
             content()
             if let arrival {
                 ReceiveFactLine(label: String(localized: "Received"), value: arrival.words,
@@ -259,19 +268,18 @@ struct ReceiveCard<Content: View>: View {
         }
     }
 
-    /// **A CARD AT REST IS ITS NAME (owner, 2026-12-15: "that's what opening
-    /// the card is for").** Its rule is said on the open card, and leads with
-    /// the address's end while Copied stands. News (money being checked)
-    /// shows on a shut one. VoiceOver always hears the rule (`spoken`).
+    /// **A HEAD IS ITS NAME AND ITS COPY, OPEN OR SHUT.** Who can pay it is
+    /// the open card's first line (`ReceiveWords.paidBy`): beside the name it
+    /// stood under some names and beside others by its length, pushed a name
+    /// to the top of its card, and moved the head as the card opened. The
+    /// head says more only for news (money being checked), for the address's
+    /// end while Copied stands, to check it by, and for why there is nothing
+    /// to copy. VoiceOver always hears the rule (`spoken`).
     private var said: String {
         // Nothing to copy: the line is why.
-        // Asked, a shut card is still its name: lit with its Copy, or dark
-        // without. A second line under some names and beside others read as
-        // a jumble; who can pay it and what it takes are said on opening it.
-        guard open || copy == nil else { return news?.words ?? "" }
-        // Asked, the open card leads with its answer: what it would take
-        // where it does not fit, who can pay it for this where it does.
-        return [copied ? tail : nil, lacks ?? says ?? line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        if copy == nil { return line }
+        guard open else { return news?.words ?? "" }
+        return copied ? tail ?? "" : ""
     }
 
     /// **COPY IS THE VERBS' OWN BUBBLE (owner, 2026-12-15).** The shape of

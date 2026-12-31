@@ -103,10 +103,7 @@ check(A(token: "LINK", network: "Aztec").only(named) == nil, "no card lit, none 
 check(A.offered(all, first: ["usdc", "LINK", "TAC", "USDC"]) == ["USDC", "TAC", "ETH", "USDT", "DAI", "USDG", "WETH", "WBTC", "wstETH"], "the tokens you hold lead, once each, and one no card names is not offered")
 check(A.offered([aztec], first: ["DAI", "WETH"]) == ["WETH", "ETH", "USDC"], "a held token no card here takes does not lead")
 
-// Another view answers.
-check(A(token: "LINK", network: "Base").elsewhere(all, safe[0...].map { $0 }), "LINK on Base: no private card, and Safe takes it")
-check(!A(token: "USDC", network: "Base").elsewhere(all, safe[0...].map { $0 }), "a private card answers, so nothing points away")
-check(!A().elsewhere(all, safe[0...].map { $0 }) && !A(token: "LINK", network: "Aztec").elsewhere(all, safe[0...].map { $0 }), "nothing asked, or Safe not answering either, points nowhere")
+// Every place is on the one page.
 check(A(token: "LINK").picking(network: "Base", all + [safe]) == A(token: "LINK", network: "Base"), "a pick only Safe answers is kept")
 check(A(token: "USDC", network: "Base").without(true) == A(network: "Base") && A(token: "USDC", network: "Base").without(false) == A(token: "USDC"), "a pick is taken back alone")
 
@@ -156,8 +153,6 @@ mutate "a card opens while others are lit"    's/return lit\.count == 1 \? lit\[
 mutate "a card opens with nothing asked"      's/guard !isEmpty else \{ return nil \}\n        let lit/let lit/'
 mutate "your tokens do not lead the list"     's/return yours \+ offered\.filter \{ !yours\.contains\(\$0\) \}/return offered/'
 mutate "a held token no card takes is offered" 's/if let known = offered\.first\(where: \{ \$0\.uppercased\(\) == symbol\.uppercased\(\) \}\), !out\.contains\(known\) \{ out\.append\(known\) \}/if !out.contains(symbol) { out.append(symbol) }/'
-mutate "the view points away while a card here answers" 's/!isEmpty && !here\.contains\(where: answers\) && answers\(there\)/!isEmpty \&\& answers(there)/'
-mutate "the view points to a place that does not answer" 's/ && !here\.contains\(where: answers\) && answers\(there\)/ \&\& !here.contains(where: answers)/'
 mutate "taking a token back takes the network" 's/token \? ReceiveAsk\(token: nil, network: network\)/token ? ReceiveAsk()/'
 mutate "a typed token keeps the case typed"   's/tokens\.first \{ \$0\.uppercased\(\) == word\.uppercased\(\) \} \?\? word\.uppercased\(\)/word/'
 mutate "a typed sentence is asked as a token" 's/, word\.count <= 12, word\.allSatisfy\(\{ \$0\.isLetter \|\| \$0\.isNumber \|\| \$0 == "\."\ \}\)//'
@@ -180,7 +175,7 @@ use "$PLACES" 'doors.append(.tacitDeposit.on([tacit.receiveNetwork].compactMap {
 use "$PLACES" 'if starfishOffered { doors.append(.open(TacitStarfish.order)) }' "Tacit is lit for a Starfish address this account cannot make"
 use "$PLACE" 'return [.open(["ETH", "USDC"], on: ["Ethereum", "Base"]), .open(["ETH", "USDG"], on: ["Robinhood"]),' "Privacy Pools' tokens and networks, as asked, left the ones its lines name"
 use "$PLACE" '.open(FreshTx.railgunTokens.map(\.symbol), on: ["Ethereum"])]' "the tokens moved into Railgun are asked on a network they are not taken on"
-use "$PLACE" 'onHome ? [.init(label: "Ethereum, Base", value: "ETH, USDC"), .init(label: "Robinhood", value: "ETH, USDG")]' "Privacy Pools' lines left the tokens it is asked about"
+use "$PLACE" 'onHome ? [(on: "Ethereum, Base", tokens: "ETH, USDC"), (on: "Robinhood", tokens: "ETH, USDG")]' "Privacy Pools' lines left the tokens it is asked about"
 for door in public railgun aztec tacit tacitETH tacitDeposit starfish; do
   use "$WORDS" "ReceiveAsk.Door.$door.takes.words" "Receive's Takes line for $door is written apart from what the questions ask"
 done
@@ -189,16 +184,19 @@ use "$WORDS" 'case .public: String(localized: "From any wallet or exchange")' "S
 use "$WORDS" 'case .anyWallet: String(localized: "From any wallet or exchange")' "a lit card and a card at rest disagree on who can pay it"
 use "$WORDS" 'case .aztec: String(localized: "From Aztec only")' "Aztec's card and its question disagree on who can pay it"
 use "$WORDS" 'case .railgun: String(localized: "From Railgun only")' "Railgun's card and its question disagree on who can pay it"
-use "$PLACES" 'if let one, let asked, ReceivePools.intoRailgun(asked) { return one }' "a token moved into Railgun is given Privacy Pools' minimum, time and yield"
+use "$PLACES" 'if let one, let asked, ReceivePools.intoRailgun(asked) { return [ReceiveWords.paidBy(.anyWallet)] + one }' "a token moved into Railgun is given Privacy Pools' minimum, time and yield"
 use "$CARD" 'private var copies: Bool { copy != nil && (open || !dark) }' "a shut card that does not answer still offers its Copy"
-use "$CARD" 'guard open || copy == nil else { return news?.words ?? "" }' "a shut card says more than its name once something is asked"
-use "$CARD" 'return [copied ? tail : nil, lacks ?? says ?? line]' "an open card does not lead with who can pay it, or what it would take"
+use "$CARD" 'guard open else { return news?.words ?? "" }' "a shut card says more than its name once something is asked"
+use "$CARD" 'return copied ? tail ?? "" : ""' "an open card's head says more than its name, under some names and beside others"
+use "$CARD" 'if open, dark, let lacks {' "a dark card, open, does not say what it would take"
+use "$WORDS" 'Fact(label: String(localized: "From"), value: who(from))' "an open card does not say who can pay it"
 use "$PLACES" '.environment(\.receiveDark, !lit)' "a card is not told it went dark"
 for who in anyWallet aztec railgun tacit starfish; do
   grep -qE "case \.$who: String\(localized: \"From " "$WORDS" || fail "who can pay ($who) has no words"
 done
 use "$HOME" 'ask = ReceiveAsk()' "what was asked outlives Receive"
-use "$HOME" 'let stands = receive.on && HomeReceive.places.count > 1' "the pickers stand over a single card, which has nothing to tell apart"
+use "$HOME" 'var asks: Bool { on && Self.places.count > 1 }' "the pickers stand over a single card, which has nothing to tell apart"
+use "$HOME" 'let stands = receive.asks' "the pickers stand whether or not there is a card to tell apart"
 use "$HOME" 'if let one = next.only(Self.places) { front = one }' "the one card left lit does not open"
 use "$HOME" 'if picking != nil {' "back leaves Receive while a list is open"
 grep -qF 'if HomeReceive.shared.picking != nil, !HomeReceive.shared.on {' Casberi/Casberi/Screens/MoveDeck.swift || fail "back leaves Receive's page while a list is open"
@@ -207,23 +205,29 @@ use "$HOLD" '.modifier(HomeReceivePicks())' "the pickers left the balance's plac
 use "$HOLD" 'if HomeReceive.shared.on, let pick = HomeReceive.shared.picking {' "a picker's list does not stand in the cards' place"
 use "$PICK" 'MovePadSide(word: String(localized: "Token")' "Token is not asked in Send's bubble"
 use "$PICK" 'MovePadSide(word: String(localized: "Network")' "Network is not asked in Send's bubble"
-use "$PICK" 'choose(ask.picking(token: symbol, kept))' "a token row asks outside the model"
-use "$PICK" 'choose(ask.picking(network: name, kept))' "a network row asks outside the model"
+use "$PICK" 'choose(ask.picking(token: symbol, doors))' "a token row asks outside the model"
+use "$PICK" 'choose(ask.picking(network: name, doors))' "a network row asks outside the model"
 use "$PICK" 'places.filter { asked.answers($0.doors) }.map { ReceivePlaces.name($0.id) }' "a row's marks are not the places that answer it"
 use "$PICK" '.opacity(takers.contains(name) ? 1 : 0)' "a place has no column of its own down the list"
 use "$PICK" 'ReceiveAsk.offered(doors, first: held)' "your tokens do not lead the token list"
 use "$PICK" 'ask.token ?? String(localized: "Any token")' "an unpicked Token reads as a field to fill"
 use "$PICK" 'ask.network ?? String(localized: "Any network")' "an unpicked Network reads as a field to fill"
 use "$PICK" 'clear(which)' "a pick cannot be taken back at its bubble"
-use "$HOME" 'if next.elsewhere(Self.places.map(\.doors), Self.reach) {' "narrowed to Private, a pick only Safe takes leaves every card dark"
+use "$HOME" 'ReceivePlaces.shown(.all).map { (id: $0, doors: ReceivePlaces.doors($0)) }' "a view narrows Receive, and the card that takes it is a view away"
+use "$HOLD" '.opacity(HomeReceive.shared.on ? 0 : 1)' "the view keys stand over Receive, where they can only hide a card"
+use "$HOLD" '.allowsHitTesting(!HomeReceive.shared.on)' "the view keys can be pressed on Receive"
+use "$PLACES" 'if apart { MoveGroupWord(String(localized: "Private")).transition(.opacity) }' "Receive on Home does not name its private group"
+use "$PLACES" 'MoveGroupWord(String(localized: "Public"))' "the space over Safe says nothing"
+use "$PLACE" 'String(localized: "\(tokens) on \("Ethereum")")), into Railgun")' "Privacy Pools counts the tokens it moves into Railgun, not names them"
+! grep -qF 'more")' "$WORDS" || fail "a card counts the tokens it takes (\"and 4 more\"), which names none of them"
 use "$HOME" 'let next: HoldingsLens = now ? .all : (from ?? was)' "Receive opens on one view's cards, not every place"
 use "$HOME" 'fold.turn(to: .all)' "Receive pressed in Private or Public stays in that view"
-use "$HOLD" 'stamp: HomeReceive.shared.on && HomeReceive.places.count > 1 ? nil : homeLipStamp' "the balance's stamp shows behind Receive's pickers"
+use "$HOLD" 'stamp: HomeReceive.shared.asks ? nil : homeLipStamp' "the balance's stamp shows behind Receive's pickers"
 use "$PICK" 'ReceiveAsk.symbol(typed: typed)' "a typed token is asked as typed"
-use "$PLACES" '.environment(\.receiveLacks, ask.lacks(doors).map(ReceiveWords.lacks))' "a dark card does not say what it would take"
+use "$PLACES" '.environment(\.receiveLacks, ask.lacks(doors).map { ReceiveWords.lacks($0, asked: ask.token) })' "a dark card does not say what it would take"
 use "$PLACES" '.environment(\.receiveAsked, lit ? ReceiveWords.asked(ask) : nil)' "a card that does not answer is shared as if it did"
 use "$CARD" 'return asked.map { "\($0): \(address)" } ?? address' "Share sends the address without what was asked"
-use "$CARD" 'lacks ?? says ?? line' "an open card asked a question still leads with its rule"
+use "$PLACE" 'ReceiveWords.paidBy(HomeReceive.shared.ask.who(ReceivePlaces.doors("tacit")) ?? (paid == nil ? .tacit : .anyWallet))' "Tacit, asked a question, says who pays its usual address, not the one that answers"
 use "$PLACES" 'address: DemoMode.isActive ? nil : aztec' "a demo address can be shared"
 use "$PLACES" 'address: DemoMode.isActive ? nil : railgunAddress' "a demo address can be shared"
 grep -qiE '"[^"]*\b(best|recommend)' "$PICK" && fail "Receive's pickers rank a place"

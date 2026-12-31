@@ -285,14 +285,17 @@ stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
 is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
 contact). **Receive** turns the cards you are looking at into every place you can be
-paid: your private places, and Safe under them as a card of its own, whichever
-view it was pressed in. It is one Receive because the card that takes what you
-are paid in was sometimes a view away, and nobody being paid should have to
-know which view holds it. Receive lights All; Private and Public narrow it to
-their own cards, and the view you came from is the one you go back to. Every
+paid: your private places under the word Private, and Safe under Public as a
+card of its own, whichever view it was pressed in. It is one Receive because
+the card that takes what you are paid in was sometimes a view away, and nobody
+being paid should have to know which view holds it. The All, Private and
+Public keys step away while Receive is on: with every place on the page they
+could only hide the card someone came for. The view you came from is the one
+you go back to. Every
 card that answers has Copy, so someone who knows where they
 want to be paid copies in one tap; open, a card says who can pay it and what it
-takes, with Share beside Copy. **Token and Network stand where the balance
+takes in its lines, with Share beside Copy. A head is its name and its Copy,
+open or shut. **Token and Network stand where the balance
 does,** in the bubbles Send asks From and To with, because the token and the
 network it comes over are what someone being paid knows, reading every place's
 lines to find the one that takes USDC on Base took knowing the places already,
@@ -310,21 +313,34 @@ network narrows them to the ones that take it there (`ReceiveAsk`): one address
 must fit both, never one for the token and another for the network, and an
 address whose lines name no network answers none. A shut card is its name,
 asked or not: lit with its Copy, or dark without. A line under some names and
-beside others, on every card at once, read as a jumble. Open, a lit card leads
-with who can pay it ("From any wallet or exchange", "From Railgun only"), the
-line that stops a payment sent to the wrong place; "or exchange" because most
-payments come from one and "wallet" left people asking whether it counts. A
-dark card, open, says what it would take ("USDC on Aztec only"). Where
+beside others, on every card at once, read as a jumble. Open, a card's first
+line is who can pay it ("From · Any wallet or exchange", "From · Railgun
+only"), the line that stops a payment sent to the wrong place; "or exchange"
+because most payments come from one and "wallet" left people asking whether
+it counts. It is a line, not words by the name: there it stood under some
+names and beside others by its length, and pushed a name to its card's edge.
+A dark card, open, says what it would take over its lines ("USDC on Aztec
+only"). Where
 one card is left lit it opens, since nothing is left to choose between. The
 pickers narrow each other, and a pick that would leave no card lit lets the
-other go. Narrowed to Private by hand, a pick only Safe answers brings every
-place back, so no view is left dark with its answer a view away. Receive's own
-page asks the same way, with Private and Public both under the pickers. Share sends the address with what was
+other go. Receive's own page asks the same way, with Private and Public both
+under the pickers. Share sends the address with what was
 asked before it ("USDC on Base"), the two things that send a payment astray;
 Privacy Pools shares the address Copy last made, never a new one, and its end
 stands beside Copied to check by, as every card's does. Nothing is picked,
 ranked or hidden: a dark card still opens. Privacy Pools, opened after a token
-is asked, says that token's lines alone. Receive states no cost, and Railgun's
+is asked, says that token's lines alone. **Every open card reads the same
+way:** From, Takes, On, Ready, and At least where there is one, in that order,
+and nothing else. What a place keeps private on the way out and what it earns are
+about the money once it is in: Make private compares them and Send says them
+as it goes, and under an address they were the lines that took an expert to
+read. A card names every token it takes. "And 4 more" names nothing, and the
+four are tokens someone may be about to send; where a token is taken on some
+networks and not others (Privacy Pools, your Tacit ID) each line is the tokens
+with their networks ("ETH, USDC on Ethereum, Base"), since a token sent on a
+network that does not take it is never moved in. A dark card whose list is too
+long for its head says what it does not take ("Does not take LINK"), and its
+Takes lines name the rest. Receive states no cost, and Railgun's
 address is never timed, so neither cheapest nor fastest is asked. The back disc stands at the foot while they are turned, and it or a
 swipe right turns them back. Private and Public are two groups on Send, Swap and Earn as well,
 and private cards fill the same space on every page. **Open a card** and the
@@ -518,27 +534,26 @@ Make private and Bridge live inside those pages.
   Sweep's receipt the dollars lead, large, the tokens on the small line.
 - **Receive:** one page; every place with its name and, open, the address's
   tail beside Copy and its lines. No QR code: it is a phone, an
-  address is copied. A line that says nothing is not drawn ("Earns ·
-  Nothing" went); Privacy Pools says what it takes a line a network
-  (2026-12-24: "Ethereum, Base · ETH, USDC", "Robinhood · ETH, USDG"; a
-  dollar on the wrong one is never moved in), then the tokens the same
-  address moves into Railgun ("Ethereum · DAI, USDT, WBTC, WETH, into
-  Railgun"), read off the list it is watched for so the card names none
-  that is not moved, and its Gas line always
-  stands, but for ETH asked alone, which pays its own: private ETH pays a token's gas on Ethereum alone. Every card answers in one
-  order (2026-12-24, owner: "Standardize them"): who can pay it under its
-  name ("From any wallet", "From Aztec only"), then Takes, At least, Ready,
-  Earns, Gas, each only where it has something to say. Nothing on a card is
-  cut short ("no truncation please"): a line wraps, and Safe's networks are
-  its On line; the grey line is what
-  paying out shows. Railgun says no
-  Ready: its hour is for money moved in from a public account. Aztec's line
-  claims no "not sender": a payout shows your account when no private ETH
-  claims it, which Send says as it goes, never the card, and
-  Tacit's Earns names what earns ("On TAC, a share of fees"). A tap opens a private card and a tap shuts it;
-  Public, always open, copies its address wherever it is tapped.
-  Tacit's three addresses stand under one Tacit head, a line and a Copy
-  each, and the head carries none (2026-12-14). Under them, Request (2026-12-08): an
+  address is copied. A line that says nothing is not drawn; Privacy Pools
+  says what it takes a line a network under one Takes ("ETH, USDC on
+  Ethereum, Base", "ETH, USDG on Robinhood"; a dollar on the wrong one is
+  never moved in), then the tokens the same address moves into Railgun
+  ("DAI, USDT, WBTC, WETH on Ethereum, into Railgun"), read off the list it
+  is watched for so the card names none that is not moved. Its Gas line
+  stands once USDC or USDG is the token asked for, which must bring ETH with
+  it: private ETH pays a token's gas on Ethereum alone. Every card answers
+  in one order: From (who can pay it: "Any wallet or exchange", "Aztec
+  only"), then Takes, On, Ready, At least, each only
+  where it has something to say. Nothing on a card is cut short: a line
+  wraps, and Safe's networks are its On line. Railgun says no Ready: its
+  hour is for money moved in from a public account. No card says what
+  paying out shows or what it earns: those are Make private's and Send's.
+  A tap opens a card and a tap shuts it.
+  Tacit is one card in the same shape: its head and Copy are the address
+  any wallet can pay where Tacit takes one, else your Tacit ID, with that
+  address's lines under it; every other way in is one line, who pays it,
+  what it takes and its own Copy, and an address for any wallet is "From
+  any wallet · Get an address". Under them, Request: an
   amount and Share, which shares Tacit's own pay link
   (`tacit.finance/to/<tacit1…>/<TAC>`), so a payer without Casberi pays on
   Tacit's site; Send's To reads the same link pasted. A row of Receive, not
@@ -547,8 +562,8 @@ Make private and Bridge live inside those pages.
   stands for the two addresses only Tacit pays (owner: "it would be ideal
   if it replaces rows"): the one `tacit1…` Tacit's page shows for the key,
   which a pay field on Tacit reads for TAC (its chain lane) and for ETH (its
-  pool lane), so the card has one row and one Copy where it had two. Under
-  it, the .wei name that points at it where the co-signer chose one (two
+  pool lane), so one Copy does what two did. Its Name line is
+  the .wei name that points at it where the co-signer chose one (two
   reads on Ethereum, no new host). A name and an ID only: the ID also names
   the key's Bitcoin side, which Casberi neither holds nor shows.
 - **Earn:** lending and staking you can enter and leave from the phone.

@@ -168,12 +168,6 @@ struct ReceiveAsk: Equatable, Sendable {
         token ? ReceiveAsk(token: nil, network: network) : ReceiveAsk(token: self.token, network: nil)
     }
 
-    /// Asked, no card in this view answers, and a place in another view
-    /// does: the view says so, and nothing is left dark without a way on.
-    func elsewhere(_ here: [[Door]], _ there: [Door]) -> Bool {
-        !isEmpty && !here.contains(where: answers) && answers(there)
-    }
-
     /// The networks the page's cards name.
     static func networks(_ places: [[Door]]) -> [String] {
         let named = places.flatMap { $0.flatMap(\.on) }

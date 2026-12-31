@@ -113,9 +113,6 @@ struct ReceiveTravelSpace: ViewModifier {
 struct ReceivePickList: View {
     let pick: HomeReceive.Pick
     let places: [(id: String, doors: [ReceiveAsk.Door])]
-    /// A place in another view: a pick it answers is kept, though no card
-    /// here does, and the view points to it.
-    var reach: [ReceiveAsk.Door] = []
     var held: [String] = []
     let ask: ReceiveAsk
     let choose: (ReceiveAsk) -> Void
@@ -125,26 +122,25 @@ struct ReceivePickList: View {
 
     var body: some View {
         let doors = places.map(\.doors)
-        let kept = reach.isEmpty ? doors : doors + [reach]
         VStack(spacing: 0) {
             switch pick {
             case .token:
                 ForEach(ReceiveAsk.offered(doors, first: held), id: \.self) { symbol in
                     row(symbol, on: ask.token == symbol, live: ask.live(token: symbol, doors),
                         asked: ReceiveAsk(token: symbol, network: ask.network)) {
-                        choose(ask.picking(token: symbol, kept))
+                        choose(ask.picking(token: symbol, doors))
                     } mark: {
                         AssetMark(name: symbol, size: DS.Mark.row)
                             // The picked one is already in its bubble.
                             .receiveTravels("token:\(symbol)", in: ask.token == symbol ? nil : travel)
                     }
                 }
-                another(kept)
+                another(doors)
             case .network:
                 ForEach(ReceiveAsk.networks(doors), id: \.self) { name in
                     row(name, on: ask.network == name, live: ask.live(network: name, doors),
                         asked: ReceiveAsk(token: ask.token, network: name)) {
-                        choose(ask.picking(network: name, kept))
+                        choose(ask.picking(network: name, doors))
                     } mark: {
                         ReceiveNetworkMark(name: name, size: DS.Mark.row)
                             .receiveTravels("network:\(name)", in: ask.network == name ? nil : travel)

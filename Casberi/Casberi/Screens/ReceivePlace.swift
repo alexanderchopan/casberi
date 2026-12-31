@@ -8,8 +8,6 @@ import SwiftUI
 /// open or shut (owner, 2026-12-10, "A · Titles are cards").
 struct ReceivePlace<Extra: View>: View {
     let facts: [ReceiveWords.Fact]
-    /// Whose one line heads the card (`ReceiveWords.about`).
-    var about: ReceiveWords.Place? = nil
     var ink: Color = DS.textPrimary
     @ViewBuilder var extra: () -> Extra
 
@@ -21,7 +19,6 @@ struct ReceivePlace<Extra: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let about { ReceiveAbout(place: about) }
             ForEach(facts, id: \.self) { fact in
                 ReceiveFactLine(label: fact.label, value: fact.value,
                                 ink: fact.quiet ? DS.textSecondary : ink == DS.textPrimary ? DS.textPrimary : ink)
@@ -33,25 +30,8 @@ struct ReceivePlace<Extra: View>: View {
 }
 
 extension ReceivePlace where Extra == EmptyView {
-    init(facts: [ReceiveWords.Fact], about: ReceiveWords.Place? = nil, ink: Color = DS.textPrimary) {
-        self.init(facts: facts, about: about, ink: ink) { EmptyView() }
-    }
-}
-
-/// The line at the head of an open card (`ReceiveWords.about`), in the card's
-/// grey: a note over the rows, not a heading (owner, 2026-12-23).
-struct ReceiveAbout: View {
-    let place: ReceiveWords.Place
-
-    var body: some View {
-        if let words = ReceiveWords.about(place) {
-            Text(verbatim: words)
-                .dsText(.label15)
-                .foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, DS.Space.s2)
-        }
+    init(facts: [ReceiveWords.Fact], ink: Color = DS.textPrimary) {
+        self.init(facts: facts, ink: ink) { EmptyView() }
     }
 }
 
@@ -196,7 +176,7 @@ struct ReceivePoolsPlace: View {
     }
 
     var body: some View {
-        ReceivePlace(facts: facts, about: .pools) {
+        ReceivePlace(facts: facts) {
             if let failure = book.failure {
                 ReceiveFactLine(label: String(localized: "Status"), value: failure, ink: DS.attentionInk)
             }
@@ -369,19 +349,18 @@ enum ReceivePools {
             : [PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? ""]
     }
 
-    /// What the same address moves into Railgun on Ethereum, said where
-    /// the address is given out: the tokens it is watched for, read off
-    /// the list itself so the card never names one that is not moved.
-    private static var railgunTakes: [ReceiveWords.Fact] {
-        let tokens = FreshTx.railgunTokens.map(\.symbol).joined(separator: ", ")
-        return [.init(label: "Ethereum", value: String(localized: "\(tokens), into Railgun"))]
+    /// A line a network: the tokens a one-time address moves in, and where
+    /// (`FreshTx.homeOrigins`). USDC on Base and Ethereum, USDG on Robinhood.
+    private static var table: [(on: String, tokens: String)] {
+        onHome ? [(on: "Ethereum, Base", tokens: "ETH, USDC"), (on: "Robinhood", tokens: "ETH, USDG")]
+            : [(on: PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? "", tokens: "ETH")]
     }
 
     /// What a one-time address moves in, a door a line of `takes`: the tokens
     /// and the networks that line names, which is what Receive's questions
     /// ask of this place (`ReceiveAsk.Door`).
     static var doors: [ReceiveAsk.Door] {
-        guard onHome else { return [.open(["ETH"], on: takes.map(\.label))] }
+        guard onHome else { return [.open(["ETH"], on: table.map(\.on))] }
         return [.open(["ETH", "USDC"], on: ["Ethereum", "Base"]), .open(["ETH", "USDG"], on: ["Robinhood"]),
                 .open(FreshTx.railgunTokens.map(\.symbol), on: ["Ethereum"])]
     }
@@ -392,24 +371,36 @@ enum ReceivePools {
     }
 
     /// Where one token is taken, as the card's one line once that token is
-    /// asked: "On · Ethereum, Base" for a dollar, the Railgun line for a token
-    /// that goes there. Nil for a token the address does not move.
+    /// asked: "On · Ethereum, Base" for a dollar, and for a token the address
+    /// moves into Railgun, that it goes there. Nil for a token the address
+    /// does not move.
     static func takes(asked symbol: String) -> [ReceiveWords.Fact]? {
         let asked = symbol.uppercased()
+        let on = String(localized: "On (network)", defaultValue: "On")
         guard onHome else { return asked == "ETH" ? takes : nil }
         if intoRailgun(asked) {
-            return [.init(label: "Ethereum", value: String(localized: "\(symbol), into Railgun"))]
+            return [.init(label: on, value: String(localized: "\("Ethereum"), into Railgun"))]
         }
-        // The lines above, read for the token: each network that names it.
-        let on = takes.filter { $0.value.components(separatedBy: ", ").contains(asked) }.map(\.label)
-        return on.isEmpty ? nil : [.init(label: String(localized: "On (network)", defaultValue: "On"), value: on.joined(separator: ", "))]
+        // The table, read for the token: each network that names it.
+        let names = table.filter { $0.tokens.components(separatedBy: ", ").contains(asked) }.map(\.on)
+        return names.isEmpty ? nil : [.init(label: on, value: names.joined(separator: ", "))]
     }
 
-    /// What a one-time address moves in, a line a network: USDC on Base and
-    /// Ethereum, USDG on Robinhood (`FreshTx.homeOrigins`).
+    /// **TAKES, EVERY TOKEN NAMED WITH ITS NETWORK.** "Takes" once, then a
+    /// line a network: "ETH, USDC on Ethereum, Base". Never "and 4 more": a
+    /// count names nothing, and the four are tokens someone may be about to
+    /// send. Never the tokens on one line and the networks on another: that
+    /// read as any token on any network, and USDG sent on Base is never
+    /// moved in. The last line is what the same address moves into Railgun,
+    /// read off the list itself so the card never names one that is not moved.
     static var takes: [ReceiveWords.Fact] {
-        onHome ? [.init(label: "Ethereum, Base", value: "ETH, USDC"), .init(label: "Robinhood", value: "ETH, USDG")] + railgunTakes
-            : [.init(label: PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? "", value: "ETH")]
+        var lines = table.map { String(localized: "\($0.tokens) on \($0.on)") }
+        if onHome {
+            let tokens = FreshTx.railgunTokens.map(\.symbol).joined(separator: ", ")
+            lines.append(String(localized: "\(String(localized: "\(tokens) on \("Ethereum")")), into Railgun"))
+        }
+        let takes = String(localized: "Takes (accepts)", defaultValue: "Takes")
+        return lines.enumerated().map { n, words in .init(label: n == 0 ? takes : "", value: words) }
     }
 }
 
@@ -466,10 +457,13 @@ struct ReceiveWithoutAccount: View {
     }
 }
 
-/// **TACIT IS ONE PLACE WITH THREE ADDRESSES (2026-12-07, the board "Receive
-/// · refined").** Its name once (the card's head), then a line an address: what it takes and
-/// who pays it, where, its tail and its own Copy. Three places of three
-/// lines each were a third of the page.
+/// **TACIT IS ONE PLACE, IN THE SHAPE OF EVERY OTHER.** The card's head and
+/// its Copy are one address: the one any wallet can pay where Tacit takes
+/// one, else your Tacit ID. Under it, that address's lines as every card says
+/// them (Takes, On, Ready), then a line for each other way in: who pays it,
+/// what it takes, and its own Copy or Get. Rows of two lines with a tail and
+/// a Copy each read as a second card inside the card, and repeated the ID the
+/// head already copies.
 struct ReceiveTacitPlace: View {
     struct Address: Identifiable {
         let place: ReceiveWords.Place
@@ -494,57 +488,56 @@ struct ReceiveTacitPlace: View {
     @FocusState private var amountFocused: Bool
     @Environment(\.receiveOnCard) private var onCard
 
+    /// The address any wallet can pay, which the head copies where it stands.
+    private var paid: Address? { addresses.first { $0.place == .tacitDeposit } }
+
+    /// The lines of the address the head copies.
+    private var headFacts: [ReceiveWords.Fact] {
+        if paid != nil {
+            return ReceiveWords.facts(.tacitDeposit, networks: "", poolsTakes: [], pools: .demo,
+                                      tacitNetwork: TacitAccount.shared.reading?.receiveNetwork)
+        }
+        guard identity != nil else { return [] }
+        // Asked, the line names who pays the address that answers.
+        return [ReceiveWords.paidBy(HomeReceive.shared.ask.who(ReceivePlaces.doors("tacit")) ?? (paid == nil ? .tacit : .anyWallet))]
+            + ReceiveWords.tacitID
+    }
+
+    /// Every other address, each a line: the ID first where the head is not it.
+    private var others: [Address] { addresses.filter { $0.place != .tacitDeposit } }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ReceiveAbout(place: .tacit)
-            if let identity, let copyID { identityRow(identity.id, copy: copyID) }
-            ForEach(addresses) { item in
-                Button { copy(item) } label: {
-                    HStack(spacing: DS.Space.s2) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(verbatim: ReceiveWords.name(item.place))
-                                .dsText(.label15).foregroundStyle(DS.textPrimary).lineLimit(1)
-                            Text(verbatim: item.line)
-                                .dsText(.label15).foregroundStyle(DS.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: DS.Space.s2)
-                        Text(verbatim: AddressTail.short(item.address))
-                            .dsText(.label15).monospacedDigit()
-                            .foregroundStyle(copiedPlace == item.id ? DS.textPrimary : DS.textSecondary).lineLimit(1)
-                        (copiedPlace == item.id ? Text("Copied") : Text("Copy"))
-                            .dsText(.body20)
-                            .fontWeight(onCard ? .semibold : nil)
-                            .foregroundStyle(copiedPlace == item.id && !onCard ? DS.confirmInk : onCard ? DS.textPrimary : DS.moveInk)
-                            .contentTransition(.opacity)
-                    }
-                    // Two lines fill the row's height, so three rows read
-                    // as one six-line block (2026-12-08 walk): air between.
-                    .padding(.vertical, DS.Space.s1)
-                    .frame(minHeight: DSFeed.headHeight)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(RowPress())
-                .accessibilityLabel(Text("Copy the Tacit address for \(ReceiveWords.name(item.place))"))
+            ForEach(headFacts, id: \.self) { fact in
+                ReceiveFactLine(label: fact.label, value: fact.value)
+            }
+            // A name that points at your ID is one more way to be paid.
+            if let idName {
+                ReceiveFactLine(label: String(localized: "Name"), value: idName)
+            }
+            if paid != nil, let identity, let copyID {
+                way(from: ReceiveWords.line(.tacit), takes: "TAC, ETH", tail: identity.id,
+                    copied: copiedPlace == Self.identityPlace, says: Text("Copy your Tacit ID")) { copyID(identity.id) }
+            }
+            ForEach(others) { item in
+                way(from: ReceiveWords.line(item.place), takes: ReceiveWords.takes(item.place), tail: item.address,
+                    copied: copiedPlace == item.id,
+                    says: Text("Copy the Tacit address for \(ReceiveWords.name(item.place))")) { copy(item) }
             }
             if let starfish {
                 Button {
                     DSHaptic.tap()
                     starfish()
                 } label: {
-                    HStack(spacing: DS.Space.s2) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text("Starfish · from any wallet").dsText(.label15).foregroundStyle(DS.textPrimary).lineLimit(1)
-                            Text("An address for each token").dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                        Spacer(minLength: DS.Space.s2)
-                        Text("Get").dsText(.body20).fontWeight(onCard ? .semibold : nil)
-                            .foregroundStyle(onCard ? DS.textPrimary : DS.moveInk)
+                    // The head's address already is any wallet's: this one is
+                    // for the tokens that address does not take.
+                    ReceiveFactLine(label: paid == nil ? String(localized: "From any wallet") : String(localized: "Other tokens"),
+                                    value: String(localized: "Get an address")) {
+                        // A line that goes somewhere says so, as every push row does.
+                        Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
+                            .foregroundStyle(DS.textSecondary)
+                            .accessibilityHidden(true)
                     }
-                    .padding(.vertical, DS.Space.s1)
-                    .frame(minHeight: DSFeed.headHeight)
-                    .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPress())
                 .accessibilityElement(children: .combine)
@@ -552,8 +545,6 @@ struct ReceiveTacitPlace: View {
             if let whole = TacitAccount.shared.reading?.tacitAddress, !DemoMode.isActive || TacitWalk.on {
                 requestRow(whole)
             }
-            ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "On TAC, a share of fees"),
-                            ink: DS.textPrimary)
         }
         // The inline "Copied" is said, not only drawn (spec 2026-12-10 item 41).
         .onChange(of: copiedPlace) { _, now in
@@ -566,47 +557,26 @@ struct ReceiveTacitPlace: View {
         }
     }
 
-    /// **WHO YOU ARE ON TACIT (owner, 2026-12-24: "lets do the identity";
-    /// Tacit's ross: "to complete the picture is the tacit identity").** The
-    /// one ID Tacit's own page shows for this key, and the .wei name that
-    /// points at it, where there is one. **It stands for the two addresses
-    /// only Tacit pays (owner: "it would be ideal if it replaces rows"):** a
-    /// pay field on Tacit reads its chain lane for TAC and its pool lane for
-    /// ETH (`dapp/pool-recipient.js`, `payRecipient` here), so one row and
-    /// one Copy do what two did. A name and an ID only: no bitcoin is held,
-    /// shown or received here.
-    private func identityRow(_ id: String, copy: @escaping (String) -> Void) -> some View {
-        let copied = copiedPlace == Self.identityPlace
-        return Button { copy(id) } label: {
-            HStack(spacing: DS.Space.s2) {
-                VStack(alignment: .leading, spacing: 0) {
-                    // Short: "TAC, ETH · from Tacit" was wider than the row
-                    // beside its tail and Copy, and was cut, then wrapped.
-                    Text("From Tacit").dsText(.label15).foregroundStyle(DS.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    (idName.map { Text(verbatim: "\($0) · TAC, ETH") } ?? Text("Tacit ID · TAC, ETH"))
-                        .dsText(.label15).foregroundStyle(DS.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .layoutPriority(1)
-                Spacer(minLength: DS.Space.s2)
-                // The tail and Copy hold their own width, so neither is cut
-                // and the words wrap before they are (2026-12-24).
-                Text(verbatim: AddressTail.short(id))
-                    .dsText(.label15).monospacedDigit()
-                    .foregroundStyle(copied ? DS.textPrimary : DS.textSecondary).fixedSize()
+    /// **ONE MORE WAY IN, ON ONE LINE.** Who pays it at the leading edge, in
+    /// the label's grey; what it takes; its Copy. Copied, it shows the
+    /// address's end to check by, as the head does. A name and an ID only: no
+    /// bitcoin is held, shown or received here. A pay field on Tacit reads
+    /// the ID's chain lane for TAC and its pool lane for ETH
+    /// (`dapp/pool-recipient.js`, `payRecipient` here), so the ID's one line
+    /// stands for both.
+    private func way(from: String, takes: String, tail: String, copied: Bool, says: Text,
+                     copy: @escaping () -> Void) -> some View {
+        Button(action: copy) {
+            ReceiveFactLine(label: from, value: copied ? AddressTail.short(tail) : takes) {
                 (copied ? Text("Copied") : Text("Copy"))
-                    .dsText(.body20)
-                    .fontWeight(onCard ? .semibold : nil)
+                    .dsText(.label15)
+                    .fontWeight(.semibold)
                     .foregroundStyle(copied && !onCard ? DS.confirmInk : onCard ? DS.textPrimary : DS.moveInk)
                     .contentTransition(.opacity).fixedSize()
             }
-            .padding(.vertical, DS.Space.s1)
-            .frame(minHeight: DSFeed.headHeight)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
-        .accessibilityLabel(Text("Copy your Tacit ID"))
+        .accessibilityLabel(says)
     }
 
     /// What `copiedPlace` reads while the ID's Copied stands.
@@ -620,11 +590,9 @@ struct ReceiveTacitPlace: View {
         let amount = TacitPayLink.amountText(requestTAC)
         let link = TacitPayLink.link(to: whole, tac: amount)
         return HStack(spacing: DS.Space.s2) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Request").dsText(.label15).foregroundStyle(DS.textPrimary).lineLimit(1)
-                Text("A link anyone pays on Tacit").dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
+            // The label's grey, as every line of the card: the amount and
+            // Share beside it say what it makes.
+            Text("Request").dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1).fixedSize()
             Spacer(minLength: DS.Space.s2)
             TextField(String(localized: "Amount"), text: $requestTAC)
                 .keyboardType(.decimalPad)
@@ -641,14 +609,14 @@ struct ReceiveTacitPlace: View {
             if let link {
                 ShareLink(item: link,
                           message: Text(amount.map { String(localized: "Pay \($0) TAC") } ?? String(localized: "Pay me in TAC"))) {
-                    Text("Share").dsText(.body20).fontWeight(onCard ? .semibold : nil)
+                    Text("Share").dsText(.label15).fontWeight(.semibold)
                         .foregroundStyle(onCard ? DS.textPrimary : DS.moveInk)
                 }
                 .buttonStyle(RowPress())
                 .simultaneousGesture(TapGesture().onEnded { amountFocused = false; DSHaptic.tap() })
             }
         }
-        .frame(minHeight: DSFeed.headHeight)
+        .frame(minHeight: ReceivePlace<EmptyView>.lineHeight)
         .contentShape(Rectangle())
         .onTapGesture { amountFocused = true }
         // The row's tap only focuses the amount, which VoiceOver reaches as

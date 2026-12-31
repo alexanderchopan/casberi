@@ -2443,34 +2443,6 @@
         }
       }
     },
-    "An address for each token" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una dirección para cada token"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每种代币一个地址"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トークンごとに1つのアドレス"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "토큰마다 주소 하나"
-          }
-        }
-      }
-    },
     "Arrived · Finish adding" : {
       "localizations" : {
         "es" : {
@@ -7495,34 +7467,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish · 수익 %@"
-          }
-        }
-      }
-    },
-    "Starfish · from any wallet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · desde cualquier billetera"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · 来自任何钱包"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · どのウォレットからでも"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · 모든 지갑에서"
           }
         }
       }
@@ -34725,40 +34669,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@，示例汇率"
-          }
-        }
-      }
-    },
-    "%@, after a %@%% fee" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, after a %2$@%% fee"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@, tras una comisión del %2$@%%"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@(手数料%2$@%%差引後)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@, 수수료 %2$@%% 공제 후"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@,扣除 %2$@%% 费用后"
           }
         }
       }
@@ -121838,34 +121748,6 @@
         }
       }
     },
-    "From Tacit" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde Tacit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit から"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来自 Tacit"
-          }
-        }
-      }
-    },
     "From Tacit only" : {
       "localizations" : {
         "es" : {
@@ -131048,34 +130930,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "安装账户的代码，让下一步有代码可用于验证。仅在账户首次发送时进行。"
-          }
-        }
-      }
-    },
-    "Interest" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Intereses"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "利息"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이자"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "利息"
           }
         }
       }
@@ -224547,34 +224401,6 @@
         }
       }
     },
-    "Tacit ID · TAC, ETH" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID de Tacit · TAC, ETH"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit ID · TAC、ETH"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit ID · TAC, ETH"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit ID · TAC、ETH"
-          }
-        }
-      }
-    },
     "Tacit is taking it" : {
       "localizations" : {
         "es" : {
@@ -310987,34 +310813,6 @@
         }
       }
     },
-    "A link anyone pays on Tacit" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Un enlace que cualquiera paga en Tacit"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "任何人都能在 Tacit 上支付的链接"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "誰でも Tacit で支払えるリンク"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "누구나 Tacit에서 결제할 수 있는 링크"
-          }
-        }
-      }
-    },
     "Against the market" : {
       "localizations" : {
         "es" : {
@@ -319831,34 +319629,6 @@
         }
       }
     },
-    "Another Starfish account" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otra cuenta de Starfish"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別のStarfishアカウント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다른 Starfish 계정"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "另一个 Starfish 账户"
-          }
-        }
-      }
-    },
     "In about 5 minutes" : {
       "localizations" : {
         "es" : {
@@ -324939,62 +324709,6 @@
         }
       }
     },
-    "A share of Tacit's fees" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Una parte de las comisiones de Tacit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit の手数料の分配"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit 수수료의 일부"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit 手续费的分成"
-          }
-        }
-      }
-    },
-    "On TAC, a share of fees" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Por el TAC, parte de las comisiones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC に手数料の一部"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC에 수수료의 일부"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC 可得部分手续费"
-          }
-        }
-      }
-    },
     "Your Railgun balance is there" : {
       "localizations" : {
         "es" : {
@@ -326195,34 +325909,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "$3.40 중 60¢"
-          }
-        }
-      }
-    },
-    "Paying out shows address and amount, not sender." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Al sacar se ven dirección e importe, no quién envía."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "外へ支払うとアドレスと金額は見え、送金者は見えません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "밖으로 지급하면 주소와 금액은 보이고 보낸 사람은 안 보입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "转出时显示地址和金额，不显示发送人。"
           }
         }
       }
@@ -328383,62 +328069,6 @@
         }
       }
     },
-    "Private between Aztec accounts. Paying out shows address and amount." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privado entre cuentas de Aztec. Al sacar se ven dirección e importe."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aztecアカウント間は非公開。外へ支払うとアドレスと金額が見えます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aztec 계정 간에는 비공개. 밖으로 지급하면 주소와 금액이 보입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aztec 账户之间私密。转出时显示地址和金额。"
-          }
-        }
-      }
-    },
-    "Private between Railgun accounts. Paying out shows address and amount, not sender." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privado entre cuentas de Railgun. Al sacar se ven dirección e importe, no quién envía."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Railgun 账户之间私密。转出时显示地址和金额，不显示发送人。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Railgunアカウント間は非公開。外へ支払うとアドレスと金額は見え、送金者は見えません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Railgun 계정 간에는 비공개. 밖으로 지급하면 주소와 금액은 보이고 보낸 사람은 안 보입니다."
-          }
-        }
-      }
-    },
     "Reading its address" : {
       "localizations" : {
         "es" : {
@@ -329303,34 +328933,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TAC, 체인 수수료의 일부"
-          }
-        }
-      }
-    },
-    "Tacit's servers read your TAC. Paying out shows address and amount, not sender." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los servidores de Tacit leen tu TAC. Al sacar se ven dirección e importe, no quién envía."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit 服务器可读取你的 TAC。转出时显示地址和金额，不显示发送人。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TacitのサーバーはあなたのTACを読めます。外へ支払うとアドレスと金額は見え、送金者は見えません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit 서버는 내 TAC을 읽습니다. 밖으로 지급하면 주소와 금액은 보이고 보낸 사람은 안 보입니다."
           }
         }
       }
@@ -342165,36 +341767,254 @@
         }
       }
     },
-    "Takes %@ and %lld more" : {
+    "Get an address" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Takes %1$@ and %2$lld more"
-          }
-        },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Acepta %1$@ y %2$lld más"
+            "state" : "translated",
+            "value" : "Obtener una dirección"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ ほか %2$lld 種を受け取れます"
+            "state" : "translated",
+            "value" : "アドレスを取得"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ 외 %2$lld개 받음"
+            "state" : "translated",
+            "value" : "주소 받기"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "接受 %1$@ 等另外 %2$lld 种"
+            "state" : "translated",
+            "value" : "获取地址"
+          }
+        }
+      }
+    },
+    "Other tokens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros tokens"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他のトークン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 토큰"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他代币"
+          }
+        }
+      }
+    },
+    "Does not take %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No acepta %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@は受け取れません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@은(는) 받지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不接收 %@"
+          }
+        }
+      }
+    },
+    "From any wallet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde cualquier billetera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのウォレットからでも"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 지갑에서"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自任何钱包"
+          }
+        }
+      }
+    },
+    "Any wallet or exchange" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier billetera o exchange"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのウォレットや取引所からでも"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 지갑 또는 거래소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何钱包或交易所"
+          }
+        }
+      }
+    },
+    "Aztec only" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo Aztec"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aztecのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aztec만"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限 Aztec"
+          }
+        }
+      }
+    },
+    "Railgun only" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo Railgun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Railgunのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Railgun만"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限 Railgun"
+          }
+        }
+      }
+    },
+    "Tacit only" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit만"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限 Tacit"
+          }
+        }
+      }
+    },
+    "Starfish only" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish만"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限 Starfish"
           }
         }
       }
