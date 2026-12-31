@@ -142,16 +142,10 @@ struct NetworkReachScreen: View {
             Section {
                 // A pushed PAGE's title, at a page's top inset (design pass
                 // D43): it was set as a sheet's, under a reserved bar.
-                // Its path says where back goes, as every pushed page's does.
-                Group {
-                    if !overThread, route.sheet == nil, SettingsHome.bandSearches {
-                        DSRoomTitleRow(title: String(localized: "Data"), pick: String(localized: "Who sees what"),
-                                       onTitle: { route.goBack() })
-                    } else {
-                        DSRoomTitleRow(title: String(localized: "Who sees what"))
-                    }
-                }
-                .dsRoomTitleListRow()
+                // Its name alone: a linked account opens it too, so no one
+                // parent is where back goes.
+                DSRoomTitleRow(title: String(localized: "Who sees what"))
+                    .dsRoomTitleListRow()
                 // The page's answer in its opening, as every page's.
                 DSOpening(spacing: DS.Space.s1) {
                     DSTypedHead(caption: String(localized: "Can see your IP"), figure: seeing.formatted())
