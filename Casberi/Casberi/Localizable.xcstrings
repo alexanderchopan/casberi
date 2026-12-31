@@ -342018,6 +342018,34 @@
           }
         }
       }
+    },
+    "Starfish no longer takes this TAC" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish ya no acepta este TAC"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishはこの TAC を受け付けなくなりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish에서 더 이상 이 TAC을 받지 않습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 不再接收这笔 TAC"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
