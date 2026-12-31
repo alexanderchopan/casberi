@@ -134,7 +134,10 @@ extension FeedScreen {
         case .earned:
             let places = Earned.shared.places()
             HomeHoldingLine(name: WalletSection.earned.label, figure: mask ?? AppleWalletRoom.money(Earned.shared.usd(), "USD"),
-                            figureAs: .heavy, state: open, act: { homeOpenRow(.earned(HomeChat.thisMonth())) }) {
+                            figureAs: .heavy, state: AaveLend.on ? nil : open, act: {
+                                // What it earned and where it earns are one page: Earn's table.
+                                if AaveLend.on { MoveGrow.shared.open(.earn, chrome, start: nil) } else { homeOpenRow(.earned(HomeChat.thisMonth())) }
+                            }) {
                 if places.count == 1 { BridgeIcon(name: places[0].name, size: DS.Face.row, circular: true) }
                 else { HomeMarkCluster(marks: places.map(\.name)) }
             }

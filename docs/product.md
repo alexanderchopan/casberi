@@ -368,9 +368,9 @@ swipe right turns them back. Private and Public are two groups on Send, Swap and
 and private cards fill the same space on every page. **Open a card** and the
 keys take its colour and start there: a token on All, a private place, a
 network of Safe's. Earn still asks where, since a place is never picked for
-you: with a token open it is Make it earn, each place saying what that token
-earns, and Make private and Make it earn come under the keys with the token
-answered. **Press and
+you: with a token open it is Earn's own table with that token in From, each
+row saying what it earns there and the rest dimmed, and Make private comes
+under the keys with the token answered. **Press and
 hold** is a menu of the same verbs on every row, in every view. The cards never show Copy at rest,
 because what you have is what you came for. Receive is about being paid and
 nothing else stands on it: Make private's row under the keys went, since it
@@ -433,7 +433,7 @@ Make private and Bridge live inside those pages.
   is said there and nowhere is it called hidden. The page stays up for all of
   this instead of stepping aside after Face ID; put away by hand, the move
   goes on behind it. ETH into Tacit is a public send and keeps Send's own end.
-  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap, as keys; "Make private" and "Make it earn" stand pink under those keys, as they stand under Home's, and a token with no public part has neither. The long press keeps it in its menu.
+  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap, as keys; "Make private" stands pink under those keys, as it stands under Home's, and Earn is a key beside them where a place pays on the token; a token with no public part has neither. The long press keeps it in its menu.
   **Make private is Send, so it is built from Send (2026-12-17):** your
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, and Send's Privacy Pools row says "Earns
@@ -485,26 +485,6 @@ Make private and Bridge live inside those pages.
   account to another address of yours ties the two together in public.
   Nothing is routed while balances are hidden, since a part could be worked
   back to a holding; the page is Make private's then.
-- **Make it earn is the same page, asking the other question.** Someone
-  with idle USDC wants to know what it would earn and where, for that token;
-  Earn's Deposit asks for a place first, so each place could only say a range
-  across every token it takes ("12–833%"). A token's page, its long press
-  and the words under Home's keys while a token is picked open it beside
-  Make private, wherever a place pays on the token. It is Make
-  private's matrix with Earns first: Earns, Hides, Ready, Cost. The places
-  are the private ones that pay on the token, by the same facts as Make
-  private so the two pages never disagree, and the public one that lends it
-  on the network it is on: Aave, or Olla for AZTEC. A private place that pays
-  nothing on the token is left out, since it answers the other question. A
-  public place says "Nothing" under Hides, "Now" under Ready (it earns from
-  the block the deposit lands in) and "Free" under Cost (it takes no fee of
-  its own to enter). Places stand A–Z and nothing is called best; a rate is
-  heavier only when it is strictly ahead as printed, so 3.76% and 3.84%, both
-  "3.8%", are neither. A tap on a private place opens what Make private opens;
-  a tap on Aave or Olla opens Earn's Deposit with the token and the place
-  filled in and the keys up. Tacit's farms stay in Earn's Deposit: they are
-  pairs, not one token put to work. Privacy trades against rate here and the
-  page takes no side: the private places are not put first.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays (Safe's card, its networks in it); once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or
@@ -589,18 +569,39 @@ Make private and Bridge live inside those pages.
   reads on Ethereum, no new host). A name and an ID only: the ID also names
   the key's Bitcoin side, which Casberi neither holds nor shows.
 - **Earn:** lending and staking you can enter and leave from the phone.
-  It opens as Move does: what is earning, bare, then each place as a card
-  (Tacit, Aave, Olla) in its own colour and opening on its tokens and rates,
-  one behind another as Home's, Private or Public beside its name, the front
-  one saying its rate and what it earned (a head over each left a card alone
-  one short row, which read as a stripe),
-  then Deposit and Withdraw as one bar of two keys, as Home's verbs, then what
-  a year comes to. What
-  could earn more is Deposit's list alone, each place's card with its rate.
-  Deposit and Withdraw always open on the list of places (2026-12-08):
-  nothing is picked for you, Tacit included, however much it holds; To
-  reads Choose and the foot "Choose a place" until you pick, as Swap's To.
-  Tacit's farms stand in Tacit's card, as Home counts them.
+  It is one table. What is earning stands bare, as Move's balance does, then
+  a row for every pool that can earn, under Private and Public: the place's
+  mark, the token or pair, and three figures in the same columns on every
+  row, Earns, You have and Earned. A place is its mark and not its name,
+  because a name beside the token left no room for a column of rates, and a
+  place with several pools could then only say a range ("12–833%"), which
+  compares with nothing. For the same reason every row stands open: a rate
+  cannot be summed for a place that is shut. What you have leads its place,
+  most first; a pool you have nothing in shows its rate alone, so the page
+  that says what earns also says what could, without pressing anything. A
+  place shows your biggest three (or its first row where you have none) and
+  folds the rest behind "N more". A grey word stands by a name only where
+  the name is not enough: the network of a token Aave takes on two, the day
+  a farm's rate ends. Earned is what the position has made since this phone
+  first read it. **Points are a row of their own** under Privacy Pools'
+  tokens: they come at their own rate, so many a dollar a day, and what they
+  have come to is a count, never dollars. Under the table, Deposit and
+  Withdraw as one bar of two keys, then a bar a month of what was earned, up
+  to six, then what a year comes to. **Deposit and Withdraw ask on the page
+  itself:** the key stays down, From and To take the balance's place, and
+  the rows hold still, since they are the answer. Deposit down, every row
+  deposits; Withdraw down, a row with nothing in it dims; at rest a row with
+  money in it opens its Withdraw and one with none its Deposit. Pressed
+  again, or Back, the key lets go. The amount is the next page, as before.
+  Opened for a token (a card held on Home, a token's page, its long press),
+  Deposit is already down with the token in From and the rows that cannot
+  take it dimmed. That replaced a separate page that asked where a token
+  earns: it showed the same places a second way, and one page that answers
+  both is less to learn. How soon a place is ready and what it costs are
+  said on the page of the place you pick.
+  Nothing is picked for you, Tacit included, however much it holds: From
+  and To read Choose until you tap a row. Tacit's farms are Tacit's rows,
+  as Home counts them.
   A Tacit farm with ETH on one side is joined from Deposit (2026-12-08),
   Tacit's own zap: Tacit's relay proves your share while nothing has left,
   your account sends one transaction to Tacit's router (checked first: that
@@ -660,7 +661,7 @@ Make private and Bridge live inside those pages.
   second, public swap that Swap already does.
   **TAC you hold goes in as TAC**, since Make private sold you more TAC with
   your ETH and left yours public. It stands under Token like a stablecoin, "From your account", and
-  is what opens from Make private and Make it earn. One operation approves
+  is what opens from Make private and Earn. One operation approves
   exactly the deposit and makes it, the call Tacit's own wallet makes for
   DAI; its page asks a token signature for TAC, which a Safe can't give.
   Before the quote Starfish is asked which TAC it takes, since Tacit can move
@@ -955,11 +956,11 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   catalogue's (Add's Linked accounts), which shows no balances.
 - **Earned:** what your money made this month: interest, rewards and fees, in
   dollars at the price when each was read, never what a price did (a gain or
-  an average cost would be a guess). It is a row of Home's list and nowhere else: the month,
-  a bar a month up to six, each place and what it made (Tacit with its farms
-  and Starfish, Privacy Pools, Aave, Olla), then "Earn more". The month's
-  page does not say it: told in both, one sum read as two.
-  Earn stays where you put money to work; Earned only tells. Each place's own
+  an average cost would be a guess). It is a row of Home's list, and a tap on it opens Earn: what was earned
+  and where it earns are one page, so the months stand under Earn's keys and
+  each row says what it made. A second list of places under the row said the
+  same thing twice. The month's page does not say it: told in both, one sum
+  read as two. Each place's own
   figure is read and the rise since the last reading is counted, on this phone
   (`EarnedMonths`): a first reading counts for nothing, so the month counting
   began says "since Dec 26", and a rise too large for the rate is a deposit.

@@ -38,7 +38,7 @@ struct StarfishDepositSheet: View {
 
     init(symbol: String = "ETH", leave: (() -> Void)? = nil) {
         // DAI and TAC open as bought with ETH until your own is read, but
-        // from Make private or Make it earn it is yours that was picked.
+        // from Make private or Earn it is yours that was picked.
         let mine = PrivateCompare.shared.starfish
         let pay = StarfishStables.own.first { $0.symbol.uppercased() == symbol.uppercased() && (mine || !["DAI", "TAC"].contains(symbol)) }
         _pay = State(initialValue: pay)

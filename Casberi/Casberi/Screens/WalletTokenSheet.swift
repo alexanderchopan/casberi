@@ -151,8 +151,8 @@ struct WalletTokenSheet: View {
         let swap = MoveSentence.holdingDraft(.swap, symbol: position.symbol, parts: position.parts, account: account)
         // Make private: Send's own page, To on the private places (2026-12-17).
         let hide = MoveSentence.privateDraft(symbol: position.symbol, parts: position.parts, account: account)
-        // Make it earn: the same page asking where it earns, offered where a place pays on it.
-        let earn = MoveSentence.earnAskDraft(symbol: position.symbol, parts: position.parts, account: account)
+        // Earn, opened with this token picked, where a place pays on it.
+        let earn = send.flatMap { MoveSentence.earnDraft(position.symbol, near: $0.network) }
         TokenPage(symbol: position.symbol,
                   title: position.symbol,
                   figure: WalletValue.exactMoney(usd),
@@ -161,10 +161,10 @@ struct WalletTokenSheet: View {
                   route: chartRoute,
                   accounts: Set(position.holders.map { $0.address.lowercased() }),
                   verbs: [send.map { d in .init(word: String(localized: "Send"), glyph: MoveMenu.Verb.send.glyph) { ask(d) } },
-                          swap.map { d in .init(word: String(localized: "Swap"), glyph: MoveMenu.Verb.swap.glyph) { ask(d) } }]
+                          swap.map { d in .init(word: String(localized: "Swap"), glyph: MoveMenu.Verb.swap.glyph) { ask(d) } },
+                          earn.map { d in .init(word: MoveMenu.Verb.earn.label, glyph: MoveMenu.Verb.earn.glyph) { ask(d) } }]
                       .compactMap { $0 },
-                  asks: [hide.map { d in .init(word: MakePrivateChat.title) { ask(d) } },
-                         earn.map { d in .init(word: MakePrivateChat.earnTitle) { ask(d) } }].compactMap { $0 },
+                  asks: [hide.map { d in .init(word: MakePrivateChat.title) { ask(d) } }].compactMap { $0 },
                   open: open) {
             // In one place, the line above says it.
             if lone == nil {

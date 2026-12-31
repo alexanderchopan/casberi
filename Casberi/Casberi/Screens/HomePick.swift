@@ -148,11 +148,9 @@ import SwiftUI
         case .send: MoveSentence.holdingDraft(.send, symbol: symbol, parts: spend.parts, account: spend.account)
         case .swap: MoveSentence.holdingDraft(.swap, symbol: symbol, parts: spend.parts, account: spend.account)
         case .buy: MoveSentence.buyDraft(symbol, near: spend.network)
-        // The token is said, so Earn answers for it: Make it earn, where each
-        // place says what this token earns. Deposit's list could only say a
-        // range across every token a place takes.
-        case .earn: MoveSentence.earnAskDraft(symbol: symbol, parts: spend.parts, account: spend.account)
-            ?? MoveSentence.earnDraft(symbol, near: spend.network)
+        // The token is said, so Earn opens with it picked: each row says
+        // what this token earns there, and the rest dim.
+        case .earn: MoveSentence.earnDraft(symbol, near: spend.network)
         case .receive: nil
         }
     }
@@ -199,35 +197,23 @@ import SwiftUI
     var privateDraft: MoveSentence.Draft? {
         token.flatMap { t in t.spend.flatMap { MoveSentence.anyPrivateDraft(symbol: t.symbol, parts: $0.parts, account: $0.account) } }
     }
-
-    /// Make it earn, with the token answered.
-    var earnDraft: MoveSentence.Draft? {
-        token.flatMap { t in t.spend.flatMap { MoveSentence.earnAskDraft(symbol: t.symbol, parts: $0.parts, account: $0.account) } }
-    }
 }
 
 /// **MAKE IT PRIVATE,** under the keys while a token is picked that a private
-/// place takes, and Make it earn beside it while a place pays on the token:
-/// the two are offered together wherever a token is said. Not at rest, where
-/// they would be more acts on a screen that is your money. Its own view, so a
+/// place takes. Where it could earn is the Earn key's own answer, which takes
+/// the card as every key does. Not at rest, where it would be one more act
+/// on a screen that is your money. Its own view, so a
 /// pick never redraws Home.
 struct HomePickPrivate: View {
     @Environment(ShellChrome.self) private var chrome
 
     var body: some View {
         let hides = HomePick.shared.privateDraft != nil
-        let earns = HomePick.shared.earnDraft != nil
-        if hides || earns {
+        if hides {
             HStack(spacing: DS.Space.s6) {
                 if hides {
                     HomePrivateVerb {
                         guard let draft = HomePick.shared.privateDraft else { return }
-                        MoveGrow.shared.open(.send, chrome, draft: draft)
-                    }
-                }
-                if earns {
-                    HomePrivateVerb(word: MakePrivateChat.earnTitle) {
-                        guard let draft = HomePick.shared.earnDraft else { return }
                         MoveGrow.shared.open(.send, chrome, draft: draft)
                     }
                 }

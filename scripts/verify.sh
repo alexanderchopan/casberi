@@ -1617,7 +1617,7 @@ harness "Claim-links self-test" "claim-links self-test" "scripts/claim-links-sel
 # Make private's thread (docs/specs/make-private-chat-spec.md): which places
 # take a token and what each answers; an unread figure is never a number.
 harness "Private-places self-test" "private-places self-test" "scripts/private-places-selftest.sh" "the private-places self-test failed — run scripts/private-places-selftest.sh"
-harness "Make-earn self-test" "make-earn self-test" "scripts/make-earn-selftest.sh" "the make-earn self-test failed — run scripts/make-earn-selftest.sh"
+harness "Earn rows self-test" "where a row's tap leads, what dims, what folds, the points rate, 13 mutations" "scripts/earn-rows-selftest.sh" "the earn rows self-test failed — run scripts/earn-rows-selftest.sh"
 # Receive's questions: which cards stay lit for any wallet, for a token, and
 # for both; one address must fit everything asked.
 harness "Receive-ask self-test" "receive-ask self-test" "scripts/receive-ask-selftest.sh" "the receive-ask self-test failed — run scripts/receive-ask-selftest.sh"

@@ -19,11 +19,6 @@ import SwiftUI
 /// one signature (`Token.rides`) shows Privacy Pools at once; the other
 /// places take it on Ethereum, a reply away.
 ///
-/// **MAKE IT EARN IS THIS PAGE, ASKING THE OTHER QUESTION (`earns`).** Where
-/// the token earns: the private places that pay on it and the public one
-/// that lends it where it is, under the same four words with Earns first
-/// (`EarnPlaces`). One template, so the two never drift apart.
-///
 /// **ROUTE IT IS THIS PAGE, ASKING HOW MUCH GOES WHERE (`routes`).** Money
 /// that arrives in public waits for somewhere to go, and one place is seldom
 /// the whole answer. Gets stands first: a tap on a place picks it, the
@@ -84,21 +79,6 @@ struct MakePrivateChat: View {
     let addCoSigner: () -> Void
     /// The rates are still being asked for.
     var ratesReading = false
-    /// **MAKE IT EARN.** The same page with the question turned round: where
-    /// the token earns, Earns first, the public place that lends it beside
-    /// the private ones that pay on it. Nil is Make private.
-    var earns: Earns? = nil
-
-    struct Earns {
-        /// The public place that lends a token where it is, and its rate.
-        let lends: (Token) -> EarnPlaces.Lends?
-        /// A public place, tapped: its Deposit, the token in hand.
-        let go: (EarnPlaces.Place, Token) -> Void
-    }
-
-    /// The page's name while it asks where a token earns.
-    static var earnTitle: String { String(localized: "Make it earn") }
-
     /// **ROUTE IT.** The same page, asking how much each place gets. Nil is
     /// Make private.
     var routes: Routes? = nil
@@ -132,7 +112,7 @@ struct MakePrivateChat: View {
     }
 
     var body: some View {
-        MoveReceiptDeck(title: earns != nil ? Self.earnTitle : Self.title, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
+        MoveReceiptDeck(title: Self.title, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
             // Nothing here scrolls by itself: the card holds its place
             // through the answer, as it does from Home to Move.
             MoveDeckScroll { VStack(alignment: .leading, spacing: DSBubble.gap) {
@@ -148,8 +128,7 @@ struct MakePrivateChat: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .transition(arrives)
                     } else {
-                        told(earns == nil ? String(localized: "What do you want to make private?")
-                                          : String(localized: "What do you want to earn on?"))
+                        told(String(localized: "What do you want to make private?"))
                     }
                 }
                 .frame(minHeight: Self.questionHeight, alignment: .bottom)
@@ -161,9 +140,7 @@ struct MakePrivateChat: View {
                             .padding(.top, DS.Space.s2)
                             .accessibilityHint(Text("Choose another token"))
                     }
-                    if let earns {
-                        earnAnswer(token, earns)
-                    } else if let (_, _, whole) = routed {
+                    if let (_, _, whole) = routed {
                         after(token)
                         routeAnswer(token, whole: whole)
                     } else {
@@ -183,8 +160,7 @@ struct MakePrivateChat: View {
                 } else if reading && tokens.isEmpty {
                     DSTypingBubble()
                 } else if tokens.isEmpty {
-                    told(earns == nil ? String(localized: "You don't have anything to make private yet.")
-                                      : String(localized: "You don't have anything to earn on yet."))
+                    told(String(localized: "You don't have anything to make private yet."))
                 } else {
                     tokenReplies
                 }
@@ -249,58 +225,6 @@ struct MakePrivateChat: View {
         case .starfish: twin ? HomePlaceBand.starfishBesideTacit : HomePlaceBand.starfish
         }
         return own ?? HomePlaceBand.group
-    }
-
-    // MARK: - Where it earns
-
-    /// Where a picked token can earn: the private places that pay on it, and
-    /// the public one that lends it where it is.
-    private func earning(_ token: Token, _ earns: Earns) -> [EarnPlaces.Place] {
-        let privately = token.rides ? [PrivatePlaces.Place.pools] : token.onEthereum ? PrivatePlaces.takes(token.symbol, open: open) : []
-        return EarnPlaces.takes(token.symbol, privately: privately, read: read, lends: earns.lends(token))
-    }
-
-    @ViewBuilder private func earnAnswer(_ token: Token, _ earns: Earns) -> some View {
-        let places = earning(token, earns)
-        if places.isEmpty {
-            told(String(localized: "\(token.symbol) can't earn here."))
-        } else {
-            told(places.count == 1 ? String(localized: "It can earn in one place.")
-                                   : String(localized: "It can earn in \(places.count) places."))
-                .padding(.top, DS.Space.s1)
-            earnMatrix(token, places, earns).padding(.top, DS.Space.s2)
-        }
-    }
-
-    /// Make private's matrix, Earns first: you came to compare rates, so the
-    /// rate is the column the eye meets, and what each place hides is beside it.
-    private func earnMatrix(_ token: Token, _ places: [EarnPlaces.Place], _ earns: Earns) -> some View {
-        let lends = earns.lends(token)
-        let lead = { (q: PrivatePlaces.Question?) in EarnPlaces.lead(q, among: places, symbol: token.symbol, read: read, lends: lends) }
-        let most = lead(nil), soonest = lead(.soon), cheapest = lead(.cost)
-        let twin = places.contains(.hidden(.tacit))
-        return VStack(spacing: 0) {
-            PrivateMatrixHead(words: PrivateMatrix.earnWords, widths: PrivateMatrix.earnWidths).padding(.bottom, DS.Space.s2)
-            ForEach(Array(places.enumerated()), id: \.element) { i, place in
-                // From another network only its page can quote the crossing.
-                let crosses = token.rides && !place.isPublic
-                PrivatePlaceCard(name: place.name, said: place == .hidden(.tacit) ? "Tacit V1" : place.name, mark: place.mark,
-                                 band: Self.band(place, twin: twin), cells: [
-                    .init(word: PrivateMatrix.earns, figure: EarnPlaces.rate(place, symbol: token.symbol, read: read, lends: lends), leads: most == place),
-                    .init(word: PrivateMatrix.hides, figure: EarnPlaces.hides(place)),
-                    .init(word: PrivateMatrix.ready, figure: EarnPlaces.ready(place, symbol: token.symbol), leads: soonest == place),
-                    .init(word: PrivateMatrix.cost, figure: EarnPlaces.cost(place, symbol: token.symbol, read: read, usd: token.usd, crosses: crosses),
-                          leads: cheapest == place, said: crosses ? String(localized: "Shown before you send") : nil),
-                ], widths: PrivateMatrix.earnWidths,
-                                 unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
-                                 held: Self.hidden(place).flatMap { held[$0] }, first: i == 0, last: i == places.count - 1,
-                                 air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
-                                 tap: { if let p = Self.hidden(place) { go(p, token) } else { earns.go(place, token) } })
-                    .modifier(PrivateDealt(after: Self.leaves + Self.beat * Double(i)))
-            }
-        }
-        .padding(.horizontal, -MovePlaceCards.out)
-        .task(id: token.id) { await landed(places.count) }
     }
 
     // MARK: - Where it goes
@@ -419,15 +343,6 @@ struct MakePrivateChat: View {
         }
     }
 
-    private static func hidden(_ place: EarnPlaces.Place) -> PrivatePlaces.Place? {
-        if case .hidden(let p) = place { p } else { nil }
-    }
-
-    /// A public place wears the plain card; a private one its own.
-    private static func band(_ place: EarnPlaces.Place, twin: Bool) -> HomePlaceBand.Tint {
-        hidden(place).map { band($0, twin: twin) } ?? HomePlaceBand.group
-    }
-
     /// How long your tokens take to leave before the answer comes.
     private static let leaves: Double = 0.12
     /// Between one place's card and the next.
@@ -540,10 +455,6 @@ private enum PrivateMatrix {
     static var cost: String { PrivatePlaces.Question.cost.words }
     static var earns: String { PrivatePlaces.Question.earns }
     static let widths: [CGFloat] = [80, 86, 62, 52]
-    /// Make it earn's order: Earns, Hides, Ready, Cost.
-    static var earnWords: [String] { [earns, hides, ready, cost] }
-    /// "Varies", "Nothing", "Minutes" and "$6.00" each in its column.
-    static let earnWidths: [CGFloat] = [60, 86, 80, 60]
     /// Route it's order: Gets, Hides, Ready, Cost.
     static var gets: String { String(localized: "Gets") }
     static var routeWords: [String] { [gets, hides, ready, cost] }

@@ -334,11 +334,8 @@ struct MoveSentence: View, Equatable {
     /// Send stands as Tacit's page for a part of a split (ETH to its pool):
     /// its back is the thread, as a place's own page's is.
     @State private var splitSend = false
-    /// The thread asks where the token earns, not where it hides: Make it
-    /// earn. Read only while `privateOnly` is on.
-    @State private var chatEarns = false
     /// The thread routes: how much of the token each place gets. Only while
-    /// `privateOnly`, and never with `chatEarns`.
+    /// `privateOnly`.
     @State private var chatRoutes = false
     /// The token the thread was answered with, by `chatTokens`' id.
     @State private var chatToken: String?
@@ -850,8 +847,6 @@ struct MoveSentence: View, Equatable {
         var buyProduct: BitrefillBuy.Product? = nil
         /// Make private's door (2026-12-17): the page is its thread.
         var privateOnly = false
-        /// The thread asks where the token earns (`earnAskDraft`).
-        var earns = false
         /// The thread asks how much each place gets (`routeDraft`).
         var routes = false
     }
@@ -1062,30 +1057,11 @@ struct MoveSentence: View, Equatable {
         return d
     }
 
-    /// **MAKE IT EARN, WITH THE TOKEN ALREADY SAID.** Make private's thread
-    /// asking the other question: where this token earns. The token on the
-    /// network your account holds most of it on. nil where nothing pays on
-    /// it from there, so no door leads to an empty answer.
-    static func earnAskDraft(symbol: String, parts: [WalletPortfolio.Part], account: String?) -> Draft? {
-        guard var d = holdingDraft(.send, symbol: symbol, parts: parts, account: account),
-              canEarn(symbol.uppercased(), on: d.network) else { return nil }
-        d.privateOnly = true
-        d.earns = true
-        return d
-    }
-
     /// **ROUTE WHAT ARRIVED (Home's ask).** Make private's thread with the
     /// token answered where it arrived, asking how much each place gets.
     static func routeDraft(_ a: MoneyArrival) -> Draft {
         var d = arrivalDraft(a)
         d.routes = true
-        return d
-    }
-
-    /// Make it earn, asking which token.
-    static func makeEarnDraft() -> Draft {
-        var d = makePrivateDraft()
-        d.earns = true
         return d
     }
 
@@ -1113,7 +1089,9 @@ struct MoveSentence: View, Equatable {
     /// Earn, with the token said: Deposit still asks where, since a place is
     /// never picked for you. nil where no market takes it.
     static func earnDraft(_ symbol: String, near: Op.Network) -> Draft? {
-        guard AaveLend.on, AaveLend.markets.contains(where: { $0.symbol == symbol.uppercased() }) else { return nil }
+        // Any token a place pays on: Earn's table opens with it picked, and
+        // the rows that cannot take it dim.
+        guard AaveLend.on, AaveLend.markets.contains(where: { $0.symbol == symbol.uppercased() }) || canEarn(symbol.uppercased(), on: near) else { return nil }
         var d = Draft(verb: .lend, network: near, networkPicked: true, amount: "", inDollars: true,
                       withID: nil, buy: nil, buyOn: nil, to: "", at: Date())
         d.symbol = symbol.uppercased()
@@ -1289,10 +1267,9 @@ struct MoveSentence: View, Equatable {
         to = d.to
         payingRequest = d.request
         privateOnly = d.privateOnly
-        chatEarns = d.earns
         // A plan under way is picked up again by any of Make private's
         // doors, so it is never left where nothing opens it.
-        chatRoutes = d.privateOnly && !d.earns && (d.routes || RouteDesk.shared.underway)
+        chatRoutes = d.privateOnly && (d.routes || RouteDesk.shared.underway)
         chatToken = nil
         splitSend = false
         if d.verb == .buy, d.buyGroup != nil || d.buyProduct != nil {
@@ -2075,13 +2052,8 @@ struct MoveSentence: View, Equatable {
                                     chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
                                 },
                                 ratesReading: chatRatesReading,
-                                earns: chatEarns ? .init(lends: chatLends, go: chatGoPublic) : nil,
                                 routes: chatRoutes ? .init(go: chatRouteGo) : nil)
                     .transition(.opacity)
-                    .task(id: chatEarns) {
-                        // What Aave and Olla pay today, as Earn reads it.
-                        if chatEarns { await lendMove.read(account: account) }
-                    }
                     .task {
                         // Whether Privacy Pools knows this account, which a
                         // move in from Base or Robinhood needs.
@@ -3820,7 +3792,7 @@ struct MoveSentence: View, Equatable {
         // answer (`.task(id: verb)`).
         if v != verb, focus != nil { focus = nil }
         // Make private's thread is Send's alone: another verb, and Send after it, is whole.
-        if v != .send { privateOnly = false; chatEarns = false; chatRoutes = false; chatToken = nil; splitSend = false }
+        if v != .send { privateOnly = false; chatRoutes = false; chatToken = nil; splitSend = false }
         if v != .swap { privateAfterSwap = nil }
         PrivateCompare.shared.send = nil
         var turn = Transaction(animation: still ? nil : DS.Motion.standard)
@@ -4114,33 +4086,6 @@ struct MoveSentence: View, Equatable {
         splitSend = true
     }
 
-    /// The public place that lends a thread token on the network it is on,
-    /// and what it pays today: Aave's market there, or Olla's for AZTEC.
-    private func chatLends(_ t: MakePrivateChat.Token) -> EarnPlaces.Lends? {
-        guard let market = chatMarket(t) else { return nil }
-        return EarnPlaces.Lends(place: market.place == .olla ? .olla : .aave, rate: lendMove.rates[LendMove.key(market)])
-    }
-
-    private func chatMarket(_ t: MakePrivateChat.Token) -> AaveLend.Market? {
-        guard AaveLend.on, let (h, net) = chatHeld(t.id) else { return nil }
-        return AaveLend.market(chainId: net.chainId, symbol: h.token.symbol.uppercased())
-    }
-
-    /// Aave or Olla, tapped in Make it earn: Earn's Deposit on that market,
-    /// the keys up, as a tap on the place in Earn opens it.
-    private func chatGoPublic(_ place: EarnPlaces.Place, _ t: MakePrivateChat.Token) {
-        guard let market = chatMarket(t) else { return }
-        DSHaptic.selection()
-        withAnimation(DS.Motion.standard) {
-            lendMove.mode = .lend
-            lendMove.chainId = market.chainId
-            lendMove.symbol = market.symbol
-            lendMove.pick(nil, all: false)
-            lendMove.home = false
-            pickVerb(.lend)
-        }
-    }
-
     /// Tacit (V1)'s pool deposit address on Ethereum, when this account's
     /// Tacit reading has one: ETH sent there moves into the pool.
     private var tacitPoolAddress: String? {
@@ -4255,7 +4200,6 @@ struct MoveSentence: View, Equatable {
             buy = nil
             buyOn = nil
             privateOnly = true
-            chatEarns = false
             chatRoutes = false
             let named = (heldBy[Op.ethereum.chainId] ?? []).filter { $0.token.symbol.caseInsensitiveCompare(symbol) == .orderedSame }
             with = named.count == 1 ? named[0] : nil
@@ -4266,7 +4210,6 @@ struct MoveSentence: View, Equatable {
     /// Back from the thread: Move's menu, and Send whole after it.
     private func chatLeave() {
         privateOnly = false
-        chatEarns = false
         chatRoutes = false
         chatToken = nil
         backToMenu()

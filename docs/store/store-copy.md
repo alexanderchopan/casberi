@@ -104,7 +104,7 @@ Move money
 • A move running in the background shows in one bar at the bottom, then joins your month.
 • Withdraw what you rounded up, or make it private.
 • Track a charge as a subscription and its price is already filled in.
-• Tap Make it earn to see where a token can earn, side by side.
+• Earn is one table: every pool, what it pays, what you have in it and what it has made.
 • The address Privacy Pools gives you also takes DAI, USDT, WBTC and WETH on Ethereum, and moves them into Railgun.
 
 Private accounts

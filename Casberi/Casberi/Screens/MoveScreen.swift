@@ -196,19 +196,15 @@ struct MoveTrayPresenter: ViewModifier {
                                                                       from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
             MoveMenu.pick(.send, chrome)
         }
-        // `-makeEarn YES|<SYMBOL>[:<network>]` opens Make it earn: the same
-        // thread asking where a token earns, or with that token answered.
+        // `-earnFor <SYMBOL>` opens Earn with that token picked, as its key
+        // does over a card held on Home.
         .task {
-            guard let raw = UserDefaults.standard.string(forKey: "makeEarn"), !raw.isEmpty else { return }
+            guard let raw = UserDefaults.standard.string(forKey: "earnFor"), !raw.isEmpty,
+                  let net = YourAccountOp.networks.first(where: { $0.chainId == 1 }) else { return }
             try? await Task.sleep(for: .seconds(1))
-            NSLog("[Casberi] makeEarn: raised %@", raw)
-            let parts = raw.split(separator: ":").map(String.init)
-            var draft = raw.uppercased() == "YES" || raw == "1" ? MoveSentence.makePrivateDraft()
-                : MoveSentence.arrivalDraft(MoneyArrival(symbol: parts[0], usd: 0, newest: .now, first: false,
-                                                                      from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
-            draft.earns = true
-            chrome.moveDraft = draft
-            MoveMenu.pick(.send, chrome)
+            NSLog("[Casberi] earnFor: raised %@", raw)
+            chrome.moveDraft = MoveSentence.earnDraft(raw, near: net)
+            MoveMenu.pick(.earn, chrome)
         }
         // `-routeIt <SYMBOL>[:<network>]` opens Make private, asking how much each place gets, with that token
         // answered, as Home's ask does when money arrives.
@@ -252,7 +248,8 @@ struct MoveTrayPresenter: ViewModifier {
             guard let raw = UserDefaults.standard.string(forKey: "moveLend") else { return }
             try? await Task.sleep(for: .seconds(1))
             NSLog("[Casberi] moveLend: raised %@", raw)
-            chrome.moveLend = raw == "takeBack" ? .takeBack : .lend
+            // `-moveLend home`: Earn's own first page, as its key opens it.
+            if raw == "home" { chrome.moveAsk = MoveMenu.Verb.earn.rawValue } else { chrome.moveLend = raw == "takeBack" ? .takeBack : .lend }
             chrome.moveTray = true
         }
         // `-moveFreshReceive YES` raises Receive, where Privacy Pools' one-time

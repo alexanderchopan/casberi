@@ -381,7 +381,7 @@ Private is never a verb. **"Your private balance"** is the first row of Send's r
 
 - `-moveToPrivate YES` — raise Send to your private balance (as Holdings' header does); `-movePrivateSend YES` — raise Send with the switch on (as a private row does); logs `movePrivate: deposit|send <stage>`. `-movePrivateAmount 0.0001` picks a step, `-movePrivateTo 0x…` names the recipient (switch on), `-movePrivateGo YES` takes the act once ready, `-movePrivateBalance <wei>` draws a deposit's sentence as if the sender held that much (the act refuses).
 - `-makePrivate YES|<SYMBOL>[:<network>]` — open Make private's thread: asking, or with that token answered on that network (Ethereum unless named), as Home's ask opens it (`USDC:Base` shows Privacy Pools straight from Base; the demo counts as an account it knows). Logs `makePrivate:`. The nightly walk opens both.
-- `-makeEarn YES|<SYMBOL>[:<network>]` — open Make it earn (`MakePrivateChat` with `earns`): asking which token, or with that token answered on that network (Ethereum unless named). `USDC` shows Aave, Privacy Pools and Starfish on the demo; `USDC:Base` shows Aave on Base and Privacy Pools. Logs `makeEarn:`.
+- `-earnFor <SYMBOL>` — open Earn with that token picked, as its key does over a card held on Home: Deposit down, the token in From, rows that cannot take it dimmed. Logs `earnFor: raised <SYMBOL>`. `-earnAsk lend|takeBack` — Earn's first page with Deposit or Withdraw held down.
 - `-routeIt <SYMBOL>[:<network>]` — open Make private asking how much each place gets (`MakePrivateChat` with `routes`), as Home's ask does when money arrives: that token answered on that network (Ethereum unless named). `USDC` on the demo shows the private places that take it under Gets, Hides, Ready, Cost; a tap on a card brings the amount keys up, and Next opens the first place's page with its part filled in.
 - `-claimLinkSample eth|usdc` — a waiting claim link booked under this phone's private root with a made-up figure (nothing sent), its sheet raised from Holdings › Private: Copy, Share, Print, Take it back. Pair with `-holdingsLens private`. `-movePrivateTo link` (with `-movePrivateSend YES`, `-movePrivateToken USDC`) pays a new link in Send. Logs `claimLinks| sample|print`.
 - `-privateMoneySample YES|mainnet|clear` — two notes no pool holds (approved, waiting); `mainnet` lays them on Ethereum so the box's Private block (the pink eye-slash) and the total can be seen (Sepolia's count $0). `clear` drops every kept note, real ones too. `-holdingsLens private` lands there.
@@ -440,7 +440,7 @@ On for the App Store and TestFlight (user: "we want it on for app store and test
 ## Lend on Aave (every build)
 
 - `-tacitFarmsEnded YES` — with the demo, Tacit's farms ended ten days ago: Deposit offers none, Withdraw and Needs you say the day.
-- `-moveLend lend|takeBack` raises Move on Lend, as Holdings' Lent head and a lent row do; NSLogs `moveLend: raised <mode>` and, once read, `moveLend| <mode> | <figure> | <network> | <rate>`.
+- `-moveLend home` opens Earn's first page, the table. `-moveLend lend|takeBack` raises Move on Lend, as Holdings' Lent head and a lent row do; NSLogs `moveLend: raised <mode>` and, once read, `moveLend| <mode> | <figure> | <network> | <rate>`.
 - The calls are `AaveLend.lend`/`takeBack`, held by `AaveLend.checked`, signed through `YourAccountChain.lendCalls` (private money's simulated path). `AaveLend.on` is the off switch.
 - The demo's Lend reads 150 USDC lent on Base; its act refuses with `YourAccountDemo.actsLater`.
 

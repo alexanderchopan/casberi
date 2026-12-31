@@ -276,8 +276,10 @@ struct TokenHideMenu: View {
         if let hide = MoveSentence.anyPrivateDraft(symbol: position.symbol, parts: position.parts, account: account) {
             Button { move(hide) } label: { Label(String(localized: "Make private"), systemImage: "eye.slash") }
         }
-        if let earn = MoveSentence.earnAskDraft(symbol: position.symbol, parts: position.parts, account: account) {
-            Button { move(earn) } label: { Label(MakePrivateChat.earnTitle, systemImage: "leaf") }
+        // Earn, opened with this token picked, where a place pays on it.
+        if let from = MoveSentence.holdingDraft(.send, symbol: position.symbol, parts: position.parts, account: account),
+           let earn = MoveSentence.earnDraft(position.symbol, near: from.network) {
+            Button { move(earn) } label: { Label(MoveMenu.Verb.earn.label, systemImage: MoveMenu.Verb.earn.glyph) }
         }
         hide
     }

@@ -31,7 +31,7 @@ struct TokenPage<Places: View>: View {
     var within: String?
     let verbs: [Verb]
     /// What the page offers under its keys, as Home does under its own:
-    /// Make private, Make it earn.
+    /// Make private.
     var asks: [Verb] = []
     /// What stands where the chart would when nothing prices this contract:
     /// a token you don't hold has no figure either, so a bare name would be
