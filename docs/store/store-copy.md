@@ -57,7 +57,7 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (5.0.16, build 1272)
+### iOS What's New (5.0.16, build 1273)
 
 Home
 • Contacts is one list, and New contact is its first row.
@@ -80,6 +80,10 @@ Tacit
 • On Receive, Tacit's Copy is your Tacit ID.
 
 Design
+• Every button is a dark key, so your balance is the brightest thing on the page.
+• A receipt's buttons stand in one even line.
+• A receipt opened from a contact has its buttons: Follow, Send and Share.
+• Your apps' pages, Settings and Round-ups share the same edges and spacing.
 • Each private move in your month reads as every other row: name, what happened, amount.
 • App names under their icons no longer run into each other at larger text.
 • In Search, Contacts comes last.

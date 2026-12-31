@@ -122,7 +122,6 @@ struct ContactsPage: View {
                 // The find lists' one column (`DSTrayFew.inset`).
                 everyone
                     .padding(.horizontal, DS.Space.s4 + DSTrayFew.inset)
-                    .padding(.top, DS.Space.s2)
             }
             .padding(.bottom, DS.Space.trayFoot)
         }

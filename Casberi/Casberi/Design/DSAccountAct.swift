@@ -50,13 +50,12 @@ import SwiftUI
 enum DSActRow {
     /// The row's height — `AccountFactRow`'s, because they stand in one column.
     static let height: CGFloat = 56
-    /// The leading disc's box. The title column starts at `inset`.
+    /// The leading disc's box.
     ///
     /// Spelled `discSize` rather than overloading `disc` below: a stored
     /// property and a method may share a base name in Swift, and the two
     /// resolve by context — which compiles, and reads as a typo forever.
     static let discSize: CGFloat = 32
-    static var inset: CGFloat { discSize + DS.Space.s3 }
 
     /// THE ENTRY WELL. The one thing on an account page that may
     /// be a box, because it is a box you put something in: an entry row that
@@ -96,10 +95,6 @@ private struct AccountActKey: EnvironmentKey {
     static let defaultValue = false
 }
 
-private struct AccountActInsetKey: EnvironmentKey {
-    static var defaultValue: CGFloat { DSActRow.inset }
-}
-
 extension EnvironmentValues {
     /// True inside an account page's act slot (and its key sheet) — the
     /// primitives read it to pick their row form.
@@ -108,13 +103,6 @@ extension EnvironmentValues {
         set { self[AccountActKey.self] = newValue }
     }
 
-    /// Where a glyphless act row's words start: the title column on the
-    /// page, the card's edge inside a card, where the glyphs
-    /// stand bare and the wells start at the edge too.
-    var accountActInset: CGFloat {
-        get { self[AccountActInsetKey.self] }
-        set { self[AccountActInsetKey.self] = newValue }
-    }
 }
 
 extension View {
@@ -125,19 +113,15 @@ extension View {
 
     /// The act row's own geometry — one modifier so the door, the commit, the
     /// entry and the verb are the same object at the same height.
-    func dsActRowFrame(glyphless: Bool = false) -> some View {
-        modifier(ActRowFrame(glyphless: glyphless))
+    func dsActRowFrame() -> some View {
+        modifier(ActRowFrame())
     }
 }
 
 private struct ActRowFrame: ViewModifier {
-    let glyphless: Bool
-    @Environment(\.accountActInset) private var inset
-
     func body(content: Content) -> some View {
         content
             .frame(minHeight: DSActRow.height)
-            .padding(.leading, glyphless ? inset : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
     }

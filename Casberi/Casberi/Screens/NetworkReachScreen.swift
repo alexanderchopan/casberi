@@ -160,6 +160,7 @@ struct NetworkReachScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .dsOpeningEdge()
+                .padding(.top, DS.Space.s4)
                 .reachRow()
             }
 
@@ -381,16 +382,24 @@ struct NetworkReachScreen: View {
         } label: {
             HStack(spacing: DS.Space.s3) {
                 ReachMark(brand: lead, glyph: glyph)
-                Text(verbatim: name)
+                let title = Text(verbatim: name)
                     .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
-                    .layoutPriority(1)
-                Spacer(minLength: DS.Space.s2)
-                if let learns {
-                    Text(verbatim: learns)
-                        .dsText(.label15).monospacedDigit().foregroundStyle(ink)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                let fact = learns.map {
+                    Text(verbatim: $0).dsText(.label15).monospacedDigit().foregroundStyle(ink)
+                }
+                // The fact beside the name where both fit whole, else under it.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: DS.Space.s2) {
+                        title
+                        Spacer(minLength: DS.Space.s2)
+                        fact?.lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        title
+                        fact?.fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .frame(minHeight: DSFeed.headHeight)

@@ -439,7 +439,8 @@ struct L2beatCardScreen: View {
 			}
 			.dsPageBackground()
 			.dsSoftScrollEdges()
-			.navigationTitle(L2beatState.best(chainID)?.name ?? chainID)
+			// The card opens on its name; a bar title said it twice.
+			.navigationTitle("")
 			.navigationBarTitleDisplayMode(.inline)
 			.dsSheetDismiss { dismiss() }
 		}

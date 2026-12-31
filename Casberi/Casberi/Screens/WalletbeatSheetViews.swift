@@ -116,7 +116,7 @@ struct WalletbeatIncidentHead: View {
 						  weight: .semibold, lineLimit: nil)
 			}
 		}
-		.padding(DS.Space.s4)
+		.padding(.vertical, DS.Space.s4)
 	}
 
 	/// Who it affected — and a door to what Walletbeat says about each of them.
@@ -263,7 +263,7 @@ struct WalletbeatRevisionHead: View {
 				WalletbeatVerdictTag(verdict: revision.after)
 				Spacer(minLength: 0)
 			}
-			.padding(DS.Space.s4)
+			.padding(.vertical, DS.Space.s4)
 			.frame(maxWidth: .infinity, alignment: .leading)
 			.accessibilityElement(children: .combine)
 			.accessibilityLabel(Text(revision.before.map {

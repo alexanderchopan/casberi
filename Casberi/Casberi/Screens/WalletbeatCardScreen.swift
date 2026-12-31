@@ -457,8 +457,8 @@ struct WalletbeatCardScreen: View {
 			}
 			.dsPageBackground()
 			.dsSoftScrollEdges()
-			.navigationTitle(
-				WalletbeatDirectory.wallets.first { $0.id == walletID }?.name ?? walletID)
+			// The card opens on its name; a bar title said it twice.
+			.navigationTitle("")
 			.navigationBarTitleDisplayMode(.inline)
 			.dsSheetDismiss { dismiss() }
 		}

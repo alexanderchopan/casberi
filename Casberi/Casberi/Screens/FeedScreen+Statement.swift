@@ -510,7 +510,7 @@ struct StatementPlaceTray: View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         DSTray(title: name, height: 460, detents: [.height(460), .large]) {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
+                LazyVStack(alignment: .leading, spacing: DS.Space.s3) {
                     ForEach(Array(charges.enumerated()), id: \.offset) { _, charge in
                         DSPushRowLabel(title: Text(verbatim: FeedScreen.statementDay(charge.at)),
                                        subtitle: charge.via.map { Text(verbatim: $0) },

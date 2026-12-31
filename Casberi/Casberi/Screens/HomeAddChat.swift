@@ -1526,9 +1526,11 @@ struct HomeAddChat: View {
             reply(String(localized: "Make it here")) { site = .tacit }
         }
         ShareLink(item: TacitSite.url) {
-            bubble(String(localized: "Send the link to your computer"))
+            HomeAddReplyWords(words: String(localized: "Send the link to your computer"))
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(PressKey())
+        .padding(.leading, DS.Space.s8)
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     // MARK: The parts
@@ -1634,14 +1636,7 @@ struct HomeAddReply: View {
             DSHaptic.selection()
             act()
         } label: {
-            Text(verbatim: words)
-                .lineSpacing(DSThreadBubble.leading)
-                .dsText(.body20)
-                .foregroundStyle(ink)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, DSThreadBubble.padH)
-                .padding(.vertical, DSThreadBubble.padV)
+            HomeAddReplyWords(words: words, ink: ink)
         }
         .buttonStyle(PressKey())
         .padding(.leading, DS.Space.s8)
@@ -1853,4 +1848,21 @@ struct HomeAddPage<Fields: View>: View {
 /// Tacit's own site, where an account is made and its links are paid.
 enum TacitSite {
     static let url = URL(string: "https://tacit.finance")!
+}
+
+/// A reply's words, for the two kinds of button that draw one.
+private struct HomeAddReplyWords: View {
+    let words: String
+    var ink: Color = DS.textPrimary
+
+    var body: some View {
+        Text(verbatim: words)
+            .lineSpacing(DSThreadBubble.leading)
+            .dsText(.body20)
+            .foregroundStyle(ink)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
+    }
 }

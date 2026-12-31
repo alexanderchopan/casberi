@@ -717,8 +717,9 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
 /// **WHAT ACTS IS A BUTTON, NOT A BUBBLE (owner, 2026-12-21: "is a user going
 /// to understand that as a bubble you press for an action when the other
 /// bubbles open rooms?").** On Home a bubble opens its page, so the verb that
-/// answers an ask is a solid key: the pick's white, the page's colour in its
-/// words, no tail and no arrow.
+/// answers an ask is a thick key, white words on the dark face every key has.
+/// It was solid white: once every button was a dark key it was the one white
+/// thing on Home, and a small ask outshone the balance.
 struct DSAskButton: View {
     let word: String
     let action: () -> Void
@@ -729,12 +730,12 @@ struct DSAskButton: View {
         } label: {
             Text(verbatim: word)
                 .dsText(.heading20)
-                .foregroundStyle(DS.onPickInk)
+                .foregroundStyle(DS.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, DS.Space.s6)
                 .frame(minHeight: DS.Hit.min)
         }
-        .buttonStyle(PressKey(fill: DS.pickInk, under: DS.pickInk.opacity(0.5)))
+        .buttonStyle(PressKey())
     }
 }
 

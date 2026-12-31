@@ -282,7 +282,7 @@ struct MoveExportKey: View {
         }
     }
 
-    // MARK: - The foot (the keys walk's: a grey word, the verb in the white pill)
+    // MARK: - The foot (the keys walk's: a grey word, the verb on its key)
 
     private var foot: some View {
         HStack {

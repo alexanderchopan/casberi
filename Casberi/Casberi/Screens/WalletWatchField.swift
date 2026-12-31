@@ -112,7 +112,6 @@ struct WalletWatchField: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, DS.Space.s1)
                 .transition(.opacity)
             }
             // The automatic way in. It steps aside the moment you type:
@@ -176,12 +175,7 @@ struct WalletWatchField: View {
 
     /// What the field takes, under it while it is empty.
     private var formsLine: some View {
-        HStack(spacing: 0) {
-            Text("0x address, or a .eth, .sol or .wei name")
-                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, DS.Space.s1)
+        DSSlabNote(text: "0x address, or a .eth, .sol or .wei name", plain: true)
     }
 
     @ViewBuilder
@@ -207,7 +201,6 @@ struct WalletWatchField: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, DS.Space.s1)
         .transition(.opacity)
     }
 
@@ -240,7 +233,6 @@ struct WalletWatchField: View {
                         .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, DS.Space.s1)
             }
         }
     }

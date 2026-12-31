@@ -179,7 +179,6 @@ struct DSSlabField: View {
 
     /// Inside an account page's act this draws its ROW form.
     @Environment(\.accountAct) private var accountAct
-    @Environment(\.accountActInset) private var actInset
     /// The well's own focus, for a caller that passes none: a wrapped
     /// placeholder's second line sits below the field's one, and a tap there
     /// still has to put the caret in.
@@ -592,7 +591,6 @@ struct DSSlabButton: View {
 
     /// Inside an account page's act this draws its ROW form.
     @Environment(\.accountAct) private var accountAct
-    @Environment(\.accountActInset) private var actInset
     @Environment(\.accountTileBoard) private var tileBoard
     @Environment(\.openURL) private var openURL
 
@@ -650,7 +648,7 @@ struct DSSlabButton: View {
                         .truncationMode(.middle)
                 }
             }
-            .dsActRowFrame(glyphless: systemImage == nil)
+            .dsActRowFrame()
             .animation(DS.Motion.standard, value: busy)
         }
         .buttonStyle(RowPress())
@@ -716,7 +714,6 @@ struct DSSlabDoor: View {
 
     /// Inside an account page's act this draws its ROW form.
     @Environment(\.accountAct) private var accountAct
-    @Environment(\.accountActInset) private var actInset
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -753,7 +750,7 @@ struct DSSlabDoor: View {
                 }
                 Spacer(minLength: DS.Space.s2)
             }
-            .dsActRowFrame(glyphless: systemImage == nil)
+            .dsActRowFrame()
         }
         .buttonStyle(RowPress())
         .disabled(inert)
@@ -779,7 +776,6 @@ struct DSSlabNote: View {
     /// a centred paragraph in a left-aligned column of rows reads as a
     /// fragment of some other screen, and 56 call sites had to remember.
     @Environment(\.accountAct) private var accountAct
-    @Environment(\.accountActInset) private var actInset
 
     private var left: Bool { plain || accountAct }
 
@@ -788,7 +784,6 @@ struct DSSlabNote: View {
         // sentence has, so `footnote-audit.py` counts this note with the rest.
         // 15pt inside an act is the footnote's own rule now.
         DSFootnote(prose: text, centered: !left)
-            .padding(.leading, accountAct ? actInset : 0)
             .padding(.vertical, left ? DS.Space.s2 : 0)
             .padding(.top, left ? 0 : DS.Space.s1)
     }
@@ -816,7 +811,6 @@ struct DSCheckList: View {
     /// at `body20` secondary a six-line list out-weighs every row it sits
     /// between.
     @Environment(\.accountAct) private var accountAct
-    @Environment(\.accountActInset) private var actInset
     /// The leading mark. Defaults to the granted-capability checkmark.
     var systemImage = "checkmark"
     /// Its color — confirm green reads as "yes, you have this"; tertiary is the
@@ -842,7 +836,6 @@ struct DSCheckList: View {
                 }
             }
         }
-        .padding(.leading, accountAct ? actInset : 0)
         .padding(.vertical, accountAct ? DS.Space.s2 : 0)
     }
 }

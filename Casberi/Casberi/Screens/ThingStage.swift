@@ -142,7 +142,7 @@ struct VerbDial: View {
     /// The system share sheet, raised by the Share disc.
     @State private var sharing = false
     /// In the pane the dial is the pane's header row.
-    @Environment(\.dsInPane) private var inPane
+    @Environment(\.dsPaneBar) private var paneBar
     @Environment(ShellChrome.self) private var chrome
 
 
@@ -159,7 +159,7 @@ struct VerbDial: View {
     @ViewBuilder private var liveBody: some View {
         let tiles = self.tiles
         Group {
-            if inPane {
+            if paneBar {
                 // THE PANE'S TOOLBAR ROW: the tiles are published
                 // to the shell, which draws them at the pane's head; nothing
                 // stands here but the share sheet's host.
@@ -168,7 +168,7 @@ struct VerbDial: View {
                     .onChange(of: tiles.map(\.id) + tiles.map(\.glyph)) { _, _ in publishToPane(tiles) }
                     .onDisappear { chrome.clearPaneVerbs(owner: thing.id.uuidString) }
             } else {
-                DSReplyActs(acts: replyActs, largest: 3, pair: true, line: line)
+                DSReplyActs(acts: replyActs, largest: 3, line: line)
                     .padding(.horizontal, HomeSlipPaper.margin)
             }
         }

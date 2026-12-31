@@ -84,7 +84,7 @@ extension FeedScreen {
             }
             .feedRowBackground()
             .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: HomeSlipPaper.margin,
+            .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: HomeSlipPaper.margin,
                                       bottom: 0, trailing: HomeSlipPaper.margin))
         }
     }

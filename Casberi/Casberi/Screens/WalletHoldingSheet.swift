@@ -134,7 +134,7 @@ struct WalletHoldingSheet: View {
                   accounts: Set([YourAccountDemo.shownAddress?.lowercased()].compactMap { $0 }),
                   within: holding.within ?? holding.line,
                   verbs: holding.verbs.map { verb in
-                      TokenPage.Verb(word: verb.word) {
+                      TokenPage.Verb(word: verb.word, glyph: verb.icon) {
                           pending = verb
                           dismiss()
                       }

@@ -1132,7 +1132,7 @@ struct ContactSheet: View {
         // either: they are searched, never drawn.
         DSRoomTitleRow(title: String(localized: "Contacts"), pick: contact.name)
             .padding(.horizontal, DSRoomChassis.inset)
-            .padding(.top, DS.Space.s4)
+            .padding(.top, DS.Space.s2)
         DSOpening {
             HStack(spacing: DS.Space.s3) {
                 // Enters at the row's size and grows to its own:
@@ -1149,7 +1149,7 @@ struct ContactSheet: View {
             }
         }
         .padding(.horizontal, HomeSlipPaper.margin)
-        .padding(.top, DS.Space.s3)
+        .padding(.top, DS.Space.s4)
 
         // What you can do with them, as keys under the card. Only what
         // can act is drawn: no phone, no Message.

@@ -334,7 +334,7 @@ struct MoveKeysWalk: View {
     // MARK: - The foot
 
     /// The opening's and the end's acts are replies, as Home's are: the verb
-    /// in the white pill at the thumb, what puts it off a quiet word under it.
+    /// on its key at the thumb, what puts it off a quiet word under it.
     @ViewBuilder private var reply: some View {
         VStack(alignment: .trailing, spacing: 0) {
             if verbEnabled { DSAskButton(word: verb) { act() } }

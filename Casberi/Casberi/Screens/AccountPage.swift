@@ -439,7 +439,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         // on the opening card, its words from the left (`DSOpening`).
         DSOpening(spacing: DS.Space.s1) { card }
             .padding(.horizontal, HomeSlipPaper.margin)
-            .padding(.top, DS.Space.s3)
+            .padding(.top, DS.Space.s4)
             .settleIn(delay: 0.04)
             .frameRow()
         let shown = shownTiles
@@ -642,7 +642,6 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         }
         actSection
             .environment(\.feedSectionPanel, carded)
-            .environment(\.accountActInset, carded ? 0 : DSActRow.inset)
         if carded { cardBottom }
     }
 
@@ -656,9 +655,8 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         }
         if carded {
             plate(String(localized: "More")) { rows }
-                .environment(\.accountActInset, 0)
         } else {
-            rows.environment(\.accountActInset, DSActRow.inset)
+            rows
         }
     }
 
@@ -1076,8 +1074,9 @@ enum AccountPageState {
 
 // MARK: - Rows
 
-/// A plain row on the page background — no card, no separator, the page's
-/// own margins.
+/// A plain row on the page background — no card, no separator — in the one
+/// column the page's words stand in, on a card or off one. A bare row stood
+/// 12pt left of the card's words over it (Disconnect, a field under the head).
 private struct PlainAccountRow: ViewModifier {
     /// Inside a card the row stands on the card's middle and in
     /// the Feed's row column.
@@ -1085,7 +1084,7 @@ private struct PlainAccountRow: ViewModifier {
     @Environment(\.feedSectionPanelFilled) private var panelFilled
 
     func body(content: Content) -> some View {
-        let inset = panel ? DSRoomChassis.rowInset : DS.Space.s4
+        let inset = DSRoomChassis.rowInset
         return content
             .listRowSeparator(.hidden)
             .listRowBackground(panel ? AnyView(SectionPanel(part: .middle, filled: panelFilled)) : AnyView(Color.clear))

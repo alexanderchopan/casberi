@@ -1559,6 +1559,7 @@ struct MainSurface: View {
                     .id(thing.id)
                     // The pane's verbs are its header row.
                     .environment(\.dsInPane, true)
+                    .environment(\.dsPaneBar, true)
                     .safeAreaInset(edge: .top, spacing: 0) { PaneVerbBar() }
                     // Fill the column BEFORE the ink goes on: `dsInk`'s black
                     // is a `.background`, which sizes to its content — without
@@ -1663,6 +1664,7 @@ struct MainSurface: View {
                     ThingSheetView(thing: note, inlineRest: true)
                         .id(note.id)
                         .environment(\.dsInPane, true)
+                        .environment(\.dsPaneBar, true)
                         .safeAreaInset(edge: .top, spacing: 0) { PaneVerbBar() }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                         .dsInk()

@@ -377,7 +377,7 @@ private struct SettingsNodes: View {
                             } figure: {
                                 Text(verbatim: mine.map(OwnNodeLine.host) ?? OwnNode.publicWord)
                                     .dsText(.body20)
-                                    .foregroundStyle(mine == nil ? DS.textSecondary : DS.textPrimary)
+                                    .foregroundStyle(DS.textSecondary)
                             }
                             AccountLine<EmptyView>.chevron
                         }

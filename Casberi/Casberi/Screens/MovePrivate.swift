@@ -961,7 +961,7 @@ struct MovePrivateSentence<Head: View>: View {
             }
         }
         let parts = [inDollars ? other : (other.map { "≈ \($0)" }), top.map { String(localized: "up to \($0) \(sym)") }].compactMap { $0 }
-        return (parts.isEmpty ? typedFigure : parts.joined(separator: " · "), DS.textSecondary)
+        return (parts.isEmpty ? typedFigure : MoveSentence.lineCase(parts.joined(separator: " · ")), DS.textSecondary)
     }
 
     /// Switch on: an address, typed or pasted, and nothing else (a book

@@ -143,7 +143,7 @@ extension FeedScreen {
         case .places, .fees, .roundUps, .earned:
             // Round-ups' month carries less air of its own than a section.
             walletSpendingFigure(page: section)
-                .padding(.bottom, section == .roundUps ? DS.Space.s4 : 0)
+                .padding(.bottom, section == .roundUps && walletRoundUpsVerbs.isEmpty ? DS.Space.s4 : 0)
         // **SUBSCRIPTIONS, AND ONLY THEM.** The calendar shows
         // each renewal on its day and the statement what they cost a month;
         // what waits on you and the dated rows moved to Home. It starts the
@@ -2521,11 +2521,14 @@ extension FeedScreen {
                 // An ask is told to you whichever way its money runs
                 // (Needs you's page, 2026-12-22).
                 let mine = !received && !asked
-                HStack(alignment: .center, spacing: DS.Space.s2) {
+                HStack(alignment: asked ? .bottom : .center, spacing: DS.Space.s2) {
                     if mine { Spacer(minLength: 0) }
-                    // Its mark inside, the bubble at Home's edge (2026-12-14).
+                    // An ask's mark stands beside its bubble, as every other
+                    // ask's on Needs you does (`DSFeedRow`).
+                    if asked { mark }
+                    // Its mark inside, the bubble at Home's edge.
                     HStack(alignment: .center, spacing: DS.Space.s3) {
-                        mark
+                        if !asked { mark }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(who)
                                 .lineSpacing(DSThreadBubble.leading)
@@ -2550,7 +2553,7 @@ extension FeedScreen {
                     }
                     .modifier(DSThreadBubble())
                     .environment(\.dsThreadTrailing, mine)
-                    .padding(mine ? .trailing : .leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
+                    .padding(mine ? .trailing : .leading, asked ? 0 : HomeSlipPaper.margin - DSRoomChassis.rowInset)
                     if !mine { Spacer(minLength: 0) }
                 }
                 .frame(minHeight: DSFeed.headHeight)

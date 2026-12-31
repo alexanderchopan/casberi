@@ -114,10 +114,7 @@ struct SafeScreen: View {
             teardown: {},
             sheet: $sheet,
             act: {
-                // NAMED SECTIONS OF LINES: seven blocks stood
-                // here unnamed. The lines start at the page's edge, under
-                // their section's name, so the act's glyph column
-                // is given back.
+                // NAMED SECTIONS OF LINES: seven blocks stood here unnamed.
                 Group {
                     connectBlock
                     keysBlock
@@ -127,9 +124,6 @@ struct SafeScreen: View {
                     pairBlock
                     guardsBlock
                 }
-                .environment(\.accountActInset, 0)
-                // Under the page's title and its More card's name.
-                .padding(.horizontal, DS.Space.s3)
             },
             more: { EmptyView() },
             keySheet: { EmptyView() }

@@ -18,6 +18,7 @@ struct ClaimLinkGive: View {
             .buttonStyle(RowPress())
             DSDoorRow(icon: "printer", title: Text("Print")) { ClaimLinkPrint.print(url: url, figure: figure) }
             DSFootnote("Anyone with this link can claim it. Send it only to them.")
+                .padding(.top, DS.Space.s2)
         }
     }
 }

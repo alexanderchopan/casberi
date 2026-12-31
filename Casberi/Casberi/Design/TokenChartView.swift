@@ -1251,7 +1251,14 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
             Text(text)
                 .dsText(.label15).foregroundStyle(DS.textTertiary)
                 .monospacedDigit()
-                .position(x: min(max(x, plot.minX + 28), plot.maxX - 28), y: labelY)
+                .fixedSize()
+                // Its own width holds it inside the line's edges: a fixed
+                // half let "$2,607.26" out past the end of the chart.
+                .visualEffect { content, label in
+                    let half = label.size.width / 2
+                    return content.offset(x: min(max(x, plot.minX + half), plot.maxX - half) - x)
+                }
+                .position(x: x, y: labelY)
         }
     }
 

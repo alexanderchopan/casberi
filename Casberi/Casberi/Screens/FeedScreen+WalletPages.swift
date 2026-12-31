@@ -859,7 +859,11 @@ extension FeedScreen {
         // left Home): your reply, as Follow a wallet is. Add's Linked step
         // since 2026-12-24. It leads the list, as Track a subscription does
         // (2026-12-24): under twenty rows it was a scroll away.
-        walletReplies([.init(String(localized: "Link an account")) { chrome.homeAdding = homeAdding(at: .link) }])
+        // With no head over it, it stands where a head would.
+        let link = DSReplyActs(acts: [.init(String(localized: "Link an account")) { chrome.homeAdding = homeAdding(at: .link) }])
+        Section {
+            if linked.first.map({ broken.contains($0.name) }) == true { link.walletRepliesRow() } else { link.walletOpeningRow() }
+        }
         if !linked.isEmpty {
             // In a bubble, as every list that does not run by date is
             // (owner, 2026-12-22, "do all the things you suggest"; the
@@ -1039,6 +1043,7 @@ extension FeedScreen {
             if !walletRoundUpsVerbs.isEmpty {
                 Section {
                     DSVerbKeys(keys: walletRoundUpsVerbs.map { verb in .init(id: verb.word, word: verb.word) { walletDo(verb) } })
+                        .padding(.bottom, DS.Space.s4)
                         .walletRepliesRow()
                 }
             }

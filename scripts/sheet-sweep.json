@@ -120,7 +120,7 @@
      "tap": "button:^Sent 0.15 ETH"
     }
    ],
-   "anchor": "text:=With Sam",
+   "anchor": "button:=Share",
    "afterSwipe": "button:^Sam, ",
    "control": "button:=Back",
    "afterControl": "button:^Sent 0.15 ETH"
@@ -146,17 +146,11 @@
      "wait": 6
     },
     {
-     "focus": "field:?Search"
-    },
-    {
-     "type": "Acorns"
-    },
-    {
      "tap": "button:^Acorns"
     }
    ],
    "anchor": "button:^Sign in",
-   "afterSwipe": "field:?Search"
+   "afterSwipe": "button:^Acorns"
   },
   {
    "id": "app-website",
@@ -430,24 +424,12 @@
      "relaunch": [
       "demo",
       "-deeplink",
-      "casberi://apps"
+      "casberi://everything?q=Stripe"
      ]
-    },
-    {
-     "wait": 3
-    },
-    {
-     "focus": "field:?Search"
-    },
-    {
-     "type": "Stripe"
-    },
-    {
-     "tap": "button:^Everything from Stripe"
     }
    ],
    "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "field:?Search"
+   "afterSwipe": "button:=Send"
   },
   {
    "id": "thing-track",
@@ -488,29 +470,17 @@
      "relaunch": [
       "demo",
       "-deeplink",
-      "casberi://apps"
+      "casberi://everything?q=Stripe"
      ]
     },
     {
-     "wait": 3
-    },
-    {
-     "focus": "field:?Search"
-    },
-    {
-     "type": "Stripe"
-    },
-    {
-     "tap": "button:^Everything from Stripe"
-    },
-    {
-     "tap": "button:^Payout paid"
+     "tap": "button:^Received 850 USDC from Stripe"
     }
    ],
-   "anchor": "text:=Paid out",
-   "afterSwipe": "field:?Search",
+   "anchor": "button:=Share",
+   "afterSwipe": "button:=Send",
    "control": "button:=Back",
-   "afterControl": "button:^Payout paid"
+   "afterControl": "button:^Received 850 USDC from Stripe"
   },
   {
    "id": "thing-walletbeat",
@@ -622,6 +592,12 @@
     "threats"
    ],
    "steps": [
+    {
+     "wait": 8
+    },
+    {
+     "swipeUp": 1
+    },
     {
      "tap": "button:^Main"
     }

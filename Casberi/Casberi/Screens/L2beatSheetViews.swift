@@ -116,7 +116,7 @@ struct L2beatMilestoneHead: View {
 						  tint: DS.attentionInk, weight: .semibold, lineLimit: nil)
 			}
 		}
-		.padding(DS.Space.s4)
+		.padding(.vertical, DS.Space.s4)
 	}
 
 	/// L2BEAT's own citation, a door to the original announcement. One, not a list — their
@@ -213,7 +213,7 @@ struct L2beatRevisionHead: View {
 				}
 				Spacer(minLength: 0)
 			}
-			.padding(DS.Space.s4)
+			.padding(.vertical, DS.Space.s4)
 			.frame(maxWidth: .infinity, alignment: .leading)
 
 			if let summary = thing.summary, !summary.isEmpty {

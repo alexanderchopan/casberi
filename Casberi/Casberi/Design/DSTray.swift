@@ -546,6 +546,10 @@ extension EnvironmentValues {
     /// A tray there drops its Done and scrolls as a page; a nav
     /// sheet drops its toolbar exit. One flag, set once by `SettingsPageView`.
     @Entry var dsInPane: Bool = false
+    /// True only where `PaneVerbBar` stands over the page, so a thing hands
+    /// its verbs to it. A page pushed on the phone is `dsInPane` with no bar:
+    /// its verbs stay on the page, or they would be nowhere.
+    @Entry var dsPaneBar: Bool = false
 }
 
 /// The page a pushed page came from, named first in its title.

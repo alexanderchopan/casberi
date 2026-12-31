@@ -23,6 +23,7 @@ struct ThingSheetView: View {
     /// Drawn in the Mac's pane: the verbs are the pane's header
     /// row, and no chevron stands at the top.
     @Environment(\.dsInPane) private var inPane
+    @Environment(\.dsPaneBar) private var paneBar
     /// A note's Share in the pane rises as the share tray (its key is a
     /// `ShareLink` on the phone, which a menu item cannot press).
     @State private var paneNoteSharing = false
@@ -1129,18 +1130,18 @@ struct ThingSheetView: View {
         .environment(\.dsTitleWraps, true)
         // A note of yours stands its three keys at the foot.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if pagedNote, !inPane {
+            if pagedNote, !paneBar {
                 keptNoteBand
-            } else if shareAtFoot, !inPane {
+            } else if shareAtFoot, !paneBar {
                 shareFootBand
             }
         }
         // In the pane the note's three keys are the pane's header row,
         // published as every dial's are.
-        .onAppear { if pagedNote, inPane { publishNoteKeys() } }
-        .onChange(of: NoteLock.isLocked(thing)) { _, _ in if pagedNote, inPane { publishNoteKeys() } }
-        .onChange(of: openedLock != nil) { _, _ in if pagedNote, inPane { publishNoteKeys() } }
-        .onDisappear { if pagedNote, inPane { chrome.clearPaneVerbs(owner: thing.id.uuidString) } }
+        .onAppear { if pagedNote, paneBar { publishNoteKeys() } }
+        .onChange(of: NoteLock.isLocked(thing)) { _, _ in if pagedNote, paneBar { publishNoteKeys() } }
+        .onChange(of: openedLock != nil) { _, _ in if pagedNote, paneBar { publishNoteKeys() } }
+        .onDisappear { if pagedNote, paneBar { chrome.clearPaneVerbs(owner: thing.id.uuidString) } }
         .sheet(isPresented: $paneNoteSharing) { ShareTray(thing: thing) }
         // zk.money's own claim page: your account is the wallet it pays,
         // offered and never sending; no Aztec account.
@@ -1149,7 +1150,7 @@ struct ThingSheetView: View {
                 .presentationDragIndicator(.visible)
         }
         .background {
-            if pagedNote, inPane { Color.clear.task(id: thing.id) { await ShareCardWarm.warm(thing) } }
+            if pagedNote, paneBar { Color.clear.task(id: thing.id) { await ShareCardWarm.warm(thing) } }
         }
         // THE SHEET FITS ITS CONTENT. The two fixed heights left a
         // screenshot's sheet half empty: ~540pt of content is too tall for the
@@ -1757,7 +1758,7 @@ struct ThingSheetView: View {
             .padding(.top, DS.Space.s6)
         ReviewNewsBox(label: label, urgent: urgent,
                       meta: FeedScreen.dayWord(thing.capturedAt), headline: headline)
-            .padding(.horizontal, DSRoomChassis.inset)
+            .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.top, DS.Space.s6)
         VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
             .padding(.top, DSRoomChassis.leadGap)
@@ -3812,7 +3813,7 @@ struct ThingSheetView: View {
         // the picture. It goes to the sheet's foot, as a note's page keeps
         // it (`shareFootBand`); the pane keeps its header row.
         let verbs = sheetVerbs
-        if verbs.isEmpty && !inPane {
+        if verbs.isEmpty && !paneBar {
             Color.clear.frame(height: 0)
                 .onAppear { shareAtFoot = true }
                 .onDisappear { shareAtFoot = false }

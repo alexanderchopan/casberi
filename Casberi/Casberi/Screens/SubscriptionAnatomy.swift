@@ -92,8 +92,8 @@ struct SubscriptionPage<Tail: View>: View {
             }
             .padding(.horizontal, DSRoomChassis.leadInset)
             if !doors.isEmpty {
-                // The likeliest last and largest; the way out of tracking is
-                // the quiet one, furthest from the thumb.
+                // The likeliest last; the way out of tracking is the quiet
+                // one, furthest from the thumb.
                 DSReplyActs(acts: doors.reversed().map { door in
                     .init(door.title, id: door.id, quiet: door.role == .destructive) { door.act() }
                 }, largest: 1)

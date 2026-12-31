@@ -92,7 +92,8 @@ struct TokenSetupScreen: View {
     /// refused), and the Your key sheet after — the same blocks either way,
     /// never rewritten.
     @ViewBuilder private var connectForm: some View {
-        setupBlock()
+        // Get key stands under the head already (`actTiles`).
+        setupBlock(door: false)
     }
 
     /// THE WAYS IN, AS TILES: Get key — the door the setup card used to carry — which also unfolds

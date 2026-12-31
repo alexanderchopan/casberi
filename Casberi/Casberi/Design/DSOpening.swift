@@ -61,9 +61,9 @@ struct DSOpeningWaiting: View {
 }
 
 /// **WHAT YOU CAN DO IS ON YOUR SIDE (owner, 2026-12-15).** A page's or a
-/// sheet's verbs as replies, trailing, as Move's menu sets its own: the last
-/// is the likeliest and the largest, nearest the thumb, and each one above it
-/// steps down the ramp. Grey, never pink: pink is Move and what is new.
+/// sheet's verbs as replies, trailing. One alone is large. Several stand in
+/// one line at one size, the likeliest last: stacked, each a size of its own,
+/// they read as unrelated buttons. Grey, never pink: pink is Move and what is new.
 struct DSReplyActs: View {
     struct Act: Identifiable {
         let id: String
@@ -85,11 +85,9 @@ struct DSReplyActs: View {
     }
 
     let acts: [Act]
-    /// The largest rung the last act takes: a post's is a screen's one act,
+    /// The rung one act alone takes: a post's is a screen's one act,
     /// a page's stands over rows and stays a step under them.
     var largest = 2
-    /// The last two share the largest rung, as Move's Send and Swap do.
-    var pair = false
 
     /// The rungs from the foot up: type, then air at the sides and over.
     private static let rungs: [(text: DSTextStyle, h: CGFloat, v: CGFloat)] = [
@@ -99,13 +97,14 @@ struct DSReplyActs: View {
         (.heading28, DS.Space.s6, 18),
     ]
 
-    /// In one line at the smallest rung, over something you read; two lines
-    /// where the words do not fit, the last two always together.
+    /// One act alone at the smallest rung too, over something you read.
+    /// Several always stand in one line, or in two where the words do not
+    /// fit, the last two always together.
     var line = false
 
     var body: some View {
         Group {
-            if line {
+            if line || acts.count > 1 {
                 ViewThatFits(in: .horizontal) {
                     row(acts)
                     VStack(alignment: .trailing, spacing: DS.Space.s2) {
@@ -113,17 +112,11 @@ struct DSReplyActs: View {
                         row(Array(acts.suffix(2)))
                     }
                     VStack(alignment: .trailing, spacing: DS.Space.s2) {
-                        ForEach(acts) { bubble($0, rung: 0, up: 0) }
+                        ForEach(acts) { bubble($0, rung: 0) }
                     }
                 }
             } else {
-                VStack(alignment: .trailing, spacing: DS.Space.s2) {
-                    ForEach(Array(acts.enumerated()), id: \.element.id) { i, act in
-                        let up = acts.count - 1 - i
-                        let step = pair && up == 1 ? 0 : up
-                        bubble(act, rung: act.quiet ? 0 : max(0, min(largest, Self.rungs.count - 1) - step), up: up)
-                    }
-                }
+                ForEach(acts) { bubble($0, rung: $0.quiet ? 0 : max(0, min(largest, Self.rungs.count - 1))) }
             }
         }
         .environment(\.dsThreadTrailing, true)
@@ -133,11 +126,11 @@ struct DSReplyActs: View {
 
     private func row(_ acts: [Act]) -> some View {
         HStack(spacing: DS.Space.s2) {
-            ForEach(acts) { bubble($0, rung: 0, up: 0).fixedSize() }
+            ForEach(acts) { bubble($0, rung: 0).fixedSize() }
         }
     }
 
-    private func bubble(_ act: Act, rung i: Int, up: Int) -> some View {
+    private func bubble(_ act: Act, rung i: Int) -> some View {
         let rung = Self.rungs[i]
         return Button {
             DSHaptic.selection()
@@ -154,7 +147,7 @@ struct DSReplyActs: View {
         }
         .buttonStyle(PressKey())
         .disabled(act.waits)
-        .bubbleArrives(1 + up, from: DSBubble.dealt)
+        .bubbleArrives(1, from: DSBubble.dealt)
     }
 }
 

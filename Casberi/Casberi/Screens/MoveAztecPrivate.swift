@@ -234,7 +234,7 @@ final class AztecMove {
         if let units, (Decimal(string: units) ?? 0) > 0, let usd = dollars(units, symbol: symbol) { parts.append(Self.usd(usd)) }
         parts.append(dollars(available, symbol: symbol).map { String(localized: "you have \(Self.usd($0))") }
                      ?? String(localized: "you have \(PrivateMoney.figure(available, decimals: decimals, symbol: symbol))"))
-        return parts.joined(separator: " · ")
+        return MoveSentence.lineCase(parts.joined(separator: " · "))
     }
 
     /// Half · All (Railgun's without its floor):

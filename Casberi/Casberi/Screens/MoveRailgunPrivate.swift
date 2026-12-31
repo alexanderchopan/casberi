@@ -632,7 +632,7 @@ final class RailgunMove {
         if let amountUSD { parts.append(Self.usd(amountUSD)) }
         if mode == .deposit, Self.floorUSD > 0 { parts.append(String(localized: "\(Self.floorText) or more")) }
         parts.append(have)
-        return parts.joined(separator: " · ")
+        return MoveSentence.lineCase(parts.joined(separator: " · "))
     }
 
     /// The amounts a chip types: $10 worth (moving in only, where the token
