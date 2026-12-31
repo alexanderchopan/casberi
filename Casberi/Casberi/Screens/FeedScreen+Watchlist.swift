@@ -74,23 +74,6 @@ extension FeedScreen {
 
     // MARK: - The Watchlist page
 
-    @ViewBuilder
-    var walletWatchlistPage: some View {
-        let tokens = Watchlist.shared.tokens
-        // **THE VERB LEADS THE LIST (owner, 2026-12-24, one foundation;
-        // amends 2026-12-07, when it ended it):** under a long list it was a
-        // scroll away. Add's own step: one act, one design.
-        walletReplies([.init(String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }])
-            .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
-        if !tokens.isEmpty {
-            walletCard(String(localized: "Tokens"), glyph: ScopeTileGlyph.watch) {
-                ForEach(tokens) { token in
-                    watchlistRow(token)
-                }
-            }
-        }
-    }
-
     // MARK: - One token
 
     @ViewBuilder
@@ -269,7 +252,8 @@ extension FeedScreen {
         Watchlist.shared.stopWatching(token.id)
         chrome.flash(String(localized: "Stopped watching \(token.symbol)"))
         if chrome.walletSection == .watchedToken, chrome.watchedTokenID == token.id {
-            chrome.walletSection = .watchlist
+            // Back to Home, where the list is: the watchlist has no page.
+            chrome.landWallet(on: .watchlist)
             chrome.watchedTokenID = nil
         }
     }

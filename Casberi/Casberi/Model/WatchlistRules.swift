@@ -74,6 +74,16 @@ enum WatchlistRules {
         return tenths > 0 ? ("+" + magnitude, .up) : ("\u{2212}" + magnitude, .down)
     }
 
+    /// A change at a glance, on a token's card: whole percents ("+13%"),
+    /// since a tenth is noise beside the money. One that rounds to zero has
+    /// no sign, as every change that does.
+    static func glance(_ percent: Double) -> String {
+        let whole = percent.rounded()
+        guard percent.isFinite, whole != 0 else { return "0%" }
+        let magnitude = String(format: "%.0f%%", abs(whole))
+        return whole > 0 ? "+" + magnitude : "\u{2212}" + magnitude
+    }
+
     /// The token that moved most today, either way, for Home's door: never
     /// an average (a basket nobody holds), and nil when every change rounds
     /// to zero or none has answered. A tie goes to the earlier on the list.

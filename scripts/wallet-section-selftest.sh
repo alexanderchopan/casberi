@@ -108,7 +108,7 @@ for s in [WalletSection.subscriptions, .places, .fees] { check(s.parent == .acti
 for s in [WalletSection.roundUps, .earned] { check(s.parent == .home, "\(s.rawValue) is a row on Home, so it goes back there") }
 for s in WalletSection.yourAccountDoors { check(s.parent == .yourAccount, "\(s.rawValue) goes back to Your account") }
 check(WalletSection.watchlist.parent == .home, "the watchlist goes back to Home")
-check(WalletSection.watchedToken.parent == .watchlist, "a watched token goes back to the watchlist")
+check(WalletSection.watchedToken.parent == .home, "a watched token goes back to Home, where the watchlist is a row")
 check(WalletSection.following.label == "Following", "what you follow reads Following, never Accounts")
 check(WalletSection.subscriptions.label == "Subscriptions", "the page reads Subscriptions — Day's tile says it too")
 

@@ -475,7 +475,7 @@ extension FeedScreen {
                        figureTone: mover.map { $0.change.tone == .up ? DS.confirmInk : DS.destructiveInk }
                            ?? DS.textSecondary,
                        height: cardHeight) {
-                if tokens.isEmpty { homeAdd(.watch) } else { chrome.walletSection = .watchlist }
+                if tokens.isEmpty { homeAdd(.watch) } else { chrome.landWallet(on: .watchlist) }
             }
         }
         // HOME FITS ONE SCREEN (user, 2026-11-14: "i wish the home tiles
@@ -740,8 +740,6 @@ extension FeedScreen {
                 walletNFTDoorSection
             }
             walletNFTListSection
-        case .watchlist:
-            walletWatchlistPage
         case .watchedToken:
             walletWatchedTokenPage
         case .followedWallet:

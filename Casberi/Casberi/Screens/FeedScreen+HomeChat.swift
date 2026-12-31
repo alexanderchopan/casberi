@@ -156,7 +156,9 @@ extension FeedScreen {
             let mover = WatchlistRules.biggestMover(tokens, quotes: WatchlistPrices.shared.quotes)
             // Quiet: Home stands on this figure every day, and red every day
             // would say something needs you.
-            HomeHoldingLine(name: WalletSection.watchlist.label, figure: mover?.change.words,
+            HomeHoldingLine(name: WalletSection.watchlist.label,
+                            // Which token, once there is more than one to mean.
+                            figure: mover.map { tokens.count > 1 ? "\($0.symbol) \($0.change.words)" : $0.change.words },
                             figureInk: DS.textSecondary, figureAs: .flaps,
                             spoken: mover?.symbol, state: open, act: { homeOpenRow(.watchlist) }) {
                 // The one that moved first, then the others you watch.

@@ -1093,7 +1093,14 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   out, a refund or spending; with both ends read it is one row ("Checking →
   Apple Card"). A paycheck or interest into an Apple Wallet account is
   Received, never Refunded.
-- **Watchlist:** tokens you watch, with their price and day's move. "You hold" is
+- **Watchlist:** tokens you watch, with their price and day's move. It is a row
+  of Home and has no page: the row opens to the chart, its windows and
+  every token, and a page said the same a second time. Shut, the row names
+  the token its figure is about once you watch more than one ("ETH +2.1%").
+  A token on All says its day's move only at five percent or more, in
+  whole percents ("+13%"): a tenth is noise beside the money. It stands
+  at the trailing edge, before the money: after the name it began wherever
+  the name ended, and a run of them could not be read down. "You hold" is
   Home's figure for the token, private money included. With two
   or more, each row draws a small line over the box's window (1D, 1W…), in
   the ink of its move over that window; a token with no window draws none,

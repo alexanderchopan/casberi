@@ -109,7 +109,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         if self == .roundUps || self == .earned { return .home }
         if Self.spendingDoors.contains(self) { return .activity }
         if Self.yourAccountDoors.contains(self) { return .yourAccount }
-        if self == .watchedToken { return .watchlist }
         if self == .followedWallet { return .following }
         return .home
     }

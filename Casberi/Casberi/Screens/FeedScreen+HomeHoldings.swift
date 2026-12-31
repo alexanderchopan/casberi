@@ -636,10 +636,10 @@ extension FeedScreen {
         let worth = HomeLanding.shared.before(asset.worth, token: asset.id)
         let figure = asset.worth > 0 ? mask ?? WalletValue.exactMoney(worth) : asset.amount.map(WalletValue.held)
         let row = HomeHoldingLine(name: asset.symbol,
-                                  fact: asset.alert ?? big.map { WatchlistRules.change($0 * 100).words },
-                                  factInk: asset.alert != nil ? DS.attentionInk : DS.textSecondary,
+                                  fact: asset.alert, factInk: DS.attentionInk,
                                   figure: figure, figureInk: asset.usd > 0 ? DS.textPrimary : DS.textSecondary,
                                   spoken: asset.places, state: fold.openToken == asset.id,
+                                  trails: big.map { WatchlistRules.glance($0 * 100) },
                                   act: act) {
             AssetMark(name: asset.symbol, size: DS.Mark.row)
         }
@@ -1263,6 +1263,10 @@ struct HomeHoldingLine<Mark: View>: View {
     var figureSaid: String? = nil
     /// How the figure is drawn (`HomeFigureAs`).
     var figureAs = HomeFigureAs.plain
+    /// A grey figure before the money, at the trailing edge (a token's day
+    /// move): after the name it started wherever the name ended, so a run
+    /// of them could not be read down.
+    var trails: String? = nil
     let act: (() -> Void)?
     let mark: Mark
 
@@ -1271,11 +1275,12 @@ struct HomeHoldingLine<Mark: View>: View {
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
          figure: String? = nil, figureInk: Color = DS.textPrimary, figureAs: HomeFigureAs = .plain, quiet: Bool = false,
          pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, figureSaid: String? = nil,
+         trails: String? = nil,
          act: (() -> Void)?,
          @ViewBuilder mark: () -> Mark) {
         self.name = name; self.nameInk = nameInk; self.fact = fact; self.factInk = factInk
         self.figure = figure; self.figureInk = figureInk; self.figureAs = figureAs; self.quiet = quiet
-        self.tall = tall; self.spoken = spoken; self.state = state; self.figureSaid = figureSaid; self.act = act; self.mark = mark()
+        self.tall = tall; self.spoken = spoken; self.state = state; self.figureSaid = figureSaid; self.trails = trails; self.act = act; self.mark = mark()
     }
 
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
@@ -1301,7 +1306,7 @@ struct HomeHoldingLine<Mark: View>: View {
     }
 
     private var words: Text {
-        Text(verbatim: [name, fact, spoken, figureSaid ?? figure].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
+        Text(verbatim: [name, fact, trails, spoken, figureSaid ?? figure].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
     }
 
     private var line: some View {
@@ -1311,7 +1316,7 @@ struct HomeHoldingLine<Mark: View>: View {
             if typeSize.isAccessibilitySize {
                 // One line where it fits whole, else the money under the name.
                 ViewThatFits(in: .horizontal) {
-                if fact == nil {
+                if fact == nil, trails == nil {
                     HStack(spacing: DS.Space.s2) {
                         title.lineLimit(1).fixedSize()
                         chevron
@@ -1322,6 +1327,7 @@ struct HomeHoldingLine<Mark: View>: View {
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     HStack(spacing: DS.Space.s2) { title.fixedSize(horizontal: false, vertical: true); chevron }
                     if fact != nil { said }
+                    if let trails { Text(verbatim: trails).dsText(.label15).cardInked(DS.textSecondary) }
                     money
                 }
                 .padding(.vertical, DS.Space.s1)
@@ -1354,6 +1360,10 @@ struct HomeHoldingLine<Mark: View>: View {
             .layoutPriority(1)
             beside()
             Spacer(minLength: 0)
+            if let trails {
+                Text(verbatim: trails).dsText(.label15).monospacedDigit().cardInked(DS.textSecondary)
+                    .lineLimit(1).fixedSize().layoutPriority(2)
+            }
             money.lineLimit(1).fixedSize().layoutPriority(2)
         }
     }

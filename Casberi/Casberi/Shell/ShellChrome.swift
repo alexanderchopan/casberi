@@ -741,7 +741,11 @@ final class ShellChrome {
         MainActor.assumeIsolated { MonthRows.shared.show(folds ? section : nil) }
         // The month's card stands on every account together, never on one pick.
         if folds { walletScope = nil }
-        let section = roundUps || earned ? WalletSection.home : folds ? .activity : section
+        // The watchlist has none: it is a row of Home, which opens to the
+        // chart and every token. Its page was that row a second time.
+        let watchlist = section == .watchlist
+        if watchlist { MainActor.assumeIsolated { HomeChat.shared.show(.watchlist) } }
+        let section = roundUps || earned || watchlist ? WalletSection.home : folds ? .activity : section
         MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
         walletTraceOff = true
         walletSection = section

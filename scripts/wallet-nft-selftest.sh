@@ -207,7 +207,7 @@ ok "the demo shows the shelf and not the picker"
 python3 - "$TMP/feed.nc" <<'PY'
 import sys, re
 src = open(sys.argv[1]).read()
-page = re.search(r'case \.nfts:\n(.*?)case \.places:', src, re.S)
+page = re.search(r'case \.nfts:\n(.*?)\n        (?:case \.|default:)', src, re.S)
 if not page or "walletNFTListSection" not in page.group(1) or "walletNFTDoorSection" not in page.group(1):
     sys.exit("  ✗ the NFTs page does not draw the shelf's door and the NFT rows")
 # The door is a line of Home's open holdings card (2026-12-16).
