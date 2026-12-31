@@ -62,11 +62,16 @@ struct ReceivePickers: View {
         picking == side ? .open : picked ? .answered : .empty
     }
 
-    /// A network's bundled mark: the account's networks by their own, Aztec
-    /// and the Tacit chain by their place's.
+    /// A network's bundled mark: the account's networks by their own, Aztec,
+    /// Railgun and Tacit by their place's.
     static func mark(network name: String) -> String? {
         if let known = YourAccountOp.networks.first(where: { $0.name == name }) { return MoveSentence.networkMark(known) }
-        return name == ReceiveAsk.Door.aztecNetwork ? "brand-aztec" : name == ReceiveAsk.Door.tacitChain ? "brand-tacit" : nil
+        return switch name {
+        case ReceiveAsk.Door.aztecNetwork: "brand-aztec"
+        case ReceiveAsk.Door.railgunAccount: "brand-railgun"
+        case ReceiveAsk.Door.tacitAccount: "brand-tacit"
+        default: nil
+        }
     }
 }
 

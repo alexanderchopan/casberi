@@ -78,9 +78,34 @@ struct ReceivePlaces: View {
                 doors.append(.tacitDeposit.on([tacit.receiveNetwork].compactMap { $0 }.filter { !$0.isEmpty }))
             }
             if TacitStarfish.shared.reading != nil { doors.append(.starfish) }
-            if starfishOffered { doors.append(.open(TacitStarfish.order)) }
+            if starfishOffered { doors.append(.starfishOpen(TacitStarfish.order)) }
             return doors
         default: return []
+        }
+    }
+
+    /// Which of Tacit's addresses a door is; nil for the one Starfish makes
+    /// for a token, which there is none of until it is asked for.
+    static func tacitPlace(_ door: ReceiveAsk.Door) -> ReceiveWords.Place? {
+        switch door.from {
+        case .anyWallet: return door.toMake ? nil : .tacitDeposit
+        case .tacit: return door.takes == ReceiveAsk.Door.tacit.takes ? .tacit : .tacitETH
+        case .starfish: return .starfish
+        case .aztec, .railgun: return nil
+        }
+    }
+
+    /// How soon a card's money is ready, once a token and a network are both
+    /// asked: before that a card can stand for two addresses of two speeds.
+    static func soon(_ id: String, _ ask: ReceiveAsk, _ doors: [ReceiveAsk.Door]) -> String? {
+        guard let token = ask.token, ask.network != nil, let door = ask.door(doors) else { return nil }
+        switch id {
+        case "public": return ReceiveWords.soon(.public)
+        case "aztec": return ReceiveWords.soon(.aztec)
+        // Moved into Railgun it never waits on the pool.
+        case "pools": return ReceivePools.intoRailgun(token) ? nil : ReceiveWords.soon(.pools)
+        case "tacit": return tacitPlace(door).flatMap(ReceiveWords.soon)
+        default: return nil
         }
     }
 
@@ -168,7 +193,7 @@ struct ReceivePlaces: View {
                 VStack(spacing: 0) {
                     ForEach(Array(order.enumerated()), id: \.element) { n, id in
                         card(id, ids: order, shared: shared, position: at(id))
-                            .receiveAnswers(HomeReceive.shared.ask, Self.doors(id), turn: n)
+                            .receiveAnswers(HomeReceive.shared.ask, Self.doors(id), of: id, turn: n)
                     }
                 }
                 .environment(\.homeStack, HomeStack(cards: order.count, lines: HomeHeadShape.lines))
@@ -184,10 +209,10 @@ struct ReceivePlaces: View {
                         tail: nowhere ? nil : AddressTail.short(account),
                         first: true, covered: false, position: at("public"), arrival: arrived("public"),
                         address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
-                        copy: nowhere ? nil : copyPublic, copied: copied == "public") {
+                        copy: nowhere ? nil : copyPublic, copied: copied == "public", later: later) {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }
             }
-            .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), turn: order.count)
+            .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), of: "public", turn: order.count)
         }
         .padding(.horizontal, -MovePlaceCards.out)
     }
@@ -210,6 +235,7 @@ struct ReceivePlaces: View {
                         withAnimation(DS.Motion.standard) { receive.picking = receive.picking == side ? nil : side }
                     } clear: { side in
                         withAnimation(DS.Motion.standard) { receive.ask = receive.ask.without(side == .token) }
+                        HomeReceive.keep(receive.ask)
                     }
                 }
             }
@@ -220,6 +246,7 @@ struct ReceivePlaces: View {
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) {
                         receive.ask = next
                         receive.picking = nil
+                        HomeReceive.keep(next)
                         if let one = next.only(places) { front = one }
                     }
                 }
@@ -230,8 +257,8 @@ struct ReceivePlaces: View {
             }
         }
         .modifier(ReceiveTravelSpace())
-        // What was picked is this visit's.
-        .onAppear { receive.ask = ReceiveAsk(); receive.picking = nil }
+        // It opens on what was last asked, as Home's does.
+        .onAppear { receive.ask = HomeReceive.last(places.map(\.doors)); receive.picking = nil }
         .onDisappear { receive.ask = ReceiveAsk(); receive.picking = nil }
     }
 
@@ -259,7 +286,7 @@ struct ReceivePlaces: View {
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
                     card(id, ids: order, shared: shared, position: at(id))
-                        .receiveAnswers(HomeReceive.shared.ask, Self.doors(id), turn: n)
+                        .receiveAnswers(HomeReceive.shared.ask, Self.doors(id), of: id, turn: n)
                         .modifier(HomeCardTurn(place: n, back: true))
                         .modifier(CardDepth(ahead: order.count - 1 - n))
                 }
@@ -274,7 +301,7 @@ struct ReceivePlaces: View {
                         .modifier(HomeTurnWord())
                 }
                 card("public", ids: ["public"], shared: shared, position: at("public"), shuts: apart)
-                    .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), turn: order.count)
+                    .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), of: "public", turn: order.count)
                     .modifier(HomeCardTurn(place: order.count, back: true))
                     .environment(\.homeStack, apart ? HomeStack() : HomeStack(aloneIn: lines, rows: safeRows))
             }
@@ -303,8 +330,19 @@ struct ReceivePlaces: View {
                             front: shared, first: first, covered: covered,
                             position: position, arrival: arrived("aztec"),
                             address: DemoMode.isActive ? nil : aztec, copy: { copyAztec(aztec) },
-                            copied: copied == "aztec") {
+                            copied: copied == "aztec", later: later) {
                     ReceivePlace(facts: facts(.aztec))
+                }
+                // Left open, it is being waited on: Aztec is read every half
+                // minute, which is how a payment in is noticed. Not at once,
+                // so a look at its lines starts no engine.
+                .task(id: shared.wrappedValue == "aztec") {
+                    guard shared.wrappedValue == "aztec", !DemoMode.isActive, AztecProver.isAvailable else { return }
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: .seconds(30))
+                        guard !Task.isCancelled else { return }
+                        await AztecAccountStore.shared.refresh()
+                    }
                 }
             }
         case "pools":
@@ -321,18 +359,25 @@ struct ReceivePlaces: View {
                             poolsAddress = made
                             markCopied("pools")
                         },
-                        copied: copied == "pools") {
+                        copied: copied == "pools", least: poolsLeast, later: later) {
                 ReceivePoolsPlace(facts: facts(.pools), payGas: { address, eth in payGas(address, eth) })
+            }
+            // Opened, it has an address to share: the one its Copy gives, and
+            // the next once money has reached that one.
+            .task(id: shared.wrappedValue == "pools" ? FreshReceive.shared.entries.filter { $0.state == .waiting }.count : -1) {
+                guard shared.wrappedValue == "pools", !DemoMode.isActive,
+                      let made = FreshReceive.shared.unusedCurrent()?.address else { return }
+                withAnimation(DS.Motion.standard) { poolsAddress = made }
             }
         case "railgun":
             // Your 0zk address, the same every time; only a Railgun
-            // balance pays it. Its tail once the address has
-            // been read, never an engine opened for it.
+            // balance pays it. Its tail, and its Share, once the address has
+            // been read: Copy reads it, and no engine is opened for a look.
             ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
                         line: ReceiveWords.line(.railgun), tail: railgunAddress.map { AddressTail.short($0) },
                         front: shared, first: first, covered: covered, position: position,
                         arrival: arrived("railgun"), address: DemoMode.isActive ? nil : railgunAddress,
-                        copy: copyRailgun, copied: copied == "railgun") {
+                        copy: copyRailgun, copied: copied == "railgun", later: later) {
                 ReceivePlace(facts: facts(.railgun))
             }
             .task {
@@ -373,13 +418,24 @@ struct ReceivePlaces: View {
                     DSHaptic.tap()
                     markCopied(ReceiveTacitPlace.identityPlace)
                 }
+                // **ASKED, IT IS THE ADDRESS THAT ANSWERS.** Asked TAC, the card
+                // stood lit and its Copy still gave the address that takes
+                // ETH alone. Nil is Starfish's, which its page makes first.
+                let door = HomeReceive.shared.ask.door(Self.doors("tacit"))
+                let head: ReceiveWords.Place? = door == nil ? (paid != nil ? .tacitDeposit : id != nil ? .tacit : nil)
+                    : door.flatMap(Self.tacitPlace)
+                let byID = id != nil && (head == .tacit || head == .tacitETH)
+                let given = byID ? nil : lines.first { $0.place == head }
+                let address = byID ? id : given?.address
                 ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
-                            line: paid == nil ? ReceiveWords.line(.tacit) : ReceiveWords.line(.tacitDeposit, tacitNetwork: tacit.receiveNetwork),
-                            tail: (paid?.address ?? id).map { AddressTail.short($0) },
+                            line: head.map { $0 == .starfish ? ReceiveWords.from(.starfish) : ReceiveWords.line($0) }
+                                ?? ReceiveWords.line(door == nil ? .tacit : .tacitDeposit),
+                            tail: address.map { AddressTail.short($0) },
                             front: shared, first: first, covered: covered, position: position,
-                            arrival: arrived("tacit"), copy: paid.map { item in { copyTacit(item) } } ?? id.map { id in { copyID(id) } },
-                            copied: copied == (paid == nil ? ReceiveTacitPlace.identityPlace : ReceiveWords.Place.tacitDeposit.rawValue)) {
-                    ReceiveTacitPlace(addresses: lines, copiedPlace: copied, copy: copyTacit,
+                            arrival: arrived("tacit"), address: DemoMode.isActive ? nil : address,
+                            copy: byID ? id.map { id in { copyID(id) } } : given.map { item in { copyTacit(item) } },
+                            copied: copied == (byID ? ReceiveTacitPlace.identityPlace : head?.rawValue ?? "none"), later: address == nil ? nil : later) {
+                    ReceiveTacitPlace(addresses: lines, head: head, copiedPlace: copied, copy: copyTacit,
                                       // Your co-signer's Starfish keys make it.
                                       starfish: !Self.starfishOffered ? nil : {
                                           chrome.moveStarfishReceive = "ETH"
@@ -401,7 +457,7 @@ struct ReceivePlaces: View {
                         // Under the private cards it opens and shuts as they do.
                         front: ids.count == 1 && !shuts ? nil : shared, first: first, covered: covered, position: position, arrival: arrived("public"),
                         address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
-                        copy: nowhere ? nil : copyPublic, copied: copied == "public") {
+                        copy: nowhere ? nil : copyPublic, copied: copied == "public", later: later) {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }
             }
         default:
@@ -410,6 +466,9 @@ struct ReceivePlaces: View {
     }
 
     // MARK: - Copy
+
+    /// The demo's addresses are no one's: its Share says so, as its Copy does.
+    private var later: (() -> Void)? { DemoMode.isActive || YourAccountDemo.isDemo(account) ? { actsLater() } : nil }
 
     private func actsLater() { chrome.flash(YourAccountDemo.actsLater) }
 
@@ -494,11 +553,19 @@ struct ReceivePlaces: View {
         let one = asked.flatMap { ReceivePools.takes(asked: $0) }
         // A token the address moves into Railgun never enters the pool: its
         // one line, and none of the pool's minimum, time, yield or gas.
-        if let one, let asked, ReceivePools.intoRailgun(asked) { return [ReceiveWords.paidBy(.anyWallet)] + one }
-        return ReceiveWords.facts(place, networks: networkNames,
+        if let one, let asked, ReceivePools.intoRailgun(asked) { return [ReceiveWords.paidBy(.anyWallet, on: ReceiveAsk.Door.ethereum)] + one }
+        return ReceiveWords.facts(place, networks: place == .pools ? ReceivePools.names.joined(separator: ", ") : networkNames,
                            poolsTakes: one ?? ReceivePools.takes, pools: .current,
                            tacitNetwork: TacitAccount.shared.reading?.receiveNetwork,
                            poolsGasCovered: poolsGasCovered, asked: one == nil ? nil : asked)
+    }
+
+    /// Privacy Pools' minimum for the token asked, which Share says too: less
+    /// is never moved in, and whoever pays is the one who has to know.
+    private var poolsLeast: String? {
+        guard let asked = HomeReceive.shared.ask.token, ReceivePools.takes(asked: asked) != nil,
+              !ReceivePools.intoRailgun(asked) else { return nil }
+        return ReceiveWords.Pools.current.leastWords(for: asked)
     }
 
     /// Private ETH that can top a one-time address up for its gas on
@@ -551,6 +618,8 @@ struct MoveHomeBalance: View {
 extension EnvironmentValues {
     /// Who can pay this card for what Receive was asked; nil while nothing is.
     @Entry var receiveSays: String? = nil
+    /// How soon a lit card's money is ready, once a token and a network are asked.
+    @Entry var receiveSoon: String? = nil
     /// The card does not answer what was asked: it gives up its Copy.
     @Entry var receiveDark = false
     /// What a card that does not answer would take, for its open head.
@@ -566,12 +635,13 @@ extension View {
     /// lit one says who can pay it for what was asked (`ReceiveCard`).
     /// `turn` is the card's place in the stack: the cards answer one after
     /// another, top down, so the eye is led to the ones left lit.
-    func receiveAnswers(_ ask: ReceiveAsk, _ doors: [ReceiveAsk.Door], turn: Int = 0) -> some View {
+    func receiveAnswers(_ ask: ReceiveAsk, _ doors: [ReceiveAsk.Door], of id: String, turn: Int = 0) -> some View {
         let lit = ask.answers(doors)
         return colorMultiply(lit ? .white : DSDim.stepsBack)
             .environment(\.receiveSays, ask.who(doors).map(ReceiveWords.from))
             .environment(\.receiveLacks, ask.lacks(doors).map { ReceiveWords.lacks($0, asked: ask.token) })
             .environment(\.receiveAsked, lit ? ReceiveWords.asked(ask) : nil)
+            .environment(\.receiveSoon, ReceivePlaces.soon(id, ask, doors))
             .environment(\.receiveDark, !lit)
             .animation(DS.Motion.standard.delay(Double(turn) * 0.06), value: lit)
     }

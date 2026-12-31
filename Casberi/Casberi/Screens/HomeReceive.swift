@@ -61,10 +61,31 @@ import SwiftUI
 
     /// A pick was made: the cards come back, and the one card left lit opens,
     /// since there is nothing left to choose between.
-    func asked(_ next: ReceiveAsk) {
+    func asked(_ next: ReceiveAsk, keeps: Bool = true) {
         ask = next
         picking = nil
+        if keeps { Self.keep(next) }
         if let one = next.only(Self.places) { front = one }
+    }
+
+    /// **RECEIVE OPENS ON WHAT YOU WERE LAST PAID IN.** Most people are paid
+    /// the same token over the same network again and again, so the pickers
+    /// come back as they were left and the next payment is one tap on Copy.
+    /// Only what was asked is kept: no card is opened and no place is picked,
+    /// and the cross at each bubble takes it back.
+    private static let lastKey = "receive.lastAsk.v1"
+
+    static func keep(_ ask: ReceiveAsk) { UserDefaults.standard.set(ask.kept, forKey: lastKey) }
+
+    /// The last pick, as far as the cards here still answer it. Nothing where
+    /// there is one card, which has no pickers to take it back with.
+    static func last(_ places: [[ReceiveAsk.Door]]) -> ReceiveAsk {
+        guard places.count > 1 else { return ReceiveAsk() }
+        #if DEBUG
+        // A launch that presses Receive itself starts with nothing asked.
+        if UserDefaults.standard.string(forKey: "homeReceive") != nil { return ReceiveAsk() }
+        #endif
+        return ReceiveAsk(kept: UserDefaults.standard.string(forKey: lastKey) ?? "").standing(places)
     }
 
     @ObservationIgnored private var run = 0
@@ -95,7 +116,7 @@ import SwiftUI
         let mine = run
         withAnimation(DS.Motion.standard) {
             on = now
-            ask = ReceiveAsk()
+            ask = now ? Self.last(Self.places.map(\.doors)) : ReceiveAsk()
             picking = nil
         }
         guard !reduceMotion else {
@@ -495,7 +516,7 @@ struct HomeReceiveFollows: ViewModifier {
                         let parts = words.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
                         withAnimation(DS.Motion.standard) {
                             HomeReceive.shared.asked(ReceiveAsk(token: parts.first.flatMap { $0.isEmpty ? nil : $0 },
-                                                                network: parts.count > 1 ? parts[1] : nil))
+                                                                network: parts.count > 1 ? parts[1] : nil), keeps: false)
                         }
                     }
                     if let side = UserDefaults.standard.string(forKey: "receivePick") {

@@ -50,6 +50,10 @@ struct ReceiveCard<Content: View>: View {
     var copy: (() -> Void)? = nil
     /// Copy says Copied, and the tail lights, for as long as it holds.
     var copied = false
+    /// The least it takes of the token asked, sent with the address.
+    var least: String? = nil
+    /// The demo's Share, which sends nothing: its addresses are no one's.
+    var later: (() -> Void)? = nil
     @ViewBuilder var content: () -> Content
 
     /// Home's row, as `HomeHoldingLine` stands it.
@@ -65,11 +69,12 @@ struct ReceiveCard<Content: View>: View {
     init(id: String, name: String, mark: String, line: String, tail: String? = nil,
          front: Binding<String>? = nil, first: Bool = true, covered: Bool = true,
          position: (index: Int, count: Int)? = nil, news: ReceiveCardNews? = nil, arrival: ReceiveCardNews? = nil,
-         address: String? = nil, copy: (() -> Void)? = nil, copied: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+         address: String? = nil, copy: (() -> Void)? = nil, copied: Bool = false, least: String? = nil, later: (() -> Void)? = nil,
+         @ViewBuilder content: @escaping () -> Content) {
         self.id = id; self.name = name; self.mark = mark; self.line = line; self.tail = tail
         self.front = front
         self.first = first; self.covered = covered; self.position = position; self.news = news; self.arrival = arrival
-        self.address = address; self.copy = copy; self.copied = copied; self.content = content
+        self.address = address; self.copy = copy; self.copied = copied; self.least = least; self.later = later; self.content = content
     }
 
     private var open: Bool { front.map { $0.wrappedValue == id } ?? true }
@@ -97,6 +102,11 @@ struct ReceiveCard<Content: View>: View {
     @Environment(\.receiveSays) private var says
     @Environment(\.receiveLacks) private var lacks
     @Environment(\.receiveAsked) private var asked
+    @Environment(\.receiveSoon) private var soon
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// How soon its money is ready stands by a shut card's Copy: open, the
+    /// Ready line says it in full. News and Copied take the room first.
+    private var ready: String? { open || dark || copied || news != nil ? nil : soon }
 
     /// **SHARE, BESIDE COPY ON THE OPEN CARD.** An address is given to
     /// someone, as often as it is pasted. With a token or a network asked,
@@ -104,15 +114,15 @@ struct ReceiveCard<Content: View>: View {
     /// pays is told the two things that send a payment astray.
     private var shares: String? {
         guard open, let address, !address.isEmpty else { return nil }
-        return asked.map { "\($0): \(address)" } ?? address
+        return ReceiveWords.shared(address, asked: asked, least: least)
     }
 
-    private func shareWord() -> some View {
-        Text("Share")
-            .dsText(.body20)
-            .fontWeight(.semibold)
+    /// Its glyph, not its word: beside Copy the word left "Privacy Pools"
+    /// cut short, and the name is what tells the cards apart.
+    private func shareKey() -> some View {
+        Image(systemName: "square.and.arrow.up")
+            .dsGlyph(.body, weight: .semibold)
             .foregroundStyle(DS.textPrimary)
-            .fixedSize()
             .padding(.horizontal, DS.Space.s3)
             .frame(minHeight: HomePlaceBand.chip)
             .keyInside()
@@ -157,7 +167,9 @@ struct ReceiveCard<Content: View>: View {
             .buttonStyle(ReceiveCardPress(pressed: $pressed))
             .dsHover()
             .accessibilityLabel(front == nil && copy != nil ? Text("Copy the \(name) address")
-                                : spoken(open ? nil : news?.words ?? (dark ? lacks : says ?? line)))
+                                : spoken(open ? nil : news?.words ?? (dark ? lacks : [says ?? line, ready.map { String(localized: "Ready: \($0)") },
+                                                                                      ready == nil ? nil : least.map { String(localized: "At least \($0)") }]
+                                    .compactMap { $0 }.joined(separator: ", "))))
             .accessibilityHint(shuts ? Text("Hides its lines") : open ? Text(verbatim: "") : Text("Shows its lines"))
             // Copy stands over the head, outside the card's own press, so
             // opening a card never copies. Copy opens it too.
@@ -166,7 +178,13 @@ struct ReceiveCard<Content: View>: View {
                     HStack(spacing: DS.Space.s2) {
                         if let shares {
                             ShareLink(item: shares) {
-                                shareWord().frame(minHeight: DS.Hit.min).contentShape(Rectangle())
+                                shareKey().frame(minHeight: DS.Hit.min).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressKeyInside())
+                            .accessibilityLabel(Text("Share the \(name) address"))
+                        } else if open, let later {
+                            Button(action: later) {
+                                shareKey().frame(minHeight: DS.Hit.min).contentShape(Rectangle())
                             }
                             .buttonStyle(PressKeyInside())
                             .accessibilityLabel(Text("Share the \(name) address"))
@@ -262,7 +280,15 @@ struct ReceiveCard<Content: View>: View {
             }
             .environment(\.homeHoldingTall, roomy)
             if copies {
-                if shares != nil { shareWord().hidden().padding(.horizontal, DS.Space.s2) }
+                if let ready, !typeSize.isAccessibilitySize {
+                    Text(verbatim: ready)
+                        .dsText(.label15)
+                        .foregroundStyle(DS.textSecondary)
+                        .fixedSize()
+                        .padding(.trailing, DS.Space.s2)
+                        .transition(.opacity)
+                }
+                if shares != nil || (open && later != nil) { shareKey().hidden().padding(.trailing, DS.Space.s2) }
                 copyWord.hidden()
             }
         }
@@ -278,7 +304,9 @@ struct ReceiveCard<Content: View>: View {
     private var said: String {
         // Nothing to copy: the line is why.
         if copy == nil { return line }
-        guard open else { return news?.words ?? "" }
+        // Asked a token and a network, the least it takes stands under the
+        // name before anything is copied: less is never moved in.
+        guard open else { return news?.words ?? (ready == nil ? nil : least.map { String(localized: "At least \($0)") }) ?? "" }
         return copied ? tail ?? "" : ""
     }
 
@@ -331,7 +359,7 @@ struct ReceiveCard<Content: View>: View {
                 .buttonStyle(RowPress())
         }
         if let address {
-            ShareLink(item: address) { Label("Share", systemImage: "square.and.arrow.up") }
+            ShareLink(item: ReceiveWords.shared(address, asked: asked, least: least)) { Label("Share", systemImage: "square.and.arrow.up") }
                 .buttonStyle(RowPress())
         }
     }
@@ -572,20 +600,40 @@ enum ReceiveArrivals {
     struct Mark: Equatable {
         var publicSince: Date
         var poolsWaiting: Set<String>
+        var privateSince = Date()
+    }
+
+    /// Payments Aztec and Tacit noticed themselves: each knows one only as
+    /// its balance rising at a reading, and says so here as it tells Activity.
+    /// Railgun notices none, so its card says none.
+    private static var noticed: [(place: String, figure: String, at: Date)] = []
+
+    static func note(place: String, figure: String) {
+        noticed.append((place, figure, Date()))
+        if noticed.count > 8 { noticed.removeFirst() }
     }
 
     /// The card a read landed money at, what it came to, and whether its
     /// line has settled to grey (8 s).
     struct Landed: Equatable {
         let place: String
-        let usd: Double
+        /// "$120", or the token as its place says it: "5.21 USDC".
+        let figure: String
         var settled = false
 
+        init(place: String, usd: Double) {
+            self.place = place
+            figure = String(MoneyArrival.plus(usd).dropFirst())  // "$120", not "+$120"
+        }
+
+        init(place: String, figure: String) {
+            self.place = place
+            self.figure = figure
+        }
+
         var news: ReceiveCardNews {
-            let figure = MoneyArrival.plus(usd).dropFirst()  // "$120", not "+$120"
-            return settled
-                ? ReceiveCardNews(words: String(figure), ink: DS.textSecondary)
-                : ReceiveCardNews(words: String(figure) + " · " + String(localized: "just now"), ink: DS.confirmInk)
+            settled ? ReceiveCardNews(words: figure, ink: DS.textSecondary)
+                : ReceiveCardNews(words: figure + " · " + String(localized: "just now"), ink: DS.confirmInk)
         }
     }
 
@@ -605,6 +653,10 @@ enum ReceiveArrivals {
                 return sum + units / 1_000_000
             }
             if usd >= MoneyArrival.floor { found = Landed(place: "pools", usd: usd) }
+        }
+        if let paid = noticed.last(where: { $0.at > mark.privateSince }) {
+            mark.privateSince = paid.at
+            found = Landed(place: paid.place, figure: paid.figure)
         }
         let all = legs(context, account: account)
         if let arrival = MoneyArrival.pick(all, since: mark.publicSince, earlier: 1) {

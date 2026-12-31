@@ -60,11 +60,29 @@ struct ReceiveAsk: Equatable, Sendable {
         let from: From
         let takes: Takes
         var on: [String] = []
+        /// There is no address yet: one is made for the token on its page.
+        var toMake = false
 
         var anyWallet: Bool { from == .anyWallet }
 
         static let ethereum = "Ethereum", aztecNetwork = "Aztec"
         static var tacitChain: String { String(localized: "Tacit chain") }
+        /// The two places the Network list offers beside its networks.
+        static let railgunAccount = "Railgun", tacitAccount = "Tacit"
+
+        /// **WHERE IT IS ASKED FOR.** Railgun and Tacit run on Ethereum, yet an
+        /// ordinary wallet there cannot pay an address only their accounts can:
+        /// lit for Ethereum, the card sent that wallet's money astray. So an
+        /// address like that answers its account, never the network under it.
+        /// Its lines still name the network (`on`).
+        var answersTo: [String] {
+            switch from {
+            case .railgun: [Self.railgunAccount]
+            case .tacit: [Self.tacitAccount]
+            case .anyWallet, .aztec, .starfish: on
+            }
+        }
+        var accountOnly: Bool { from == .railgun || from == .tacit }
 
         /// Your public account: its networks are the ones it is good on.
         static let `public` = Door(from: .anyWallet, takes: .any)
@@ -77,18 +95,23 @@ struct ReceiveAsk: Equatable, Sendable {
         static let tacitDeposit = Door(from: .anyWallet, takes: .tokens(["ETH"]))
         static let starfish = Door(from: .starfish, takes: .tokens(["ETH", "TAC", "DAI", "wstETH"]))
 
-        /// An address any wallet can pay: Privacy Pools' one-time address, or
-        /// the one Starfish makes for a token.
+        /// An address any wallet can pay: Privacy Pools' one-time address, on
+        /// the networks it is watched on.
         static func open(_ symbols: [String], on networks: [String] = []) -> Door {
             Door(from: .anyWallet, takes: .tokens(symbols), on: networks)
         }
 
+        /// The one Starfish makes for a token any wallet can pay, once asked.
+        static func starfishOpen(_ symbols: [String]) -> Door {
+            Door(from: .anyWallet, takes: .tokens(symbols), toMake: true)
+        }
+
         /// The same address, on these networks.
-        func on(_ networks: [String]) -> Door { Door(from: from, takes: takes, on: networks) }
+        func on(_ networks: [String]) -> Door { Door(from: from, takes: takes, on: networks, toMake: toMake) }
     }
 
     private func fits(_ door: Door) -> Bool {
-        (token.map(door.takes.has) ?? true) && (network.map(door.on.contains) ?? true)
+        (token.map(door.takes.has) ?? true) && (network.map(door.answersTo.contains) ?? true)
     }
 
     /// Whether a place with these addresses answers everything asked: one
@@ -99,10 +122,16 @@ struct ReceiveAsk: Equatable, Sendable {
     /// Who can pay the place for what was asked: any wallet where one of its
     /// fitting addresses takes one, else the place's own accounts. Nil while
     /// nothing is asked, or nothing fits.
-    func who(_ doors: [Door]) -> From? {
+    func who(_ doors: [Door]) -> From? { door(doors)?.from }
+
+    /// The one address to give for what was asked, which the card's Copy, its
+    /// Share and its words all follow: one any wallet can pay where one fits,
+    /// else the first that fits, and one still to be made only where there is
+    /// no other. Nil while nothing is asked, or nothing fits.
+    func door(_ doors: [Door]) -> Door? {
         guard !isEmpty else { return nil }
-        let fitting = doors.filter(fits)
-        return fitting.contains(where: \.anyWallet) ? .anyWallet : fitting.first?.from
+        let fitting = doors.filter(fits), made = fitting.filter { !$0.toMake }
+        return made.first(where: \.anyWallet) ?? made.first ?? fitting.first
     }
 
     /// Why a place does not answer: it takes other tokens, or it takes this
@@ -110,6 +139,8 @@ struct ReceiveAsk: Equatable, Sendable {
     enum Lack: Equatable, Sendable {
         case token(takes: [String])
         case network(token: String?, on: [String])
+        /// Only the place's own accounts pay it.
+        case payer(From)
     }
 
     /// What a dark card would take instead, for its open head. Nil while it
@@ -125,8 +156,10 @@ struct ReceiveAsk: Equatable, Sendable {
             })
             return named.isEmpty ? nil : .token(takes: named)
         }
-        let on = unique(taking.flatMap(\.on))
-        return on.isEmpty ? nil : .network(token: token, on: on)
+        // Where a wallet can pay it, else whose account can.
+        let on = unique(taking.filter { !$0.accountOnly }.flatMap(\.on))
+        if on.isEmpty { return taking.first(where: \.accountOnly).map { .payer($0.from) } }
+        return .network(token: token, on: on)
     }
 
     /// The one place that answers, where exactly one does: its card opens,
@@ -149,7 +182,9 @@ struct ReceiveAsk: Equatable, Sendable {
     static let tokens = ["ETH", "USDC", "USDT", "DAI", "USDG", "WETH", "WBTC", "wstETH", "TAC"]
     /// The networks the Network list offers, in this order; one a card names
     /// that is not here follows them.
-    static var networks: [String] { [Door.ethereum, "Base", "Robinhood", Door.aztecNetwork, Door.tacitChain] }
+    static var networks: [String] {
+        [Door.ethereum, "Base", "Robinhood", Door.aztecNetwork, Door.railgunAccount, Door.tacitAccount]
+    }
 
     /// Those tokens a place on the page takes: a mark no card could answer is
     /// not offered.
@@ -170,7 +205,7 @@ struct ReceiveAsk: Equatable, Sendable {
 
     /// The networks the page's cards name.
     static func networks(_ places: [[Door]]) -> [String] {
-        let named = places.flatMap { $0.flatMap(\.on) }
+        let named = places.flatMap { $0.flatMap(\.answersTo) }
         let known = networks.filter(named.contains)
         return known + named.reduce(into: [String]()) { rest, name in
             if !known.contains(name), !rest.contains(name) { rest.append(name) }
@@ -195,5 +230,26 @@ struct ReceiveAsk: Equatable, Sendable {
     func picking(network name: String, _ places: [[Door]]) -> ReceiveAsk {
         guard network != name else { return ReceiveAsk(token: token, network: nil) }
         return ReceiveAsk(token: live(network: name, places) ? token : nil, network: name)
+    }
+}
+
+extension ReceiveAsk {
+    /// What is kept between visits: "USDC|Base".
+    var kept: String { "\(token ?? "")|\(network ?? "")" }
+
+    init(kept: String) {
+        let parts = kept.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 2 else { self.init(); return }
+        self.init(token: parts[0].isEmpty ? nil : parts[0], network: parts[1].isEmpty ? nil : parts[1])
+    }
+
+    /// What still stands of a pick kept from another visit: all of it while a
+    /// card here answers it, the token alone where no card takes it on that
+    /// network any more, and nothing where no card takes the token. Receive
+    /// never opens on every card dark.
+    func standing(_ places: [[Door]]) -> ReceiveAsk {
+        if isEmpty || places.contains(where: answers) { return self }
+        let token = ReceiveAsk(token: token, network: nil)
+        return !token.isEmpty && places.contains(where: token.answers) ? token : ReceiveAsk()
     }
 }

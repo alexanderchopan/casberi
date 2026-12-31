@@ -10,7 +10,7 @@ import Foundation
 ///   by the card's name, under some names and beside others by its length,
 ///   which pushed a name to its card's edge and read as a jumble; a head is
 ///   its name and its Copy, open or shut. Nothing on a card is cut short, so
-///   Safe's networks are its On line.
+///   Safe's networks follow "any wallet" on this line.
 /// - **Takes:** the tokens it accepts, every one named, with its network
 ///   where that differs (Privacy Pools): a token sent on a network that does
 ///   not take it is never moved in, so the two are never said apart.
@@ -175,18 +175,44 @@ enum ReceiveWords {
     }
 
     /// An open card's first line: who can pay it.
-    static func paidBy(_ from: ReceiveAsk.From) -> Fact {
-        Fact(label: String(localized: "From"), value: who(from))
+    /// **ANY WALLET NAMES ITS NETWORKS.** "Any wallet" alone read as any
+    /// chain, and money sent on another one is lost: the two are one line.
+    static func paidBy(_ from: ReceiveAsk.From, on networks: String = "") -> Fact {
+        Fact(label: String(localized: "From"), value: from == .anyWallet && !networks.isEmpty
+            ? String(localized: "Any wallet or exchange on \(networks)") : who(from))
+    }
+
+    /// How soon money paid here is yours to use, in a word, for a lit card
+    /// once a token and a network are asked. Its Ready line says it in full.
+    /// Nil where it was never timed: no word, never a guess.
+    static func soon(_ place: Place) -> String? {
+        switch place {
+        case .public, .aztec: return String(localized: "Seconds")
+        case .pools: return String(localized: "Hours")
+        case .tacitDeposit: return String(localized: "Minutes")
+        case .railgun, .tacit, .tacitETH, .starfish: return nil
+        }
     }
 
     /// What was asked, to send with the address: "USDC on Base".
     static func asked(_ ask: ReceiveAsk) -> String? {
-        switch (ask.token, ask.network) {
-        case (let token?, let network?): String(localized: "\(token) on \(network)")
-        case (let token?, nil): token
-        case (nil, let network?): String(localized: "On \(network)")
-        case (nil, nil): nil
+        // Railgun and Tacit are who pays, not where: "USDC from Railgun".
+        if let network = ask.network, [ReceiveAsk.Door.railgunAccount, ReceiveAsk.Door.tacitAccount].contains(network) {
+            return ask.token.map { String(localized: "\($0) from \(network)") } ?? String(localized: "From \(network)")
         }
+        switch (ask.token, ask.network) {
+        case (let token?, let network?): return String(localized: "\(token) on \(network)")
+        case (let token?, nil): return token
+        case (nil, let network?): return String(localized: "On \(network)")
+        case (nil, nil): return nil
+        }
+    }
+
+    /// What Share sends: what was asked and the least it takes, then the
+    /// address. "USDC on Base, at least $11: 0x…".
+    static func shared(_ address: String, asked: String?, least: String?) -> String {
+        guard let asked else { return address }
+        return (least.map { String(localized: "\(asked), at least \($0)") } ?? asked) + ": \(address)"
     }
 
     /// What a card that does not answer would take, said at the head of it
@@ -201,6 +227,7 @@ enum ReceiveWords {
             return String(localized: "Takes \(takes.joined(separator: ", "))")
         case .network(let token?, let on):
             return String(localized: "\(token) on \(on.joined(separator: ", ")) only")
+        case .payer(let who): return from(who)
         case .network(nil, let on):
             return String(localized: "Only on \(on.joined(separator: ", "))")
         }
@@ -231,7 +258,7 @@ enum ReceiveWords {
     /// `tacitNetwork` is the network Tacit's deposit address belongs to
     /// (`TacitAccount.Reading.receiveNetwork`): each network has its own, so
     /// the line names the one this address was read on. Nil (a
-    /// reading kept before it was recorded) draws no On line, never a guess.
+    /// reading kept before it was recorded) names no network, never a guess.
     ///
     /// **A LINE THAT SAYS NOTHING IS NOT DRAWN.** Privacy Pools' Gas line is
     /// shorter by Ethereum when `poolsGasCovered`: with private ETH to pay
@@ -247,13 +274,14 @@ enum ReceiveWords {
         let ready = String(localized: "Ready")
         switch place {
         case .public:
-            return [paidBy(.anyWallet), Fact(label: takes, value: ReceiveAsk.Door.public.takes.words),
-                    Fact(label: on, value: networks),
+            return [paidBy(.anyWallet, on: networks), Fact(label: takes, value: ReceiveAsk.Door.public.takes.words),
                     Fact(label: ready, value: String(localized: "In seconds"))]
         case .pools:
             // Asked a token, the card says that token's lines and nothing
             // about the others: `poolsTakes` is then where it is taken.
-            var lines = [paidBy(.anyWallet)] + poolsTakes
+            // Asked, that is one line, and From says it.
+            var lines = asked == nil ? [paidBy(.anyWallet, on: networks)] + poolsTakes
+                : [paidBy(.anyWallet, on: poolsTakes.first?.value ?? "")]
             lines.append(Fact(label: ready, value: String(localized: "15 min to a few hours")))
             if let least = pools.leastWords(for: asked) { lines.append(Fact(label: String(localized: "At least"), value: least)) }
             // Said once a dollar is what is being sent: it must bring ETH
@@ -282,11 +310,8 @@ enum ReceiveWords {
                     Fact(label: on, value: "Ethereum, Robinhood")]
         // The pool's deposit address: ETH sent here goes private.
         case .tacitDeposit:
-            var lines = [paidBy(.anyWallet), Fact(label: takes, value: ReceiveAsk.Door.tacitDeposit.takes.words)]
-            if let tacitNetwork, !tacitNetwork.isEmpty {
-                lines.append(Fact(label: on, value: tacitNetwork))
-            }
-            return lines + [
+            return [paidBy(.anyWallet, on: tacitNetwork ?? ""),
+                    Fact(label: takes, value: ReceiveAsk.Door.tacitDeposit.takes.words),
                     Fact(label: ready, value: String(localized: "In a few minutes"))]
         // Your Starfish address: Tacit's second chain, Starfish to Starfish.
         case .starfish:

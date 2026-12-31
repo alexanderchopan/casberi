@@ -728,6 +728,7 @@ final class TacitAccount {
               let tac = Self.receivedTAC(was: was, now: now, rate: rate) else { return }
         let title = String(localized: "Received \(TacitAccountRows.amount(tac)) TAC privately on Tacit")
         privateLog("tacitEngine| paid | %@", title)
+        ReceiveArrivals.note(place: "tacit", figure: "\(TacitAccountRows.amount(tac)) TAC")
         if let context = SharedStore.live?.mainContext {
             PrivateActivity.landTacitReceived(title: title, context: context)
         }

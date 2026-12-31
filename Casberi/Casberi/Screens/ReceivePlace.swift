@@ -421,7 +421,8 @@ struct ReceiveWithoutAccount: View {
                     .foregroundStyle(DS.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, DS.Space.s2)
-                let facts = ReceiveWords.facts(.pools, networks: "", poolsTakes: ReceivePools.takes, pools: .current)
+                let facts = ReceiveWords.facts(.pools, networks: ReceivePools.names.joined(separator: ", "),
+                                               poolsTakes: ReceivePools.takes, pools: .current)
                 // One card, as Receive's own page draws it.
                 VStack(alignment: .leading, spacing: 0) {
                     MoveGroupWord(String(localized: "Private"))
@@ -474,6 +475,9 @@ struct ReceiveTacitPlace: View {
     }
 
     let addresses: [Address]
+    /// The address the head copies: the one that answers what was asked.
+    /// Nil where the card has none to give until its page makes it.
+    let head: ReceiveWords.Place?
     let copiedPlace: String?
     let copy: (Address) -> Void
     /// Starfish's own address for any wallet, made on its page; nil for none.
@@ -488,23 +492,20 @@ struct ReceiveTacitPlace: View {
     @FocusState private var amountFocused: Bool
     @Environment(\.receiveOnCard) private var onCard
 
-    /// The address any wallet can pay, which the head copies where it stands.
-    private var paid: Address? { addresses.first { $0.place == .tacitDeposit } }
+    /// The head copies your Tacit ID, which stands for the two addresses only
+    /// Tacit pays.
+    private var byID: Bool { identity != nil && (head == .tacit || head == .tacitETH) }
 
     /// The lines of the address the head copies.
     private var headFacts: [ReceiveWords.Fact] {
-        if paid != nil {
-            return ReceiveWords.facts(.tacitDeposit, networks: "", poolsTakes: [], pools: .demo,
-                                      tacitNetwork: TacitAccount.shared.reading?.receiveNetwork)
-        }
-        guard identity != nil else { return [] }
-        // Asked, the line names who pays the address that answers.
-        return [ReceiveWords.paidBy(HomeReceive.shared.ask.who(ReceivePlaces.doors("tacit")) ?? (paid == nil ? .tacit : .anyWallet))]
-            + ReceiveWords.tacitID
+        guard let head else { return [] }
+        if byID { return [ReceiveWords.paidBy(.tacit)] + ReceiveWords.tacitID }
+        return ReceiveWords.facts(head, networks: "", poolsTakes: [], pools: .demo,
+                                  tacitNetwork: TacitAccount.shared.reading?.receiveNetwork)
     }
 
     /// Every other address, each a line: the ID first where the head is not it.
-    private var others: [Address] { addresses.filter { $0.place != .tacitDeposit } }
+    private var others: [Address] { addresses.filter { $0.place != head } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -515,7 +516,7 @@ struct ReceiveTacitPlace: View {
             if let idName {
                 ReceiveFactLine(label: String(localized: "Name"), value: idName)
             }
-            if paid != nil, let identity, let copyID {
+            if !byID, let identity, let copyID {
                 way(from: ReceiveWords.line(.tacit), takes: "TAC, ETH", tail: identity.id,
                     copied: copiedPlace == Self.identityPlace, says: Text("Copy your Tacit ID")) { copyID(identity.id) }
             }
@@ -531,7 +532,7 @@ struct ReceiveTacitPlace: View {
                 } label: {
                     // The head's address already is any wallet's: this one is
                     // for the tokens that address does not take.
-                    ReceiveFactLine(label: paid == nil ? String(localized: "From any wallet") : String(localized: "Other tokens"),
+                    ReceiveFactLine(label: head == .tacitDeposit ? String(localized: "Other tokens") : String(localized: "From any wallet"),
                                     value: String(localized: "Get an address")) {
                         // A line that goes somewhere says so, as every push row does.
                         Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)

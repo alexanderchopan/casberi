@@ -411,6 +411,7 @@ final class AztecAccountStore {
             let figure = PrivateMoney.figure(NSDecimalNumber(decimal: r.units).stringValue, decimals: r.decimals, symbol: r.name)
             let title = String(localized: "Received \(figure) privately on Aztec")
             privateLog("aztecEngine| paid | %@", figure)
+            ReceiveArrivals.note(place: "aztec", figure: figure)
             if let context = SharedStore.live?.mainContext {
                 PrivateActivity.landAztecReceived(title: title, context: context)
             }

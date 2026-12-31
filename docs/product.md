@@ -311,11 +311,27 @@ since Railgun and Safe take any. Pick a token and the cards come back at once,
 the ones that take it lit, answering one after another down the stack; a
 network narrows them to the ones that take it there (`ReceiveAsk`): one address
 must fit both, never one for the token and another for the network, and an
-address whose lines name no network answers none. A shut card is its name,
-asked or not: lit with its Copy, or dark without. A line under some names and
-beside others, on every card at once, read as a jumble. Open, a card's first
-line is who can pay it ("From · Any wallet or exchange", "From · Railgun
-only"), the line that stops a payment sent to the wrong place; "or exchange"
+address whose lines name no network answers none. **Railgun and Tacit are in
+the Network list as themselves.** Both run on Ethereum, but an address only
+their own accounts can pay is money lost to an ordinary Ethereum wallet, so
+picking Ethereum leaves it dark and picking Railgun or Tacit lights it. A shut
+card is its name, lit with its Copy or dark without. Once both a token and a
+network are picked, a lit card adds how soon the money is ready, in a word
+("Hours", "Seconds"), and under the name the least it takes ("At least $11"),
+since less is never moved in and a card can be copied without being opened.
+Before both are picked a card can stand for two addresses of two speeds, so it
+says neither, and a wait nobody has timed is not said. What a place earns is
+not said: being paid is not choosing where to keep money, which Make private
+is for. **A card gives the address that answers:** Tacit has several, and
+asked for TAC its Copy, its Share and its lines are all the one that takes TAC.
+**Receive opens on the token and network last picked,** because most people
+are paid the same way again and again, and the next payment is then one tap on
+Copy. No card is opened and no place picked by it, and a pick no card here
+answers any more is dropped. Open, a card's first
+line is who can pay it ("From · Any wallet or exchange on Ethereum, Base",
+"From · Railgun only"), the line that stops a payment sent to the wrong place.
+Any wallet names its networks in the same line, because alone it read as any
+chain; "or exchange"
 because most payments come from one and "wallet" left people asking whether
 it counts. It is a line, not words by the name: there it stood under some
 names and beside others by its length, and pushed a name to its card's edge.
@@ -324,14 +340,20 @@ only"). Where
 one card is left lit it opens, since nothing is left to choose between. The
 pickers narrow each other, and a pick that would leave no card lit lets the
 other go. Receive's own page asks the same way, with Private and Public both
-under the pickers. Share sends the address with what was
-asked before it ("USDC on Base"), the two things that send a payment astray;
-Privacy Pools shares the address Copy last made, never a new one, and its end
+under the pickers. Every open card with an address has Share, which sends it with what was
+asked before it ("USDC on Base, at least $11"), the things that send a payment
+astray. A receipt to hand over was drawn and dropped: Share already carries the
+words, and a page for them was a step more. Privacy Pools has an address to
+share as its card opens, the same one Copy gives until money reaches it;
+Railgun's comes with its first Copy, so a look opens no engine. An address's end
 stands beside Copied to check by, as every card's does. Nothing is picked,
 ranked or hidden: a dark card still opens. Privacy Pools, opened after a token
 is asked, says that token's lines alone. **Every open card reads the same
-way:** From, Takes, On, Ready, and At least where there is one, in that order,
-and nothing else. What a place keeps private on the way out and what it earns are
+way:** From, Takes, On where From has not named the networks, Ready, and At
+least where there is one, in that order, and nothing else. **Money that lands
+while you wait is said on its card:** Safe, Privacy Pools, Tacit and Aztec, each
+as it notices it (Aztec is read every half minute while its card is open).
+Railgun notices no payment, so its card says none. What a place keeps private on the way out and what it earns are
 about the money once it is in: Make private compares them and Send says them
 as it goes, and under an address they were the lines that took an expert to
 read. A card names every token it takes. "And 4 more" names nothing, and the
