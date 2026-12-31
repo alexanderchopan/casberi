@@ -19,7 +19,7 @@ A sweep that catches regressions between working sessions. Drive everything with
    - Apps: `-deeplink casberi://apps`. Its field: `-openTray YES`, then add `-traySearch "<words>"` for typed results.
    - Home's holdings, with no `-openRoom`: `-holdingsLens all|private|public`, and `-holdingsOpen YES` for the open list.
    - Wallet pages: `-openRoom Wallet -openSection home|activity|earned|roundUps|threats`. Wait about 15s, because the page lands about 5s after the room.
-   - Move: `-openRoom "you:move"` for its page, `-openMove YES` for its tray. Add `-movePreview create|recover|keys|ready` (with `-openRoom "you:move"`), or `-moveSendDraft` / `-moveSwapDraft` for a filled sentence.
+   - Move: `-openRoom "you:move"` for its page. `-openMove YES` alone lands on Home, whose keys are Move; it goes beside a draft or sample hook. Add `-movePreview create|recover|keys|ready` (with `-openRoom "you:move"`), or `-moveSendDraft` / `-moveSwapDraft` for a filled sentence.
    - Contacts: `-openAddresses YES`. Who sees what: `-openReach YES`, adding `-seedReceipts YES` for an undeclared host.
    - Thing sheet: `-deeplink casberi://thing/latest`. Person card: `-deeplink "casberi://person/<Bluesky|X>/<handle>"`.
    - Light mode: relaunch Home, Feed and Apps with `-theme.light 1`. The app themes from its own setting, so `simctl ui appearance` doesn't flip it. Restore with `-theme.light 0`.
