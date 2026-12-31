@@ -126,9 +126,10 @@ if (process.argv.includes('--live')) {
   const recent = (await json('https://api.tacit.finance/recent-cxfer-txids?network=mainnet')).entries.filter((e) => e.aid === TAC_ASSET);
   let held = 0, matched = 0, decoded = 0;
   // Oldest first: the newest are not in the set yet. Enough is a dozen held outputs.
+  // The cap covers all the feed answers (200): on a quiet week the oldest 80 are mostly spent.
   let asked = 0;
   for (const e of recent.reverse()) {
-    if (held >= 12 || asked >= 80) break;
+    if (held >= 12 || asked >= 200) break;
     asked += 1;
     let tx;
     try { tx = await json('https://mempool.space/api/tx/' + e.txid); } catch { continue; }
