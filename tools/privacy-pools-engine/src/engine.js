@@ -19,7 +19,9 @@ import {
   AddressSchema, HTTPClient, KeystoreManager, NoteManager, NoteStatus, PoolSessionBuilder, PoseidonHashService,
   ProofService, RelayerInteractor, ViemRPCInteractor, prepareYieldSwapDeposit, MAX_INPUTS,
   LiFiSwapQuoteProvider, toYieldSwapDepositTarget, HttpASPDataProvider, yieldEarnedEventsFromSnapshot,
+  HttpPointsDataProvider, computePoints, epochParamsFromRateLeaves, liveEpochParams,
 } from '@0xbow/privacy-pools-v2-sdk';
+import { pointsInputs, pointsAnswer } from './points.js';
 import { keysFromSeed } from './keys.js';
 import { syntheticInputs } from './synthetic.js';
 import { checkTrees, verifyHoldings } from './verified.js';
@@ -115,6 +117,8 @@ async function labelHashOf(label) {
 // kept; `close` drops them all.
 let account = null;
 const prepared = new Map();
+// Privacy Pools' published rate tables, the same for every client (`points`).
+const rateTables = new Map();
 let nextHandle = 1;
 function keep(value) {
   const h = `p${nextHandle++}`;
@@ -620,6 +624,49 @@ const methods = {
         : { share: p.share, status: 'unavailable', reason: String(r.reason ?? 'unknown') });
     }
     return { pools: out, ms: Math.round(now() - t) };
+  },
+
+  // **PRIVACY POOLS POINTS.** 0xBow's own figure, as its site computes it:
+  // the SDK's `computePoints` over this account's notes and the ASP's
+  // published epochs. The epochs and their rate tables are the same bytes
+  // for every client (never narrowed by a note), each table checked against
+  // its epoch's root by the SDK. The stretch since the last epoch is the
+  // SDK's estimate. Spend times are src/points.js's. `discover` must have
+  // run on this account. Fails closed: "unavailable" and the app shows none.
+  async points({ nowSeconds }) {
+    const t = now();
+    const n = account?.network;
+    if (!n?.yield?.length) return { status: 'unavailable', reason: 'no-pools', ms: 0 };
+    try {
+      const s = await session('withdraw');
+      const exported = await s.exportAccount();
+      const hashService = await poseidon();
+      const feed = new HttpPointsDataProvider({ aspUrl: n.aspUrl, chainId: n.chainId, entrypointAddress: n.entrypoint,
+        httpClient: new HTTPClient(), hashService }, { logger: logger('points') });
+      const epochs = [...await feed.getEpochs()].sort((a, b) => (BigInt(a.epochNumber) < BigInt(b.epochNumber) ? -1 : 1));
+      const published = [];
+      let previous = null;
+      for (const epoch of epochs) {
+        if (!epoch.rateRoot) continue;
+        // A rate table is fetched once per (chain, epoch, root, correction):
+        // only the epoch list is read each time, as 0xBow's site does.
+        const key = `${n.chainId}:${epoch.epochNumber}:${epoch.rateRoot}:${epoch.correctedAt ?? ''}`;
+        let leaves = rateTables.get(key);
+        if (!leaves) { leaves = await feed.getRateLeaves(epoch.epochNumber); rateTables.set(key, leaves); }
+        const params = epochParamsFromRateLeaves(epoch, leaves, previous, hashService);
+        published.push(params);
+        previous = params.snapshotTime;
+      }
+      if (!published.length) return { status: 'unavailable', reason: 'no-epochs', ms: Math.round(now() - t) };
+      const latest = published[published.length - 1];
+      const summary = computePoints(pointsInputs(exported.notes ?? []), published, liveEpochParams(latest, BigInt(nowSeconds)));
+      const a = pointsAnswer(summary);
+      return { status: 'ok', total: a.total.toString(10), perDay: a.pointsPerDay.toString(10), earlyRate: a.earlyRate,
+        unknown: a.unknown, open: a.open, epochs: published.length, ms: Math.round(now() - t) };
+    } catch (e) {
+      logger('points').warn(`points: ${e?.name}`);
+      return { status: 'unavailable', reason: String(e?.name ?? 'unknown'), ms: Math.round(now() - t) };
+    }
   },
 
   // The notes `discover` found, checked against Ethereum itself through

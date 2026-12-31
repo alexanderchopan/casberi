@@ -19,7 +19,7 @@ enum PrivacyEngineWire {
         case prepareRagequit, prepareYieldDeposit, prepareBridgedYieldDeposit
         case verifyHoldings, release
         case quoteSwap, prepareSwap
-        case yieldEarned
+        case yieldEarned, points
     }
 
     struct Failure: Error, Equatable, Decodable {
@@ -243,6 +243,28 @@ enum PrivacyEngineWire {
         let notes: [Note]
         let balances: [Balance]
         let ms: Int
+    }
+
+    /// The time `points` prices the stretch since the last epoch up to.
+    struct PointsAsk: Encodable, Equatable {
+        let nowSeconds: Int
+    }
+
+    /// Privacy Pools points on the open account, 0xBow's own figure
+    /// (`PoolPoints`): "ok" with the total and its day's growth in
+    /// points-wei (18 decimals, decimal strings) and the early-rate
+    /// multiplier in basis points, or "unavailable" with why.
+    struct Points: Decodable, Equatable {
+        struct Rate: Decodable, Equatable {
+            let min: Int
+            let max: Int
+        }
+        let status: String
+        var total: String? = nil
+        var perDay: String? = nil
+        var earlyRate: Rate? = nil
+        var unknown: Int? = nil
+        var reason: String? = nil
     }
 
     /// What each yield share has earned, as 0xBow's SDK computed it for the

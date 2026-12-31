@@ -724,8 +724,11 @@ struct MoveLendSentence<Head: View>: View {
         }
         return [MoveTokenPlace(id: "tacit", title: "Tacit", choices: tacit, mark: "brand-tacit", total: Self.whole(tacitUSD))]
             .filter { !$0.choices.isEmpty }
+            // Your points beside the name: what holding it has earned besides
+            // the interest (`PoolPoints`).
             + aavePrivateChoice.filter { !$0.dim }.map { c in
-                MoveTokenPlace(id: "pools", title: "Privacy Pools", choices: [c], mark: "brand-privacy-pools", total: c.sub, act: c.act)
+                MoveTokenPlace(id: "pools", title: "Privacy Pools", choices: [c], mark: "brand-privacy-pools", total: c.sub,
+                               fact: PoolPoints.shared.words, act: c.act)
             }
             + [inOpen("Aave", "aave"), inOpen("Olla", "olla")].filter { !$0.choices.isEmpty }
     }
@@ -775,8 +778,10 @@ struct MoveLendSentence<Head: View>: View {
                                more: hidden ? (words: String(localized: "\(rest) more pools"), act: { allFarms = true }) : nil,
                                mark: "brand-tacit", total: Self.farmSpan((own.map { [$0] } ?? []) + farms))]
             .filter { !$0.choices.isEmpty }
+            // Money held there earns 0xBow's points too, beside Aave's rate.
             + aavePrivateChoice.map { c in
-                MoveTokenPlace(id: "pools", title: "Privacy Pools", choices: [c], mark: "brand-privacy-pools", total: c.rate, act: c.act)
+                MoveTokenPlace(id: "pools", title: "Privacy Pools", choices: [c], mark: "brand-privacy-pools", total: c.rate,
+                               fact: String(localized: "Plus points"), act: c.act)
             }
             + publicPlaces.map { c in
                 let id = c.symbol.lowercased()

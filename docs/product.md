@@ -1279,6 +1279,16 @@ signed by this phone's key with a recovery key and an optional co-signer.
   and that the swapped money waits for 0xBow's approval again, as any new
   deposit. What the exchange does not use goes to the relayer, so the engine
   asks for little more than the swap needs (0.3%, 0.1% between dollars).
+- Privacy Pools points are on Earn (since 0xBow's launch on 2026-12-25):
+  money held there earns a point a dollar a day, times an early-rate
+  multiplier, besides Aave's interest. Earn's Privacy Pools card says "Plus
+  points" when you deposit and "About N points" under Withdraw. The figure is
+  0xBow's own formula (its SDK's `computePoints`), worked out on the phone from
+  your notes and the epochs 0xBow publishes for everyone, so no request says
+  what you hold. It says "About" because 0xBow calls it an estimate that can't
+  be claimed yet; nothing offers a claim. A spent note whose spend time the
+  engine can't tell counts nothing, so the figure is never above 0xBow's. Make
+  private's matrix keeps its rate alone: "plus points" does not fit a cell.
 - How hidden a Privacy Pools move is, is counted on the phone (2026-12-17,
   after Ambire's reference app): every public v2 deposit is read from
   Routescan through Tor and kept, and 0xBow is never asked, since asking

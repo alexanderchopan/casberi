@@ -223,6 +223,12 @@ final class PrivacyEngine: NSObject {
         try await call(.yieldEarned, Wire.Empty(), as: Wire.Earned.self)
     }
 
+    /// Privacy Pools points on the open account, 0xBow's own figure
+    /// (`PoolPoints`). After `discover`, inside `exclusive`.
+    func points(now: Date = .now) async throws -> Wire.Points {
+        try await call(.points, Wire.PointsAsk(nowSeconds: Int(now.timeIntervalSince1970)), as: Wire.Points.self)
+    }
+
     /// The notes `discover` found, checked against Ethereum itself through
     /// Kohaku's verified provider. Called OUTSIDE `exclusive`:
     /// it takes a minute on a first read, and a Move must not wait on it.
