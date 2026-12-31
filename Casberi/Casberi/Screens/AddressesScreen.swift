@@ -1150,7 +1150,7 @@ struct ContactSheet: View {
         // can act is drawn: no phone, no Message.
         let keys = verbs
         if !keys.isEmpty {
-            DSVerbKeys(keys: keys, across: 3)
+            DSVerbKeys(keys: keys)
                 .padding(.horizontal, HomeSlipPaper.margin)
                 .padding(.top, DSRoomChassis.leadGap)
         }

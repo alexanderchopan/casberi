@@ -21,8 +21,10 @@ struct DSVerbKeys: View {
     }
 
     let keys: [Key]
-    /// The most keys one bar holds.
-    var across = 2
+    /// The most keys one bar holds. Three by default, so a page's usual
+    /// three stand on one bar and no caller counts them: at two, a third
+    /// key fell to a bar of its own, as wide as the two above it.
+    var across = 3
 
     /// Bars as even as they come: four at three across is two and two, never
     /// three and one.

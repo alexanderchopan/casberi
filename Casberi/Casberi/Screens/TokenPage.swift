@@ -24,6 +24,9 @@ struct TokenPage<Places: View>: View {
     let line: String
     /// Its contract's chart ("chain:address"); nil asks by the coin's name.
     var route: String?
+    /// The coin to chart where there is no contract (`coingecko:<id>`): a
+    /// watched coin's own id. Nil finds it by the symbol.
+    var coin: String? = nil
     /// The accounts whose moves are listed, lowercased.
     let accounts: Set<String>
     /// A holding in one place: only moves naming a place in these words
@@ -117,7 +120,7 @@ struct TokenPage<Places: View>: View {
     /// A contract's own chart, else the coin's by name; a token nothing
     /// prices draws none, nor a dollar, whose line is noise. The demo reaches nothing: its own curve.
     @ViewBuilder private var chart: some View {
-        let coin = MainnetPrices.ids[symbol.lowercased()].map { "coingecko:\($0)" }
+        let coin = self.coin ?? MainnetPrices.ids[symbol.lowercased()].map { "coingecko:\($0)" }
         if YourAccountOrder.isDollarSymbol(symbol) {
             EmptyView()
         } else if !DemoMode.isActive, let route, let r = TokenQuickRoute.from(sentinel: "@token:\(route)") {
@@ -133,7 +136,7 @@ struct TokenPage<Places: View>: View {
 
     // MARK: - The verbs
 
-    /// Under what the token is worth, two to a bar (`DSVerbKeys`).
+    /// Under what the token is worth (`DSVerbKeys`).
     private var keys: some View {
         DSVerbKeys(keys: verbs.map { verb in .init(id: verb.id, word: verb.word, glyph: verb.glyph, act: verb.act) })
     }

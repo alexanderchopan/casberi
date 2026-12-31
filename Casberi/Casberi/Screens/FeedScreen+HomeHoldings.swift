@@ -915,6 +915,12 @@ extension View {
                 screen.chrome.tokenPending = nil
                 screen.feedSheet = .walletToken(symbol)
             }
+            // And one that names a token you watch, its own.
+            .onChange(of: screen.chrome.watchedTokenID, initial: true) { _, id in
+                guard let id else { return }
+                screen.chrome.watchedTokenID = nil
+                screen.feedSheet = .watchedToken(id)
+            }
     }
 }
 

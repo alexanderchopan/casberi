@@ -131,9 +131,9 @@ extension FeedScreen {
             EmptyView()
         case .following, .recoveryKey, .nodes:
             walletPageFigure(section, upcoming: upcoming)
-        // The watchlist's count, and a token's price and chart.
+        // A row of Home and a sheet: neither is a page.
         case .watchlist, .watchedToken:
-            walletWatchlistFigure(section)
+            EmptyView()
         // A wallet you follow draws its money in its first rows.
         case .followedWallet:
             EmptyView()

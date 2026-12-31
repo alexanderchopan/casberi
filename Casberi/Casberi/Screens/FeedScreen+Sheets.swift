@@ -25,6 +25,9 @@ extension FeedScreen {
         case token(TokenQuickRoute)
         /// One held token, itemized by where it is, by symbol.
         case walletToken(String)
+        /// A token you watch, by its id: its own sheet, or the held token's
+        /// where you hold it.
+        case watchedToken(String)
         /// Any other holding's page: lent, private, Railgun, Aztec,
         /// Round-ups, each with its own verbs (`WalletHoldingSheet`). Values only.
         case walletHolding(WalletHolding)
@@ -68,6 +71,7 @@ extension FeedScreen {
             case .thing(let t, let walk): "thing:\(t.id.uuidString)@\(walk.key)"
             case .token(let r): "token:\(r.id)"
             case .walletToken(let symbol): "walletToken:\(symbol)"
+            case .watchedToken(let id): "watchedToken:\(id)"
             case .walletHolding(let h): "walletHolding:\(h.id)"
             case .feedOrder: "feedOrder"
             case .spendingPlace(let name, _): "spendingPlace:\(name)"
@@ -247,6 +251,23 @@ extension FeedScreen {
                     chrome.moveTray = true
                 }, open: { feedSheet = .thing($0, walk: .none) },
                    holdings: walletTokenHoldings(symbol))
+            }
+        case .watchedToken(let id):
+            if let token = Watchlist.shared.token(id) {
+                let move: (MoveSentence.Draft) -> Void = { draft in
+                    chrome.moveDraft = draft
+                    chrome.moveTray = true
+                }
+                // One you hold is the held token's sheet: what you have, where,
+                // and its keys. Two pictures of one token read as two tokens.
+                if let position = portfolioUnhidden?.positions.first(where: {
+                    $0.symbol.caseInsensitiveCompare(token.symbol) == .orderedSame }) {
+                    WalletTokenSheet(position: position, move: move, open: { feedSheet = .thing($0, walk: .none) },
+                                     holdings: walletTokenHoldings(position.symbol))
+                } else {
+                    WatchedTokenSheet(token: token, move: move, stop: { stopWatching(token) },
+                                      open: { feedSheet = .thing($0, walk: .none) })
+                }
             }
         case .walletHolding(let holding):
             // The verb runs once this sheet has gone.

@@ -306,7 +306,7 @@ extension FeedScreen {
                 WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)
             })
         }
-        return Section { DSVerbKeys(keys: acts, across: 3).walletRepliesRow() }
+        return Section { DSVerbKeys(keys: acts).walletRepliesRow() }
     }
 
     /// Its three newest moves, then the door to all of them.

@@ -692,7 +692,6 @@ struct HomeAddChat: View {
                 close {
                     chrome.openWallet()
                     chrome.watchedTokenID = id
-                    chrome.walletSection = .watchedToken
                 }
             }
         case .plans:

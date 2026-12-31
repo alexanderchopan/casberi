@@ -49,9 +49,11 @@ grep -B3 'walletHomeCards(yours: yours' "$PAGES" | grep -qF 'if selectedSeat == 
 charts="$(awk '/static func charts\(ids:/,/^    }/' "$STORE")"
 print -r -- "$charts" | grep -qF 'ContractCoins.shared.coin(forContract: id)' \
   || { echo "✗ a contract with no DeFiLlama window no longer falls back to its CoinGecko coin"; exit 1; }
-# A token page with no chart says so, never an empty box.
-awk '/func walletWatchlistFigure/,/^    }/' "$SCREEN" | grep -qF 'WalletScopeEmptyFigure(section: .watchedToken)' \
-  || { echo "✗ a token page with no chart draws an empty box"; exit 1; }
+# A watched token is the one token page, on a sheet: where nothing charts it
+# the page draws no chart at all, never an empty box.
+grep -qF 'TokenPage(symbol: token.symbol,' Casberi/Casberi/Screens/WatchedTokenSheet.swift \
+  || { echo "✗ a watched token no longer opens the one token page"; exit 1; }
+if grep -q 'walletWatchedTokenPage' "$SCREEN"; then echo "✗ a watched token is a page again, beside the held token's sheet"; exit 1; fi
 echo "watchlist-selftest: drift guards ✓"
 
 TMP="$(mktemp -d)"

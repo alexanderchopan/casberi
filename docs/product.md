@@ -1097,6 +1097,10 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   of Home and has no page: the row opens to the chart, its windows and
   every token, and a page said the same a second time. Shut, the row names
   the token its figure is about once you watch more than one ("ETH +2.1%").
+  A watched token opens a sheet, never a page, and it is the held token's
+  own: one you hold shows what you have, where, and its keys; one you
+  don't shows its name, its chart and two keys, Swap for it and Stop
+  watching. Two pictures of one token read as two tokens.
   A token on All says its day's move only at five percent or more, in
   whole percents ("+13%"): a tenth is noise beside the money. It stands
   at the trailing edge, before the money: after the name it began wherever

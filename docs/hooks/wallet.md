@@ -490,7 +490,7 @@ Starts the engine headless and logs `aztecEngine| probe | <step> | <ms> | <detai
 
 ## The watchlist hooks (moved from the hooks index, 2026-11-18)
 
-- `-watchlistAdd "<id>|<SYMBOL>|<Name>[,…]"|clear` `-watchlistProbe YES` `-watchToken YES` `-watchlistSearch "<words>"` `-watchedToken <id>` — the Wallet's watchlist: a Home door trailing the day's biggest mover, its page, the Watch a token tray, a token's page (`-openSection watchlist|watchedToken`); keyless DeFiLlama + CoinGecko search, never Zerion (`watchlist-selftest.sh`); its box draws the first five side by side in %; `-watchHeldSample "SYM|<network>:<contract>|<usd>"` puts a holding in the tray on the sim
+- `-watchlistAdd "<id>|<SYMBOL>|<Name>[,…]"|clear` `-watchlistProbe YES` `-watchToken YES` `-watchlistSearch "<words>"` `-watchedToken <id>` — the Wallet's watchlist: a Home door trailing the day's biggest mover, its page, the Watch a token tray, a token's sheet (`-openSection watchlist` lands on Home with the row open; `-openSection watchedToken -watchedToken <id>` raises that token's sheet over Home); keyless DeFiLlama + CoinGecko search, never Zerion (`watchlist-selftest.sh`); its box draws the first five side by side in %; `-watchHeldSample "SYM|<network>:<contract>|<usd>"` puts a holding in the tray on the sim
 
 ## Tacit, read only (2026-11-24)
 

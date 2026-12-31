@@ -740,8 +740,6 @@ extension FeedScreen {
                 walletNFTDoorSection
             }
             walletNFTListSection
-        case .watchedToken:
-            walletWatchedTokenPage
         case .followedWallet:
             walletFollowedPage(all: all)
         default:

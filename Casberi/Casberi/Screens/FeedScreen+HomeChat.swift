@@ -430,7 +430,7 @@ extension FeedScreen {
                 // What you can do with the pot is a bar of keys, as under a
                 // token: take it out, turn it private once there is enough,
                 // change how it rounds.
-                DSVerbKeys(keys: acts.map { act in .init(id: act.id, word: act.name) { act.act() } }, across: 3)
+                DSVerbKeys(keys: acts.map { act in .init(id: act.id, word: act.name) { act.act() } })
                     .padding(.top, HomeThread.gap - HomeThread.close)
             } else if !acts.isEmpty { homeChatReplies(acts).padding(.top, HomeThread.gap - HomeThread.close) }
         }
@@ -601,12 +601,7 @@ extension FeedScreen {
     }
 
     private func homeOpenWatched(_ token: WatchedToken) {
-        HomeChat.shared.leaving(.watchlist)
-        ActivitySeen.shared.leavingForPage()
-        chrome.watchedTokenID = token.id
-        PageGrow.shared.open(token.id, chrome) {
-            chrome.openWalletPage(.watchedToken, fromActivity: nil, keepingScope: true)
-        }
+        feedSheet = .watchedToken(token.id)
     }
 
     private static let homeRisksCard = "homeRisksCard"

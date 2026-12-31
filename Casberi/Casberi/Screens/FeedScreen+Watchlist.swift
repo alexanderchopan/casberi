@@ -76,75 +76,7 @@ extension FeedScreen {
 
     // MARK: - One token
 
-    @ViewBuilder
-    var walletWatchedTokenPage: some View {
-        if let token = Watchlist.shared.token(chrome.watchedTokenID) {
-            let held = walletHeldSymbols[token.symbol.uppercased()]
-            // In the page's own bubble (2026-12-24): the two facts stood
-            // loose under the opening, the one Wallet page whose rows did.
-            walletCard(chrome.walletSection?.label ?? "", glyph: ScopeTileGlyph.watch) {
-                DSFeedRow(name: String(localized: "You hold"), trailingBesideLine: true) {
-                    EmptyView()
-                } trailing: {
-                    walletRowFigure(held.map(WalletValue.payment) ?? String(localized: "None"),
-                                    tone: held == nil ? DS.textSecondary : DS.textPrimary)
-                }
-                .walletListRow()
-                DSFeedRow(name: WatchlistRules.network(of: token.id) == nil
-                                ? String(localized: "Token") : String(localized: "Network"),
-                          trailingBesideLine: true) {
-                    EmptyView()
-                } trailing: {
-                    walletRowFigure(WatchlistRules.line(for: token), tone: DS.textSecondary)
-                }
-                .walletListRow()
-            }
-            Section {
-                WatchedTokenVerbs(token: token) { stopWatching(token) }
-                    .walletRepliesRow()
-            }
-        } else {
-            walletSkeletonRowsSection
-        }
-    }
-
     // MARK: - The boxes
-
-    @ViewBuilder
-    func walletWatchlistFigure(_ section: WalletSection) -> some View {
-        if section == .watchedToken, let token = Watchlist.shared.token(chrome.watchedTokenID) {
-            TokenChartView(memoryKey: "watch.range.\(token.id)",
-                           fetch: { (range: TokenRange) in
-                               // The demo reaches nothing: its own invented curve.
-                               if DemoMode.isActive { return await WatchlistPrices.demoChart(id: token.id, range: range) }
-                               return await WatchlistPrices.chart(id: token.id, range: range)
-                           },
-                           hero: true,
-                           object: (name: token.name, symbol: token.symbol)) {
-                // No range answered: say so, never an empty box.
-                WalletScopeEmptyFigure(section: .watchedToken)
-            }
-            .environment(\.priceBoxed, true)
-            .environment(\.priceOpens, true)
-            .id(token.id)
-        } else {
-            let tokens = Watchlist.shared.tokens
-            if tokens.isEmpty {
-                DSOpening { DSFigureReading(number: "0", caption: watchlistCaption(0)).fixedSize() }
-                    .dsOpeningEdge()
-            } else {
-                // **THE HEAD IS TYPE, THE CHART UNDER IT (2026-12-07, the
-                // canvas):** the token that moved most today and by how
-                // much over the window picked (the day, Home's own figure, as it
-                // opens), then every line. The
-                // chart stood alone, its one fact a 12pt label at a line's end.
-                walletWatchlistChart(tokens) { token in
-                    chrome.watchedTokenID = token.id
-                    chrome.walletSection = .watchedToken
-                }
-            }
-        }
-    }
 
     /// The head stands for every window, today's too: the card kept no figure
     /// for the one its row had said, and jumped a line taller on the next pick.
@@ -214,8 +146,7 @@ extension FeedScreen {
         return Button {
             DSHaptic.selection()
             if let open { open(); return }
-            chrome.watchedTokenID = token.id
-            chrome.walletSection = .watchedToken
+            feedSheet = .watchedToken(token.id)
         } label: {
             DSFeedRow(name: token.symbol,
                       line: change.map { Text(verbatim: WatchlistRules.change($0).words).foregroundStyle(watchlistInk($0)) }
@@ -251,11 +182,6 @@ extension FeedScreen {
     func stopWatching(_ token: WatchedToken) {
         Watchlist.shared.stopWatching(token.id)
         chrome.flash(String(localized: "Stopped watching \(token.symbol)"))
-        if chrome.walletSection == .watchedToken, chrome.watchedTokenID == token.id {
-            // Back to Home, where the list is: the watchlist has no page.
-            chrome.landWallet(on: .watchlist)
-            chrome.watchedTokenID = nil
-        }
     }
 }
 
@@ -266,39 +192,6 @@ extension FeedScreen {
     /// (`watchlist-selftest.sh`).
     func walletWatchlistRefresh(_ tokens: [WatchedToken]) async {
         await WatchlistPrices.shared.refreshIfStale(tokens)
-    }
-}
-
-/// **SWAP FOR A WATCHED TOKEN.** The token's page buys it:
-/// Swap opens with it as what you get, on its network, the token you pay
-/// with open to pick. Drawn only once Move can name the token there and
-/// you have an account (no dead control); a coin Move swaps nowhere,
-/// or a contract on a network Move does not reach, has no row. The read
-/// rides Stop watching, the row that is always drawn: a `.task` on an
-/// empty view inside a `List` never runs.
-private struct WatchedTokenVerbs: View {
-    let token: WatchedToken
-    let stop: () -> Void
-    @Environment(ShellChrome.self) private var chrome
-    @State private var draft: MoveSentence.Draft?
-
-    var body: some View {
-        DSReplyActs(acts: [.init(String(localized: "Stop watching"), quiet: true, act: stop)]
-            + (draft.map { draft in
-                [.init(String(localized: "Swap for \(token.symbol)")) {
-                    chrome.moveDraft = MoveSentence.Draft(
-                        verb: draft.verb, network: draft.network, networkPicked: true, amount: "", inDollars: true,
-                        withID: nil, buy: draft.buy, buyOn: nil, to: "", at: Date(), opens: draft.opens)
-                    chrome.moveTray = true
-                }]
-            } ?? []))
-                .task(id: token.id) {
-                    draft = await MoveSentence.watchedDraft(id: token.id, symbol: token.symbol)
-                    #if DEBUG
-                    NSLog("watchedSwap| %@ | %@", token.symbol,
-                          draft.map { "\($0.buy?.token.symbol ?? "-") on \($0.network.name)" } ?? "none")
-                    #endif
-                }
     }
 }
 

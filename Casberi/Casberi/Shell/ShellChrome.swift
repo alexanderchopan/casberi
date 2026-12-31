@@ -745,7 +745,8 @@ final class ShellChrome {
         // chart and every token. Its page was that row a second time.
         let watchlist = section == .watchlist
         if watchlist { MainActor.assumeIsolated { HomeChat.shared.show(.watchlist) } }
-        let section = roundUps || earned || watchlist ? WalletSection.home : folds ? .activity : section
+        // A watched token is a sheet over Home.
+        let section = roundUps || earned || watchlist || section == .watchedToken ? WalletSection.home : folds ? .activity : section
         MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
         walletTraceOff = true
         walletSection = section

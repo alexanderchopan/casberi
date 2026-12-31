@@ -190,7 +190,6 @@ extension FeedScreen {
         case .token(let id):
             chrome.openWallet()
             chrome.watchedTokenID = id
-            chrome.walletSection = .watchedToken
         case .plans:
             chrome.openWallet()
             chrome.landWallet(on: .subscriptions)
