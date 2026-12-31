@@ -12,7 +12,7 @@ import Foundation
 
 enum WalletbeatDirectory {
 	/// The day this snapshot was taken from walletbeat.eth.limo.
-	static let generated = "2026-12-28"
+	static let generated = "2026-12-31"
 
 	static let wallets: [WalletbeatEntry] = [
 		WalletbeatEntry(
@@ -454,7 +454,7 @@ enum WalletbeatDirectory {
 			variants: ["browser"],
 			stage: "Stage 0",
 			updated: "2026-12-27",
-			counts: [.security: WalletbeatCounts(pass: 1, partial: 1, fail: 0, unrated: 5, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 1, fail: 0, unrated: 4, exempt: 0), .transparency: WalletbeatCounts(pass: 2, partial: 0, fail: 0, unrated: 3, exempt: 0), .ecosystem: WalletbeatCounts(pass: 2, partial: 0, fail: 0, unrated: 4, exempt: 0)]
+			counts: [.security: WalletbeatCounts(pass: 1, partial: 1, fail: 1, unrated: 4, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 4, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 1, fail: 0, unrated: 4, exempt: 0), .transparency: WalletbeatCounts(pass: 3, partial: 0, fail: 0, unrated: 2, exempt: 0), .ecosystem: WalletbeatCounts(pass: 2, partial: 0, fail: 0, unrated: 4, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "zerion",
