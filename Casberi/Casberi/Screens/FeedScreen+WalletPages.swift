@@ -746,8 +746,6 @@ extension FeedScreen {
             walletSpendingGroup(.fees)
         case .roundUps:
             walletSpendingGroup(.roundUps)
-        case .earned:
-            walletEarnedPlaces
         case .watchlist:
             walletWatchlistPage
         case .watchedToken:

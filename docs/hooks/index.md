@@ -208,7 +208,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>`
 - `-homeFoot YES` — Home scrolls to its foot 6s after launch: the end of its list and the plate (`FeedScreen+HomeChat.swift`)
 - `-homeAddOpen YES` — Add something opens on its own, once a launch; `-homeAddLinkSample Coinbase` with `-homeAddPick link` links that app under its page, to see the thread say so
-- `-homeChat "earned,roundUps,following,watchlist,risks"` — open these rows of Home's list in order, 8s after launch (`FeedScreen+HomeChat.swift`)
+- `-homeChat "roundUps,following,watchlist,risks"` — open these rows of Home's list in order, 8s after launch (`FeedScreen+HomeChat.swift`)
 - `-monthPick 1` — with `-openRoom Wallet -openSection activity`, the month page turns to last month 6s after it opens (`FeedScreen+Month.swift`)
 - `-homeAddPastSample YES` — Home's + opens over three earlier adds, to see the thread it keeps (`Model/HomeAddPast.swift`; NSLogs `homeAddPastSample:`)
 - `-homeAddPick contact|follow|link|subscription|watch|savings|goal|roundUps|coSigner|tacit|settings` — Home's + opens with that reply given (`Screens/HomeAddChat.swift`); `tacit` stands even where a sample has added it

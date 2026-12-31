@@ -134,9 +134,9 @@ extension FeedScreen {
         case .earned:
             let places = Earned.shared.places()
             HomeHoldingLine(name: WalletSection.earned.label, figure: mask ?? AppleWalletRoom.money(Earned.shared.usd(), "USD"),
-                            figureAs: .heavy, state: AaveLend.on ? nil : open, act: {
+                            figureAs: .heavy, state: nil, act: {
                                 // What it earned and where it earns are one page: Earn's table.
-                                if AaveLend.on { MoveGrow.shared.open(.earn, chrome, start: nil) } else { homeOpenRow(.earned(HomeChat.thisMonth())) }
+                                MoveGrow.shared.open(.earn, chrome, start: nil)
                             }) {
                 if places.count == 1 { BridgeIcon(name: places[0].name, size: DS.Face.row, circular: true) }
                 else { HomeMarkCluster(marks: places.map(\.name)) }
@@ -350,12 +350,6 @@ extension FeedScreen {
     /// What an answer lets you do: under its own card, never among the rows.
     private func homeChatActs(_ ask: HomeChat.Ask) -> [HomeReply] {
         switch ask {
-        case .earned:
-            [HomeReply(id: "earn", name: String(localized: "Earn more")) {
-                // Earn's own first page, as Move's menu opens it.
-                chrome.moveAsk = MoveMenu.Verb.earn.rawValue
-                chrome.moveTray = true
-            }]
         case .roundUps:
             walletRoundUpsVerbs.map { verb in HomeReply(id: verb.word, name: verb.word) { walletDo(verb) } }
                 + [HomeReply(id: "goal", name: String(localized: "Change")) { chrome.homeAdding = homeAdding(at: .savings) }]
@@ -417,7 +411,8 @@ extension FeedScreen {
             }
             Group {
                 switch turn.ask {
-                case .earned(let month): homeEarnedModule(month, mask: mask)
+                // Earned opens Earn: nothing of it is drawn in place.
+                case .earned: EmptyView()
                 case .roundUps: homeRoundUpsModule(mask: mask)
                 case .following: homeFollowingModule
                 case .watchlist: homeWatchlistModule
@@ -454,8 +449,9 @@ extension FeedScreen {
 
     private func homeChatAnswer(_ ask: HomeChat.Ask, mask: String?) -> Text {
         switch ask {
-        case .earned(let m):
-            return Text("You earned \(HomeThread.figure(mask ?? AppleWalletRoom.money(Earned.shared.usd(month: m), "USD"))) \(Self.earnedWhen(m))")
+        // Earned opens Earn and is never answered in place.
+        case .earned:
+            return Text(verbatim: WalletSection.earned.label)
         case .roundUps:
             let sum = mask ?? AppleWalletRoom.money(SpendingReading.shared.roundUpsMonth, "USD")
             return Text("You rounded up \(HomeThread.figure(sum)) in \(Self.homeChatMonth(.now))")
@@ -627,28 +623,6 @@ extension FeedScreen {
                 }
             }
             .background { PageRow(id: Self.homeRisksCard) }
-        }
-    }
-
-    @ViewBuilder
-    private func homeEarnedModule(_ month: Date, mask: String?) -> some View {
-        let places = Earned.shared.places(month: month)
-        let months = Earned.shared.months()
-        if !places.isEmpty {
-            DSOpening {
-                if month == HomeChat.thisMonth(), months.count > 1, !typeSize.isAccessibilitySize {
-                    StatementMonthBars(months: months, mask: mask, onOpen: nil, said: Text("Earned each month"))
-                        .frame(height: StatementMonthBars.height)
-                }
-                ForEach(places, id: \.name) { place in
-                    DSFeedRow(name: place.name, line: Self.earnedRate(place.name, month: month).map { Text(verbatim: $0) }) {
-                        BridgeIcon(name: place.name, size: DS.Face.row, circular: true)
-                    } trailing: {
-                        walletRowFigure(mask ?? AppleWalletRoom.money(place.usd, "USD"))
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
         }
     }
 
@@ -1214,8 +1188,7 @@ struct HomeChatFollows: ViewModifier {
                 .task {
                     guard let spec = UserDefaults.standard.string(forKey: "homeChat") else { return }
                     try? await Task.sleep(for: .seconds(8))
-                    let now = HomeChat.thisMonth()
-                    let asks: [String: HomeChat.Ask] = ["earned": .earned(now), "roundUps": .roundUps, "following": .following, "watchlist": .watchlist, "risks": .risks]
+                    let asks: [String: HomeChat.Ask] = ["roundUps": .roundUps, "following": .following, "watchlist": .watchlist, "risks": .risks]
                     for word in spec.split(separator: ",") {
                         guard let ask = asks[String(word)] else { continue }
                         withAnimation(DS.Motion.standard) { HomeChat.shared.open(ask) }

@@ -731,8 +731,11 @@ final class ShellChrome {
         // Round-ups has no page: every door that names it (its line in a
         // card, a link, a launch flag) lands on Home with its row open.
         let roundUps = section == .roundUps
-        let section = roundUps ? WalletSection.home : section
         if roundUps { MainActor.assumeIsolated { HomeChat.shared.show(.roundUps) } }
+        // Earned has none either: what was earned stands on Earn's own page.
+        let earned = section == .earned
+        if earned { moveAsk = MoveMenu.Verb.earn.rawValue; moveTray = true }
+        let section = roundUps || earned ? WalletSection.home : section
         MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
         walletTraceOff = true
         walletSection = section

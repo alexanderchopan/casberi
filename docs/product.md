@@ -593,6 +593,9 @@ Make private and Bridge live inside those pages.
   deposits; Withdraw down, a row with nothing in it dims; at rest a row with
   money in it opens its Withdraw and one with none its Deposit. Pressed
   again, or Back, the key lets go. The amount is the next page, as before.
+  On the amount page, the place (To depositing, From withdrawing) goes
+  back to the table with that key down: the page had a list of places of
+  its own, the same pools told a second way.
   Opened for a token (a card held on Home, a token's page, its long press),
   Deposit is already down with the token in From and the rows that cannot
   take it dimmed. That replaced a separate page that asked where a token

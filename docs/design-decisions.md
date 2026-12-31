@@ -250,8 +250,7 @@ open card, and **Copy opens the card** (same day, "copy could open the
 cards"), its line led by the address's end while Copied stands. Tacit's Copy is its ETH address any wallet can pay;
 its other two are lines in the open card. On Move's screen Public opens and
 shuts like the rest, and its card is named Safe. Earn's Withdraw opens as Deposit does: From reads "Choose"
-over the places you have money in (`positionRows`), never straight to the
-keys.
+over Earn's table, never straight to the keys.
 
 **Refining the bubbles (2026-12-10, canvas "Bubbles: refine and delight";
 owner: "do not do unread dots, you can do the rest"; dots since 2026-12-14).**

@@ -339017,34 +339017,6 @@
         }
       }
     },
-    "By place" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por lugar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "場所別"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "장소별"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按位置"
-          }
-        }
-      }
-    },
     "You spent %@ at %lld places in %@" : {
       "localizations" : {
         "en" : {
@@ -339165,34 +339137,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ 项新风险"
-          }
-        }
-      }
-    },
-    "Earn more" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gana más"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もっと稼ぐ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "더 많은 수익 내기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "赚取更多"
           }
         }
       }
@@ -339817,40 +339761,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你还没有关注代币"
-          }
-        }
-      }
-    },
-    "You earned %@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "You earned %1$@ %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ganaste %1$@ %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@に%1$@の収益"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@ %1$@ 수익"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@赚了 %1$@"
           }
         }
       }
