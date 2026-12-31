@@ -2849,6 +2849,9 @@ harness "Privacy engine self-test" "the wire, the network door, testnet only, 27
 # agree, two disagreements in a row before a row says so, and a check starts
 # only off a live read and never in the demo.
 harness "Holdings check self-test" "picked, compared, two in a row, live reads only, 6 mutations" "scripts/holdings-check-selftest.sh" "the holdings check self-test failed — run scripts/holdings-check-selftest.sh"
+# Privacy Pools points: what the engine hands 0xBow's own formula. A spent note
+# still counted, or a refused deposit that earns, shows more points than you have.
+harness "Pool points self-test" "each note's status, when it stopped earning, the total and the early rate" "scripts/pool-points-selftest.sh" "the pool points self-test failed — run scripts/pool-points-selftest.sh"
 # Private money: Send privately, fresh receive, Needs
 # you and Take it back, round-ups into private, recovery from the iCloud root,
 # Ethereum with Aave yield. A wrong amount, owner or key here moves real money.
