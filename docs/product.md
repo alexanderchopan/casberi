@@ -284,9 +284,13 @@ Five keys on Home, under the cards: **Buy, Earn, Receive, Send, Swap**. They
 stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
 is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
-contact). **Receive** turns the cards you are looking at into where they can be
-paid: your private places on Private, Safe on Public; from All it goes
-to Private. Every card that answers has Copy, so someone who knows where they
+contact). **Receive** turns the cards you are looking at into every place you can be
+paid: your private places, and Safe under them as a card of its own, whichever
+view it was pressed in. It is one Receive because the card that takes what you
+are paid in was sometimes a view away, and nobody being paid should have to
+know which view holds it. Receive lights All; Private and Public narrow it to
+their own cards, and the view you came from is the one you go back to. Every
+card that answers has Copy, so someone who knows where they
 want to be paid copies in one tap; open, a card says who can pay it and what it
 takes, with Share beside Copy. **Token and Network stand where the balance
 does,** in the bubbles Send asks From and To with, because the token and the
@@ -304,18 +308,18 @@ since Railgun and Safe take any. Pick a token and the cards come back at once,
 the ones that take it lit, answering one after another down the stack; a
 network narrows them to the ones that take it there (`ReceiveAsk`): one address
 must fit both, never one for the token and another for the network, and an
-address whose lines name no network answers none. Each lit card says who can pay it ("From any wallet or
-exchange", "From Railgun only"), the line that stops a payment sent to the
-wrong place; "or exchange" because most payments come from one and "wallet"
-left people asking whether it counts. Where
-one card is left lit it opens, since nothing is left to choose between. A dark
-card gives up its Copy while it is shut and says what it would take in its
-place ("USDC on Aztec only"), so why is read off the card. The pickers narrow
-each other, and a pick that would leave no card lit lets the other go, unless
-Safe in the Public view answers it: then the pick stands, the private cards
-go dark, and one row under the keys, "Safe takes it", goes to Public, so no
-view is left dark with its answer one view away. Receive's own page asks the
-same way, with Private and Public both under the pickers. Share sends the address with what was
+address whose lines name no network answers none. A shut card is its name,
+asked or not: lit with its Copy, or dark without. A line under some names and
+beside others, on every card at once, read as a jumble. Open, a lit card leads
+with who can pay it ("From any wallet or exchange", "From Railgun only"), the
+line that stops a payment sent to the wrong place; "or exchange" because most
+payments come from one and "wallet" left people asking whether it counts. A
+dark card, open, says what it would take ("USDC on Aztec only"). Where
+one card is left lit it opens, since nothing is left to choose between. The
+pickers narrow each other, and a pick that would leave no card lit lets the
+other go. Narrowed to Private by hand, a pick only Safe answers brings every
+place back, so no view is left dark with its answer a view away. Receive's own
+page asks the same way, with Private and Public both under the pickers. Share sends the address with what was
 asked before it ("USDC on Base"), the two things that send a payment astray;
 Privacy Pools shares the address Copy last made, never a new one, and its end
 stands beside Copied to check by, as every card's does. Nothing is picked,

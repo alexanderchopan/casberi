@@ -342165,34 +342165,6 @@
         }
       }
     },
-    "Safe takes it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Safe lo acepta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Safe で受け取れます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Safe에서 받을 수 있음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Safe 可以接收"
-          }
-        }
-      }
-    },
     "Takes %@ and %lld more" : {
       "localizations" : {
         "en" : {

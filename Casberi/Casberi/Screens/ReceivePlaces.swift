@@ -243,26 +243,33 @@ struct ReceivePlaces: View {
 
     // MARK: - Home
 
-    /// The stack where the cards you hold stood, at their height: Safe is a
-    /// card like the rest, since its address is what most people pay.
+    /// The stack where the cards you hold stood, at their height. **ONE
+    /// RECEIVE: EVERY PLACE YOU ARE PAID AT IS HERE,** the private cards as
+    /// they stand in Private, and Safe under them as a card of its own, since
+    /// Private and Public are always apart. Nobody has to know which view
+    /// holds the card that takes what they are paid in.
     private func homeCards(order: [String], ids: [String], shared: Binding<String>,
                            at: @escaping (String) -> (index: Int, count: Int)?) -> some View {
-        VStack(spacing: 0) {
+        // Both groups on the page: Safe stands apart, under the private stack.
+        let apart = !order.isEmpty && ids.contains("public")
+        return VStack(spacing: 0) {
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
-                    card(id, ids: ids, shared: shared, position: at(id))
+                    card(id, ids: order, shared: shared, position: at(id))
                         .receiveAnswers(HomeReceive.shared.ask, Self.doors(id), turn: n)
                         .modifier(HomeCardTurn(place: n, back: true))
-                        .modifier(CardDepth(ahead: ids.count - 1 - n))
+                        .modifier(CardDepth(ahead: order.count - 1 - n))
                 }
             }
+            .environment(\.homeStack, HomeStack(cards: order.count, lines: lines))
             if ids.contains("public") {
-                card("public", ids: ids, shared: shared, position: at("public"))
+                card("public", ids: ["public"], shared: shared, position: at("public"), shuts: apart)
                     .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), turn: order.count)
                     .modifier(HomeCardTurn(place: order.count, back: true))
+                    .environment(\.homeStack, apart ? HomeStack() : HomeStack(aloneIn: lines, rows: safeRows))
+                    .padding(.top, apart ? DS.Space.s4 : 0)
             }
         }
-        .environment(\.homeStack, order.isEmpty ? HomeStack(aloneIn: lines, rows: safeRows) : HomeStack(cards: ids.count, lines: lines))
         .homePlaceCards()
     }
 
@@ -271,7 +278,7 @@ struct ReceivePlaces: View {
     /// One place's card, in the deck's order.
     @ViewBuilder
     private func card(_ id: String, ids: [String], shared: Binding<String>,
-                      position: (index: Int, count: Int)?) -> some View {
+                      position: (index: Int, count: Int)?, shuts: Bool = false) -> some View {
         let first = ids.first == id
         // The last card runs on to its own foot.
         let covered = ids.last != id
@@ -378,7 +385,8 @@ struct ReceivePlaces: View {
                             : ReceiveWords.line(.public),
                         tail: nowhere ? nil : AddressTail.short(account),
                         // Alone, it stands open: there is nothing else to see.
-                        front: ids.count == 1 ? nil : shared, first: first, covered: covered, position: position, arrival: arrived("public"),
+                        // Under the private cards it opens and shuts as they do.
+                        front: ids.count == 1 && !shuts ? nil : shared, first: first, covered: covered, position: position, arrival: arrived("public"),
                         address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
                         copy: nowhere ? nil : copyPublic, copied: copied == "public") {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }

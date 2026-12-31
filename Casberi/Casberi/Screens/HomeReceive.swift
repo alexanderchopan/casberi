@@ -39,8 +39,8 @@ import SwiftUI
         ReceivePlaces.shown(HoldingsFold.shared.lens).map { (id: $0, doors: ReceivePlaces.doors($0)) }
     }
 
-    /// Safe's addresses, while the view shows the private cards alone: a pick
-    /// only Safe answers is kept, and the view points to it.
+    /// Safe's addresses, while the view was narrowed by hand to the private
+    /// cards alone: a pick only Safe answers is kept, and the view widens to it.
     static var reach: [ReceiveAsk.Door] {
         places.contains { $0.id == "public" } ? [] : ReceivePlaces.doors("public")
     }
@@ -50,12 +50,19 @@ import SwiftUI
     func asked(_ next: ReceiveAsk) {
         ask = next
         picking = nil
+        // Narrowed to Private by hand, and only Safe answers: every place
+        // comes back, so the answer is on the page and no card is left dark
+        // with nothing said. The view you narrowed to is the one to go back to.
+        if next.elsewhere(Self.places.map(\.doors), Self.reach) {
+            from = from ?? HoldingsFold.shared.lens
+            HoldingsFold.shared.turn(to: .all)
+        }
         if let one = next.only(Self.places) { front = one }
     }
 
     @ObservationIgnored private var run = 0
-    /// The view to go back to: Receive pressed on All, which lists tokens and
-    /// no place, shows the places it can be paid at.
+    /// The view to go back to: Receive shows every place you are paid at,
+    /// Private and Public, whichever view it was pressed in.
     @ObservationIgnored private var from: HoldingsLens?
     @ObservationIgnored private var away: Date?
 
@@ -98,7 +105,7 @@ import SwiftUI
         // at the one the turn goes to. Pressed again mid-turn, both are there
         // already and turn back from where they are.
         let was = HoldingsFold.shared.lens
-        let next = now ? (was == .all ? Self.paidView : was) : (from ?? was)
+        let next: HoldingsLens = now ? .all : (from ?? was)
         withTransaction(Self.still) {
             frontView = now ? was : next
             backView = now ? next : was
@@ -140,16 +147,15 @@ import SwiftUI
     private func pickView(_ now: Bool) {
         let fold = HoldingsFold.shared
         if now {
-            guard fold.lens == .all else { return }
-            from = .all
-            fold.turn(to: Self.paidView)
+            // One Receive: every place, so nobody has to know which view
+            // holds the card that takes what they are paid in.
+            guard fold.lens != .all else { return }
+            from = fold.lens
+            fold.turn(to: .all)
         } else {
             back()
         }
     }
-
-    /// Where All is paid: its private places, or Safe's card where there are none.
-    private static var paidView: HoldingsLens { ReceivePlaces.hasPrivate ? .privately : .publicly }
 
     private func back() {
         if let from { HoldingsFold.shared.turn(to: from) }
@@ -165,9 +171,9 @@ import SwiftUI
         fronts = !now
         frontView = nil
         backView = nil
-        // All's cards are left for another view's, as a pick leaves them:
-        // what stood open on them is shut once nobody sees it.
-        if now, from != nil { HoldingsFold.shared.shut() }
+        // Your money's cards are left for the places you are paid at, as a
+        // pick leaves them: what stood open on them is shut once nobody sees it.
+        if now { HoldingsFold.shared.shut() }
     }
 
     /// The way back stands: the cards say where you are paid, on Home with
@@ -471,30 +477,6 @@ struct HomeReceivePicks: ViewModifier {
             withAnimation(DS.Motion.standard) { receive.asked(receive.ask.without(side == .token)) }
         }
         .transition(.opacity)
-    }
-}
-
-/// **NO PRIVATE CARD TAKES IT, AND SAFE DOES.** Every card dark with nothing
-/// said would leave someone stuck in a view whose answer is in the next one.
-/// One row under the keys names Safe and goes to Public, where its card
-/// stands with its Copy. It names a place that answers; it ranks none.
-struct HomeReceiveElsewhere: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let receive = HomeReceive.shared
-        if receive.on, receive.picking == nil,
-           receive.ask.elsewhere(HomeReceive.places.map(\.doors), HomeReceive.reach) {
-            HomeHoldingLine(name: String(localized: "Safe takes it"), fact: String(localized: "Public"), act: {
-                receive.stays()
-                withAnimation(reduceMotion ? nil : DS.Motion.standard) { HoldingsFold.shared.pick(.publicly) }
-            }) {
-                AssetMark(name: "Safe", size: DS.Mark.row)
-            }
-            .padding(.horizontal, DS.Space.s4)
-            .homePlaceCards()
-            .transition(.opacity)
-        }
     }
 }
 

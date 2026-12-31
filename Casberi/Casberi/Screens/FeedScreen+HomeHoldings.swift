@@ -121,10 +121,11 @@ extension FeedScreen {
                 // different on home than on move").** On a line of its own that
                 // is there either way, so the balance and the places under it
                 // stand where Move's do whether the reading is live or old.
-                HomeLensKeys(lens: lens, stamp: homeLipStamp) { one in
-                    // Private and Public are where you are paid too, so Receive
-                    // stays down; All is your money, which no one pays into.
-                    if one == .all { HomeReceive.shared.set(false, reduceMotion: reduceMotion) }
+                // The stamp is the balance's: while Receive's pickers stand
+                // in the balance's place it showed through behind them.
+                HomeLensKeys(lens: lens, stamp: HomeReceive.shared.on && HomeReceive.places.count > 1 ? nil : homeLipStamp) { one in
+                    // Receive stays down: All is every place you are paid at,
+                    // Private and Public narrow it to their own.
                     HomeReceive.shared.stays()
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { HoldingsFold.shared.pick(one) }
                 }
@@ -161,7 +162,6 @@ extension FeedScreen {
         // The keys step away while a list is picked from.
         if !(HomeReceive.shared.on && HomeReceive.shared.picking != nil) {
         HomeMoveKeys().homePlaceCards()
-        HomeReceiveElsewhere()
         HomePickPrivate()
         }
         }
