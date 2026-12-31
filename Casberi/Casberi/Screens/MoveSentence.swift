@@ -11674,6 +11674,7 @@ struct MoveSentence: View, Equatable {
         if shared, let warm = Tokens.warmHoldings(account) {
             landHoldings(warm, failed: [])
             Task { reach = await YourAccountReach.usable(account) }
+            Task { await readUnderWarm() }
             return
         }
         // An older reading draws now, whole, and the read below replaces it
@@ -11783,6 +11784,16 @@ struct MoveSentence: View, Equatable {
             try? await Task.sleep(for: Self.nextStepAfter)
             advance()
         }
+    }
+
+    /// **THE WARM READING IS READ AGAIN UNDERNEATH.** It can be half a
+    /// minute old, and nothing else read the chain while the page stayed
+    /// open: money that landed in between was not in From however long you
+    /// waited. After the sheet has risen, and only what changed is written.
+    private func readUnderWarm() async {
+        try? await Task.sleep(for: .seconds(2))
+        guard !Task.isCancelled, stage == nil, receipt == nil else { return }
+        await readHoldings()
     }
 
     /// Once more after your own move has settled, for what Ethereum's
