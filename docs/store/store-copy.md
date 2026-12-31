@@ -77,7 +77,7 @@ Move money
 Tacit
 • Make private moves the TAC you hold into Starfish.
 • Nothing new goes into Tacit's first pool, as on Tacit's own app. What you have there can still be sent, taken out or moved to Starfish.
-• Receive shows your Tacit ID.
+• On Receive, Tacit's Copy is your Tacit ID.
 
 Design
 • Each private move in your month reads as every other row: name, what happened, amount.
