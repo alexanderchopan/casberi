@@ -1001,10 +1001,9 @@
   },
   {
    "covers": [
-    "Screens/AddressesScreen.swift:composer#messages",
-    "Screens/AddressesScreen.swift:composer#mail"
+    "Screens/AddressesScreen.swift:composer#messages"
    ],
-   "why": "MessageCompose.canText and canMail are false on the simulator (no Messages or Mail account), so the rows that raise Apple's composers never draw there"
+   "why": "MessageCompose.canText is false on the simulator (no Messages account), so the key that raises Apple's composer never draws there"
   },
   {
    "covers": [
