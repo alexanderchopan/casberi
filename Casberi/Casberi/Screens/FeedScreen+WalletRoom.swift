@@ -141,9 +141,7 @@ extension FeedScreen {
         // 2026-12-07): Places its total and line, Fees its total and
         // words, Round-ups its ring.
         case .places, .fees, .roundUps, .earned:
-            // Round-ups' month carries less air of its own than a section.
             walletSpendingFigure(page: section)
-                .padding(.bottom, section == .roundUps && walletRoundUpsVerbs.isEmpty ? DS.Space.s4 : 0)
         // **SUBSCRIPTIONS, AND ONLY THEM.** The calendar shows
         // each renewal on its day and the statement what they cost a month;
         // what waits on you and the dated rows moved to Home. It starts the

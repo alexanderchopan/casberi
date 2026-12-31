@@ -357,7 +357,8 @@ extension FeedScreen {
                 chrome.moveTray = true
             }]
         case .roundUps:
-            [HomeReply(id: "goal", name: String(localized: "Change Round-ups")) { chrome.homeAdding = homeAdding(at: .savings) }]
+            walletRoundUpsVerbs.map { verb in HomeReply(id: verb.word, name: verb.word) { walletDo(verb) } }
+                + [HomeReply(id: "goal", name: String(localized: "Change")) { chrome.homeAdding = homeAdding(at: .savings) }]
         case .watchlist:
             [HomeReply(id: "watch", name: String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }]
         case .risks: homeRiskActs
@@ -428,7 +429,13 @@ extension FeedScreen {
             // The card is there as its row opens: its bars do not wait for one.
             .environment(\.chartLead, 0.04)
             let acts = homeChatActs(turn.ask)
-            if !acts.isEmpty { homeChatReplies(acts).padding(.top, HomeThread.gap - HomeThread.close) }
+            if case .roundUps = turn.ask {
+                // What you can do with the pot is a bar of keys, as under a
+                // token: take it out, turn it private once there is enough,
+                // change how it rounds.
+                DSVerbKeys(keys: acts.map { act in .init(id: act.id, word: act.name) { act.act() } }, across: 3)
+                    .padding(.top, HomeThread.gap - HomeThread.close)
+            } else if !acts.isEmpty { homeChatReplies(acts).padding(.top, HomeThread.gap - HomeThread.close) }
         }
     }
 
@@ -495,6 +502,15 @@ extension FeedScreen {
 
     // MARK: - The other places
 
+    /// `-roundUpsSavedSample <dollars>`: the stamp is asked for, so its figure draws.
+    private static var roundUpsSavedSampled: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "roundUpsSavedSample") != nil
+        #else
+        false
+        #endif
+    }
+
     /// The heap, when it goes private, and each send's change.
     @ViewBuilder
     private func homeRoundUpsModule(mask: String?) -> some View {
@@ -505,7 +521,7 @@ extension FeedScreen {
         DSOpening {
             // It went private: said once, stamped, as its page does.
             let show = RoundUpsSavedShow.shared
-            if reading.roundUpsSaved != nil || show.saved != nil || show.stamped {
+            if reading.roundUpsSaved != nil || show.saved != nil || show.stamped || Self.roundUpsSavedSampled {
                 RoundUpsSavedFigure(month: reading.roundUpsMonth, mask: mask)
             }
             if !changes.isEmpty {

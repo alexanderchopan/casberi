@@ -1031,30 +1031,6 @@ extension FeedScreen {
                     }
                 }
             }
-        case .roundUps:
-            // **THE RING, WHERE IT CAME FROM, THEN ONE DOOR (the canvas's
-            // "Round-ups page (2)", 2026-12-07):** each send's change, then
-            // how it works (Account). The door to its buys in Transactions
-            // went (owner, 2026-12-10): it sent you off the page to read
-            // what the list above already names.
-            // What you can do with it, as one bar of keys under the heap
-            // (`DSVerbKeys`): its row in the card opens this page, so the
-            // verbs live here.
-            if !walletRoundUpsVerbs.isEmpty {
-                Section {
-                    DSVerbKeys(keys: walletRoundUpsVerbs.map { verb in .init(id: verb.word, word: verb.word) { walletDo(verb) } })
-                        .padding(.bottom, DS.Space.s4)
-                        .walletRepliesRow()
-                }
-            }
-            // Its first move, waiting for Face ID (2026-12-15).
-            RoundUpsFinishAsk()
-            walletRoundUpsFrom
-            Section {
-                statementDoor(HomeAddItem.savings.label) {
-                    chrome.homeAdding = homeAdding(at: .savings)
-                }
-            }
         default:
             EmptyView()
         }

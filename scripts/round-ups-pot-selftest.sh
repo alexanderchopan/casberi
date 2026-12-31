@@ -205,15 +205,17 @@ grep -qF 'crossing: rodeAside && !onBase ? roundUp.carry : "0", context: context
   || { echo "✗ a move after a send takes the change still crossing out of what you lent"; exit 1; }
 grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Round-ups turned off cannot be withdrawn"; exit 1; }
-# Its page takes it out: Withdraw is the pot's own, never what you lent beside it, and its count comes down.
+# Its row on Home takes it out: Withdraw is the pot's own, never what you lent beside it, and its count comes down.
 L="Casberi/Casberi/Model/LendMove.swift"; H="Casberi/Casberi/Screens/FeedScreen+WalletLent.swift"; N="Casberi/Casberi/Screens/RoundUpsMoveNow.swift"
 grep -qF 'return [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPrivate] : [])' "$H" \
-  && grep -qF 'DSVerbKeys(keys: walletRoundUpsVerbs.map { verb in .init(id: verb.word, word: verb.word) { walletDo(verb) } })' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
-  || { echo "✗ Round-ups' page has no way out"; exit 1; }
-# Its row in the card opens the Round-ups page, never a token page of its own.
+  && grep -qF 'walletRoundUpsVerbs.map { verb in HomeReply(id: verb.word, name: verb.word) { walletDo(verb) } }' Casberi/Casberi/Screens/FeedScreen+HomeChat.swift \
+  || { echo "✗ Round-ups on Home has no way out"; exit 1; }
+# Its line in a card opens its row in Home's month, never a page of its own.
 grep -qF 'return Button { walletOpenRoundUps() } label: {' "$H" && grep -qF 'opens: { walletOpenRoundUps() })' Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift \
   && ! grep -qF 'walletOpenHolding(walletRoundUpsHolding' "$H" Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift \
-  || { echo "✗ Round-ups' row opens a token page, not the Round-ups page"; exit 1; }
+  && grep -qF 'HomeChat.shared.show(.roundUps)' "$H" && grep -qF 'if roundUps { MainActor.assumeIsolated { HomeChat.shared.show(.roundUps) } }' Casberi/Casberi/Shell/ShellChrome.swift \
+  && ! grep -qF 'walletRoundUpsFrom' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift Casberi/Casberi/Screens/FeedScreen+Statement.swift \
+  || { echo "✗ Round-ups is drawn in two places again: its line in a card must open Home's row"; exit 1; }
 grep -qF 'if pot { return roundUps }' "$L" && grep -qF 'case .takeBack where pot: AaveLend.takeBack(units, all: all && lent[Self.key(m)] == "0", in: m, account: account)' "$L" \
   || { echo "✗ withdrawing Round-ups can take what you lent"; exit 1; }
 grep -qF 'RoundUpsPot.pot = RoundUpsPot.difference(RoundUpsPot.pot, units)' "$L" \
@@ -236,11 +238,7 @@ grep -qF 'if !known {' "$C" && grep -qF 'RoundUpsFirstMove.cross(total, account:
 grep -qF 'Across.checked(calls, leg: leg, account: account,' "$O" || { echo "✗ the first move's crossing is signed unchecked"; exit 1; }
 [ "$(grep -cF 'RoundUpsFirstMove.shared.began(' "$RUN")" = 2 ] || { echo "✗ a first move that left is not followed"; exit 1; }
 grep -qF 'spending: roundUps ? [' "Casberi/Casberi/Model/PrivateOnEthereum.swift" || { echo "✗ the first deposit spends the USDC its fee needs"; exit 1; }
-# Round-ups draws in a month with nothing spent: its branch comes first.
-python3 - "Casberi/Casberi/Screens/FeedScreen+Spending.swift" <<'PY' || { echo "✗ a month with nothing spent hides Round-ups"; exit 1; }
-import sys
-s = open(sys.argv[1]).read()
-a, b = s.find("if page == .roundUps {"), s.find("reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {")
-sys.exit(0 if 0 <= a < b else 1)
-PY
+# Round-ups stands on Home in a month with nothing spent: its row asks only that it is on.
+grep -qF 'var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []' "Casberi/Casberi/Screens/FeedScreen+HomeHead.swift" \
+  || { echo "✗ a month with nothing spent hides Round-ups"; exit 1; }
 echo "✓ Round-ups: set aside as you go, held to the chain, moved at \$10"

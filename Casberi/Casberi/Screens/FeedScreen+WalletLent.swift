@@ -182,13 +182,13 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **THE ROW OPENS ROUND-UPS' OWN PAGE.** It opened a token page: a mark,
-    /// a figure and one grey line, while the page that draws the heap, says
-    /// what happens next and lists every round-up stood a tap away under
-    /// the month. Two pages for one pot, and the row chose the empty one.
+    /// Round-ups' line in a card opens its row in Home's month, the one
+    /// place that draws the heap, says what happens next, lists each round-up
+    /// and holds its keys. It had a page of its own that drew the same things
+    /// with a different key, so one pot read as two.
     func walletOpenRoundUps() {
-        // As Home's own rows open a page, so back returns to Home.
-        homeOpen(.roundUps)
+        DSHaptic.selection()
+        withAnimation(DS.Motion.standard) { HomeChat.shared.show(.roundUps) }
     }
 
     /// What you can do with what is set aside: take it out at any time, or

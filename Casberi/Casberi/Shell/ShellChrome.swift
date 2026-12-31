@@ -728,6 +728,11 @@ final class ShellChrome {
     /// Open a Wallet page from a door outside the Wallet's own (a search
     /// hit, Move, a link, a hook): a new trail, whatever room is on screen.
     func landWallet(on section: WalletSection) {
+        // Round-ups has no page: every door that names it (its line in a
+        // card, a link, a launch flag) lands on Home with its row open.
+        let roundUps = section == .roundUps
+        let section = roundUps ? WalletSection.home : section
+        if roundUps { MainActor.assumeIsolated { HomeChat.shared.show(.roundUps) } }
         MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
         walletTraceOff = true
         walletSection = section

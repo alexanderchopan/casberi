@@ -204,95 +204,11 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **WHERE IT CAME FROM:** each send's change,
-    /// newest first (`RoundUpsLedger`): its words, its day, the change; what
-    /// has gone private stays listed.
-    @ViewBuilder
-    var walletRoundUpsFrom: some View {
-        let entries = RoundUpsLedger.shown
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let earlier = Self.roundUpsEarlier(waiting: SpendingReading.shared.page.roundUpsWaiting + RoundUpsPot.dollars(RoundUpsPot.shownOwed), entries: RoundUpsLedger.waiting)
-        if !entries.isEmpty || earlier != nil {
-            // **A MONTH A HEADING, THE DAY IN THE ROW (best-wallet spec 35,
-            // user 2026-12-09):** a round-up is one send's change, so most
-            // days held one, and a day heading stood over every row. The
-            // month heads its sends; each row's grey line says its day.
-            Section {
-                ForEach(Self.roundUpsMonths(entries), id: \.month) { group in
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                            Text(verbatim: group.month).dsText(.heading20).foregroundStyle(DS.headInk)
-                            Spacer(minLength: DS.Space.s2)
-                            // A month of one send says its sum on the row alone.
-                            if group.entries.count > 1 {
-                                Text(verbatim: mask ?? "+" + AppleWalletRoom.money(group.total, "USD"))
-                                    .dsText(.label15).foregroundStyle(DS.textSecondary)
-                                    .monospacedDigit().lineLimit(1)
-                            }
-                        }
-                        .padding(.top, DS.Space.s4)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isHeader)
-                        ForEach(group.entries) { entry in
-                            DSFeedRow(name: entry.name, line: Text(verbatim: Self.statementDay(entry.at))) {
-                                // Who you paid, as Places and Transactions
-                                // mark them (2026-12-22): the rows had none.
-                                SubscriptionFace(name: entry.name)
-                            } trailing: {
-                                walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))
-                            }
-                            .accessibilityElement(children: .combine)
-                            .walletRowPitch()
-                        }
-                    }
-                    .walletStackRow()
-                }
-                // **WHAT CAME BEFORE THE LIST (2026-12-08, user: "fix
-                // roundups"):** the ledger began on 2026-12-07, so change set
-                // aside before then has no send to name; it is one row, never
-                // a page that says $8 and lists nothing.
-                if let earlier {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("Earlier").dsText(.heading20).foregroundStyle(DS.headInk)
-                            .padding(.top, DS.Space.s4)
-                            .accessibilityAddTraits(.isHeader)
-                        DSFeedRow(name: String(localized: "Sends before this list began"), line: nil) {
-                            EmptyView()
-                        } trailing: {
-                            walletRowFigure(mask ?? "+" + AppleWalletRoom.money(earlier, "USD"))
-                        }
-                        .accessibilityElement(children: .combine)
-                        .walletRowPitch()
-                    }
-                    .walletStackRow()
-                }
-            }
-            .environment(\.feedSectionPanelFilled, false)
-        }
-    }
-
     /// What Round-ups holds beyond the sends it kept: change set aside before
     /// the ledger began. Nil under a cent.
     static func roundUpsEarlier(waiting: Double, entries: [RoundUpsLedger.Entry]) -> Double? {
         let rest = waiting - entries.reduce(0) { $0 + $1.change }
         return rest.isFinite && rest >= 0.01 ? rest : nil
-    }
-
-    /// Round-ups' entries by day, newest first as the ledger keeps them: the
-    /// day's words, its sum, its entries.
-    static func roundUpsMonths(_ entries: [RoundUpsLedger.Entry], now: Date = .now)
-        -> [(month: String, total: Double, entries: [RoundUpsLedger.Entry])] {
-        var out: [(month: String, total: Double, entries: [RoundUpsLedger.Entry])] = []
-        for entry in entries {
-            let month = statementMonth(entry.at, now: now)
-            if let i = out.firstIndex(where: { $0.month == month }) {
-                out[i].total += entry.change
-                out[i].entries.append(entry)
-            } else {
-                out.append((month, entry.change, [entry]))
-            }
-        }
-        return out
     }
 
     /// "December", or "December 2025" for a month of another year.
@@ -317,40 +233,7 @@ extension FeedScreen {
             .walletListRow()
     }
 
-    // MARK: - Round-ups: this month, its coins, one sentence
-
-    @ViewBuilder
-    var walletRoundUpsFigure: some View {
-        let page = SpendingReading.shared.page
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let waiting = page.roundUpsWaiting
-        // Counted and not set aside yet (a Buy's change, or too little to
-        // cross networks): it is yours all the same, so the line counts it.
-        let owed = RoundUpsPot.dollars(RoundUpsPot.shownOwed)
-        let month = RoundUpsLedger.month()
-        let sum = SpendingReading.shared.roundUpsMonth
-        DSOpening(wide: true) {
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                RoundUpsSavedFigure(month: sum, mask: mask)
-                // **THE HEAP (user, 2026-12-07: "it's more fun"):** every
-                // send's change this month, a coin as big as its cents,
-                // dropped in a pile. No bar under it (owner, 2026-12-16):
-                // $10 is when it goes private, not a goal.
-                let changes = month.prefix(CoinHeap.most).map(\.change)
-                if !changes.isEmpty {
-                    RoundUpsHeap(changes: Array(changes), labelled: mask == nil, reduceMotion: reduceMotion)
-                        .frame(height: RoundUpsHeap.height(changes.count))
-                }
-            }
-            .chartArrival(index: 0, reduceMotion: reduceMotion)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: RoundUpsSavedFigure.caption + ", " + (mask ?? AppleWalletRoom.money(sum, "USD"))))
-            Text(verbatim: roundUpsWords(waiting, owed: owed, mask: mask))
-                .dsText(.label15).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .dsOpeningEdge()
-    }
+    // MARK: - Round-ups: one sentence
 
     /// The page's one line (`RoundUpsPot.pageWords`), or where a first move
     /// between its halves stands.

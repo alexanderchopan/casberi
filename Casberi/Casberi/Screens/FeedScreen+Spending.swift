@@ -24,8 +24,6 @@ extension FeedScreen {
             // still draws it (2026-12-15: $3.40 set aside read "Nothing spent").
             if page == .activity {
                 walletMonthFigure
-            } else if page == .roundUps {
-                walletRoundUpsFigure
             } else if page == .earned {
                 walletEarnedFigure
             } else if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {

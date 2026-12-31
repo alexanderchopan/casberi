@@ -185,6 +185,16 @@ final class HomeChat {
         land()
     }
 
+    /// A row opened from somewhere else on Home (its line in a card): it
+    /// opens if it was shut, stays if it was open, and Home goes to it.
+    func show(_ ask: Ask) {
+        if openRow != ask.row { trail = [Turn(ask: ask)] }
+        guard let row = openRow else { return }
+        // To the top: it was opened from a card far above, and a move that
+        // stops at the row's name leaves all it holds under the screen.
+        latest = Landing(target: row.id)
+    }
+
     /// The open row shuts, with another about to open.
     func shut() { trail = [] }
 
