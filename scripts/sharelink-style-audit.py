@@ -92,7 +92,10 @@ SHARE_NAMES = ("ShareLink", "ThingShareLink")
 # style that really does hand the row the action) still reported.
 # `RowPress` written down 2026-09-28: the row's own press style,
 # the second of the app's two, so a share control set in a row may wear it.
-OK_STYLE = re.compile(r"\.buttonStyle\(\s*(?:\.(?:plain|borderless)\s*\)|(?:PressSpring|RowPress)\(\s*\)\s*\))")
+# `PressKeyInside` written down with Receive's Share key: a key that stands on
+# a card wears the style the Copy key beside it wears, so the two answer the
+# hand alike.
+OK_STYLE = re.compile(r"\.buttonStyle\(\s*(?:\.(?:plain|borderless)\s*\)|(?:PressSpring|RowPress|PressKeyInside)\(\s*\)\s*\))")
 
 # An enclosing `{` whose opener says "this is a menu, not content".
 MENU_OPENER = re.compile(
@@ -512,6 +515,13 @@ def self_test() -> int:
         handles.write_text(kept_h.replace(".buttonStyle(.plain)", ".buttonStyle(PressSpring())"))
         if flagged("Handles.swift"):
             failures.append("PressSpring was not accepted")
+        handles.write_text(kept_h)
+
+        # A key on a card wears `PressKeyInside()` (Receive's Share, beside
+        # Copy): accepted for the same reason.
+        handles.write_text(kept_h.replace(".buttonStyle(.plain)", ".buttonStyle(PressKeyInside())"))
+        if flagged("Handles.swift"):
+            failures.append("PressKeyInside was not accepted")
         handles.write_text(kept_h)
 
         # MUTATION 8: and the widening did not become "any style at all" —
