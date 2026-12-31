@@ -33,10 +33,10 @@ final class JourneyTests: XCTestCase {
     /// explained" (`DemoSeedAll.swift`; the "Gerald" post it used is gone).
     @MainActor func testFind() {
         let w = Walk("find", launch: Walk.demo, test: self)
-        // The demo holds money, so Home's Linked row unfolds in place: the
-        // Apps page and its field are a setup step, not a counted tap.
-        w.relaunch(Walk.demo + ["-deeplink", "casberi://apps"])
-        w.tap(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "search field")
+        // `casberi://apps` raises Home's Link an account, which has no field;
+        // the page that searches everything is opened by its hook, as setup.
+        w.relaunch(Walk.demo + ["-openTray", "YES"])
+        w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "search field")
         w.type("Blue Bottle", "type Blue Bottle")
         // Not the "Everything that says …" row, which opens a page of results.
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Blue Bottle"), "the purchase's row")
@@ -77,37 +77,30 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Follow a wallet from Sources' Wallets plus, by typing its
-    /// address (a person would paste; the 42 characters are counted as
-    /// typed). Following is refused inside the demo, so this starts where
-    /// `connect` does, on Sources after Exit. Done when the row says
-    /// "Following".
+    /// Follow a wallet from the Add thread's own step, by typing its address
+    /// (a person would paste; the 42 characters are counted as typed).
+    /// Following is refused inside the demo, so this starts after Exit. Done
+    /// when the thread says "Following".
     @MainActor func testWallet() {
         let w = Walk("wallet", launch: ["-showDemoBanner", "YES"], test: self)
-        leaveDemo(w)
-        // Apps has no Wallet row to open since the six categories (c92eb8414:
-        // Wallet is a header over its apps), so the address goes where a
-        // person pastes it: Apps' field, which offers "Follow this account"
-        // for a typed address (`LibrarySearch.addressHits`).
-        w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "tray search field")
+        leaveDemo(w, then: ["-homeAddOpen", "YES", "-homeAddPick", "follow"], asks: "Which wallet?")
+        w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Address or name", "Address or name"), "address field")
         w.type("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "type an address")
-        w.tap(w.visible(.any, "label BEGINSWITH %@", "Follow this account"), "Follow this account")
-        // The row names the address short ("...6045").
-        w.tap(w.el(.button, "label BEGINSWITH %@ AND label ENDSWITH %@", "Follow ", "6045"), "Follow")
-        w.see(w.el(.button, "label BEGINSWITH %@ AND label ENDSWITH %@", "Following ", "6045"), "wallet followed")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Follow "), "Follow")
+        w.see(w.el(.staticText, "label BEGINSWITH %@", "Following "), "wallet followed")
         w.finish()
     }
 
     // MARK: - Connecting an app, one journey per kind of connect
 
-    /// PASTE A KEY (Stripe): find the app in Sources, its key field, a key in
+    /// PASTE A KEY (Stripe): the app's row in Link an account, its key field, a key in
     /// Stripe's shape, Save. A made-up key reaches Stripe and is turned down,
     /// which is as far as a walk can honestly go; every step before it is
     /// ours. After Exit, as connect is.
     @MainActor func testStripe() {
         let w = Walk("stripe", launch: ["-showDemoBanner", "YES"], test: self)
         leaveDemo(w)
-        openApp(w, "Stripe")
+        w.pickApp("Stripe")
         // A slab field says its placeholder as its label.
         w.focus(w.el(.secureTextField, "label BEGINSWITH %@ OR placeholderValue BEGINSWITH %@", "rk_live_", "rk_live_"), "key field")
         // Return saves, as the field's button does: the key, then Go.
@@ -118,12 +111,12 @@ final class JourneyTests: XCTestCase {
 
     // MARK: - Every app in the catalogue
 
-    /// THE CATALOGUE SWEEP: every app, opened as a person finds it (Sources'
-    /// search › its row), then its page's first step — a field that already
+    /// THE CATALOGUE SWEEP: every app, opened as a person finds it (its row in
+    /// Link an account), then its page's first step — a field that already
     /// has the keyboard (a key or a name), else the one tile that
     /// starts the connect (Sign in, Allow, Import…), pressed once to see what
     /// it opens. One row per app in `catalog.tsv`: what the ask was, the taps
-    /// to reach it from Sources, what opened. Over 3 taps, or no ask found,
+    /// to reach it from that list, what opened. Over 3 taps, or no ask found,
     /// is flagged by the report. Not connected, not in the demo: each app is
     /// met fresh. The names come from `BridgeCatalog` through the runner
     /// (`JOURNEYS_CATALOG`); opt-in (`journeys.sh catalog`), about 20 minutes.
@@ -134,25 +127,21 @@ final class JourneyTests: XCTestCase {
             throw XCTSkip("no catalogue list (run through journeys.sh catalog)")
         }
         let names = list.split(separator: "\n").map(String.init).filter { !$0.isEmpty }
-        // Apps' own page: `-openSettings` lands on the Account page since
-        // the one-wallet fixes, which draws no Apps door.
+        // Link an account, where every door to the apps lands.
         let fresh = ["-onboarded", "YES", "-demo.corpusAllowed", "NO", "-deeplink", "casberi://apps"]
         for name in names {
             let w = Walk("catalog-\(Walk.slug(name))", launch: fresh, test: self, quiet: true)
-            // Settings opens on Sources with Casberi's folder up;
-            // Library's field finds every app.
-            w.maybe(w.el(.button, "label == %@", "Close Casberi"), within: 5, "close Casberi's folder")
             w.begin()
-            w.openApps()
-            w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "tray search field")
-            w.type(name, "type the name")
-            // The tray's top hit is a button named for the app alone, wearing
-            // the Return key's glyph (a category chip can share the name, so
-            // the glyph tells them apart); an older row carried ", <detail>".
-            let hit = w.app.buttons.matching(NSPredicate(format: "label == %@", name))
-                .containing(.image, identifier: "return").firstMatch
-            w.tap(hit.waitForExistence(timeout: 8) ? hit
-                  : w.visible(.any, "label BEGINSWITH %@", "\(name),"), "its row")
+            // Contacts is the one app the list leaves out (Add a contact asks
+            // for it), so it is reached by the page that searches everything.
+            if name == "Contacts" {
+                w.relaunch(["-onboarded", "YES", "-demo.corpusAllowed", "NO", "-openTray", "YES"])
+                w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "search field")
+                w.type(name, "type the name")
+                w.tap(w.visible(.any, "label BEGINSWITH %@", name), "its row")
+            } else {
+                w.pickApp(name)
+            }
             let (ask, opened) = w.firstAsk()
             w.record(catalog: name, ask: ask, opened: opened)
         }
@@ -201,25 +190,15 @@ final class JourneyTests: XCTestCase {
         w.tap(w.visible(.button, "label BEGINSWITH %@", month), month)
     }
 
-    /// An app by name, found as a person finds it: Library's field (
-    /// the Search tab is deleted), then its row
-    /// (counted: the Library tab, the field's focus and the row).
-    @MainActor private func openApp(_ w: Walk, _ name: String) {
-        w.openApps()
-        w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "tray search field")
-        w.type(name, "type \(name)")
-        // The row as drawn, whatever element type the list gives it.
-        w.tap(w.visible(.any, "label BEGINSWITH %@", name), "\(name) row")
-    }
-
     /// The demo's cover and its Exit, walked but never counted (owner,
     /// 2026-10-14: "i know the demo adds steps but i don't want you to count
     /// it. we need the demo for a user to see everything"). The meter and the
-    /// clock start on Sources, where Exit lands.
+    /// clock start on the thread `args` opens.
     /// Journeys run A–Z on one install, so only the first meets the intro
     /// cover, and a later one may find the demo already left; each part is
     /// walked when it is there.
-    @MainActor private func leaveDemo(_ w: Walk) {
+    @MainActor private func leaveDemo(_ w: Walk, then args: [String] = ["-deeplink", "casberi://apps"],
+                                      asks question: String = "Which account?") {
         // The intro cover is one button and lifts by itself after the demo
         // pour; a person who taps it skips the wait.
         w.maybe(w.el(.button, "label BEGINSWITH %@", "Keep it moving"), within: 8, "intro cover")
@@ -231,14 +210,10 @@ final class JourneyTests: XCTestCase {
         // nothing can be followed or connected.
         w.gone(exit, within: 20, "demo left")
         RunLoop.current.run(until: Date().addingTimeInterval(4))
-        // On Apps, its field on screen. Casberi's folder was the test until
-        // Apps stopped drawing a Casberi row and Settings became
-        // the Account page; the field stands on Apps alone.
-        // Apps by its link: Home draws no door to it, and the simulator may
-        // hold no demo to exit, so where this starts is not left to state.
-        w.relaunch(["-onboarded", "YES", "-deeplink", "casberi://apps"])
-        w.openApps()
-        w.see(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "Apps")
+        // By a link or a hook: the simulator may hold no demo to exit, so
+        // where this starts is not left to state.
+        w.relaunch(["-onboarded", "YES"] + args)
+        w.see(w.el(.staticText, "label == %@", question), question)
         w.begin()
     }
 
@@ -413,23 +388,6 @@ final class JourneyTests: XCTestCase {
 
         /// A tap on something that may not be there (a cover a later journey
         /// never meets): tapped and counted when it shows, skipped when not.
-        /// Apps' page. Apps left the phone's bar for the trailing end of the
-        /// Feed's and the Wallet's title row, and draws no door on
-        /// its own page, where the demo's Exit lands: standing there already
-        /// (its field on screen) takes no tap, anywhere else the door does.
-        func openApps() {
-            guard broken == nil else { return }
-            let field = el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search")
-            // On screen, not merely in the tree: the pager can hold Apps'
-            // page beside the Feed, its field laid out past the edge.
-            if field.waitForExistence(timeout: 5),
-               app.windows.firstMatch.frame.contains(field.frame) {
-                shoot("Apps (already open)")
-                return
-            }
-            tap(el(.button, "label == %@", "Apps"), "Apps door")
-        }
-
         func maybe(_ e: XCUIElement, within s: TimeInterval, _ what: String) {
             guard broken == nil, e.waitForExistence(timeout: s), hittable(e, within: 3) else { return }
             e.tap()
@@ -579,6 +537,16 @@ final class JourneyTests: XCTestCase {
 
         /// Swipes a step may take to reach its target before it is broken.
         static let maxScrolls = 6
+
+        /// An app's row in Link an account, a short A–Z list with no search
+        /// field. SimpleFIN is its first row, under another name.
+        func pickApp(_ name: String) {
+            let row = name == "SimpleFIN" ? el(.button, "label BEGINSWITH %@", "Don't see yours?")
+                : el(.button, "label == %@", name)
+            see(el(.staticText, "label == %@", "Which account?"), "Link an account")
+            scrollUntil(row, "\(name)'s row")
+            tap(row, "\(name)'s row")
+        }
 
         /// A lazily drawn list holds no element for a section below the fold,
         /// so a tap cannot scroll to it: swipe up until it exists, as a
