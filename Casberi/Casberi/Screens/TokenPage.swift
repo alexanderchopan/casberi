@@ -136,9 +136,13 @@ struct TokenPage<Places: View>: View {
 
     // MARK: - The verbs
 
-    /// Under what the token is worth (`DSVerbKeys`).
+    /// Under what the token is worth (`DSVerbKeys`), in the order of their
+    /// words, as Home's keys stand: Earn, Send, Swap. In the order each
+    /// sheet happened to list them, the same three read differently a tap
+    /// from Home.
     private var keys: some View {
-        DSVerbKeys(keys: verbs.map { verb in .init(id: verb.id, word: verb.word, glyph: verb.glyph, act: verb.act) })
+        let verbs = verbs.sorted { $0.word.localizedStandardCompare($1.word) == .orderedAscending }
+        return DSVerbKeys(keys: verbs.map { verb in .init(id: verb.id, word: verb.word, glyph: verb.glyph, act: verb.act) })
     }
 
     // MARK: - What it last did
