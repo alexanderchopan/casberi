@@ -57,27 +57,38 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (5.0.16, build 1273)
+### iOS What's New (5.0.16, build 1276)
 
 Home
+• Earn is one table of every place that pays.
+• Round-ups is one row on Home that opens in place.
+• Places, Subscriptions and Fees open inside the month.
+• The Watchlist row names the token that moved most, and a token you watch opens the same sheet as one you hold.
+• On All, a token's day change reads on the right, before its dollars.
 • Contacts is one list, and New contact is its first row.
 • A contact's page and a token's page open with what you can do: Send, Copy, Swap and the rest in one row of buttons.
 • After you add someone, tap their name and their page opens.
 • Link an account, Follow a wallet, Watch a token and Track a subscription open the same way from every page.
 
 Move money
+• Send lists your private places as one table: what each hides, how soon it's ready, what it costs and what it earns.
+• Make private opens Send with your token filled in and that table to choose from.
 • Receive is one page: every place you can be paid, under Private and Public.
 • Pick a token and a network, with the same pickers as Send, and the cards that take it stay lit.
-• Every card on Receive has Copy, and an open card has Share.
+• Once you pick both, each card says how soon the money is ready and the least it takes.
+• Receive opens on the token and network you picked last time.
+• Every card on Receive has Copy, and an open card has Share, which sends the token and network with your address.
+• Picking Ethereum no longer lights up Railgun, which an ordinary wallet can't pay.
 • An open card reads the same for every place: who can pay it, what it takes, where and how soon.
 • Receive has a back button, and a swipe right turns your cards back.
+• Receive opens and closes in one smooth move.
 • Send warns you when a Privacy Pools send could be tied to your earlier sends.
 • Status and error messages say what happened and what to do next, in plain words.
 
 Tacit
 • Make private moves the TAC you hold into Starfish.
 • Nothing new goes into Tacit's first pool, as on Tacit's own app. What you have there can still be sent, taken out or moved to Starfish.
-• On Receive, Tacit's Copy is your Tacit ID.
+• On Receive, Tacit's Copy is the address that takes the token you picked.
 
 Design
 • Every button is a dark key, so your balance is the brightest thing on the page.
