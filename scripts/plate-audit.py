@@ -124,7 +124,6 @@ LIST_PLATED = {
     "FeedScreen+WalletRoom.swift": "every Wallet page's sections",
     "FeedScreen+WalletSafePools.swift": "your pools",
     "NetworkReachScreen.swift": "who saw what, by section",
-    "PlacesHead.swift": "your places",
     "PrivyAppsSheet.swift": "your Privy apps",
     "SafeScreen.swift": "your Safe's keys and apps",
     "SourcesLibrary.swift": "the accounts you linked",
@@ -234,7 +233,7 @@ def self_test() -> int:
         plant(src, "NoteSheetViews.swift", 'Text("code")')
         plant(src, "NewList.swift", 'VStack { rows }.dsListCard()')
         plant(src, "SafeScreen.swift", 'VStack { rows }')
-        plant(src, "PlacesHead.swift", 'VStack { rows }.dsListCard()')
+        plant(src, "SourcesLibrary.swift", 'VStack { rows }.dsListCard()')
         plant(src, "LinkList.swift", 'SectionPanelGroup { rows }')
 
         findings = scan(root)
@@ -264,7 +263,7 @@ def self_test() -> int:
              said(f"{TREE}/Screens/NewList.swift", "not named in LIST_PLATED")),
             ("your things losing their plate is caught",
              said(f"{TREE}/Screens/SafeScreen.swift", "lost its plate")),
-            ("a named plate passes", f"{TREE}/Screens/PlacesHead.swift" not in flagged),
+            ("a named plate passes", f"{TREE}/Screens/SourcesLibrary.swift" not in flagged),
             ("a plate on a catalog is caught",
              said(f"{TREE}/Screens/LinkList.swift", "scroll or search")),
         ]
