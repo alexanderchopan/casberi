@@ -95,7 +95,8 @@ SHARE_NAMES = ("ShareLink", "ThingShareLink")
 # `PressKeyInside` written down with Receive's Share key: a key that stands on
 # a card wears the style the Copy key beside it wears, so the two answer the
 # hand alike.
-OK_STYLE = re.compile(r"\.buttonStyle\(\s*(?:\.(?:plain|borderless)\s*\)|(?:PressSpring|RowPress|PressKeyInside)\(\s*\)\s*\))")
+# `PressKey` with it: a key on its own, as in the + chat's replies.
+OK_STYLE = re.compile(r"\.buttonStyle\(\s*(?:\.(?:plain|borderless)\s*\)|(?:PressSpring|RowPress|PressKey|PressKeyInside)\(\s*\)\s*\))")
 
 # An enclosing `{` whose opener says "this is a menu, not content".
 MENU_OPENER = re.compile(
@@ -522,6 +523,10 @@ def self_test() -> int:
         handles.write_text(kept_h.replace(".buttonStyle(.plain)", ".buttonStyle(PressKeyInside())"))
         if flagged("Handles.swift"):
             failures.append("PressKeyInside was not accepted")
+        # A key on its own wears `PressKey()` (Tacit's link in the + chat).
+        handles.write_text(kept_h.replace(".buttonStyle(.plain)", ".buttonStyle(PressKey())"))
+        if flagged("Handles.swift"):
+            failures.append("PressKey was not accepted")
         handles.write_text(kept_h)
 
         # MUTATION 8: and the widening did not become "any style at all" —
