@@ -110,7 +110,7 @@ def self_test():
          "return mode == .pasteKey || mode == .noAccount || mode == .signIn", "takes .signIn"),
         (PAGE, "return mode == .pasteKey || mode == .noAccount", "return mode == .pasteKey", "covers .pasteKey and .noAccount"),
         (PAGE, ".environment(\\.dsAskFocus, asksForField ? askFocus : nil)", "", "hands its ask"),
-        (SCREENS + "/FeedScreen+Subscriptions.swift", ".contextMenu { stopTrackingMenu(item) }", "", "WalletSubscriptionRow has no hold menu"),
+        (SCREENS + "/FeedScreen+Month.swift", ".contextMenu { stopTrackingMenu(item) }", "", "WalletSubscriptionRow has no hold menu"),
         (WALLETS, "                    WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)", "", "followed wallet's row has no hold menu"),
     ]
     clean = audit(ROOT)
