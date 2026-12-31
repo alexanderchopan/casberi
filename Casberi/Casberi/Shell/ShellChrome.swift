@@ -735,7 +735,13 @@ final class ShellChrome {
         // Earned has none either: what was earned stands on Earn's own page.
         let earned = section == .earned
         if earned { moveAsk = MoveMenu.Verb.earn.rawValue; moveTray = true }
-        let section = roundUps || earned ? WalletSection.home : section
+        // Places, Subscriptions and Fees have none: each is a line of the
+        // month that folds out, so their doors land on the month, line open.
+        let folds = MonthRows.folds(section)
+        MainActor.assumeIsolated { MonthRows.shared.show(folds ? section : nil) }
+        // The month's card stands on every account together, never on one pick.
+        if folds { walletScope = nil }
+        let section = roundUps || earned ? WalletSection.home : folds ? .activity : section
         MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
         walletTraceOff = true
         walletSection = section

@@ -193,7 +193,7 @@ extension FeedScreen {
             chrome.walletSection = .watchedToken
         case .plans:
             chrome.openWallet()
-            chrome.walletSection = .subscriptions
+            chrome.landWallet(on: .subscriptions)
         case .contact(let name): route.push(.contacts(name))
         case .note(let id):
             var ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.id == id })

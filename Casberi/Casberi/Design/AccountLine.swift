@@ -5,10 +5,12 @@ import SwiftUI
 /// aren't").** A line is the app's row: the setting's name white at the left
 /// edge, its value grey at the trailing edge (a state in its own ink), 44pt
 /// tall as every row is. Its END is the one thing that says what it does,
-/// and there are four ends, never a fifth:
+/// and there are five ends, never a sixth:
 ///
 /// - **opens** (a page, a sheet, a tray): the grey chevron (extended
 ///   later to sheets on this page);
+/// - **folds** (its own list, under it): the chevron, turned up once the
+///   list is out, so it never reads as a page to go to;
 /// - **acts** (a verb run in place): the verb in the pick's ink, and the
 ///   whole line is the verb;
 /// - **switches**: `AccountSwitch`, two words on one track;
@@ -27,6 +29,8 @@ enum AccountLineEnd {
     case states
     /// A page, a sheet or a tray: the chevron.
     case opens
+    /// Its list comes out under it, and goes back in on a second tap.
+    case folds(open: Bool)
     /// Out of the app (Mail, iOS Settings): the arrow.
     case leaves
     /// A verb run in place, in the pick's ink; `busy` draws its word grey
@@ -143,6 +147,8 @@ struct AccountLine<Trailing: View>: View {
             EmptyView()
         case .opens:
             Self.chevron
+        case .folds(let open):
+            Self.chevron.rotationEffect(.degrees(open ? -90 : 0))
         case .leaves:
             Image(systemName: "arrow.up.right")
                 .dsGlyph(.tick, weight: .bold)

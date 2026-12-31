@@ -42,10 +42,6 @@ extension FeedScreen {
                     // Fed, and nothing spent this window: the state, said.
                     WalletScopeEmptyFigure(section: page ?? .places)
                 }
-            } else if page == .places {
-                walletPlacesFigure
-            } else if page == .fees {
-                walletFeesFigure
             } else {
                 WalletSpendingFigure(reading: reading.page, window: reading.window) { picked in
                     withAnimation(DS.Motion.standard) { SpendingReading.shared.pick(picked) }
@@ -61,6 +57,7 @@ extension FeedScreen {
             await GestureGate.idle()
             guard !Task.isCancelled else { return }
             await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
+            subscriptionsProbe()
             // Each plan's name and mark, as the Subscriptions page reads them.
             await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
             await SpendingReading.shared.refresh(modelContext, key: walletSpendingKey)

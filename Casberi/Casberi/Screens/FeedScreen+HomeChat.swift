@@ -669,7 +669,7 @@ private struct HomeChatAsked: View {
 }
 
 /// A module's list: the first few, and the rest where it stands.
-private struct HomeChatMore<Item: Identifiable, Row: View>: View {
+struct HomeChatMore<Item: Identifiable, Row: View>: View {
     let items: [Item]
     @ViewBuilder let row: (Item) -> Row
     @State private var open = false

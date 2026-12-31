@@ -902,10 +902,7 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   nothing. Money that stayed yours (a swap, a move between your accounts,
   into a private place) is one grey line: a glyph for what it did, the
   pair, the amount; its venue and quantities are on its sheet. Home's lists
-  keep every row at the list's size, and so does Places'
-  History, whose sizes are its Most money chart. Fees draws the window's
-  fees as they added up, one line per network from zero, the largest in
-  white and each smaller one quieter, each ending in its network's mark, and its rows carry no bar. Round-ups draws its change
+  keep every row at the list's size. Round-ups draws its change
   since it last moved as a heap of coins, each as big as its cents, over
   the bar, each coin saying its cents with their sign; its head takes its
   own height, and its rows carry no coin (the amount is on the right). Its
@@ -971,46 +968,33 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   began says "since Dec 26", and a rise too large for the rate is a deposit.
   The Tide Pool's fees, Uniswap's and Aztec staking rewards say no figure and
   are left out.
-- **Places** (2026-12-10, the canvas's option C, over the spending line and the
-  per-row bars): the typed head, then two charts as sections. Most money
-  sets every place's name on the type ramp at the size of what it cost,
-  largest first, flowing like a sentence on shared baselines, its whole
-  dollars beside it in grey, a place under a twentieth grey. Most
-  transactions lists the four places paid most often, each with its count,
-  in one bubble (no dots, 2026-12-15). A tap on a place turns the head to it ("At Uber this
-  month", its dollars, "1 transaction · 2% of places") and dims the rest;
-  a second tap gives the month back. The names rise in largest first. Under Hide balances Most money is not drawn.
-  History (owner: "most money, most transactions, and then history of
-  transactions") is every charge at a place, newest first, its day and
-  what paid it; a row opens that place's charges in a tray. Counts say
-  transactions, never visits. Rows, never tiles.
-  Places, Fees and Round-ups each take their head's own height
-  (2026-12-07: type heads, the fee lines and the heap; the fixed 220pt
-  box left them black or clipped them); Fees counts sends and what one cost, each
-  network with its share: "Fees in December" over the figure, its sends
-  and what one cost, the comparison on its own line (green when fees came
-  down), Week · Month trailing, then By network, each with its mark
-  (2026-12-07, the canvas's mockup A). A month with no sends is one bubble,
-  "No sends yet", with no Week · Month and no list (2026-12-15). Round-ups is not on the month's page and never part of what you spent:
+- **Places, Subscriptions and Fees are lines of the month, never pages.** A
+  tap on a line brings what it is made of out under it, and a second tap
+  puts it back; one is out at a time. Each had a page, and each page said
+  the month again a tap away from it: Places listed the month's own charges
+  a second time, and Subscriptions gave a second monthly figure beside the
+  month's. Every door that named one of them lands on the month with its
+  line open. Places sets every place's name on the type ramp at the size of
+  what it cost, largest first, flowing like a sentence on shared baselines,
+  its whole dollars beside it in grey, a place under a twentieth grey; a tap
+  on a name opens that place's charges in a tray. Under Hide balances the
+  names are one size and wear no figure. Fees is each network with its
+  mark, its sends, what one cost and its share.
+  Round-ups is not on the month's page and never part of what you spent:
   its page leads with what it waits for as the figure, a bar to the move
   under it with "to go" at its end (2026-12-07, was a ring: the list now
   starts on the first screen), and where it came from, no section name, the
   sends that rounded up grouped by day, a day's sum only over two or more,
   kept on the phone until the pot moves private.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
-  added by hand. The verb is Track. The month's Subscriptions line opens it.
-  A row is a face, a name and a price, and the head is the monthly figure
-  alone: the calendar says when each renews, and its sheet says the date, the
-  yearly price and the card that pays. Only a price that rose has a second
-  line, "Was $10.00" (owner, 2026-12-26: "the subtext could go away").
-  The list is in the order they next charge; what the monthly total leaves
-  out (no price or no cadence, grey) stands last under "Not in the monthly
-  total". A calendar day with two or more stacks their faces, no count. No
-  category map (2026-12-07, user: it "isn't supposed to be there"; deleted
-  with its model). Every add row on the Wallet's pages (Watch a token, Follow an
-  account, Track a subscription) is one look: your reply, trailing (2026-12-15).
-  Track a subscription leads its list, under the calendar (owner, 2026-12-18:
-  a long list put it a scroll away). A charge your card made twice at one
+  added by hand. The verb is Track. The month's Subscriptions line brings
+  them out under it: a face, a name and a price, in the order they next
+  charge, each saying the day it renews, since no calendar stands over the
+  list; a price that rose says "Was $10.00" first. What the month's figure
+  cannot count (no price or no cadence) comes last, in grey. Four show,
+  then "N more" in place. Track a subscription is the key under the list.
+  A row opens its sheet: the date, the yearly price and the card that pays.
+  A charge your card made twice at one
   price, the dearest two, is also an ask in Home's Needs you, last: "Netflix
   charges you $15 a month". Track it adds it; the bubble's long press says "Not
   a subscription", and it is never asked again (`SubscriptionAsks`).

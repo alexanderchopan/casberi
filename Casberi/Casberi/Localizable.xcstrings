@@ -11155,34 +11155,6 @@
         }
       }
     },
-    "Most money" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más dinero"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "金額が多い順"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "금액이 많은 순"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "金额最多"
-          }
-        }
-      }
-    },
     "Most transactions" : {
       "localizations" : {
         "es" : {
@@ -43195,34 +43167,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "转出后，这里会显示各网络收取的费用。"
-          }
-        }
-      }
-    },
-    "Spent at places in %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gastado en comercios en %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@の店舗での支出"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 매장 지출"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@在商户的支出"
           }
         }
       }
@@ -84300,34 +84244,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "按月"
-          }
-        }
-      }
-    },
-    "By network" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por red"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ネットワーク別"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "네트워크별"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按网络"
           }
         }
       }
@@ -156491,34 +156407,6 @@
         }
       }
     },
-    "Not in the monthly total" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No incluido en el total mensual"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月の合計に含まれない"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "월 합계에 포함 안 됨"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不计入月度总额"
-          }
-        }
-      }
-    },
     "Not in the total" : {
       "localizations" : {
         "es" : {
@@ -218396,62 +218284,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "消费于"
-          }
-        }
-      }
-    },
-    "Spent at places this month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gastado en lugares este mes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今月お店で使った額"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 달 매장 지출"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本月在商家的支出"
-          }
-        }
-      }
-    },
-    "Spent at places this week" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gastado en lugares esta semana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今週お店で使った額"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 주 매장 지출"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本周在商家的支出"
           }
         }
       }
@@ -342121,6 +341953,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "不到 1"
+          }
+        }
+      }
+    },
+    "Counted from %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado desde el %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@から集計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@부터 집계"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自%@起计算"
           }
         }
       }

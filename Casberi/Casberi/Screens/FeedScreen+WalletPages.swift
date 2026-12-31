@@ -740,12 +740,6 @@ extension FeedScreen {
                 walletNFTDoorSection
             }
             walletNFTListSection
-        case .places:
-            walletSpendingGroup(.places)
-        case .fees:
-            walletSpendingGroup(.fees)
-        case .roundUps:
-            walletSpendingGroup(.roundUps)
         case .watchlist:
             walletWatchlistPage
         case .watchedToken:
@@ -990,47 +984,6 @@ extension FeedScreen {
         if let account = YourAccountDemo.shownAddress,
            chrome.walletScope == nil || WalletWatch.sameAddress(chrome.walletScope ?? "", account) {
             WalletUnsignedSection(part: .unsigned, onOpenSafe: walletOpenSafe, queueKey: Self.safeQueueKey(visible))
-        }
-    }
-
-    /// Spending's group on its own page, as the Spending tile listed it.
-    @ViewBuilder
-    func walletSpendingGroup(_ section: WalletSection) -> some View {
-        let reading = SpendingReading.shared
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        switch section {
-        case .places:
-            if reading.page.places.isEmpty { if reading.read { walletSkeletonRowsSection } else { walletTypingSection } }
-            if !reading.page.places.isEmpty {
-                // **HISTORY (owner, 2026-12-10):** after Most money and Most
-                // transactions, every charge at a place, newest first; a row
-                // opens its place's charges. The places themselves are the
-                // charts above, so no list of them stands here.
-                // Time runs on the page, as Transactions' days do.
-                walletCard(String(localized: "History"), glyph: WalletSection.places.glyph, bubbled: false) {
-                    let places = Dictionary(reading.page.places.map { ($0.name.lowercased(), $0) },
-                                            uniquingKeysWith: { a, _ in a })
-                    ForEach(Array(reading.placeCharges().enumerated()), id: \.offset) { _, charge in
-                        statementChargeRow(charge, place: places[charge.place.lowercased()], mask: mask)
-                    }
-                }
-            }
-        case .fees:
-            // The skeleton stands only until the first read (it stood
-            // forever over a window with no sends).
-            if reading.page.fees.isEmpty && !reading.read { walletTypingSection }
-            // **NO SENDS IS ONE BUBBLE (2026-12-15, over the earlier rule here):** "No
-            // sends yet" is the figure. Grey rows under a list's name read as
-            // a page still loading, and no list is coming this month.
-            if !reading.page.fees.isEmpty {
-                walletCard(String(localized: "By network"), glyph: WalletSection.fees.glyph) {
-                    ForEach(reading.page.fees, id: \.name) { network in
-                        statementFeeRow(network, of: reading.page.feesTotal, mask: mask)
-                    }
-                }
-            }
-        default:
-            EmptyView()
         }
     }
 

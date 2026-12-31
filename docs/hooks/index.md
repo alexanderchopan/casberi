@@ -12,7 +12,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-walletFollow YES` — raise Follow a wallet, in Home's thread (the tray is gone), at mount (NSLogs `walletFollow:`): suggestions from your moves and book, the field at the bottom
 - `-watchlistAdd` `-watchlistProbe` `-watchToken` `-watchlistSearch` `-watchedToken` `-watchHeldSample` — the Wallet's watchlist → docs/hooks/wallet.md
 - `-delegationSheet YES|unknown|<0x…>` — with `-openRoom Wallet -openSection permissions`, raise a delegation's sheet: Revoke opens the app that set it (MetaMask, only if installed), an unknown contract says "Unknown" (NSLogs `delegationSheet:`)
-- `-subscriptionsSheet add|<name>` — with `-openRoom Wallet -openSection subscriptions` (a tile again), raise Track a subscription in Home's thread, or one subscription's sheet, once the tile has read (NSLogs `subscriptionsSheet:` with every item)
+- `-subscriptionsSheet add|<name>` — with `-openRoom Wallet -openSection subscriptions` (the month, its Subscriptions line out; `places` and `fees` land the same way), raise Track a subscription in Home's thread, or one subscription's sheet, once the tile has read (NSLogs `subscriptionsSheet:` with every item)
 - `-subscriptionTrack "<Name>:<price>"` — track one by hand, to drive Edit
 - `-serviceDoor "plan:<plan name>"` — with `-openRoom`, take a service door 8s after mount (`ShellChrome.open`): the other room, its Subscriptions tile, the sheet (NSLogs `serviceDoor:`)
 - **One identity per service (`Model/ServiceIdentity.swift`, `service-identity-selftest.sh`): a plan is an app by NAME; `ServiceLinks` draws the doors, no price outside the Wallet**

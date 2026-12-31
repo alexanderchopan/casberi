@@ -137,23 +137,10 @@ extension FeedScreen {
         // A wallet you follow draws its money in its first rows.
         case .followedWallet:
             EmptyView()
-        // Statement's pages each lead with their own figure (the canvas,
-        // 2026-12-07): Places its total and line, Fees its total and
-        // words, Round-ups its ring.
-        case .places, .fees, .roundUps, .earned:
-            walletSpendingFigure(page: section)
-        // **SUBSCRIPTIONS, AND ONLY THEM.** The calendar shows
-        // each renewal on its day and the statement what they cost a month;
-        // what waits on you and the dated rows moved to Home. It starts the
-        // reading here, its own fetch.
-        case .subscriptions:
-            walletSubscriptionsFigure
-                .task(id: walletSubscriptionsKey) {
-                    // The tile's reading, and the doors to each service's
-                    // other pages.
-                    await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
-                    subscriptionsProbe()
-                }
+        // No page of their own: each is a line of the month, a row of Home
+        // or Earn's table, and its doors land there.
+        case .places, .fees, .subscriptions, .roundUps, .earned:
+            EmptyView()
         // **NFTS DRAW NO MAP OF YOUR TOKENS (user, 2026-12-03:
         // "when i click nfts i am taken to a treemap of my tokens").** The
         // page kept Holdings' box from when it was a tile: with no
@@ -1253,26 +1240,6 @@ extension FeedScreen {
             .filter { WalletNeedsYou.dueSoon($0.dueAt, now: now) && !SubscriptionsSource.isBill($0, now: now) }
             .sorted { ($0.dueAt ?? .distantFuture) < ($1.dueAt ?? .distantFuture) }
         return pending + dated
-    }
-
-    /// **SUBSCRIPTIONS' BOX: what they cost a month
-    /// and the five weeks as a calendar** (`WalletSubscriptionsFigure`), a face on
-    /// each renewal's day. No subscription draws the scope's empty state
-    /// once the reading has landed, and nothing before it.
-    @ViewBuilder
-    var walletSubscriptionsFigure: some View {
-        let reading = SubscriptionsReading.shared
-        let subscriptions = reading.items(in: walletSubscriptionSources)
-        if subscriptions.isEmpty {
-            if reading.read {
-                WalletScopeEmptyFigure(section: .subscriptions)
-            } else {
-                Color.clear
-            }
-        } else {
-            WalletSubscriptionsFigure(subscriptions: subscriptions,
-                                      monthly: reading.total(of: subscriptions))
-        }
     }
 
     // `walletComingUpSection` — the deadlines' own card, drawn nowhere since

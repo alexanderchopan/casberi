@@ -19,140 +19,7 @@ extension FeedScreen {
 
     // MARK: - Places: the figure, the line by day, then the places
 
-    /// **PLACES' HEAD IS TYPE, THEN TWO CHARTS (owner, 2026-12-10, the
-    /// canvas's option C, over 2026-12-07's type alone).** The figure and
-    /// where the most went, then Most money (names at their size) and Most
-    /// transactions (a dot each); a tap on a place turns the head to it
-    /// (`PlacesHead`). The list under it is the rest.
-    var walletPlacesFigure: some View {
-        let reading = SpendingReading.shared
-        return PlacesHead(places: reading.page.places,
-                          total: reading.page.rest,
-                          caption: Self.placesCaption(reading.window, month: reading.month),
-                          when: Self.placesWhen(reading.window, month: reading.month),
-                          mask: BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil)
-    }
-
-    /// The focused place's caption tail: "this month", "this week", "in November".
-    static func placesWhen(_ window: Spending.Window, month: Date?) -> String {
-        if let month {
-            return String(localized: "in \(month.formatted(.dateTime.month(.wide)))")
-        }
-        return window == .week ? String(localized: "this week") : String(localized: "this month")
-    }
-
-    /// "Spent at places this month", "this week", or "in November" on a past month.
-    static func placesCaption(_ window: Spending.Window, month: Date?) -> String {
-        if let month {
-            return String(localized: "Spent at places in \(month.formatted(.dateTime.month(.wide)))")
-        }
-        return window == .week ? String(localized: "Spent at places this week")
-                               : String(localized: "Spent at places this month")
-    }
-
-    /// One charge in Places' History: the place's face and name, its day
-    /// and what paid it, the dollars. It opens the place's charges in a tray.
-    /// A Feed row is its own door and draws no chevron.
-    func statementChargeRow(_ charge: Spending.Charge, place: Spending.Place?, mask: String?) -> some View {
-        let line = [Self.statementDay(charge.at), charge.via].compactMap { $0 }.joined(separator: " · ")
-        let face = place ?? Spending.Place(name: charge.place, usd: charge.usd, count: 1, address: charge.address)
-        return Button {
-            DSHaptic.selection()
-            feedSheet = .spendingPlace(face.name)
-        } label: {
-            DSFeedRow(name: face.name, line: Text(verbatim: line)) {
-                PlaceFace(place: face)
-            } trailing: {
-                Text(verbatim: mask ?? AppleWalletRoom.money(charge.usd, "USD"))
-                    .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .walletListRow()
-    }
-
-    static func statementTransactions(_ count: Int) -> String {
-        // Numerals for every count, one column (polish sweep, 2026-12-07).
-        count == 1 ? String(localized: "1 transaction") : String(localized: "\(count) transactions")
-    }
-
     // MARK: - Fees: the figure and its words, then by network
-
-    @ViewBuilder
-    var walletFeesFigure: some View {
-        let reading = SpendingReading.shared
-        let page = reading.page
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let now = SpendingReading.clock(month: reading.month, now: .now)
-        // **MOCKUP A (user, 2026-12-07: "for fees lets do A"):** what the
-        // window is, the figure, its sends, then the comparison on its own
-        // line, green when fees came down; the window trails.
-        let charted = page.feesRunning.contains(where: { $0.running.count > 1 }) && page.feesTotal > 0
-        let noSends = reading.read && page.fees.isEmpty
-        VStack(alignment: .leading, spacing: DSBubble.gap) {
-        DSOpening(wide: charted, spacing: DS.Space.s1) {
-            DSTypedHead(caption: Self.feesWindowName(reading.window, month: reading.month, now: now),
-                        // Nothing sent is the answer, never "$0.00".
-                        figure: noSends ? String(localized: "No sends yet")
-                            : mask ?? AppleWalletRoom.money(page.feesTotal, "USD"),
-                        line: noSends ? nil : Self.feesWords(page, window: reading.window, now: now, mask: mask))
-            if mask == nil, let earlier = page.earlierFees, earlier > 0 {
-                Text(verbatim: Self.spendingAgainst(page.feesTotal, earlier: earlier, window: reading.window,
-                                                    now: now, point: false))
-                    .dsText(.label15).fontWeight(.semibold)
-                    .foregroundStyle(page.feesTotal < earlier ? DS.confirmInk : DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            // **STACKED BY NETWORK (user, 2026-12-07: "for fees, i like the
-            // stacked"):** the window's fees as they added up, a band a
-            // network, each band ending in its network's mark.
-            if charted {
-                FeesLinesChart(bands: page.feesRunning)
-                    .frame(height: FeesLinesChart.height)
-                    .padding(.top, DS.Space.s3)
-                    .chartArrival(index: 0, reduceMotion: reduceMotion)
-                    .accessibilityHidden(true)
-            }
-        }
-            // A month with no sends has no week to pick either: the chips go
-            // (Fable's pass, 2026-12-09). On Week they stay, the way back.
-            if reading.month == nil,
-               !(reading.read && page.fees.isEmpty && reading.window == .month) {
-                DSRangeChips(ranges: Spending.Window.allCases, range: reading.window,
-                             label: WalletSpendingFigure.label) { picked in
-                    SpendingReading.shared.pick(picked)
-                }
-            }
-        }
-        .dsOpeningEdge()
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-    }
-
-    /// "Fees in December", "Fees this week", "Fees in November" on a past month.
-    static func feesWindowName(_ window: Spending.Window, month: Date?, now: Date) -> String {
-        if window == .week && month == nil { return String(localized: "Fees this week") }
-        let name = (month ?? now).formatted(.dateTime.month(.wide))
-        return String(localized: "Fees in \(name)")
-    }
-
-    /// "14 sends · 89¢ a send"; under Hide balances the count alone. The
-    /// comparison is its own line under it (mockup A, 2026-12-07).
-    static func feesWords(_ page: Spending.Reading, window: Spending.Window,
-                          now: Date = .now, mask: String?) -> String {
-        let sends = page.fees.reduce(0) { $0 + $1.count }
-        // Nothing sent is said in words, never "0 sends" (2026-12-07).
-        if sends == 0 {
-            return window == .week ? String(localized: "No sends yet this week")
-                                   : String(localized: "No sends yet this month")
-        }
-        var parts = [statementSends(sends)]
-        guard mask == nil else { return parts[0] }
-        if sends > 0 {
-            parts.append(String(localized: "\(spendingFeeEach(page.feesTotal / Double(sends))) a send"))
-        }
-        return parts.joined(separator: " · ")
-    }
 
     /// A network's bundled mark by its name (`MoveSentence.networkMark`'s
     /// set), else its first letter on a disc.
@@ -201,7 +68,6 @@ extension FeedScreen {
                 .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .accessibilityElement(children: .combine)
-        .walletListRow()
     }
 
     /// What Round-ups holds beyond the sends it kept: change set aside before

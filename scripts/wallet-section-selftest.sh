@@ -552,23 +552,25 @@ guard FeedScreen.swift "RoomAccounts.rides(room: source, source: thing.source)" 
 # dated rows lead Home.
 guard FeedScreen.swift ".task(id: walletSubscriptionsKey) {" \
   "Subscriptions no longer refreshes its reading — it stands on whatever was read first"
-guard FeedScreen.swift "subscriptions: subscriptions," \
-  "the Subscriptions box lost the subscriptions — their renewals are off the calendar"
-python3 - "$work/FeedScreen.swift.bare" <<'PY' || fail "drift: Activity no longer reads the moves alone, or Subscriptions holds more than subscriptions"
+# What a line of the month is made of comes out under it: a page each said
+# the month's own list twice.
+guard FeedScreen.swift "MonthRows.shared.toggle(section)" \
+  "a line of the month no longer folds out in place"
+guard FeedScreen.swift "WalletSubscriptionRow(item: item, renews: true)" \
+  "the month's subscriptions no longer say the day each renews: no calendar stands over them"
+deny FeedScreen.swift "walletSubscriptionsSections" \
+  "Subscriptions is a page again — it is a line of the month"
+python3 - "$work/FeedScreen.swift.bare" <<'PY' || fail "drift: Activity no longer reads the moves alone"
 import re, sys
 src = open(sys.argv[1]).read()
-# The page's own case, not Home's chat's, which answers with a card.
-subs = next((m for m in re.finditer(r"case \.subscriptions:(.*?)(?=\n\s*case \.)", src, re.S)
-             if "walletSubscriptionsSections" in m.group(1)), None)
 # Activity is the stream (`walletActivitySections`), which
 # reads the moves alone (`walletMoves`), never a balance.
 act = re.search(r"func walletAccountActivity\(.*?\n    }\n", src, re.S)
 # Your own month reads the same moves, the month's alone.
 month = re.search(r"func walletMonthSections\(.*?\n    }\n", src, re.S)
-ok = subs and act and month \
+ok = act and month \
     and "Self.walletMoves(all)" in act.group(0) and "walletStream(moves, cap: nil)" in act.group(0) \
-    and "walletStream(Self.walletMoves(walletMonthThings(all)), cap: nil)" in month.group(0) \
-    and "walletSubscriptionsSections" in subs.group(1) and "walletComingUp" not in subs.group(1)
+    and "walletStream(Self.walletMoves(walletMonthThings(all)), cap: nil)" in month.group(0)
 sys.exit(0 if ok else 1)
 PY
 # A repeating bill lives on ONE tile: Coming up and Home leave it to Subscriptions.
@@ -643,15 +645,14 @@ deny DSSectionSwitcher.swift "WalletSection" \
 grep -q 'walletMonthLine(WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
   Casberi/Casberi/Screens/FeedScreen+Month.swift \
   || fail "drift: the month's places line no longer takes its name from what stands beside it (#609)"
-# Since 2026-12-10 the page's list is History, every charge at a place, not
-# a second list of places: the page keeps the door's name in its title, and
-# the card says what its rows are.
-grep -q 'walletCard(String(localized: "History"), glyph: WalletSection.places.glyph, bubbled: false)' \
-  Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
-  || fail "drift: Places' list is not History (2026-12-10)"
-grep -q 'return WalletSection.placesLabel(alone: SpendingReading.shared.page.subscriptions.isEmpty)' \
-  Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift \
-  || fail "drift: the places page's title is not named as its door (#609)"
+# Places has no page: its names come out under its line, each opening its
+# charges, and the month's own list under the card is the history.
+grep -q 'PlaceWords(places: page.places, total: page.rest, mask: mask) { feedSheet = .spendingPlace($0) }' \
+  Casberi/Casberi/Screens/FeedScreen+Month.swift \
+  || fail "drift: the month's Places line no longer opens its places under it"
+if grep -q 'String(localized: "History")' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift; then
+  fail "drift: Places lists its charges on a page again — the month lists them already"
+fi
 
 grep -q "wallet-section-selftest.sh" "$VERIFY" \
   || fail "not wired into verify.sh — the completeness guard requires it, with its reason"

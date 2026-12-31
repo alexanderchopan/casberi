@@ -67,52 +67,6 @@ extension FeedScreen {
         #endif
     }
 
-    /// **THE SUBSCRIPTIONS TILE'S LIST.** Every one in the order
-    /// it next charges under Track, then, under its own name, what the
-    /// monthly total leaves out (no price or no cadence, drawn grey).
-    ///
-    /// **ONE LIST, NO CARDS (user, 2026-12-14, board A of "Subscriptions —
-    /// three options": "it seems odd two things in a card and then the
-    /// middle not"), retiring 2026-12-11's next-renewal card.** Every row is
-    /// the same row: a face, a name and a price. The calendar over the list
-    /// says when each renews, and its sheet says the rest.
-    ///
-    /// **EACH LIST IS ONE BUBBLE (owner, 2026-12-15),** as on every Wallet
-    /// page: all of it in, so no part stands out as a card.
-    ///
-    /// No category map (2026-12-07, user: "a treemap which isn't supposed to
-    /// be there"): the box states the whole, and the rows say the rest.
-    @ViewBuilder
-    var walletSubscriptionsSections: some View {
-        let all = SubscriptionsReading.shared.items(in: walletSubscriptionSources)
-        let counted = Self.subscriptionsByDate(all.filter { $0.monthly != nil || $0.amount == 0 })
-        let left = Self.subscriptionsByDate(all.filter { $0.monthly == nil && $0.amount != 0 })
-        walletSubscriptionTrack
-        if !counted.isEmpty {
-            // The page names the list, so it draws no name (`walletPageNames`).
-            walletCard(WalletSection.subscriptions.label, glyph: WalletSection.subscriptions.glyph) {
-                ForEach(counted) { item in
-                    walletSubscriptionButton(item)
-                }
-            }
-        }
-        if !left.isEmpty {
-            walletCard(String(localized: "Not in the monthly total"), glyph: WalletSection.subscriptions.glyph) {
-                ForEach(left) { item in walletSubscriptionButton(item) }
-            }
-        }
-    }
-
-    /// **THE VERB LEADS THE LIST (owner, 2026-12-18, retiring 2026-12-07's
-    /// "the verb ends the list"):** a long list put Track a scroll away.
-    /// Your reply since 2026-12-15 (`DSReplyActs`); it stands with none
-    /// tracked, since it is how the first one gets here.
-    private var walletSubscriptionTrack: some View {
-        // Add's own step (2026-12-24): this reply raised an older tray for
-        // the act Add does in its thread. One act, one design.
-        walletReplies([.init(SubscriptionWords.track) { chrome.homeAdding = homeAdding(at: .subscription) }])
-    }
-
     /// The next charge first; one with no date after every dated one, by name.
     static func subscriptionsByDate(_ items: [Subscriptions.Item]) -> [Subscriptions.Item] {
         items.sorted { a, b in
@@ -123,21 +77,6 @@ extension FeedScreen {
             default: return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
             }
         }
-    }
-
-    func walletSubscriptionButton(_ item: Subscriptions.Item) -> some View {
-        Button {
-            feedSheet = .subscription(item.id)
-        } label: {
-            WalletSubscriptionRow(item: item)
-                .contentShape(Rectangle())
-                // Just tracked: one pink pass as it lands.
-                .arrivalWash(SubscriptionStore.shared.justTracked(item.id), hue: DS.brand)
-        }
-        .buttonStyle(RowPress())
-        .contextMenu { stopTrackingMenu(item) }
-        .dsHover()
-        .walletListRow()
     }
 
     /// A plan's name as the row says it: the catalogue app's own name when
@@ -160,13 +99,15 @@ extension FeedScreen {
 /// calendar, and the date, the yearly price and the card are in its sheet.
 struct WalletSubscriptionRow: View {
     let item: Subscriptions.Item
+    /// Say the day it next charges: where no calendar stands over the list.
+    var renews = false
 
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         // The app's own name when the card's merchant is a catalogue app
         // ("Netflix.com" is Netflix), else the merchant's.
         let name = FeedScreen.shownName(item.name)
-        SubscriptionRow(name: name, line: Self.line(item, mask: mask)) {
+        SubscriptionRow(name: name, line: Self.line(item, mask: mask, renews: renews)) {
             figure(mask: mask, style: .price20)
         }
     }
@@ -190,11 +131,14 @@ struct WalletSubscriptionRow: View {
     }
 
     /// "Was $10.00", on a price that rose; nothing on any other.
-    static func line(_ item: Subscriptions.Item, mask: String?) -> Text? {
-        item.was.map {
+    static func line(_ item: Subscriptions.Item, mask: String?, renews: Bool = false) -> Text? {
+        let was = item.was.map {
             Text("Was \(mask ?? CardSpendRoom.money($0, code: item.currency))")
                 .foregroundStyle(DS.attentionInk).fontWeight(.medium)
         }
+        guard renews, let next = item.next else { return was }
+        let day = Text("Renews \(day(next))")
+        return was.map { $0 + Text(verbatim: " · ") + day } ?? day
     }
 }
 

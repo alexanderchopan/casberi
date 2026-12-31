@@ -218,10 +218,9 @@ extension FeedScreen {
                      .watchlist, .watchedToken, .followedWallet:
                     walletPageSections(section, all: all, upcoming: upcoming,
                                        nextEventID: nextEventID)
+                // A line of the month, which is where its doors land.
                 case .subscriptions:
-                    // **SUBSCRIPTIONS AND NOTHING ELSE.** Add first,
-                    // the person builds the list up, then every plan.
-                    walletSubscriptionsSections
+                    EmptyView()
                 }
             })
         default:
