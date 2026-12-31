@@ -726,6 +726,29 @@
    "anchor": "text:=Networks"
   },
   {
+   "id": "watched-token",
+   "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#watchedToken"
+   ],
+   "launch": [
+    "demo",
+    "-openRoom",
+    "Wallet",
+    "-openSection",
+    "watchedToken",
+    "-watchedToken",
+    "coingecko:bitcoin",
+    "-watchlistAdd",
+    "coingecko:bitcoin|BTC|Bitcoin"
+   ],
+   "steps": [
+    {
+     "wait": 8
+    }
+   ],
+   "anchor": "button:^Stop watching"
+  },
+  {
    "id": "notes-trash",
    "covers": [
     "Screens/FeedScreen.swift:open"
