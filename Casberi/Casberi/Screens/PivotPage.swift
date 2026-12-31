@@ -35,8 +35,7 @@ struct PivotPage: View {
         let rows = things.live
         let next = PivotCompose.next(in: rows)
         List {
-            DSRoomTitleRow(title: query.title, pick: query.pick)
-                .dsRoomTitleListRow(inSheet: true)
+            // The card says the name, so no title stands over it.
             Section { opening(rows, next: next) }
             if !related.isEmpty || trail.count > 1 {
                 Section { relatedRow }
@@ -76,12 +75,18 @@ struct PivotPage: View {
             HStack(spacing: DS.Space.s3) {
                 mark
                     .accessibilityHidden(true)
-                Text(verbatim: query.title)
-                    .dsText(.heading24)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: query.title)
+                        .dsText(.heading24)
+                        .foregroundStyle(DS.textPrimary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                    // The days asked for, when the words named some.
+                    if let pick = query.pick {
+                        Text(verbatim: pick).dsText(.label15).foregroundStyle(DS.textSecondary)
+                    }
+                }
             }
             if !rows.isEmpty {
                 // Whole facts to a line, no loose dot (`DSFactLines`).
@@ -89,6 +94,8 @@ struct PivotPage: View {
                     .foregroundStyle(DS.textSecondary)
             }
         }
+        // Clear of the sheet's grabber.
+        .padding(.top, DS.Space.s6)
         .walletOpeningRow()
     }
 
