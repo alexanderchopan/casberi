@@ -180,6 +180,19 @@ extension YourAccountTokens {
         await MainActor.run { generation += 1; warm = [:]; movedAt = .now }
     }
 
+    /// When each network's shared reading was asked for, not when it came.
+    @MainActor private static var asked: [String: Date] = [:]
+
+    /// Whether what Move opened on was asked of the chain before `opened`:
+    /// taken from the warm-up, or joined while it was still on its way. Money
+    /// that landed since is not in it. A warm-up the opening itself started
+    /// is as good as the page's own.
+    @MainActor static func askedBefore(_ opened: Date, _ account: String) -> Bool {
+        Op.networks.contains { net in
+            asked[sharedKey(account, net)].map { opened.timeIntervalSince($0) > 2 } ?? false
+        }
+    }
+
     /// `read`, joined to a warm-up's read under way or taken from one under
     /// `holdingsLife` old. Only Move's opening read takes it.
     /// On the main actor, where both its callers already are: the warm
@@ -188,7 +201,10 @@ extension YourAccountTokens {
     @MainActor static func readShared(_ account: String, on net: Op.Network) async -> [Held]? {
         let key = sharedKey(account, net)
         let began = generation
-        let got = await Shared.shared.read(key) { await read(account, on: net) }
+        let got = await Shared.shared.read(key) {
+            await MainActor.run { asked[key] = .now }
+            return await read(account, on: net)
+        }
         if let held = got.held, generation == began { warm[key] = (got.at, held) }
         return got.held
     }

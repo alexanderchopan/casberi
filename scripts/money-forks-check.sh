@@ -12,6 +12,7 @@
 #   ONLY=tacit money-forks-check.sh    Tacit's moves alone, no simulator
 #   ONLY=rehearse money-forks-check.sh   the rehearsed ones alone
 #   ONLY=across money-forks-check.sh    the swap to another network alone
+#   ONLY=send money-forks-check.sh      the first send on Base alone: paid in while the app is already open
 #   money-forks-check.sh --self-test
 #
 # It can't answer for Pimlico, a bridge or a private place's servers: those
@@ -204,7 +205,7 @@ fi
 SHOTS="${MONEY_FORKS_DIR:-${TMPDIR:-/tmp}/money-forks}"
 # What the app says of each hold and send, printed for a move that failed:
 # without it a hold that was never made and one that led nowhere look the same.
-xcrun simctl spawn "$U" log stream --style compact --predicate 'process == "Casberi" AND (eventMessage BEGINSWITH "forkRun|" OR eventMessage BEGINSWITH "phoneTests|" OR eventMessage BEGINSWITH "moneyRehearsal|" OR eventMessage BEGINSWITH "moveSign" OR eventMessage BEGINSWITH "moveSendDraft" OR eventMessage BEGINSWITH "movePreview|" OR eventMessage BEGINSWITH "moveClock|")' \
+xcrun simctl spawn "$U" log stream --style compact --predicate 'process == "Casberi" AND (eventMessage BEGINSWITH "forkRun|" OR eventMessage BEGINSWITH "phoneTests|" OR eventMessage BEGINSWITH "moneyRehearsal|" OR eventMessage BEGINSWITH "moveSign" OR eventMessage BEGINSWITH "moveSendDraft" OR eventMessage BEGINSWITH "moveDraft" OR eventMessage BEGINSWITH "movePreview|" OR eventMessage BEGINSWITH "moveClock|")' \
   > "$SHOTS/said.log" 2>/dev/null &
 SAID=$!
 open_app() {
@@ -270,6 +271,7 @@ for t in $USDC $DAI $AUSDC; do token $t "$A" >/dev/null; done
 sleep 8
 usdc1() { cast call 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "balanceOf(address)(uint256)" "$1" --rpc-url $ETH | awk '{print $1}'; }
 if [[ "${ONLY:-}" == pools ]]; then try pools-usdc down 10190000 usdc1 "$A"; exit $fail; fi
+if [[ "${ONLY:-}" == send ]]; then try send-base up 100000 token $USDC $OTHER; exit $fail; fi
 if [[ "${ONLY:-}" == across ]]; then try swap-across down 3400000000000000 cast balance "$A" --rpc-url $BASE; exit $fail; fi
 allowed() { cast call "$1" "allowance(address,address)(uint256)" "$2" "$3" --rpc-url $BASE | awk '{print $1}'; }
 eth1() { cast balance "$1" --rpc-url $ETH; }

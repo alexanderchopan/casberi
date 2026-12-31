@@ -11664,6 +11664,7 @@ struct MoveSentence: View, Equatable {
     /// `shared`: Move's opening read joins the Wallet's warm-up or takes
     /// its reading (`MoveWarm`); every later read is its own.
     private func readHoldings(shared: Bool = false) async {
+        let opened = Date()
         if !olderNetworks.isEmpty { olderReading = true }
         // **A WARM OPEN IS ONE WRITE (user, 2026-12-01: "its jittery").**
         // With the Wallet's reading in hand, Move's opening read lands
@@ -11674,7 +11675,7 @@ struct MoveSentence: View, Equatable {
         if shared, let warm = Tokens.warmHoldings(account) {
             landHoldings(warm, failed: [])
             Task { reach = await YourAccountReach.usable(account) }
-            Task { await readUnderWarm() }
+            if Tokens.askedBefore(opened, account) { Task { await readUnderWarm() } }
             return
         }
         // An older reading draws now, whole, and the read below replaces it
@@ -11743,6 +11744,7 @@ struct MoveSentence: View, Equatable {
             if !wallet.isEmpty { found[id] = wallet }
         }
         landHoldings(found, failed: failed)
+        if shared, Tokens.askedBefore(opened, account) { Task { await readUnderWarm() } }
         // The read is over: a network that didn't answer still stands on
         // the older reading, dated, no longer "reading now".
         olderReading = false
@@ -11787,9 +11789,10 @@ struct MoveSentence: View, Equatable {
     }
 
     /// **THE WARM READING IS READ AGAIN UNDERNEATH.** It can be half a
-    /// minute old, and nothing else read the chain while the page stayed
-    /// open: money that landed in between was not in From however long you
-    /// waited. After the sheet has risen, and only what changed is written.
+    /// minute old, or still on its way when Move joined it, and nothing else
+    /// read the chain while the page stayed open: money that landed in
+    /// between was not in From however long you waited. After the sheet has
+    /// risen, and only what changed is written.
     private func readUnderWarm() async {
         try? await Task.sleep(for: .seconds(2))
         guard !Task.isCancelled, stage == nil, receipt == nil else { return }
