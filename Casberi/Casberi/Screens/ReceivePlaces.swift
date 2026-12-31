@@ -255,7 +255,7 @@ struct ReceivePlaces: View {
         let apart = !order.isEmpty && ids.contains("public")
         return VStack(spacing: 0) {
             // Each group under its word, as Send's are.
-            if apart { MoveGroupWord(String(localized: "Private")).transition(.opacity) }
+            if apart { MoveGroupWord(String(localized: "Private")).modifier(HomeTurnWord()) }
             VStack(spacing: 0) {
                 ForEach(Array(order.enumerated()), id: \.element) { n, id in
                     card(id, ids: order, shared: shared, position: at(id))
@@ -271,7 +271,7 @@ struct ReceivePlaces: View {
                 if apart {
                     MoveGroupWord(String(localized: "Public"))
                         .padding(.top, DS.Space.s4)
-                        .transition(.opacity)
+                        .modifier(HomeTurnWord())
                 }
                 card("public", ids: ["public"], shared: shared, position: at("public"), shuts: apart)
                     .receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), turn: order.count)

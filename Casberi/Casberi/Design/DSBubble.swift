@@ -159,7 +159,7 @@ struct DSBubblesReturn: ViewModifier {
     @State private var returned: Date?
     func body(content: Content) -> some View {
         content.environment(\.bubblesBack, returned)
-            .onChange(of: HomeReceive.shared.on) { _, on in if !on { returned = Date() } }
+            .onChange(of: HomeReceive.shared.alone) { _, alone in if !alone { returned = Date() } }
     }
 }
 

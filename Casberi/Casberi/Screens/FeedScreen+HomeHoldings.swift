@@ -140,7 +140,9 @@ extension FeedScreen {
                 .opacity(HomeReceive.shared.on ? 0 : 1)
                 .allowsHitTesting(!HomeReceive.shared.on)
                 .accessibilityHidden(HomeReceive.shared.on)
-                .animation(reduceMotion ? nil : DS.Motion.standard, value: HomeReceive.shared.on)
+                // Gone before the pickers come, and back after they have left.
+                .animation(reduceMotion ? nil : HomeReceive.shared.on ? DS.Motion.swap.speed(2) : DS.Motion.swap.delay(0.1),
+                           value: HomeReceive.shared.on)
             }
             homeMoneyStack
                 // Receive's Token and Network stand in its place.
@@ -171,6 +173,8 @@ extension FeedScreen {
         // The keys step away while a list is picked from.
         if !(HomeReceive.shared.on && HomeReceive.shared.picking != nil) {
         HomeMoveKeys().homePlaceCards()
+            // One bar: Receive's own light had it follow the others late.
+            .geometryGroup()
         HomePickPrivate()
         }
         }
@@ -1115,16 +1119,21 @@ struct HomeHoldingsCard<Rows: View, Backs: View>: View {
         // Both sides in one place: Receive turns each card of one into the
         // card of the other that stands there (`HomeCardTurn`).
         ZStack(alignment: .top) {
+            let seated = HomeReceive.shared.seated && backView != nil
             if fronts {
-                if plain {
-                    stood(view, swap: pick) { rows() }
-                } else {
-                    // A list on one card turns over as the one card it is.
-                    card.modifier(HomeCardTurn(place: 0))
+                Group {
+                    if plain {
+                        stood(view, swap: pick) { rows() }
+                    } else {
+                        // A list on one card turns over as the one card it is.
+                        card.modifier(HomeCardTurn(place: 0))
+                    }
                 }
+                .modifier(HomeTurnSeat(seated: !seated))
             }
             if let backView {
                 stood(backView, swap: .homeCardsTurn) { backs() }
+                    .modifier(HomeTurnSeat(seated: seated))
             }
         }
     }

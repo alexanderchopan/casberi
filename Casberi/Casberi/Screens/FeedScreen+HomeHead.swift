@@ -125,11 +125,11 @@ extension FeedScreen {
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
-            if !homeBare, merged, !HomeReceive.shared.on {
+            if !homeBare, merged, !HomeReceive.shared.alone {
                 // Your money stands first; what is said about it lands after,
                 // ahead of what needs you and the sections. Standing at once,
                 // its bubble was on the page before the balance was.
-                homeUnderWay().bubbleArrives(1, from: DSBubble.dealt, returns: true)
+                homeUnderWay().bubbleArrives(1, from: DSBubble.dealt, returns: true).modifier(HomeThreadSteps())
             }
         }
         .environment(\.rowPressGlows, true)
@@ -144,14 +144,17 @@ extension FeedScreen {
         let asks = homeAsks(visible)
         Section {
             // While the cards say where you are paid, nothing else speaks.
-            if !HomeReceive.shared.on {
+            if !HomeReceive.shared.alone {
             homeListReads()
-            if !homeBare {
-                homeAddStepRow(visible)
-                homeAskPrivateRow
+            Group {
+                if !homeBare {
+                    homeAddStepRow(visible)
+                    homeAskPrivateRow
+                }
+                homeNeedsCard(asks)
+                homeList(adding: adding)
             }
-            homeNeedsCard(asks)
-            homeList(adding: adding)
+            .modifier(HomeThreadSteps())
             }
         }
         .environment(\.rowPressGlows, true)

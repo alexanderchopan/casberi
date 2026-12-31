@@ -1572,7 +1572,7 @@ struct FeedScreen: View {
 
             // Room for the floating bar; on Home, which floats none until its
             // cards turn to Receive, the air under its last row.
-            Color.clear.frame(height: homeHeadShown && !HomeReceive.shared.on ? DS.Space.s6 : ShellMetrics.floor)
+            Color.clear.frame(height: homeHeadShown && !HomeReceive.shared.alone ? DS.Space.s6 : ShellMetrics.floor)
                 .id(Self.homeFloorAnchor)
                 .listRowInsets(.init())
                 .feedRowBackground()

@@ -25,6 +25,21 @@ import SwiftUI
     private(set) var fronts = true
     /// Which faces are up: your money, or where you are paid (`HomeCardTurn`).
     private(set) var over = false
+    /// The cards you are paid at give the stack its height, and yours lie over
+    /// them taking none: the keys go to where they will stand while the cards
+    /// turn, instead of cutting there once the turn is over.
+    private(set) var seated = false
+    /// The thread under the cards is taken off the page. It fades with the key
+    /// (`HomeThreadSteps`) and leaves once the turn is over, and it comes back
+    /// once the keys are in place: a `List` lays out no new height for a row
+    /// while others come or go under it, so the page rose and dropped again.
+    private(set) var alone = false
+    /// The thread is not to be seen: from the key going down until the keys
+    /// are back in place. Shown sooner, on a second press mid-turn, its
+    /// bubbles rode up over the keys.
+    private(set) var hushed = false
+    /// The last card to start on the way in, which is the first on the way out.
+    private(set) var lastPlace = 0
     /// The view each set keeps through a turn that changes the view under it
     /// (All's cards turning into Private's places). Nil is the view picked.
     private(set) var frontView: HoldingsLens?
@@ -86,9 +101,21 @@ import SwiftUI
         guard !reduceMotion else {
             // No turn: one set of cards gives way to the other with a fade.
             withAnimation(DS.Motion.standard) {
+                if now { hushed = true }
                 front = nil
                 pickView(now)
                 settle(now)
+            }
+            // The thread's rows come and go once the keys are in place, as
+            // they do with the turn: sooner, and the page rose and dropped.
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(DS.Motion.duration + 0.05))
+                guard run == mine else { return }
+                if now {
+                    withTransaction(Self.still) { alone = true }
+                } else {
+                    withAnimation(DS.Motion.standard) { alone = false; hushed = false }
+                }
             }
             return
         }
@@ -101,6 +128,7 @@ import SwiftUI
         withTransaction(Self.still) {
             frontView = now ? was : next
             backView = now ? next : was
+            lastPlace = min(HomeCardTurn.staggered, max(Self.places.count - 1, 0))
             if now { backs = true } else { fronts = true }
         }
         // The view changes with the key, so the balance rolls its digits as
@@ -109,20 +137,38 @@ import SwiftUI
         withAnimation(DS.Motion.standard) {
             front = nil
             pickView(now)
+            if now { seated = true; hushed = true }
         }
         Task { @MainActor in
             // A frame, so the cards coming are laid out before they turn.
             try? await Task.sleep(for: .milliseconds(20))
             guard run == mine else { return }
             over = now
-            try? await Task.sleep(for: .seconds(DS.Motion.cardTurnDuration / 2))
+            // The keys rise into the room Safe's card leaves as it goes.
+            let rise = now ? 0 : DS.Motion.cardTurnDuration / 3
+            try? await Task.sleep(for: .seconds(rise))
+            guard run == mine else { return }
+            if !now { withAnimation(DS.Motion.standard) { seated = false } }
+            try? await Task.sleep(for: .seconds(DS.Motion.cardTurnDuration / 2 - rise))
             guard run == mine else { return }
             drawn = now
+            if !now {
+                // The keys are in place: the thread lands under them.
+                let landing = rise + DS.Motion.duration + 0.05 - DS.Motion.cardTurnDuration / 2
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(landing))
+                    guard run == mine else { return }
+                    withAnimation(DS.Motion.standard) { alone = false; hushed = false }
+                }
+            }
             // The last card has come round by now.
             try? await Task.sleep(for: .seconds(DS.Motion.cardTurnDuration / 2
                                                 + DS.Motion.cardTurnStep * Double(HomeCardTurn.staggered)))
             guard run == mine else { return }
-            withTransaction(Self.still) { settle(now) }
+            withTransaction(Self.still) {
+                settle(now)
+                if now { alone = true }
+            }
         }
     }
 
@@ -159,6 +205,7 @@ import SwiftUI
     private func settle(_ now: Bool) {
         drawn = now
         over = now
+        seated = now
         backs = now
         fronts = !now
         frontView = nil
@@ -199,6 +246,8 @@ import SwiftUI
         guard on || drawn || backs else { return }
         run += 1
         on = false
+        alone = false
+        hushed = false
         ask = ReceiveAsk()
         picking = nil
         front = nil
@@ -210,7 +259,8 @@ import SwiftUI
 /// One card's part in the turn. A card you hold goes over to its edge, and
 /// the card you are paid at comes round from that edge in its place: one move
 /// about the card's own middle, front to back, each card starting a moment
-/// after the one over it. The two halves meet at the edge at full speed, so
+/// after the one over it. Back again they go in the other order, the last
+/// card first, as the same move run backwards. The two halves meet at the edge at full speed, so
 /// the turn is slowest at its faces and never passes edge-on.
 struct HomeCardTurn: ViewModifier {
     let place: Int
@@ -225,7 +275,8 @@ struct HomeCardTurn: ViewModifier {
         let over = HomeReceive.shared.over
         // Under Reduce Motion nothing turns: the two sets change with a fade.
         let angle: Double = reduceMotion ? 0 : back ? (over ? 0 : -90) : (over ? 90 : 0)
-        let late = DS.Motion.cardTurnStep * Double(min(place, Self.staggered))
+        let turn = over ? min(place, Self.staggered) : max(HomeReceive.shared.lastPlace - place, 0)
+        let late = DS.Motion.cardTurnStep * Double(turn)
         // The side leaving quickens to its edge; the side coming starts when
         // that one is there, and slows to its face.
         let leaving = back != over
@@ -236,6 +287,42 @@ struct HomeCardTurn: ViewModifier {
             }
             // Only the side facing you takes the hand.
             .allowsHitTesting(back == over)
+    }
+}
+
+/// The thread steps aside where it stands while the cards say where you are
+/// paid. It reads the key itself, so a press redraws none of its rows.
+struct HomeThreadSteps: ViewModifier {
+    func body(content: Content) -> some View {
+        let hushed = HomeReceive.shared.hushed
+        content
+            .opacity(hushed ? 0 : 1)
+            .animation(DS.Motion.swap, value: hushed)
+            .allowsHitTesting(!hushed)
+    }
+}
+
+/// A group's word comes with its cards, from the middle of their turn, and is
+/// gone as they start back: it hung over your money until the turn was over.
+struct HomeTurnWord: ViewModifier {
+    func body(content: Content) -> some View {
+        let stands = HomeReceive.shared.on && HomeReceive.shared.drawn
+        content
+            .opacity(stands ? 1 : 0)
+            .animation(stands ? DS.Motion.swap : DS.Motion.swap.speed(2), value: stands)
+            .transition(.opacity)
+    }
+}
+
+/// Which side of the turn gives the stack its height. The other is whole over
+/// it and takes no room, so the page has one height to go to, once.
+struct HomeTurnSeat: ViewModifier {
+    let seated: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(height: seated ? nil : 0, alignment: .top)
     }
 }
 
@@ -443,6 +530,9 @@ struct HomeReceivePicks: ViewModifier {
         let stands = receive.asks
         let balance = content
             .opacity(stands ? 0 : 1)
+            // One leaves before the other comes: the figure was read through
+            // the bubbles for the length of the fade.
+            .animation(stands ? DS.Motion.swap.speed(2) : DS.Motion.swap.delay(0.1), value: stands)
             .allowsHitTesting(!stands)
             .accessibilityHidden(stands)
         Group {
@@ -472,7 +562,8 @@ struct HomeReceivePicks: ViewModifier {
         } clear: { side in
             withAnimation(DS.Motion.standard) { receive.asked(receive.ask.without(side == .token)) }
         }
-        .transition(.opacity)
+        .transition(.asymmetric(insertion: .opacity.animation(DS.Motion.swap.delay(0.1)),
+                                removal: .opacity.animation(DS.Motion.swap.speed(2))))
     }
 }
 
