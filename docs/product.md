@@ -388,11 +388,19 @@ Make private and Bridge live inside those pages.
   drawn as a choice. From is a pick, never a search: what you hold, Private's
   places first, then Public's networks (Send, Swap and Buy's Pay with alike);
   To is the one search (2026-12-07).
-- **Make private is a page of its own, never a verb.**
+- **Make private is Send with its To open, never a verb.**
   People who want "my USDC, private" do not think of Send, and could not
-  tell the places apart. Four doors open one page: Make private under
-  Home's keys with a public token open, on a token's page and its long press,
-  and a reply under Home's balance when public money arrives. Every receipt it ends in is titled "Make private".
+  tell the places apart. So the places are one table (Hides, Ready, Cost,
+  Earns), and it stands in Send's To whenever a public token is in From:
+  whoever taps Send can compare them without knowing another page exists.
+  Make private's four doors (under Home's keys with a public token open, on
+  a token's page and its long press, and a reply under Home's balance when
+  public money arrives) open that same Send, the token in From and To open
+  on the table, so the first time shows that making money private is a
+  send. A page of its own hid that. The thread still stands where there is
+  something to ask or say first: which token, one to move to Ethereum, one
+  no place takes, or how much goes where. Every receipt those doors end in
+  is titled "Make private".
   Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
   you). The tokens stand on Safe's one green card by network, as Send lists
@@ -437,10 +445,10 @@ Make private and Bridge live inside those pages.
   **Make private is Send, so it is built from Send (2026-12-17):** your
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, and Send's Privacy Pools row says "Earns
-  2.0% in Aave" once a token is picked. With a token picked, Send's Private
-  rows carry choices that change their lines: the matrix's four words in its
-  order (Hides, Ready, Cost, Earns), from the same facts, so one comparison
-  reads the same on both pages; Earn's private Aave row reads the same rate. A token sent
+  2.0% in Aave" once a token is picked. With a public token in From, Send's
+  private places are the thread's own table, never a row each with a choice
+  that changed its line: that made you ask four times to compare once.
+  Earn's private Aave row reads the same rate. A token sent
   across to Ethereum is offered Make private once it arrives there, never
   when the swap lands on Base. **Tacit is offered when it is yours
   (2026-12-18, owner: "it's not offering Tacit"), as Starfish (V2)**, which

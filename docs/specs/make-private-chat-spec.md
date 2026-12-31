@@ -147,9 +147,9 @@ from the totals, so no card is brought forward.
 - Send's Privacy Pools row says what it earns once a token is picked, in
   `PrivatePlaces.earns`' words.
 - Its Back slides home; only a verb's page shrinks into a bubble.
-- Send's Private rows compare too: with a token picked and two places or
-  more, `PrivatePlaceTopics` (the same view as the thread's) stands under
-  the Private head and each row's line answers it (`privateLine`).
+- Send's To draws the thread's table (`PrivatePlaceTable`) for a public
+  token in From, and a door that knows its token on Ethereum lands on that
+  Send, To open, in place of the thread's answered page (`doorOnSend`).
 - Earn's private Aave row and the thread read one rate
   (`ReceiveWords.Pools.current`).
 - A swap that crosses to Ethereum holds its Make private offer

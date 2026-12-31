@@ -339,14 +339,6 @@ struct MoveSentence: View, Equatable {
     @State private var chatRoutes = false
     /// The token the thread was answered with, by `chatTokens`' id.
     @State private var chatToken: String?
-    /// What Send's Private rows answer once a token is picked: nil is
-    /// Earns, as Make private's cards (`PrivatePlaceTopics`). Observed, not
-    /// `@State`: To's list is drawn in a host this page's own state change
-    /// did not redraw (the chip lit, the rows kept saying Earns).
-    private var sendTopic: PrivatePlaces.Question? { PrivateCompare.shared.send }
-    private var sendTopicBinding: Binding<PrivatePlaces.Question?> {
-        Binding(get: { PrivateCompare.shared.send }, set: { PrivateCompare.shared.send = $0 })
-    }
     /// **MAKE PRIVATE REMEMBERS ITS SWAP (owner, 2026-12-17).** A token on
     /// Base or Robinhood went to Swap, filled to the same token on Ethereum,
     /// and the plan was dropped there; this is the symbol the swap was for,
@@ -1968,7 +1960,7 @@ struct MoveSentence: View, Equatable {
                         case .receive: verb = .receive
                         case .swap: verb = .swap
                         case .pickRecipient, .switchOff:
-                            open = privateOnly ? nil : why == .pickRecipient ? .to : .with
+                            open = privateOnly ? (doorOnSend ? .to : nil) : why == .pickRecipient ? .to : .with
                             if why == .pickRecipient { search = "" }
                         }
                     }
@@ -2078,7 +2070,7 @@ struct MoveSentence: View, Equatable {
                 MoveAztecPrivateSentence(move: aztecMove, inTray: inTray, leave: { why in
                     withAnimation(DS.Motion.standard) {
                         aztecMode = nil
-                        open = privateOnly ? nil : why == .pickRecipient ? .to : .with
+                        open = privateOnly ? (doorOnSend ? .to : nil) : why == .pickRecipient ? .to : .with
                         if why == .pickRecipient { search = "" }
                     }
                 }) { verbWord(title(.send)) }
@@ -2091,7 +2083,7 @@ struct MoveSentence: View, Equatable {
                         // Its recipient opens Send's recipients; its "from"
                         // opens the token list, where private money is one
                         // of the rows.
-                        open = privateOnly ? nil : why == .pickRecipient ? .to : .with
+                        open = privateOnly ? (doorOnSend ? .to : nil) : why == .pickRecipient ? .to : .with
                         if why == .pickRecipient { search = "" }
                     }
                 }) { verbWord(title(.send)) }
@@ -2104,6 +2096,15 @@ struct MoveSentence: View, Equatable {
             withAnimation(DS.Motion.standard) { backToMenu() }
         })
         .environment(\.makesPrivate, privateOnly)
+        // Make private's door, its token known: Send, To open on the table.
+        .onChange(of: doorOnSend, initial: true) { _, on in
+            guard on, privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, receipt == nil else { return }
+            withAnimation(DS.Motion.standard) { open = .to; search = ""; focus = nil }
+        }
+        // The token in From is the thread's answer, whichever was changed.
+        .onChange(of: with?.id) {
+            if privateOnly, let w = with { chatToken = "\(network.chainId)|\(w.id)" }
+        }
         .animation(DS.Motion.standard, value: privateMode)
         .animation(DS.Motion.standard, value: aztecMode)
         .animation(DS.Motion.standard, value: railgunOpen)
@@ -3794,7 +3795,6 @@ struct MoveSentence: View, Equatable {
         // Make private's thread is Send's alone: another verb, and Send after it, is whole.
         if v != .send { privateOnly = false; chatRoutes = false; chatToken = nil; splitSend = false }
         if v != .swap { privateAfterSwap = nil }
-        PrivateCompare.shared.send = nil
         var turn = Transaction(animation: still ? nil : DS.Motion.standard)
         turn.disablesAnimations = still
         withTransaction(turn) {
@@ -3947,7 +3947,48 @@ struct MoveSentence: View, Equatable {
     /// **MAKE PRIVATE'S THREAD STANDS OVER SEND (2026-12-17):** while no
     /// place's page is open over it.
     private var chatShown: Bool {
-        privateOnly && verb == .send && privateMode == nil && aztecMode == nil && !railgunOpen && !tacitOpen
+        privateOnly && verb == .send && privateMode == nil && aztecMode == nil && !railgunOpen && !tacitOpen && !doorOnSend
+    }
+
+    /// The public token in Send's hand, as the table reads it.
+    private var handToken: MakePrivateChat.Token? {
+        guard verb == .send, let w = with else { return nil }
+        let id = "\(network.chainId)|\(w.id)"
+        return chatTokens.first { $0.id == id }
+    }
+
+    /// The private places a token in hand can go to, as Make private's page
+    /// counts them.
+    private func privateTablePlaces(_ t: MakePrivateChat.Token) -> [PrivatePlaces.Place] {
+        if t.rides { return [.pools] }
+        return t.onEthereum ? PrivatePlaces.takes(t.symbol, open: chatOpen) : []
+    }
+
+    /// **MAKE PRIVATE IS SEND, ITS TO OPEN ON THE TABLE.** A door that knows
+    /// its token, on Ethereum where a place takes it, lands on Send with the
+    /// token in From and your private places in To: a page of its own hid
+    /// that this is a send, so nobody who wanted the same thing later
+    /// thought to tap Send. The thread still stands where there is
+    /// something to ask or say first: which token, one to move to Ethereum,
+    /// one no place takes, or how much goes where.
+    private var doorOnSend: Bool {
+        privateOnly && !chatRoutes && verb == .send && (handToken.map { $0.onEthereum && !privateTablePlaces($0).isEmpty } ?? false)
+    }
+
+    /// A place in Send's table, tapped. From Make private's door it is the
+    /// thread's own tap; from Send it is what Send's row for the place did.
+    private func tableGo(_ place: PrivatePlaces.Place, _ t: MakePrivateChat.Token) {
+        if privateOnly { chatGo(place, t); return }
+        switch place {
+        case .aztec: goAztec(.deposit)
+        case .pools: goPrivate(.deposit, from: network.chainId == Op.ethereum.chainId ? nil : network)
+        case .railgun: goRailgun(.deposit, contract: with?.token.contract)
+        case .starfish: goStarfish(t.symbol)
+        case .tacit where t.symbol.uppercased() == "ETH": sendToTacitPool()
+        case .tacit:
+            DSHaptic.selection()
+            withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
+        }
     }
 
     /// Your public tokens on every network, biggest first, as From lists
@@ -4012,18 +4053,12 @@ struct MoveSentence: View, Equatable {
     /// rows are compared, what it earns (or the answer to the choice picked)
     /// in Make private's words. A Privacy Pools rate not read yet is left
     /// out under Earns rather than said as unread.
-    private func privateLine(_ place: PrivatePlaces.Place, base: String?, picked: String?, comparing: Bool) -> String? {
+    private func privateLine(_ place: PrivatePlaces.Place, base: String?, picked: String?) -> String? {
         guard let picked else { return base }
         let read = chatRead(picked)
-        guard comparing else {
-            // One place: its network, and its rate where one is read.
-            let earns = place == .pools && (read.poolsRate ?? 0) > 0 ? PrivatePlaces.earns(.pools, symbol: picked, read: read) : nil
-            return [base, earns].compactMap { $0 }.joined(separator: " · ").nilIfEmpty
-        }
-        // Compared, the line is the answer alone: From already names the
-        // network, and a second clause wrapped the row.
-        return sendTopic.map { PrivatePlaces.answer($0, place, symbol: picked, read: read) ?? String(localized: "Couldn't check") }
-            ?? PrivatePlaces.earns(place, symbol: picked, read: read)
+        // Its network, and its rate where one is read.
+        let earns = place == .pools && (read.poolsRate ?? 0) > 0 ? PrivatePlaces.earns(.pools, symbol: picked, read: read) : nil
+        return [base, earns].compactMap { $0 }.joined(separator: " · ").nilIfEmpty
     }
 
     /// Each private place's balance, the figure Send's To prints beside it.
@@ -4153,7 +4188,7 @@ struct MoveSentence: View, Equatable {
         // both in the token, a dollar as a dollar.
         // Not while balances are hidden: the fee is public, so the share
         // would give the holding away.
-        let share: Double? = BalancePrivacy.shared.hidden ? nil : chatToken.flatMap(chatHeld).flatMap { h, _ in
+        let share: Double? = BalancePrivacy.shared.hidden ? nil : (chatToken ?? handToken?.id).flatMap(chatHeld).flatMap { h, _ in
             let have = Double(h.units).map { $0 / pow(10, Double(h.token.decimals)) } ?? 0
             return have > 0 ? fee.map { $0 / have } : nil
         }
@@ -4327,7 +4362,8 @@ struct MoveSentence: View, Equatable {
         // its answers as they stood.
         if privateOnly, privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen {
             privateMode = nil; aztecMode = nil; railgunOpen = false; tacitOpen = false
-            open = nil
+            // Or to Send's To, where the table it was picked from stands.
+            open = doorOnSend ? .to : nil
             return
         }
         // Earn's private Aave row opens Privacy Pools' page over Earn, and
@@ -4346,6 +4382,8 @@ struct MoveSentence: View, Equatable {
         // Sweep opens from Swap's From, so its back is Swap (2026-12-09).
         if verb == .sweep, stage == nil, receipt == nil { pickVerb(.swap); return }
         guard MoveMenu.ready else { return }
+        // Send left from Make private's door is Send again the next time.
+        if privateOnly, verb == .send { privateOnly = false; chatRoutes = false; chatToken = nil }
         // Receive's own page rises from a door on Home or Holdings, so its
         // way back is the page it rose over (2026-12-08).
         if verb == .receive, inTray { chrome.moveTray = false; return }
@@ -7757,11 +7795,6 @@ struct MoveSentence: View, Equatable {
                 && searched("Starfish")
             let privateShown = poolsHere || railgunHere || aztecHere || takesTacit || starfishHere
             let totals = privateShown ? yourPlaceTotals : [:]
-            // **MAKE PRIVATE'S COMPARISON, HERE TOO (2026-12-17, owner: "the
-            // more we make those cohesive the better").** With a token picked
-            // and two places or more, the same choices change each row's line
-            // in place, in the same words as Make private's cards.
-            let comparing = picked != nil && [poolsHere, railgunHere, aztecHere, takesTacit, starfishHere].filter { $0 }.count >= 2
             // **YOUR PRIVATE PLACES ARE HOME'S CARDS HERE TOO,** as From's and
             // Swap's lists draw them, richest first; the cards say they are
             // private, so no head does. A place is one tap: it never opens.
@@ -7775,19 +7808,19 @@ struct MoveSentence: View, Equatable {
                 // Its chain alone, as every place: the token
                 // picked already keeps to what it takes (`aztecHere`).
                 card("aztec", "Aztec", mark: "brand-aztec", usd: totals["aztec"],
-                     line: privateLine(.aztec, base: nil, picked: picked, comparing: comparing)) {
+                     line: privateLine(.aztec, base: nil, picked: picked)) {
                     goAztec(.deposit)
                 }
             }
             if poolsHere {
                 card("pools", "Privacy Pools", mark: "brand-privacy-pools", usd: totals["pools"],
-                     line: privateLine(.pools, base: privateNet == "Ethereum" ? nil : privateNet, picked: picked, comparing: comparing)) {
+                     line: privateLine(.pools, base: privateNet == "Ethereum" ? nil : privateNet, picked: picked)) {
                     goPrivate(.deposit)
                 }
             }
             if railgunHere {
                 card("railgun", "Railgun", mark: "brand-railgun", usd: totals["railgun"],
-                     line: privateLine(.railgun, base: nil, picked: picked, comparing: comparing)) {
+                     line: privateLine(.railgun, base: nil, picked: picked)) {
                     goRailgun(.deposit, contract: with?.token.contract)
                 }
             }
@@ -7797,7 +7830,7 @@ struct MoveSentence: View, Equatable {
             // Tacit, then its Starfish: one family, side by side.
             if takesTacit {
                 card("tacit", "Tacit", mark: "brand-tacit", usd: totals["tacit"].map { max(0, $0 - starfishUSD) },
-                     line: privateLine(.tacit, base: nil, picked: picked, comparing: comparing)) {
+                     line: privateLine(.tacit, base: nil, picked: picked)) {
                     if tacitETHHere { sendToTacitPool(); return }
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
@@ -7805,7 +7838,7 @@ struct MoveSentence: View, Equatable {
             }
             if starfishHere {
                 card("starfish", "Starfish", mark: "brand-tacit", usd: starfishUSD,
-                     line: privateLine(.starfish, base: "Tacit", picked: picked, comparing: comparing)) {
+                     line: privateLine(.starfish, base: "Tacit", picked: picked)) {
                     goStarfish(picked ?? "ETH")
                 }
             }
@@ -7821,20 +7854,32 @@ struct MoveSentence: View, Equatable {
                 ? [MoveTokenPlace(id: "safe", title: "Safe", choices: [], mark: "brand-safe", total: placeFigure(yourPublicTotal),
                                   fact: AddressTail.short(account), act: { takeBackToPublic() })]
                 : []
-            if !cards.isEmpty || publicShown {
+            // **WITH A PUBLIC TOKEN IN HAND, THEY ARE MAKE PRIVATE'S TABLE.**
+            // Sending it to one of them is how it is made private, and
+            // nobody can choose between them from a name and a balance.
+            let table = handToken.map { t in (t, privateTablePlaces(t).filter { searched($0.name) || searched(String(localized: "Private")) }) }
+            if let (token, places) = table, !places.isEmpty {
+                PrivatePlaceTable(places: places, symbol: token.symbol, usd: token.usd, rides: token.rides,
+                                  read: chatRead(token.symbol), held: chatHeldFigures, ratesReading: chatRatesReading,
+                                  // Dealt where Make private asked for them.
+                                  deals: privateOnly) { tableGo($0, token) }
+                    // As wide as the cards it stands for, so its columns
+                    // hold their figures whole.
+                    .padding(.horizontal, -MovePlaceCards.out)
+                    .padding(.top, atRest ? 0 : DS.Space.s3)
+                    .containerValue(\.bubbleLoose, true)
+                    .task {
+                        chatRatesReading = true
+                        await PrivateMoneyStore.shared.readYield(including: .ethereum)
+                        chatRatesReading = false
+                    }
+                    .task { if chatOpen.tacit { await TacitStarfish.shared.readTerms() } }
+            } else if !cards.isEmpty || publicShown {
                 MovePlaceCards(places: cards.sorted { $0.usd > $1.usd }.map(\.place) + safe)
                     // First on the page they stand where From's do; under
                     // what a search found, clear of it.
                     .padding(.top, atRest ? 0 : DS.Space.s3)
                     .containerValue(\.bubbleLoose, true)
-            }
-            // Under the cards whose lines it changes: over them it pushed
-            // them down from where From's stand.
-            if comparing {
-                PrivatePlaceTopics(topic: sendTopicBinding)
-                    .padding(.top, DS.Space.s3)
-                    .containerValue(\.bubbleLoose, true)
-                    .transition(.opacity)
             }
             // **THE PAYMENT APPS AFTER YOUR OWN PLACES (Move review,
             // 2026-12-09):** six other companies' icons led a list whose

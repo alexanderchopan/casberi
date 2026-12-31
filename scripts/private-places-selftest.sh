@@ -161,9 +161,16 @@ done
 grep -q 'let share: Double? = BalancePrivacy\.shared\.hidden ? nil' Casberi/Casberi/Screens/MoveSentence.swift || fail "Starfish's flat fee as a share of the holding gives a hidden balance away"
 grep -q 'figure: BalancePrivacy\.shared\.value(h\.usd' Casberi/Casberi/Screens/MoveSentence.swift || fail "the amount over the matrix shows while balances are hidden"
 grep -q 'focus = with == nil ? nil : \.amount' Casberi/Casberi/Screens/MoveSentence.swift || fail "ETH into Tacit V1 opens with no keys, unlike every other place"
-[[ $(grep -c 'String(localized: "\(Hides\|Ready\|Cost\|Earns\)")' "$CHAT") == 0 ]] && grep -q 'PrivatePlaces\.Question\.hides\.words' "$CHAT" && grep -q 'chip(nil, PrivatePlaces\.Question\.earns)' "$CHAT" \
-  || fail "Send's choices and the matrix no longer share their words"
-grep -q 'crosses: token\.rides' "$CHAT" || fail "a token crossing from another network is not told apart, so its cost would read Free"
+[[ $(grep -c 'String(localized: "\(Hides\|Ready\|Cost\|Earns\)")' "$CHAT") == 0 ]] && grep -q 'PrivatePlaces\.Question\.hides\.words' "$CHAT" \
+  || fail "the matrix no longer takes its words from the places' questions"
+# One table: Send's To draws the thread's own, and the thread's door lands on it.
+SENT=Casberi/Casberi/Screens/MoveSentence.swift
+grep -q 'struct PrivatePlaceTable: View' "$CHAT" && [[ $(grep -c 'PrivatePlaceTable(' "$CHAT") == 1 ]] || fail "the thread draws a table of its own again"
+grep -q 'PrivatePlaceTable(places: places, symbol: token\.symbol' "$SENT" || fail "Send's To no longer draws Make private's table for a public token in hand"
+grep -q 'struct PrivatePlaceTopics' "$CHAT" && fail "Send's To asks one question at a time again, beside the table that answers four"
+grep -q 'tacitOpen && !doorOnSend' "$SENT" || fail "Make private's door, its token known, opens a page of its own again in place of Send"
+grep -q 'crosses: rides' "$CHAT" || fail "a token crossing from another network is not told apart, so its cost would read Free"
+grep -q 'rides: token\.rides' "$CHAT" || fail "the thread does not tell the table its token crosses from another network"
 grep -q 'case \.starfish: twin ? HomePlaceBand\.starfishBesideTacit : HomePlaceBand\.starfish' "$CHAT" && grep -q 'twin: places\.contains(\.tacit)' "$CHAT" \
   || fail "Starfish and Tacit wear one mark, and beside Tacit's row Starfish's card is not told apart"
 grep -q 'said: place == \.tacit ? "Tacit V1" : place\.name' "$CHAT" && grep -q '(\[said\] + cells' "$CHAT" || fail "a place's name is not said aloud: the card shows only its mark"
