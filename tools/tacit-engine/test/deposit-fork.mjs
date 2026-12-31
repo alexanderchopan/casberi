@@ -111,13 +111,14 @@ const batch = (calls) => {
   const heads = each.map((e) => { const h = n(at); at += e.length / 2; return h; });
   return '0x82ad56cb' + n(32) + n(calls.length) + heads.join('') + each.join('');
 };
-// Starfish counts eight places: 0.01 ETH, 20 TAC, 5 DAI, 0.005 wstETH, 5 DAI, 20 TAC.
+// Starfish counts eight places: 0.01 ETH, 20 TAC, 5 DAI, 0.005 wstETH, 50 DAI, 20 TAC.
+// Your own DAI pays Tacit's fee out of the deposit, and that follows gas: it passed 5 DAI.
 const WAYS = [
   { name: 'ETH', asset: 1, units: 1_000_000n },
   { name: 'TAC bought with ETH', asset: 2, units: 2_000_000_000n },
   { name: 'DAI bought with ETH', asset: 3, units: 500_000_000n },
   { name: 'wstETH bought with ETH', asset: 4, units: 500_000n },
-  { name: 'DAI of your own', asset: 3, units: 500_000_000n, own: true, token: DAI },
+  { name: 'DAI of your own', asset: 3, units: 5_000_000_000n, own: true, token: DAI },
   { name: 'TAC of your own', asset: 2, units: 2_000_000_000n, own: true, token: TAC },
 ];
 for (const w of WAYS) {
