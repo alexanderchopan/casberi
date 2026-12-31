@@ -894,19 +894,19 @@ final class LendMove {
         }
     }
 
-    /// The demo's Olla, and `-ollaSample` on a simulator: AZTEC held, some
-    /// staked, and a request waiting or ready (DEBUG).
+    /// The demo's Olla: AZTEC held and some staked, so Earn lists Olla
+    /// under Public as a real stake would; `-ollaSample waiting|ready` on a
+    /// simulator adds a request (DEBUG).
     private func readOllaDemo() {
         guard let m = AaveLend.olla else { return }
         let key = Self.key(m)
-        held[key] = "0"; lent[key] = "0"; ollaShares = "0"; ollaRequests = []
+        ollaRequests = []
         ollaRate = "1091078987799669200"
-        #if DEBUG
-        let sample = UserDefaults.standard.string(forKey: "ollaSample") ?? ""
-        guard !sample.isEmpty else { return }
         held[key] = "12400000000000000000000"
         ollaShares = "4593580000000000000000"
         lent[key] = OllaStake.assets(forShares: ollaShares, rate: ollaRate ?? "0") ?? "0"
+        #if DEBUG
+        let sample = UserDefaults.standard.string(forKey: "ollaSample") ?? ""
         if sample == "waiting" || sample == "ready" {
             ollaRequests = [OllaStake.Request(id: "17", ready: sample == "ready", shares: "1000000000000000000000",
                                               assets: "1091078987799669200000")]
