@@ -9773,34 +9773,6 @@
         }
       }
     },
-    "You don't have anything to make private yet." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aún no tienes nada que hacer privado."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "まだ非公開にできるものがありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "아직 비공개로 할 것이 없어요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你还没有可以设为私密的资产。"
-          }
-        }
-      }
-    },
     "You finish adding it here" : {
       "localizations" : {
         "es" : {
@@ -256044,34 +256016,6 @@
         }
       }
     },
-    "What do you want to make private?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "¿Qué quieres hacer privado?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "何をプライベートにしますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "무엇을 비공개로 할까요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你想把什么设为私密？"
-          }
-        }
-      }
-    },
     "What each account holds" : {
       "localizations" : {
         "es" : {
@@ -340013,62 +339957,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "几分钟"
-          }
-        }
-      }
-    },
-    "It can go to one place." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Puede ir a un lugar."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "移せる場所は1つです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "보낼 수 있는 곳은 한 곳이에요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "可以去1个地方。"
-          }
-        }
-      }
-    },
-    "It can go to %lld places." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Puede ir a %lld lugares."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "移せる場所は%lldつです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "보낼 수 있는 곳은 %lld곳이에요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "可以去%lld个地方。"
           }
         }
       }

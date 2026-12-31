@@ -148,8 +148,10 @@ from the totals, so no card is brought forward.
   `PrivatePlaces.earns`' words.
 - Its Back slides home; only a verb's page shrinks into a bubble.
 - Send's To draws the thread's table (`PrivatePlaceTable`) for a public
-  token in From, and a door that knows its token on Ethereum lands on that
-  Send, To open, in place of the thread's answered page (`doorOnSend`).
+  token in From, and every door lands on that Send (`doorOnSend`): To open
+  with a token in hand, From open without one, and what the token needs
+  first said under To (`PrivateDoorNotes`). `MakePrivateChat` is the split
+  alone.
 - Earn's private Aave row and the thread read one rate
   (`ReceiveWords.Pools.current`).
 - A swap that crosses to Ethereum holds its Make private offer

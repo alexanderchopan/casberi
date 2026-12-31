@@ -108,7 +108,7 @@ grep -q 'case \.starfish: false' "$DESK" || fail "a send from somewhere else is 
 grep -q 'o\.held - held >= o\.part \* 0\.9' "$DESK" || fail "a part whose move keeps no steps is never seen to have gone"
 grep -q 'o\.runs = false' "$DESK" || fail "a send begun after the thread came back with nothing sent is taken for the part"
 grep -q 'static var routeWords: \[String\] { \[gets, hides, ready, cost\] }' "$CHAT" || fail "Gets no longer leads Route it's columns"
-grep -q 'let routes, let token, let whole = token\.amount, whole > 0, !routable\.isEmpty' "$CHAT" || fail "the page routes with nothing to split or nowhere to send it"
+grep -q 'let token, let whole = token\.amount, whole > 0, !routable\.isEmpty' "$CHAT" || fail "the page routes with nothing to split or nowhere to send it"
 grep -q 'amount: BalancePrivacy\.shared\.hidden ? nil :' "$MOVE" || fail "a holding can be worked back from a route while balances are hidden"
 grep -q 'chatRoutes = d\.privateOnly && (d\.routes || RouteDesk\.shared\.underway)' "$MOVE" || fail "a plan under way is left where nothing opens it"
 grep -q '\$0\.pending && !\$0\.sent\.isEmpty' "$DESK" || fail "a plan only drawn up turns every Make private door into Route it"

@@ -1,34 +1,20 @@
 import SwiftUI
 
-/// **MAKE SOMETHING PRIVATE (spec `docs/specs/make-private-chat-spec.md`).**
-/// Casberi asks what you want to make private; your tap on a public token is
-/// your answer. Then the page is how much, the token, and the places it can
-/// go as one small matrix, like offers: Hides, Ready, Cost, Earns. Nothing is
-/// asked and nothing needs reading: five choices that changed a line on each
-/// card made you ask five times to compare once. A tap on a place opens its
-/// page with the move filled in.
+/// **HOW MUCH GOES WHERE (spec `docs/specs/make-private-chat-spec.md`).**
+/// Money that arrives in public waits for somewhere to go, and one place is
+/// seldom the whole answer. This is the one page Make private still has of
+/// its own: the token, and the places that take it under Gets, Hides, Ready
+/// and Cost. A tap on a place picks it, the amount keys every page has give
+/// it its share from the foot, and the bubble then says what stays in
+/// public. Each place's own page sends its part (`RoutePlan`).
 ///
-/// **ONE THING AT A TIME, AND THE PICK IS CARRIED.** Your tokens leave before
-/// the answer comes, so two pages are never read through each other. The
-/// places are dealt one after another, top first, each laid over the last,
-/// and the last is felt as it lands. A figure read late rolls in where its
-/// dash stood. The card you tap goes up into the To of the page it opens: it
-/// is the card that takes the money, holds its receipt and comes home.
-///
-/// **ONE TAP FROM BASE (2026-12-23).** A token that can cross and go in with
-/// one signature (`Token.rides`) shows Privacy Pools at once; the other
-/// places take it on Ethereum, a reply away.
-///
-/// **ROUTE IT IS THIS PAGE, ASKING HOW MUCH GOES WHERE (`routes`).** Money
-/// that arrives in public waits for somewhere to go, and one place is seldom
-/// the whole answer. Gets stands first: a tap on a place picks it, the
-/// amount keys every page has give it its share from the foot, and the
-/// question's bubble then says what stays in public. Each place's own page
-/// sends its part (`RoutePlan`).
+/// Everything else Make private asked or said is Send: which token is
+/// Send's From, the places side by side are Send's To (`PrivatePlaceTable`),
+/// and what a token needs first is said there (`PrivateDoorNotes`). A page
+/// of its own hid that making money private is a send.
 ///
 /// No model writes these figures: they are `PrivatePlaces`' facts and the
-/// rates read live. Nothing is picked; places stand A–Z, and the figure
-/// strictly ahead in its column is heavier (`PrivatePlaces.best`).
+/// rates read live. Nothing is picked; places stand A–Z.
 struct MakePrivateChat: View {
     /// The page's name, and every page's it opens.
     static var title: String { String(localized: "Make private") }
@@ -61,15 +47,10 @@ struct MakePrivateChat: View {
     /// What you hold in each private place, as Send's To prints it beside
     /// the same place; none where nothing is held or balances are hidden.
     var held: [PrivatePlaces.Place: String] = [:]
-    /// Holdings are still being read: the question waits with a typing bubble.
-    let reading: Bool
-    /// The token answered, by id; nil asks.
-    @Binding var chosen: String?
+    /// The token in Send's hand, by id.
+    let chosen: String?
     let open: PrivatePlaces.Open
     let read: PrivatePlaces.Read
-    /// Your answer: the token goes in hand (Send's `with`).
-    let pick: (Token) -> Void
-    let go: (PrivatePlaces.Place, Token) -> Void
     /// To Swap, the token in hand: off Ethereum, or a token no place takes.
     let swap: (Token) -> Void
     let leave: () -> Void
@@ -79,9 +60,7 @@ struct MakePrivateChat: View {
     let addCoSigner: () -> Void
     /// The rates are still being asked for.
     var ratesReading = false
-    /// **ROUTE IT.** The same page, asking how much each place gets. Nil is
-    /// Make private.
-    var routes: Routes? = nil
+    let routes: Routes
 
     struct Routes {
         /// A place's own page, its part filled in.
@@ -91,7 +70,7 @@ struct MakePrivateChat: View {
     /// The token being routed and how much of it there is: only with a
     /// figure to split and a place to take it.
     private var routed: (Routes, Token, Double)? {
-        guard let routes, let token, let whole = token.amount, whole > 0, !routable.isEmpty else { return nil }
+        guard let token, let whole = token.amount, whole > 0, !routable.isEmpty else { return nil }
         return (routes, token, whole)
     }
 
@@ -103,7 +82,7 @@ struct MakePrivateChat: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
 
-    /// The places a picked token can go to. None for a token off Ethereum or one no place takes: the thread says why.
+    /// The places the token can go to.
     private var shown: [PrivatePlaces.Place] {
         guard let token else { return [] }
         if token.rides { return [.pools] }
@@ -116,53 +95,28 @@ struct MakePrivateChat: View {
             // Nothing here scrolls by itself: the card holds its place
             // through the answer, as it does from Home to Move.
             MoveDeckScroll { VStack(alignment: .leading, spacing: DSBubble.gap) {
-                // Answered, how much takes the question's place, so the card
-                // under it never moves.
-                Group {
-                    if let token {
-                        Text(verbatim: token.figure)
-                            .dsText(.price64).monospacedDigit()
-                            .foregroundStyle(DS.balanceInk)
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                            .padding(.leading, DS.Space.s4)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .transition(arrives)
-                    } else {
-                        told(String(localized: "What do you want to make private?"))
-                    }
-                }
-                .frame(minHeight: Self.questionHeight, alignment: .bottom)
-                if let token {
-                    // Your answer is the row you tapped, alone on its
-                    // card, and a tap on it brings the list back.
+                if let (_, token, whole) = routed {
+                    // How much, where Home's balance stands, so the card
+                    // under it never moves.
+                    Text(verbatim: token.figure)
+                        .dsText(.price64).monospacedDigit()
+                        .foregroundStyle(DS.balanceInk)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .padding(.leading, DS.Space.s4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(minHeight: Self.questionHeight, alignment: .bottom)
+                    // The token, alone on its card; a tap on it is Send,
+                    // where another can be picked.
                     if let mine = places.lazy.flatMap(\.choices).first(where: { $0.id == token.id }) {
                         MovePickedCard(choice: mine)
                             .padding(.top, DS.Space.s2)
                             .accessibilityHint(Text("Choose another token"))
                     }
-                    if let (_, _, whole) = routed {
-                        after(token)
-                        routeAnswer(token, whole: whole)
-                    } else {
-                    after(token)
-                    if !shown.isEmpty {
-                        told(shown.count == 1 ? String(localized: "It can go to one place.")
-                                              : String(localized: "It can go to \(shown.count) places."))
-                            .padding(.top, DS.Space.s1)
-                        matrix(token).padding(.top, DS.Space.s2)
-                        if token.rides {
-                            told(String(localized: "The other places take it on Ethereum."))
-                                .padding(.top, DS.Space.s3)
-                            reply(String(localized: "Move it to Ethereum")) { swap(token) }
-                        }
+                    if PrivateDoorNotes.says(token, open: open, places: routable, rides: false) {
+                        PrivateDoorNotes(token: token, open: open, places: routable, rides: false,
+                                         swap: { swap(token) }, swapForTAC: { swapForTAC(token) }, addCoSigner: addCoSigner)
                     }
-                    }
-                } else if reading && tokens.isEmpty {
-                    DSTypingBubble()
-                } else if tokens.isEmpty {
-                    told(String(localized: "You don't have anything to make private yet."))
-                } else {
-                    tokenReplies
+                    routeAnswer(token, whole: whole)
                 }
             }
             .padding(.horizontal, MovePlaceCards.out) }
@@ -176,14 +130,6 @@ struct MakePrivateChat: View {
     private static let questionHeight: CGFloat = 124
 
     // MARK: - The places
-
-    /// The places that take the token: the one table, which Send's To
-    /// draws too.
-    private func matrix(_ token: Token) -> some View {
-        PrivatePlaceTable(places: shown, symbol: token.symbol, usd: token.usd, rides: token.rides, read: read,
-                          held: held, ratesReading: ratesReading) { go($0, token) }
-            .padding(.horizontal, -MovePlaceCards.out)
-    }
 
     /// The last card laid down is the one felt.
     private func landed(_ count: Int) async {
@@ -334,53 +280,8 @@ struct MakePrivateChat: View {
 
     // MARK: - The thread
 
-    /// Your public tokens as answers: Send's list, network first.
-    private var tokenReplies: some View {
-        MovePlaceCards(places: places, opensFirst: true)
-            .padding(.top, DS.Space.s2)
-            // Gone before the answer arrives.
-            .transition(.asymmetric(insertion: arrives, removal: .opacity.animation(DS.Motion.handOver)))
-    }
-
-    @ViewBuilder private func after(_ token: Token) -> some View {
-        if token.rides {
-            EmptyView()
-        } else if !token.onEthereum {
-            told(String(localized: "Your \(token.symbol) is on \(token.network). To make it private, move it to Ethereum first."))
-            reply(String(localized: "Move it to Ethereum")) { swap(token) }
-        } else if PrivatePlaces.takes(token.symbol, open: open).isEmpty {
-            told(String(localized: "\(token.symbol) can't be made private."))
-            reply(String(localized: "Swap it for one that can")) { swap(token) }
-        }
-        // **TACIT, WHEN IT IS YOURS (owner, 2026-12-18).** A token neither
-        // Tacit nor Starfish takes: Tacit is one swap away, said as what you
-        // would hold. A Tacit account with no co-signer here: said, with the
-        // way to add one, never left out unsaid.
-        let sym = token.symbol.uppercased()
-        if token.onEthereum, open.tacit, open.firstPool, !PrivatePlaces.starfishTokens.contains(sym), sym != "ETH" {
-            told(String(localized: "Tacit only holds TAC and ETH."))
-            reply(String(localized: "Swap it for TAC")) { swapForTAC(token) }
-        }
-        if token.onEthereum, open.tacitNeedsCoSigner, PrivatePlaces.starfishTokens.contains(sym) || sym == "ETH" {
-            told(String(localized: "To use Tacit, add a co-signer first."))
-            reply(String(localized: "Add a co-signer")) { addCoSigner() }
-        }
-    }
-
     private func told(_ words: String) -> some View {
         HomeAddTold(words: Text(verbatim: words))
-            .transition(arrives)
-    }
-
-    /// A verb you can answer with, in Move's pink.
-    private func reply(_ word: String, act: @escaping () -> Void) -> some View {
-        DSReplyBubble(word: word, action: act)
-            // The bubble hides itself from VoiceOver; its words are said here.
-            .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: word))
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { act() }
-            .frame(maxWidth: .infinity, alignment: .trailing)
             .transition(arrives)
     }
 
@@ -455,6 +356,87 @@ struct PrivatePlaceTable: View {
     private func later(_ q: PrivatePlaces.Question, _ place: PrivatePlaces.Place) -> String? {
         PrivatePlaces.figure(q, place, symbol: symbol, read: read) == nil
             ? PrivatePlaces.answer(q, place, symbol: symbol, read: read) : nil
+    }
+}
+
+/// **WHAT A TOKEN NEEDS BEFORE IT CAN BE MADE PRIVATE,** said where Make
+/// private's door landed: under Send's To. One on another network moves to
+/// Ethereum first, one no place takes is swapped for one that can, and
+/// Tacit says what it holds or needs. Each line has its way on as a reply.
+/// Only from Make private's door: someone paying a friend is not asking.
+struct PrivateDoorNotes: View {
+    let token: MakePrivateChat.Token
+    let open: PrivatePlaces.Open
+    /// The places that take it.
+    let places: [PrivatePlaces.Place]
+    /// Said where the one place that takes it from another network stands
+    /// over this: the rest take it on Ethereum.
+    var rides = true
+    let swap: () -> Void
+    let swapForTAC: () -> Void
+    let addCoSigner: () -> Void
+
+    private enum Line: Hashable { case rides, elsewhere, none, tacitHolds, coSigner }
+
+    private static func lines(_ t: MakePrivateChat.Token, open: PrivatePlaces.Open, places: [PrivatePlaces.Place], rides: Bool) -> [Line] {
+        var out: [Line] = []
+        if t.rides {
+            if rides { out.append(.rides) }
+        } else if !t.onEthereum {
+            out.append(.elsewhere)
+        } else if places.isEmpty {
+            out.append(.none)
+        }
+        // Tacit, when it is yours: one swap away for a token neither Tacit
+        // nor Starfish takes, and never left out unsaid for want of a
+        // co-signer.
+        let sym = t.symbol.uppercased()
+        if t.onEthereum, open.tacit, open.firstPool, !PrivatePlaces.starfishTokens.contains(sym), sym != "ETH" { out.append(.tacitHolds) }
+        if t.onEthereum, open.tacitNeedsCoSigner, PrivatePlaces.starfishTokens.contains(sym) || sym == "ETH" { out.append(.coSigner) }
+        return out
+    }
+
+    /// Whether there is anything to say.
+    static func says(_ t: MakePrivateChat.Token, open: PrivatePlaces.Open, places: [PrivatePlaces.Place], rides: Bool = true) -> Bool {
+        !lines(t, open: open, places: places, rides: rides).isEmpty
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSBubble.gap) {
+            ForEach(Self.lines(token, open: open, places: places, rides: rides), id: \.self) { line in
+                switch line {
+                case .rides:
+                    told(String(localized: "The other places take it on Ethereum."))
+                    reply(String(localized: "Move it to Ethereum"), swap)
+                case .elsewhere:
+                    told(String(localized: "Your \(token.symbol) is on \(token.network). To make it private, move it to Ethereum first."))
+                    reply(String(localized: "Move it to Ethereum"), swap)
+                case .none:
+                    told(String(localized: "\(token.symbol) can't be made private."))
+                    reply(String(localized: "Swap it for one that can"), swap)
+                case .tacitHolds:
+                    told(String(localized: "Tacit only holds TAC and ETH."))
+                    reply(String(localized: "Swap it for TAC"), swapForTAC)
+                case .coSigner:
+                    told(String(localized: "To use Tacit, add a co-signer first."))
+                    reply(String(localized: "Add a co-signer"), addCoSigner)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func told(_ words: String) -> some View { HomeAddTold(words: Text(verbatim: words)) }
+
+    /// A verb you can answer with, in Move's pink.
+    private func reply(_ word: String, _ act: @escaping () -> Void) -> some View {
+        DSReplyBubble(word: word, action: act)
+            // The bubble hides itself from VoiceOver; its words are said here.
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: word))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { act() }
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 

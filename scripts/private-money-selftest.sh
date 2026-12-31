@@ -1555,7 +1555,7 @@ echo "  ok   a one-time address: the token first while its own ETH pays, what wa
 # the menu whole and A–Z, no Make private; the sentence no control.
 ! grep -qE 'verbList|open = \.verb' "$SENT" || { echo "✗ the old word list of verbs is back: Home's keys are Move's only menu"; exit 1; }
 use "$SENT" 'MoveMenu.home(chrome)' "a door with no verb no longer lands on Home's keys"
-# Make private is a thread (MakePrivateChat) since 2026-12-17, never a verb.
+# Make private is Send with its To open, never a verb.
 ! grep -qE 'case makePrivate|static let leadVerbs|func makePrivate\(' "$SENT" || { echo "✗ Make private or the ranked menu is back in Move"; exit 1; }
 awk '/    private func blank\(_ text: String, ink: Color/,/^    }$/' "$SENT" > "$TMP/blank"
 ! grep -q 'Button' "$TMP/blank" || { echo "✗ a word of Move's sentence is a button again"; exit 1; }

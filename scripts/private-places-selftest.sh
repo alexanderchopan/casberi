@@ -165,12 +165,15 @@ grep -q 'focus = with == nil ? nil : \.amount' Casberi/Casberi/Screens/MoveSente
   || fail "the matrix no longer takes its words from the places' questions"
 # One table: Send's To draws the thread's own, and the thread's door lands on it.
 SENT=Casberi/Casberi/Screens/MoveSentence.swift
-grep -q 'struct PrivatePlaceTable: View' "$CHAT" && [[ $(grep -c 'PrivatePlaceTable(' "$CHAT") == 1 ]] || fail "the thread draws a table of its own again"
+grep -q 'struct PrivatePlaceTable: View' "$CHAT" || fail "the one table is gone"
+grep -q 'What do you want to make private' "$CHAT" && fail "Make private asks on a page of its own again, in place of Send's From"
+grep -q 'privateOnly && verb == \.send && !splitReady' "$SENT" || fail "Make private's doors no longer land on Send"
+grep -q 'PrivateDoorNotes(token: t, open: chatOpen' "$SENT" || fail "Send's To no longer says what a token needs before it can be made private"
 grep -q 'PrivatePlaceTable(places: places, symbol: token\.symbol' "$SENT" || fail "Send's To no longer draws Make private's table for a public token in hand"
 grep -q 'struct PrivatePlaceTopics' "$CHAT" && fail "Send's To asks one question at a time again, beside the table that answers four"
 grep -q 'tacitOpen && !doorOnSend' "$SENT" || fail "Make private's door, its token known, opens a page of its own again in place of Send"
 grep -q 'crosses: rides' "$CHAT" || fail "a token crossing from another network is not told apart, so its cost would read Free"
-grep -q 'rides: token\.rides' "$CHAT" || fail "the thread does not tell the table its token crosses from another network"
+grep -q 'rides: token\.rides' "$SENT" || fail "Send does not tell the table its token crosses from another network"
 grep -q 'case \.starfish: twin ? HomePlaceBand\.starfishBesideTacit : HomePlaceBand\.starfish' "$CHAT" && grep -q 'twin: places\.contains(\.tacit)' "$CHAT" \
   || fail "Starfish and Tacit wear one mark, and beside Tacit's row Starfish's card is not told apart"
 grep -q 'said: place == \.tacit ? "Tacit V1" : place\.name' "$CHAT" && grep -q '(\[said\] + cells' "$CHAT" || fail "a place's name is not said aloud: the card shows only its mark"

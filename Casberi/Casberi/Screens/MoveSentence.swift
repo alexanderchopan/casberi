@@ -2034,17 +2034,13 @@ struct MoveSentence: View, Equatable {
                     .transition(.opacity)
             }
             if chatShown {
-                MakePrivateChat(tokens: chatTokens, places: chatPlaces, held: chatHeldFigures, reading: !heldEverywhere, chosen: $chatToken, open: chatOpen,
-                                read: chatRead(chatToken.flatMap { id in chatTokens.first { $0.id == id }?.symbol }),
-                                pick: chatPick, go: chatGo, swap: { t in chatSwap(t) }, leave: { withAnimation(DS.Motion.standard) { chatLeave() } },
+                MakePrivateChat(tokens: chatTokens, places: chatPlaces, held: chatHeldFigures, chosen: handToken?.id, open: chatOpen,
+                                read: chatRead(handToken?.symbol),
+                                swap: { t in chatSwap(t) }, leave: { withAnimation(DS.Motion.standard) { chatLeave() } },
                                 swapForTAC: { t in chatSwapForTAC(t) },
-                                addCoSigner: {
-                                    DSHaptic.selection()
-                                    chrome.moveTray = false
-                                    chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
-                                },
+                                addCoSigner: privateCoSigner,
                                 ratesReading: chatRatesReading,
-                                routes: chatRoutes ? .init(go: chatRouteGo) : nil)
+                                routes: .init(go: chatRouteGo))
                     .transition(.opacity)
                     .task {
                         // Whether Privacy Pools knows this account, which a
@@ -2096,11 +2092,16 @@ struct MoveSentence: View, Equatable {
             withAnimation(DS.Motion.standard) { backToMenu() }
         })
         .environment(\.makesPrivate, privateOnly)
-        // Make private's door, its token known: Send, To open on the table.
-        .onChange(of: doorOnSend, initial: true) { _, on in
-            guard on, privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, receipt == nil else { return }
-            withAnimation(DS.Motion.standard) { open = .to; search = ""; focus = nil }
+        // Make private's door: Send, on the list that asks what is missing.
+        .onChange(of: doorTarget, initial: true) { _, target in
+            guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, receipt == nil else { return }
+            withAnimation(DS.Motion.standard) {
+                if target == "to" { open = .to; search = ""; focus = nil }
+                if target == "with" { open = .with; search = "" }
+            }
         }
+        // The split stands alone: no list of Send's under it.
+        .onChange(of: chatShown) { _, shown in if shown { open = nil } }
         // The token in From is the thread's answer, whichever was changed.
         .onChange(of: with?.id) {
             if privateOnly, let w = with { chatToken = "\(network.chainId)|\(w.id)" }
@@ -3950,6 +3951,27 @@ struct MoveSentence: View, Equatable {
         privateOnly && verb == .send && privateMode == nil && aztecMode == nil && !railgunOpen && !tacitOpen && !doorOnSend
     }
 
+    /// There is an amount to split and a place to take it.
+    private var splitReady: Bool {
+        chatRoutes && (handToken.map { ($0.amount ?? 0) > 0 && !privateTablePlaces($0).isEmpty } ?? false)
+    }
+
+    /// To Security, where a co-signer is added (Tacit opens with one).
+    private func privateCoSigner() {
+        DSHaptic.selection()
+        chrome.moveTray = false
+        chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
+    }
+
+    /// Which of Send's lists Make private's door opens: To once a token is
+    /// in hand, From to ask which. Neither while a token the door named is
+    /// still being found.
+    private var doorTarget: String {
+        guard doorOnSend else { return "" }
+        if with != nil { return "to" }
+        return draftSymbol == nil && draftWithID == nil ? "with" : "wait"
+    }
+
     /// The public token in Send's hand, as the table reads it.
     private var handToken: MakePrivateChat.Token? {
         guard verb == .send, let w = with else { return nil }
@@ -3964,15 +3986,13 @@ struct MoveSentence: View, Equatable {
         return t.onEthereum ? PrivatePlaces.takes(t.symbol, open: chatOpen) : []
     }
 
-    /// **MAKE PRIVATE IS SEND, ITS TO OPEN ON THE TABLE.** A door that knows
-    /// its token, on Ethereum where a place takes it, lands on Send with the
-    /// token in From and your private places in To: a page of its own hid
-    /// that this is a send, so nobody who wanted the same thing later
-    /// thought to tap Send. The thread still stands where there is
-    /// something to ask or say first: which token, one to move to Ethereum,
-    /// one no place takes, or how much goes where.
+    /// **MAKE PRIVATE IS SEND.** Its doors land on Send: the token in From
+    /// and your private places in To, or From open where no token was
+    /// named. A page of its own hid that this is a send, so nobody who
+    /// wanted the same thing later thought to tap Send. Only how much goes
+    /// where still has a page, since it asks something Send does not.
     private var doorOnSend: Bool {
-        privateOnly && !chatRoutes && verb == .send && (handToken.map { $0.onEthereum && !privateTablePlaces($0).isEmpty } ?? false)
+        privateOnly && verb == .send && !splitReady
     }
 
     /// A place in Send's table, tapped. From Make private's door it is the
@@ -4035,15 +4055,11 @@ struct MoveSentence: View, Equatable {
                 return MoveTokenPlace(id: "chat|\(net.chainId)", title: net.name, choices: rows.map { t, h, n in
                     MoveTokenChoice(id: t.id, symbol: h.token.symbol, network: n.name, badge: Self.networkMark(n),
                                     sub: t.figure, line: h.usd == nil ? nil : BalancePrivacy.shared.value(Op.spoken(left(h), decimals: h.token.decimals)),
-                                    picked: chatToken == t.id) {
+                                    picked: handToken?.id == t.id) {
                         DSHaptic.selection()
-                        // The answered row, tapped again, asks again.
-                        if chatToken == t.id {
-                            withAnimation(DS.Motion.standard) { chatToken = nil }
-                        } else {
-                            chatToken = t.id
-                            chatPick(t)
-                        }
+                        // The token on the split's card, tapped: Send, where
+                        // another can be picked.
+                        withAnimation(DS.Motion.standard) { chatRoutes = false }
                     }
                 }, mark: Self.networkMark(net), total: worth >= 0.01 ? WalletValue.exactMoney(worth) : nil)
             }
@@ -7874,6 +7890,15 @@ struct MoveSentence: View, Equatable {
                         chatRatesReading = false
                     }
                     .task { if chatOpen.tacit { await TacitStarfish.shared.readTerms() } }
+            }
+            // From Make private's door, what the token needs first.
+            if privateOnly, let t = handToken, PrivateDoorNotes.says(t, open: chatOpen, places: privateTablePlaces(t)) {
+                PrivateDoorNotes(token: t, open: chatOpen, places: privateTablePlaces(t),
+                                 swap: { chatSwap(t) }, swapForTAC: { chatSwapForTAC(t) }, addCoSigner: privateCoSigner)
+                    .padding(.top, DS.Space.s3)
+                    .containerValue(\.bubbleLoose, true)
+            }
+            if table.map({ !$0.1.isEmpty }) ?? false {
             } else if !cards.isEmpty || publicShown {
                 MovePlaceCards(places: cards.sorted { $0.usd > $1.usd }.map(\.place) + safe)
                     // First on the page they stand where From's do; under

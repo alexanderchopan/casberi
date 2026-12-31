@@ -397,16 +397,13 @@ Make private and Bridge live inside those pages.
   a token's page and its long press, and a reply under Home's balance when
   public money arrives) open that same Send, the token in From and To open
   on the table, so the first time shows that making money private is a
-  send. A page of its own hid that. The thread still stands where there is
-  something to ask or say first: which token, one to move to Ethereum, one
-  no place takes, or how much goes where. Every receipt those doors end in
+  send. A page of its own hid that. A door that names no token opens
+  Send's From. What a token needs first is said under To, with its way on
+  as a reply: one on another network moves to Ethereum, one no place takes
+  is swapped for one that can. Only how much goes where still has a page,
+  since it asks something Send does not. Every receipt those doors end in
   is titled "Make private".
-  Casberi asks what you want to make private, and your tap on a
-  public token is your answer (the doors that know the token answer it for
-  you). The tokens stand on Safe's one green card by network, as Send lists
-  them, your biggest network open: a grey list one tap from Home's cards read
-  as another app. **Answered, the page is a small matrix, like offers:** how
-  much, the token on its card, as on Home, "It can go to 3 places.", and the places as Home's cards
+  **The table is a small matrix, like offers:** the places as Home's cards
   under four words: Hides, Ready, Cost, Earns. It asks nothing more. Five
   choices that changed a line on each card were a lot to read, and made you
   ask five times to compare once. Each cell is a word or a number:
@@ -421,7 +418,7 @@ Make private and Bridge live inside those pages.
   dash, never a guess: a fee not read, and the cost from Base or Robinhood,
   whose crossing takes a fee of its own. A tap on a place opens its own page with the
   token in hand and the keys up, Max on them, and its back returns to the
-  thread. Any other token on Base or Robinhood answers "Swap it to Ethereum": Swap opens on the same token on
+  table. Any other token on Base or Robinhood answers "Swap it to Ethereum": Swap opens on the same token on
   Ethereum, and once that swap lands its receipt (or a toast, if the sheet
   has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone
