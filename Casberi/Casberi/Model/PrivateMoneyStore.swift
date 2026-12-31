@@ -164,25 +164,46 @@ final class PrivateMoneyStore {
     /// account's answer is missing, unavailable, older than `earnedFor`, or
     /// rounds to zero. Interest only: never a price, a basis or a P&L.
     func earnedLine(_ row: PrivateMoney.Row) -> String? {
+        guard let (readings, pool) = earnedReadings(row) else { return nil }
+        return PrivateEarned.figure(readings, decimals: pool.underlyingDecimals, symbol: row.symbol)
+            .map { String(localized: "earned \($0)") }
+    }
+
+    /// The same figure in whole tokens, for Earn's Privacy Pools rows: nil
+    /// wherever `earnedLine` says nothing.
+    func earnedAmount(_ row: PrivateMoney.Row) -> Double? {
+        guard let (readings, pool) = earnedReadings(row), !readings.isEmpty else { return nil }
+        var total = 0.0
+        for r in readings {
+            guard let a = PrivateEarned.amount(r, decimals: pool.underlyingDecimals) else { return nil }
+            total += a
+        }
+        return total
+    }
+
+    /// A held row's rate today on Aave inside the pool, the demo's its own.
+    func heldAPY(_ row: PrivateMoney.Row) -> Double? {
+        guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol })
+        else { return nil }
+        return heldAPY(row.symbol, pool: pool)
+    }
+
+    /// Every account's answer for a held row's yield pool, or nil when any
+    /// is missing or older than `earnedFor`.
+    private func earnedReadings(_ row: PrivateMoney.Row) -> ([PrivateEarned.Reading], PrivacyNetwork.YieldPool)? {
         guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol })
         else { return nil }
         let share = pool.share.lowercased()
-        let readings: [PrivateEarned.Reading]
-        if DemoMode.isActive {
-            readings = Self.demoEarned(row.symbol).map { [$0] } ?? []
-        } else {
-            let accounts = Set(notes.filter { $0.status == .approved && $0.chainId == row.chainId && $0.symbol == row.symbol }
-                .map { $0.root ?? PrivateRoot.legacy })
-            var found: [PrivateEarned.Reading] = []
-            for account in accounts {
-                guard let at = earnedAt[account], Date().timeIntervalSince(at) < Self.earnedFor,
-                      let reading = earned[account]?[share] else { return nil }
-                found.append(reading)
-            }
-            readings = found
+        if DemoMode.isActive { return (Self.demoEarned(row.symbol).map { [$0] } ?? [], pool) }
+        let accounts = Set(notes.filter { $0.status == .approved && $0.chainId == row.chainId && $0.symbol == row.symbol }
+            .map { $0.root ?? PrivateRoot.legacy })
+        var found: [PrivateEarned.Reading] = []
+        for account in accounts {
+            guard let at = earnedAt[account], Date().timeIntervalSince(at) < Self.earnedFor,
+                  let reading = earned[account]?[share] else { return nil }
+            found.append(reading)
         }
-        return PrivateEarned.figure(readings, decimals: pool.underlyingDecimals, symbol: row.symbol)
-            .map { String(localized: "earned \($0)") }
+        return (found, pool)
     }
 
     /// Each account's earned answers by lower-cased share, read with its

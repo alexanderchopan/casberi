@@ -736,10 +736,13 @@ struct MoveLendSentence<Head: View>: View {
     private static func whole(_ usd: Double) -> String? { usd > 0 ? MoveSentence.money(usd, whole: true) : nil }
 
     /// Which place a position is in, by its card's id.
+    private static var poolsName: String { "Privacy Pools" }
+
     private static func place(_ e: Earning) -> String {
         switch e.choice.place {
         case "Aave": "aave"
         case "Olla": "olla"
+        case Self.poolsName: "pools"
         default: "tacit"
         }
     }
@@ -747,7 +750,8 @@ struct MoveLendSentence<Head: View>: View {
     /// Each Aave or Olla market with money in it (Olla's requests too), as
     /// Earn's home draws it; a tap opens the keys on it.
     private var publicPositions: [MoveTokenChoice] {
-        let held = earningRows.map(\.choice).filter { $0.id.hasPrefix("earning|") && $0.id != "earning|tacit" && !$0.id.hasPrefix("earning|farm|") }
+        let held = earningRows.map(\.choice).filter { $0.id.hasPrefix("earning|") && $0.id != "earning|tacit" && !$0.id.hasPrefix("earning|farm|")
+            && !$0.id.hasPrefix("earning|pools|") }
         let waiting = AaveLend.markets.filter { m in
             m.place == .olla && move.anyOlla && (Decimal(string: move.lent[LendMove.key(m)] ?? "0") ?? 0) <= 0
                 && !move.refused.contains(LendMove.key(m))
@@ -1079,7 +1083,7 @@ struct MoveLendSentence<Head: View>: View {
     /// Each place with something earning, by worth, as Home orders its own.
     private var homePlaces: [MoveTokenPlace] {
         let rows = earningRows
-        return [("tacit", "Tacit"), ("aave", "Aave"), ("olla", "Olla")].compactMap { id, name -> (Double, MoveTokenPlace)? in
+        return [("tacit", "Tacit"), ("pools", Self.poolsName), ("aave", "Aave"), ("olla", "Olla")].compactMap { id, name -> (Double, MoveTokenPlace)? in
             let here = rows.filter { Self.place($0) == id }
             guard !here.isEmpty else { return nil }
             let usd = here.compactMap(\.usd).reduce(0, +)
@@ -1089,7 +1093,7 @@ struct MoveLendSentence<Head: View>: View {
             let earned = here.compactMap(\.earned).reduce(0, +)
             let said = [rate, earned >= 0.005 ? String(localized: "earned \(LendMove.usd(earned))") : nil].compactMap { $0 }
             return (usd, MoveTokenPlace(id: id, title: name, rule: said.isEmpty ? nil : said.joined(separator: " · "),
-                                        choices: here.map(\.choice), mark: "brand-\(id)", total: Self.whole(usd)))
+                                        choices: here.map(\.choice), mark: id == "pools" ? "brand-privacy-pools" : "brand-\(id)", total: Self.whole(usd)))
         }
         .sorted { $0.0 > $1.0 }.map(\.1)
     }
@@ -1142,6 +1146,27 @@ struct MoveLendSentence<Head: View>: View {
                                                        sub: usd.map { MoveSentence.money($0, whole: true) },
                                                        place: m.placeName, line: line) { withdraw(m) },
                                usd: usd, year: move.yearly(units, in: m), earned: earned, rate: move.rates[key]))
+        }
+        // **PRIVACY POOLS EARNS TOO:** what is private there sits on Aave
+        // inside the pool, a row a token at its rate, with what 0xBow's SDK
+        // says it earned. A token with no yield pool earns nothing and is
+        // left to Holdings.
+        if privately != nil, PrivateMove.available {
+            let store = PrivateMoneyStore.shared
+            for row in store.rows where row.kind == .held {
+                guard let network = PrivacyNetwork.forChain(row.chainId),
+                      network.yield.contains(where: { $0.symbol == row.symbol }),
+                      let usd = PrivateMoney.rowUSD(row, prices: store.shownPrices), usd > 0 else { continue }
+                let rate = store.heldAPY(row)
+                // Its earned tokens at the price the month's Earned counts them at.
+                let earned = store.earnedAmount(row).flatMap { a in store.shownPrices[row.symbol.lowercased()].map { a * $0 } }
+                let net = YourAccountOp.networks.first { $0.chainId == row.chainId }?.name ?? "Ethereum"
+                let line = [AaveLend.rateOnly(rate), net].compactMap { $0 }.joined(separator: " · ")
+                out.append(Earning(choice: MoveTokenChoice(id: "earning|pools|\(row.chainId)|\(row.symbol)", symbol: row.symbol, network: net,
+                                                           sub: MoveSentence.money(usd, whole: true),
+                                                           place: Self.poolsName, line: line) { privately?(.takeBack) },
+                                   usd: usd, year: rate.map { usd * $0 }, earned: earned, rate: rate))
+            }
         }
         if let tacit, TacitAccount.shared.connected, let r = TacitAccount.shared.reading, let held = r.privateTAC, held > 0 {
             let price = TacitAccount.shared.tacPrice

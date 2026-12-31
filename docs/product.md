@@ -1279,6 +1279,11 @@ signed by this phone's key with a recovery key and an optional co-signer.
   and that the swapped money waits for 0xBow's approval again, as any new
   deposit. What the exchange does not use goes to the relayer, so the engine
   asks for little more than the swap needs (0.3%, 0.1% between dollars).
+- Earn's page lists Privacy Pools under Private, a row a token at its
+  Aave rate inside the pool with what 0xBow's SDK says it earned, as Aave
+  and Tacit are listed: a place that earns and has no card would leave its
+  earnings out of Earn's figure, which the month's Earned counts. A token
+  with no yield pool earns nothing and is not listed.
 - Privacy Pools points are on Earn (since 0xBow's launch on 2026-12-25):
   money held there earns a point a dollar a day, times an early-rate
   multiplier, besides Aave's interest. Earn's Privacy Pools card says "Plus
