@@ -401,6 +401,14 @@ struct HomeMoveKeys: View {
             }
         }
         .background { HomeTurnPlace(id: Self.place) }
+        .onChange(of: HomeReceive.shared.alone) { _, alone in
+            guard alone else { HomeTurnPlace.unslide(Self.place); return }
+            Task { @MainActor in
+                // Once the floor has the disc's height.
+                try? await Task.sleep(for: .milliseconds(60))
+                Self.clearFoot(chrome)
+            }
+        }
         // An open card pushes the keys it has just coloured down off the
         // screen: Home slides up as far as shows them and what stands under.
         .onChange(of: HoldingsFold.shared.openToken ?? HoldingsFold.shared.openPlace) { _, open in
@@ -414,6 +422,16 @@ struct HomeMoveKeys: View {
                 HomeTurnPlace.clear(Self.place, above: seat.minY - DS.Space.s3, most: HoldingsFold.shared.more ? Self.slideInList : Self.slide)
             }
         }
+    }
+
+    /// **THE BACK DISC NEVER STANDS ON A KEY.** At larger text Receive's
+    /// cards push the keys down to the foot, where the disc lay over Buy.
+    /// Home slides up until they are clear; where they already are, nothing
+    /// moves.
+    @MainActor static func clearFoot(_ chrome: ShellChrome) {
+        let seat = chrome.footSeat
+        guard HomeReceive.shared.on, seat.height > 0 else { return }
+        HomeTurnPlace.clear(place, above: seat.minY - DS.Space.s3, most: slideInList, least: DS.Space.s3)
     }
 
     private static let place = "homeKeys"
@@ -470,6 +488,7 @@ struct HomePrivateVerb: View {
 /// An opened card is seen whole: Home slides up as far as its foot, and back
 /// when the card shuts.
 struct HomeReceiveFollows: ViewModifier {
+    @Environment(ShellChrome.self) private var chrome
     let on: Bool
     let proxy: ScrollViewProxy
     /// How tall Home is, which a card changes as it opens.
@@ -501,6 +520,9 @@ struct HomeReceiveFollows: ViewModifier {
                                 else { proxy.scrollTo(FeedScreen.homeFloorAnchor, anchor: .bottom) }
                             }
                         }
+                        guard open.isEmpty else { return }
+                        try? await Task.sleep(for: .seconds(DS.Motion.duration + 0.05))
+                        if (HomeReceive.shared.front ?? "").isEmpty { HomeMoveKeys.clearFoot(chrome) }
                     }
                 }
                 #if DEBUG

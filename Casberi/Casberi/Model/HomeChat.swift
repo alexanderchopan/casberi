@@ -112,7 +112,17 @@ final class HomeChat {
     /// off the body.
     private(set) var notes = 0
     private(set) var people: [Person] = []
-    private(set) var peopleCount = 0
+    /// Everyone Contacts lists, so the number is the page's own. Kept, so
+    /// Home opens on the last count while the list is built again.
+    private(set) var peopleCount = UserDefaults.standard.integer(forKey: HomeChat.countKey)
+    /// The demo's people are not yours.
+    private static var countKey: String { DemoMode.isActive ? "home.contacts.demo.v1" : "home.contacts.v1" }
+
+    /// The list was built (`ContactIndexSources.rebuild`).
+    func counted(people count: Int) {
+        if count != peopleCount { peopleCount = count }
+        if UserDefaults.standard.integer(forKey: Self.countKey) != count { UserDefaults.standard.set(count, forKey: Self.countKey) }
+    }
     struct Person: Equatable { let name: String, address: String }
 
     func readKept(_ context: ModelContext) {
@@ -127,7 +137,6 @@ final class HomeChat {
             .filter { one in !one.name.isEmpty && !own.contains { WalletWatch.sameAddress($0, one.address) } }
             .map { Person(name: $0.name, address: $0.address) }
         if Array(named.prefix(2)) != people { people = Array(named.prefix(2)) }
-        if named.count != peopleCount { peopleCount = named.count }
     }
 
     func leaving(_ ask: Ask) {

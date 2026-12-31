@@ -486,7 +486,7 @@ struct AddressesSection: View {
             guard !needle.isEmpty else { return true }
             if Self.fold(contact.name).contains(needle) { return true }
             if contact.identities.contains(where: {
-                Self.fold($0.label).contains(needle) || Self.fold($0.body).contains(needle)
+                $0.kind != .email && (Self.fold($0.label).contains(needle) || Self.fold($0.body).contains(needle))
             }) { return true }
             // What no row draws but a search may hit: a card's company and
             // role, a wallet entry's note (2026-09-25).
@@ -584,7 +584,7 @@ struct AddressesSection: View {
     static func matchedLine(_ contact: Contact, needle: String) -> String? {
         guard !needle.isEmpty, !fold(contact.name).contains(needle) else { return nil }
         if let hit = contact.identities.first(where: {
-            fold($0.label).contains(needle) || fold($0.body).contains(needle)
+            $0.kind != .email && (fold($0.label).contains(needle) || fold($0.body).contains(needle))
         }) {
             return hit.kind == .contact ? nil : hit.label
         }
@@ -593,7 +593,7 @@ struct AddressesSection: View {
 
     /// The row's line: the newest thing from or about them, else the
     /// addresses they carry that the name does not already say (never a
-    /// card ref, never the name itself), at most three. Nil draws one line.
+    /// card ref, an email or the name itself), at most three. Nil draws one line.
     static func line(of contact: Contact) -> String? {
         // **THE LINE SAYS WHO, NEVER WHAT MOVED (the 2026-08-21
         // rule: no balances in the address book).** The newest thing read
@@ -601,7 +601,7 @@ struct AddressesSection: View {
         // the line is the contact's identities, a biller's how it bills.
         if contact.lead.kind == .biller { return billerLine(contact) }
         let labels = contact.identities
-            .filter { $0.kind != .contact
+            .filter { $0.kind != .contact && $0.kind != .email
                    && fold($0.label) != fold(contact.name) && fold($0.body) != fold(contact.name) }
             .map(\.label)
         return labels.isEmpty ? nil : labels.prefix(3).joined(separator: " · ")
@@ -975,10 +975,9 @@ struct ContactSheet: View {
     /// How many "With you" rows are asked for; `Show older` raises it.
     @State private var withYouLimit = RowWindow.first
     @State private var openedThing: Thing?
-    /// The card's reachable facts (a phone, a mailbox) for the replies — read
+    /// The card's phone for the Message reply — read
     /// off the Contacts thing in `.task`, never in the body.
     @State private var cardPhone: String?
-    @State private var cardEmail: String?
     @State private var composer: Composer?
     @State private var renaming = false
     @State private var removing = false
@@ -989,7 +988,7 @@ struct ContactSheet: View {
     @State private var verifiedHumans: Set<String> = []
 
     private enum Composer: String, Identifiable {
-        case messages, mail
+        case messages
         var id: String { rawValue }
     }
 
@@ -1069,8 +1068,7 @@ struct ContactSheet: View {
                 withYou = Self.things(for: contact, context: modelContext, limit: withYouLimit)
                     .filter { !shown.contains($0.id) }
                 if let ref = ContactIndexSources.cardRef(forKey: contact.lead.key) {
-                    let facts = Self.cardFacts(ref: ref, context: modelContext)
-                    cardPhone = facts.phone; cardEmail = facts.email
+                    cardPhone = Self.cardPhone(ref: ref, context: modelContext)
                 }
                 // World ID, read on open for the wallets here (the card's
                 // own `fill`), bounded so a Safe with many keys costs three.
@@ -1089,9 +1087,6 @@ struct ContactSheet: View {
                 case .messages:
                     TextComposer(body: "", attachment: nil, attachmentName: "",
                                  recipients: cardPhone.map { [$0] } ?? [])
-                case .mail:
-                    MailComposer(subject: "", body: "", attachment: nil, attachmentName: "",
-                                 recipients: mailAddress.map { [$0] } ?? [])
                 }
             }
             .confirmationDialog("Remove \(contact.name) from Contacts?", isPresented: $removing, titleVisibility: .visible) {
@@ -1201,7 +1196,8 @@ struct ContactSheet: View {
             }
             // No section word: the rows are their addresses, in
             // one bubble under the card.
-            let reached = contact.identities.filter { $0.kind != .biller }
+            // Never an email: no app here reads mail.
+            let reached = contact.identities.filter { $0.kind != .biller && $0.kind != .email }
             if !reached.isEmpty {
                 bubble {
                     ForEach(reached, id: \.key) { identity in identityRow(identity) }
@@ -1319,11 +1315,6 @@ struct ContactSheet: View {
 
     // MARK: - Reaching them, and Rename
 
-    /// The mailbox the Mail reply addresses: the card's, else a mail identity.
-    private var mailAddress: String? {
-        cardEmail ?? contact.identities.first { $0.kind == .email }?.body
-    }
-
     /// **SEND, FROM A PERSON.** The one address Send may open on:
     /// a contact with exactly one wallet, a 0x address Move can send to, that
     /// the book does not know as a contract or a key, with an account here to
@@ -1351,7 +1342,7 @@ struct ContactSheet: View {
 
     /// **WHAT YOU CAN DO WITH THEM, THE LIKELIEST FIRST.** One run of keys
     /// under the card: the money, Pay and Send; then how to reach them
-    /// (Messages and Mail through the system composers, the one sanctioned
+    /// (Messages through the system composer, the one sanctioned
     /// write, where the person taps Send; Copy where they have exactly one
     /// address); then Rename, the one that changes the book. A key is drawn
     /// only where it can act: no phone, no Message; the simulator has no
@@ -1373,9 +1364,6 @@ struct ContactSheet: View {
         }
         if MessageCompose.canText, cardPhone != nil {
             out.append(.init(id: "message", word: String(localized: "Message")) { composer = .messages })
-        }
-        if MessageCompose.canMail, mailAddress != nil {
-            out.append(.init(id: "mail", word: String(localized: "Mail")) { composer = .mail })
         }
         let wallets = contact.identities.filter { $0.kind == .wallet }
         if wallets.count == 1, let one = wallets.first {
@@ -1417,14 +1405,13 @@ struct ContactSheet: View {
             .dsListCard()
     }
 
-    /// The card's first phone and mailbox, off its facts — one fetch by the
+    /// The card's first phone, off its facts — one fetch by the
     /// card's own ref, read in `.task`.
-    static func cardFacts(ref: String, context: ModelContext) -> (phone: String?, email: String?) {
+    static func cardPhone(ref: String, context: ModelContext) -> String? {
         var d = FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref && $0.source == "Contacts" })
         d.fetchLimit = 1
-        guard let thing = (try? context.fetch(d))?.first else { return (nil, nil) }
-        let facts = thing.facts.compactMap(ThingFact.init(encoded:))
-        return (facts.first { $0.action == .call }?.value, facts.first { $0.action == .mail }?.value)
+        guard let thing = (try? context.fetch(d))?.first else { return nil }
+        return thing.facts.compactMap(ThingFact.init(encoded:)).first { $0.action == .call }?.value
     }
 
     private func rename(_ raw: String) {

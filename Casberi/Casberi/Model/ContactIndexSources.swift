@@ -262,6 +262,8 @@ enum ContactIndexSources {
         snapshot = (built, byKey)
         // An address a card holds wears the card's photo.
         HolderPhotos.shared.update(from: built, context: context)
+        // Home's Contacts says how many the page lists.
+        HomeChat.shared.counted(people: built.count(where: isListed))
         return built
     }
 

@@ -248,7 +248,7 @@ detail small under it.
   and a large key stood over the list: the faces named people already in it,
   and the page had six shapes where Settings has three. A contact's page
   leads with what you do with them as one bar of keys, the likeliest first,
-  and Remove from Contacts is its last line. A door that names one person (the bubble that says they are in your contacts) opens that person's page over the whole list; it landed on the list cut to their one row, to be tapped again. No letter heads, and no wallet badge on every row. Wallets nobody has
+  and Remove from Contacts is its last line. A door that names one person (the bubble that says they are in your contacts) opens that person's page over the whole list; it landed on the list cut to their one row, to be tapped again. No letter heads, and no wallet badge on every row. No email is shown or searched: no app here reads mail. Home's number is the page's own, everyone it lists. Wallets nobody has
   named stay a group of their own, each with Name.
 - **Follow a wallet is one page in two frames** (2026-12-21): Add and the
   Following page. Who you deal with most, then your other names, one line

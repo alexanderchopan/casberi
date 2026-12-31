@@ -270,7 +270,11 @@ extension FeedScreen {
                             act: { homeOpen(.apps) }) { HomeMarkCluster(marks: linked.map(\.name)) }
         case .contacts:
             HomeHoldingLine(name: HomeAddItem.contact.label, figure: "\(chat.peopleCount)", figureInk: DS.textSecondary,
-                            act: { homeOpenKept(.contact) }) { HomePairFace(addresses: chat.people.map(\.address)) }
+                            act: { homeOpenKept(.contact) }) {
+                // Nobody named by address: the phone's own contacts, say.
+                if chat.people.isEmpty { DSGlyphLead(glyph: HomeAddItem.contact.glyph) }
+                else { HomePairFace(addresses: chat.people.map(\.address)) }
+            }
                 .background { PageRow(id: Self.homeKeptRow(HomeAddItem.contact.label)) }
         case .notes:
             // Only while you still have notes written in an earlier build:
@@ -892,10 +896,11 @@ struct HomeTurnPlace: UIViewRepresentable {
 
     /// Slides the list up until it clears `edge`, a height on the screen. No
     /// more than `most`: past that, what was opened would leave the top.
-    @MainActor static func clear(_ id: String, above edge: CGFloat, most: CGFloat) {
+    /// `least`: under that far in, it is left where it stands.
+    @MainActor static func clear(_ id: String, above edge: CGFloat, most: CGFloat, least: CGFloat = 0.5) {
         guard let (mark, list) = found(id), !list.isTracking else { return }
         let under = mark.convert(mark.bounds, to: nil).maxY - edge
-        guard under > 0.5, under <= most else { return }
+        guard under > least, under <= most else { return }
         let from = left(list)?.from ?? list.contentOffset.y
         let to = within(list, list.contentOffset.y + under)
         slid = (from, to)
@@ -1097,7 +1102,14 @@ private struct HomeChatReads: ViewModifier {
             }
             .task { FollowedNews.shared.refresh(context) }
             // Read again as the thread that adds one is put away.
-            .task(id: adding) { if !adding { HomeChat.shared.readKept(context) } }
+            .task(id: adding) {
+                guard !adding else { return }
+                HomeChat.shared.readKept(context)
+                // Contacts' number is the list's own, built behind a still hand.
+                await GestureGate.idle()
+                guard !Task.isCancelled else { return }
+                ContactIndexSources.rebuild(context: context)
+            }
             .task(id: Watchlist.shared.tokens.map(\.id)) { await watch(Watchlist.shared.tokens) }
     }
 }
