@@ -592,7 +592,6 @@ struct FeedScreen: View {
     /// Translate verb, swipe-triggered — same system sheet as ThingSheetView's.
     @State var showTranslate = false
     @State var translateText = ""
-    @State var blockStream = GenStream()
     @Bindable var wallet = WalletStore.shared
 
     /// The Wallet feed's live reads (2026-07-20) — Aave positions and the
@@ -926,7 +925,7 @@ struct FeedScreen: View {
         // re-evaluated this body — the pane's instance logged its balance
         // landing three times and kept drawing "No balance yet". The active
         // page churns for other reasons; the quiet pane needs the read here.
-        let _ = roomBoxPlace == .paneBox ? (portfolio != nil, blockStream.els.count, walletLive == WalletLiveState()) : (false, 0, false)
+        let _ = roomBoxPlace == .paneBox ? (portfolio != nil, walletLive == WalletLiveState()) : (false, false)
         return ScrollViewReader { proxy in
             page
                 .modifier(KeyboardWalk(isActive: isActive, chrome: chrome,

@@ -480,8 +480,8 @@ guard FeedScreen.swift "WalletSection.present()" \
   "the strip is deriving its scopes from evidence again — five chips vanish on the wallet that most needs to learn what they are"
 deny  FeedScreen.swift "WalletSection.present(holdings:" \
   "present() is being handed evidence again — the removed gate"
-guard FeedScreen.swift "var walletNothingHeld: Bool { blockStream.els.isEmpty }" \
-  "holdings' empty gate no longer reads the treemap's own doc — figure and empty state drift, and the slot shows both or neither"
+guard FeedScreen.swift "var walletNothingHeld: Bool { portfolioShown?.isEmpty ?? true }" \
+  "what is held is no longer read from the portfolio shown — a page could say empty over money"
 # One page and one count for what needs you: the asks, the risks not yet seen
 # and what you have allowed. Home's row, the door and the page's head read the
 # same parts, and Home says one ask with no line counting the rest.

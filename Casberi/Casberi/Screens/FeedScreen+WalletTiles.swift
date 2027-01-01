@@ -87,15 +87,12 @@ extension FeedScreen {
         return slice
     }
 
-    /// Hide or show a token, and repaint the map the read painted (it is a
-    /// document drawn once per read) over what is now shown.
+    /// Hide or show a token.
     func walletSetHidden(_ target: HiddenTokens.Target, hidden: Bool) {
         HiddenTokens.set(target, hidden: hidden)
         DSHaptic.selection()
         withAnimation(DS.Motion.standard) {
             walletHidden = HiddenTokens.current
-            if let shown = portfolioShown { blockStream.paint(walletMapDoc(shown)) }
-            else if portfolio != nil { blockStream.paint([]) }
         }
     }
 

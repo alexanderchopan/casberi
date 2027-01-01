@@ -334,16 +334,10 @@ extension FeedScreen {
         // The phone's Home wears the Wallet at its head.
         BridgeRefresh.walletShown = walletReadsHere
         guard walletReadsHere else {
-            if !blockStream.els.isEmpty { blockStream.paint([]) }
             if portfolio != nil { portfolio = nil }
             return
         }
-        // The treemap paints as soon as holdings land, and the portfolio behind
-        // it lands on the same beat — one read, both answers, so the
-        // balance number, the map, and the concentration line can never be
-        // three different moments. Scoped to the selected wallet when the feed
-        // is — the doc generator filters its groups to that address;
-        // nil paints the combined map.
+        // Scoped to the selected wallet when the feed is; nil reads them all.
         let scope = selectedWallet
         // An app the menu picked reads the combined portfolio and
         // keeps its own slice; the guard below compares the whole scope, so a
@@ -361,8 +355,6 @@ extension FeedScreen {
         // keeps it, stamped.
         if portfolio == nil || portfolioScope != scopeKey, !DemoMode.isActive,
            let last = WalletLastReading.reading(scope: scopeKey, wallets: watched) {
-            let shown = last.hiding(walletHidden)
-            blockStream.paint(shown.isEmpty ? [] : walletMapDoc(shown))
             portfolio = last
             portfolioScope = scopeKey
             WalletPerf.openDrew()
@@ -370,7 +362,6 @@ extension FeedScreen {
         // The demo keeps no reading on disk, so it holds its own while it
         // runs: back on Home its money stands at once, as yours does.
         if DemoMode.isActive, portfolio == nil, scopeKey == nil, let held = Self.demoReading {
-            blockStream.paint(walletMapDoc(held.hiding(walletHidden)))
             portfolio = held
             portfolioScope = nil
         }
@@ -397,18 +388,11 @@ extension FeedScreen {
             guard scope == selectedWallet, scopeKey == chrome.walletScope else { return }
             if let seat, let whole = read?.portfolio {
                 let slice = Self.slice(whole, for: seat)
-                read = slice.isEmpty ? nil : (WalletIngest.holdingsDoc(slice, appsApart: false), slice)
+                read = slice.isEmpty ? nil : (read?.doc ?? [], slice)
             }
             if let read {
-                // Same animated landing as `loadWalletLive` — the treemap is
-                // the tallest late-arriving block, so ITS unanimated insert
-                // was the most jarring of the pops.
-                // The tokens you hid stay out of the map (`HiddenTokens`).
-                let shown = read.portfolio.hiding(walletHidden)
+                // The same animated landing as `loadWalletLive`.
                 withAnimation(DS.Motion.standard) {
-                    // Drawn from the portfolio, never the read's own document:
-                    // the map folds private money into its tokens.
-                    blockStream.paint(shown.isEmpty ? [] : walletMapDoc(shown))
                     portfolio = read.portfolio
                     portfolioScope = scopeKey
                 }
@@ -427,10 +411,9 @@ extension FeedScreen {
             } else if reading.failed, portfolio != nil, portfolioScope == scopeKey {
                 // A read that could not look keeps the map this scope already
                 // drew: a rate-limited pass is not an empty wallet.
-                NSLog("[Casberi] walletHoldings: read failed, keeping the last map")
-            } else if !blockStream.els.isEmpty || portfolio != nil {
+                NSLog("[Casberi] walletHoldings: read failed, keeping the last reading")
+            } else if portfolio != nil {
                 withAnimation(DS.Motion.standard) {
-                    blockStream.paint([])
                     portfolio = nil
                 }
             }

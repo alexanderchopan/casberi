@@ -471,7 +471,7 @@ extension FeedScreen {
     /// a wallet with no token grant at all but a Safe module or a 7702 delegate
     /// acting on it, so it reads the section's own holders.
     /// No wallet in scope holds anything priced.
-    var walletNothingHeld: Bool { blockStream.els.isEmpty }
+    var walletNothingHeld: Bool { portfolioShown?.isEmpty ?? true }
 
 
     /// **THE PAGES AN APP PICK CANNOT FILL.** Settings is an address's

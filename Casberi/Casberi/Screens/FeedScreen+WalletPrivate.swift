@@ -721,15 +721,6 @@ extension FeedScreen {
         return out
     }
 
-    /// **THE MAP IS TOKENS, WHOLE (user: "if it says public and
-    /// private below it whats the point it should be aggregated … of
-    /// tokens").** The read counts private money as one venue; the map
-    /// folds it back into the tokens it is, so ETH is one tile at all of
-    /// your ETH and the line under the map says how it splits.
-    func walletMapDoc(_ shown: WalletPortfolio) -> [String] {
-        WalletIngest.holdingsDoc(shown.foldingPrivate(walletPrivateByToken), appsApart: walletOnAll)
-    }
-
     /// Opens Send privately: to your private balance from the
     /// header, from it (the switch on) from a row.
     func walletOpenPrivate(_ mode: PrivateMove.Mode) {
