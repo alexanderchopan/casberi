@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 /// Hex → Color, plus an adaptive (dark, light) builder.
@@ -40,12 +41,22 @@ extension Color {
     /// Builds a single token that resolves to `dark` or `light` per the active
     /// interface style. Backed by a dynamic `UIColor` so it composes with
     /// SwiftUI materials, strokes, and shadows without an asset catalog.
+    ///
+    /// One pair is one colour, kept: two dynamic `UIColor`s made apart are
+    /// never equal, so `ink == DS.attentionInk` was false for the same token
+    /// and a foot that asks it drew a grey hold in place of its reason.
     static func adaptive(dark: String, light: String) -> Color {
-        Color(uiColor: UIColor { traits in
-            let hex = traits.userInterfaceStyle == .light ? light : dark
-            return UIColor(Color(hex: hex))
-        })
+        adapted.withLock { kept in
+            if let made = kept[dark + light] { return made }
+            let made = Color(uiColor: UIColor { traits in
+                let hex = traits.userInterfaceStyle == .light ? light : dark
+                return UIColor(Color(hex: hex))
+            })
+            kept[dark + light] = made
+            return made
+        }
     }
+    private static let adapted = OSAllocatedUnfairLock<[String: Color]>(initialState: [:])
 
     /// A token whose value does not change across light/dark (e.g. the tint).
     static func fixed(_ hex: String) -> Color { Color(hex: hex) }

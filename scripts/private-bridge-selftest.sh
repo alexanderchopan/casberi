@@ -123,6 +123,25 @@ grep -qF 'PrivateBridge.ride(leaving: value' Casberi/Casberi/Model/PrivateMove.s
   || { echo "✗ Make private from Base no longer keeps to the amount typed"; exit 1; }
 grep -qF 'await move.readCrossing()' Casberi/Casberi/Screens/MovePrivate.swift \
   || { echo "✗ Across's fee is no longer read before the hold"; exit 1; }
+# Nothing to hold until that fee is known, and a proof still being made is
+# waited on, never thrown away for its age.
+held() {
+  grep -qF 'move.amountFits && !move.crossingUnread &&' "$2" || return 1
+  grep -A12 'else if move.crossingUnread {' "$2" | grep -qF 'localized: "Checking…"' || return 1
+  grep -qF 'crossing = (key, nil, task)' "$1" || return 1
+  grep -qF 'if crossing?.task == task { crossing?.at = Date() }' "$1" || return 1
+  grep -A1 'Task.sleep(for: .seconds(Self.crossingWait))' "$1" | grep -qF 'self.crossingUnread' || return 1
+}
+grep -qF '} else if move.isDollar, let short = move.dollarShort(move.symbol) {' Casberi/Casberi/Screens/MovePrivate.swift \
+  || { echo "✗ a move of ETH shows USDC's minimum"; exit 1; }
+PM=Casberi/Casberi/Model/PrivateMove.swift; PUI=Casberi/Casberi/Screens/MovePrivate.swift
+held "$PM" "$PUI" || { echo "✗ a move from Base can be held before Across's fee is known, or its proof ages while it is made"; exit 1; }
+sed 's/ && !move.crossingUnread//' "$PUI" > "$TMP/ui.swift"
+held "$PM" "$TMP/ui.swift" && { echo "✗ a hold before the fee passes unseen"; exit 1; }
+sed 's/crossing = (key, nil, task)/crossing = (key, .now, task)/' "$PM" > "$TMP/pm.swift"
+held "$TMP/pm.swift" "$PUI" && { echo "✗ a proof aged from its start passes unseen"; exit 1; }
+sed '/Self.crossingWait))/d' "$PM" > "$TMP/pm.swift"
+held "$TMP/pm.swift" "$PUI" && { echo "✗ a check with no end passes unseen"; exit 1; }
 # Save now is deleted: a round-up saves with your sends only.
 grep -qF 'saveRoundUpsNow' Casberi/Casberi/Screens/MoveSecurity.swift Casberi/Casberi/Screens/HomeAddChat.swift \
   && { echo "✗ Save now is back: round-ups save with your sends only"; exit 1; }
