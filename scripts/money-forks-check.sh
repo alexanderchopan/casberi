@@ -6,6 +6,7 @@
 #   rehearsed  in the app, filled, held and followed to its last words, with a
 #              stand-in for a private place's servers (`MoneyRehearsal`)
 #   opened     its page alone, by the walk: what follows is another company's
+# A kind none of them can answer is named in BYHAND, with why.
 # Then Tacit's own contracts, in the Tide Pool and Starfish, on a copy.
 #
 #   money-forks-check.sh [<simulator udid> [<Casberi.app>]]   the shared simulator, the newest build
@@ -13,6 +14,7 @@
 #   ONLY=rehearse money-forks-check.sh   the rehearsed ones alone
 #   ONLY=across money-forks-check.sh    the swap to another network alone
 #   ONLY=send money-forks-check.sh      the first send on Base alone: paid in while the app is already open
+#   ONLY=open:<id>,<id> money-forks-check.sh   those pages alone, opened and not held
 #   money-forks-check.sh --self-test
 #
 # It can't answer for Pimlico, a bridge or a private place's servers: those
@@ -30,6 +32,10 @@ OTHER=0x7de2a10054fc3AAD8e352a84C2e95a45Ae6C6A66   # nobody's: made from a phras
 # Another company takes these from here (Peer, Bitrefill): the walk opens their
 # pages, and an order or a payment to a stranger is made by hand.
 OPENED="handle gift-card"
+# Real money alone answers these: a private deposit or send that crosses by
+# Across, a tag zk.money pays out, and AZTEC Olla holds for about a day. The
+# walk still opens their pages.
+BYHAND="pools-base pools-away pools-tag olla-claim"
 
 # moved <before> <after> up|down <at least>: whether a balance changed enough.
 moved() { python3 -c 'import sys; b,a,w,n=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],int(sys.argv[4]); sys.exit(0 if (a-b if w=="up" else b-a)>=n else 1)' "$@"; }
@@ -110,7 +116,7 @@ PY
   unmoved $L scripts/money-forks-check.sh || { echo "✗ a test left off the phone's list is not run here"; bad=1; }
   grep -v 'try send-eth up' scripts/money-forks-check.sh > $P
   unmoved $L $P 2>/dev/null && { echo "✗ a move dropped from this run was not missed"; bad=1; }
-  # Every kind on the Tests page has its line here, by one of the three ways.
+  # Every kind on the Tests page has its line here, by one of the three ways or by hand.
   uncovered() { python3 - "$1" "$2" <<'PY'
 import re, sys
 kinds = set(re.findall(r'Test\(id: "([a-z-]+)"', open(sys.argv[1]).read()))
@@ -118,8 +124,7 @@ if len(kinds) < 40: sys.exit("the Tests page could not be read")
 script = open(sys.argv[2]).read()
 has = set(re.findall(r'\btry ([a-z-]+) (?:up|down)', script)) | set(re.findall(r'^\s*rehearsed ([a-z-]+) "', script, re.M))
 for ids in re.findall(r'^\s*for id in ([a-z -]+); do rehearsed', script, re.M): has |= set(ids.split())
-opened = re.search(r'^OPENED="([a-z -]+)"', script, re.M)
-has |= set(opened.group(1).split()) if opened else set()
+for ids in re.findall(r'^(?:OPENED|BYHAND)="([a-z -]+)"', script, re.M): has |= set(ids.split())
 left = sorted(kinds - has)
 if left: sys.exit("no line for: " + ", ".join(left))
 PY
@@ -129,6 +134,8 @@ PY
   uncovered $L $P 2>/dev/null && { echo "✗ a rehearsed kind dropped from this run was not missed"; bad=1; }
   grep -v '^OPENED=' scripts/money-forks-check.sh > $P
   uncovered $L $P 2>/dev/null && { echo "✗ a kind only opened, dropped, was not missed"; bad=1; }
+  grep -v '^BYHAND=' scripts/money-forks-check.sh > $P
+  uncovered $L $P 2>/dev/null && { echo "✗ a kind done by hand, dropped, was not missed"; bad=1; }
   rm -f $P; P=$(mktemp)
   plutil -create xml1 $P >/dev/null; whole $P && { echo "✗ an empty backup of the app's settings would be put back"; bad=1; }
   for k in a b c d e f; do plutil -insert $k -string x $P; done
@@ -178,7 +185,7 @@ finish() {
   [[ -n $SAID ]] && kill "$SAID" 2>/dev/null
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
   put_back
-  forget moneyForks moneyForksRun moneyRehearse privateNetwork phoneTests phoneTests.other phoneTestsWalk phoneTestsWalkAfter phoneTestsWalkReady
+  forget moneyForks moneyForksRun moneyRehearse privateNetwork phoneTests phoneTests.other phoneTestsWalk phoneTestsWalkAfter phoneTestsWalkReady phoneTestsWalkOnly
   scripts/money-forks.sh down
   if (( WAS_DEMO )); then
     xcrun simctl launch "$U" com.casberi.app -onboarded YES -demoEnter YES >/dev/null 2>&1
@@ -277,7 +284,7 @@ allowed() { cast call "$1" "allowance(address,address)(uint256)" "$2" "$3" --rpc
 eth1() { cast balance "$1" --rpc-url $ETH; }
 # Railgun's page picks the token: what the account holds in all, in hundredths of a cent, ETH at about 3,000 dollars.
 spent1() { local e u; e=$(eth1 "$1") && u=$(usdc1 "$1") && python3 -c 'import sys; print(int(sys.argv[1])*3000//10**14 + int(sys.argv[2])//100)' "$e" "$u"; }
-private_in() { try pools-eth down 4100000000000000 eth1 "$A"; try aztec-in down 300000 usdc1 "$A"; try rail-in down 2000 spent1 "$A"; }
+private_in() { try pools-eth down 4100000000000000 eth1 "$A"; try aztec-in down 160000 usdc1 "$A"; try rail-in down 2000 spent1 "$A"; }
 AZTEC=0xa27ec0006e59f245217ff08cd52a7e8b169e62d2; STAZTEC=0x5d422936ce2636f8a890cd73ac01e7f1523d20ca
 held1() { cast call "$1" "balanceOf(address)(uint256)" "$2" --rpc-url $ETH | awk '{print $1}'; }
 earn_olla() {
@@ -361,6 +368,22 @@ rehearse_all() {
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; put_back
 }
 if [[ "${ONLY:-}" == rehearse ]]; then rehearse_all; exit $fail; fi
+# `ONLY=open:pools-base,pools-away`: those pages alone, with pretend money in the
+# account, and how far each got. Nothing is held.
+if [[ "${ONLY:-}" == open:* ]]; then
+  ids=${ONLY#open:}
+  xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; rm -f "$D/tmp/phone-test.txt" "$D/tmp/phone-test-slips.txt"
+  PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -moneyForks YES -privateNetwork ethereum -phoneTests YES -phoneTests.other $OTHER \
+    -phoneTestsWalk "${WALK_WAIT:-60}" -phoneTestsWalkAfter "${WALK_AFTER:-45}" -phoneTestsWalkReady YES -phoneTestsWalkOnly "$ids" | awk '{print $2}')
+  for i in {1..600}; do
+    sleep 1; [[ $(cat "$D/tmp/phone-test.txt" 2>/dev/null) == done ]] && break
+    kill -0 "$PID" 2>/dev/null || { echo "✗ the app closed part-way"; fail=1; break; }
+    xcrun simctl io "$U" screenshot "$SHOTS/open-$(( i / 10 )).png" >/dev/null 2>&1
+  done
+  cat "$D/tmp/phone-test-slips.txt"; echo
+  [[ $(grep -c "	ready	" "$D/tmp/phone-test-slips.txt") == $(( $(tr -cd , <<< "$ids" | wc -c) + 1 )) ]] || fail=1
+  exit $fail
+fi
 try send-base up 100000 token $USDC $OTHER
 try send-eth up 70000000000000 cast balance $OTHER --rpc-url $ETH
 try swap up 1000 token $USDC "$A"

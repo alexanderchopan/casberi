@@ -39,6 +39,10 @@ final class PhoneTests {
         var token: String?
         var to: String?
         var link = false
+        /// The network a private send arrives on, or a private deposit leaves.
+        var chain: Int?
+        /// A zk.money tag.
+        var tag: String?
     }
     @ObservationIgnored private var fill: Fill?
     @ObservationIgnored private var asked: [String] = []
@@ -128,54 +132,72 @@ final class PhoneTests {
         { chrome in shared.ask(["moveSendDraft": "\(draft)|\(shared.other ?? "none")|\(rest)"]); chrome.moveAsk = "send" }
     }
 
-    static let tests: [Test] = [
+    private static var least: PhoneTestLeast { .shared }
+    /// An amount as it is typed and as the row says it: one figure, never two.
+    private static func said(_ n: Double) -> String { plain(n, places: 6) }
+    private static func dai(_ n: Double) -> String { String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), n) }
+    /// What Starfish takes right now, in front of what the row needs.
+    private static func starfishFee(_ rest: String = "") -> String {
+        guard let f = least.starfishFees else { return rest.isEmpty ? "Starfish's fee was not read" : rest }
+        return "Starfish takes \(dai(f.out)) DAI now, on top" + (rest.isEmpty ? "" : ". " + rest)
+    }
+    private static var poolsFee: String {
+        least.poolsFee.map { "The relayer takes about \(said(PhoneTestLeast.up($0, 5))) ETH of it now" } ?? "The relayer's fee comes out of it"
+    }
+    private static var savedTag: String? {
+        ZkMoneyWire.savedTags(ContactBook.shared.all.map { ($0.id, $0.name) }, query: "").first.flatMap { ZkMoneyWire.tag($0.tag) }
+    }
+
+    /// Made on each reading, so the amounts follow `PhoneTestLeast`.
+    static var tests: [Test] { [
         Test(id: "send-base", section: "Your account", name: "Send 0.10 USDC on Base", missing: needsOther, open: toOther("0.1", "USDC@Base")),
         Test(id: "send-eth", section: "Your account", name: "Send 0.00007 ETH on Ethereum", missing: needsOther, open: toOther("0.00007", "ETH@Ethereum")),
         Test(id: "swap", section: "Your account", name: "Swap 0.00007 ETH to USDC", open: draft(["moveSwapDraft": "0.00007|ETH|USDC"], "swap")),
-        Test(id: "swap-across", section: "Your account", name: "Swap 0.0035 ETH to USDC on Ethereum", note: "About $5.50, all but the fee comes back as USDC: on less, Across's fee is over the 5% Casberi allows", open: draft(["moveSwapDraft": "0.0035|ETH|USDC@Ethereum"], "swap")),
+        Test(id: "swap-across", section: "Your account", name: "Swap \(said(least.across)) ETH to USDC on Ethereum", note: "All but the fee comes back as USDC. On less, Across's fee is over the 5% Casberi allows", open: draft(["moveSwapDraft": "\(said(least.across))|ETH|USDC@Ethereum"], "swap")),
         Test(id: "limit", section: "Your account", name: "Limit order, 0.10 USDC to ETH", note: "Cancel it afterwards from the order's row", place: "CoW Swap",
              open: draft(["moveSwapDraft": "0.1|USDC|ETH", "moveWhenDraft": "10%"], "swap")),
         Test(id: "sweep", section: "Your account", name: "Sweep tokens under $1", open: draft(["moveSweepDraft": "1@Base"], "swap")),
 
         Test(id: "send-robinhood", section: "Your account", name: "Send 0.00007 ETH on Robinhood", missing: needsOther, open: toOther("0.00007", "ETH@Robinhood")),
 
-        Test(id: "sf-usdc", section: "Starfish", name: "Add 0.90 USDC, held as DAI", note: "Do it twice: the link below sends 0.90 DAI. Its fee is about $0.25", place: "Starfish",
-             open: filled(Fill(amount: "0.9")) { $0.moveStarfish = "USDC" }),
-        Test(id: "sf-tac", section: "Starfish", name: "Add 10 TAC of yours", note: "Its fee was 2.5 to 3.7 TAC each way when last read. Then take it all back out from Starfish", place: "Starfish",
-             open: filled(Fill(amount: "10")) { PrivateCompare.shared.starfish = true; $0.moveStarfish = "TAC" }),
+        Test(id: "sf-usdc", section: "Starfish", name: "Add \(dai(least.starfishIn)) USDC, held as DAI",
+             note: least.starfishFees.map { "Pays \(dai($0.in)) DAI in, and one \(dai($0.out)) out. Every row below pays that again: add more here once, since each deposit pays too" } ?? "Every row below pays Starfish's fee", place: "Starfish",
+             open: filled(Fill(amount: said(least.starfishIn))) { $0.moveStarfish = "USDC" }),
+        Test(id: "sf-tac", section: "Starfish", name: "Add \(said(least.starfishTAC)) TAC of yours", note: "Enough for the fee each way. Then take it all back out from Starfish", place: "Starfish",
+             open: filled(Fill(amount: said(least.starfishTAC))) { PrivateCompare.shared.starfish = true; $0.moveStarfish = "TAC" }),
         Test(id: "sf-eth", section: "Starfish", name: "Add 0.0005 ETH", note: "Its fee is about $0.25, so a dime would not cover it", place: "Starfish",
              open: filled(Fill(amount: "0.0005")) { $0.moveStarfish = "ETH" }),
         Test(id: "sf-buy", section: "Starfish", name: "Add 0.00007 wstETH, bought with ETH", place: "Starfish",
              open: filled(Fill(amount: "0.00007")) { $0.moveStarfish = "wstETH" }),
-        Test(id: "sf-link", section: "Starfish", name: "Send 0.90 DAI with a link", note: "Needs about 1.20 DAI in Starfish: if you have less, do the 0.90 USDC one twice", place: "Starfish",
-             open: filled(Fill(amount: "0.9", link: true)) { $0.moveStarfishOut = "DAI" }),
+        Test(id: "sf-link", section: "Starfish", name: "Send \(dai(least.starfishLink)) DAI with a link", note: starfishFee("A link holds three fees at least. Take it back with the row below"), place: "Starfish",
+             open: filled(Fill(amount: said(least.starfishLink), link: true)) { $0.moveStarfishOut = "DAI" }),
         Test(id: "sf-back", section: "Starfish", name: "Take back the newest link", note: "Make another link first if the last was claimed", place: "Starfish",
              missing: { TacitStarfish.shared.gifts.isEmpty ? "Send with a link first" : nil },
              open: { $0.moveStarfishLink = TacitStarfish.shared.gifts.map(\.n).max() }),
-        Test(id: "sf-pay", section: "Starfish", name: "Send 0.10 DAI to a Starfish address", place: "Starfish",
+        Test(id: "sf-pay", section: "Starfish", name: "Send 0.10 DAI to a Starfish address", note: starfishFee(), place: "Starfish",
              missing: { AddressBook.shared.starfishAccounts.isEmpty ? "Save a Starfish address first" : nil },
              open: filled(Fill(amount: "0.1", to: "saved")) { $0.moveStarfishOut = "DAI" }),
-        Test(id: "sf-name", section: "Starfish", name: "Send 0.10 DAI to a .wei name", place: "Starfish",
+        Test(id: "sf-name", section: "Starfish", name: "Send 0.10 DAI to a .wei name", note: starfishFee(), place: "Starfish",
              missing: { AddressBook.shared.starfishAccounts.contains { !$0.address.lowercased().hasPrefix("tacit2:") } ? nil : "Save a .wei, .gwei or .eth name first" },
              open: filled(Fill(amount: "0.1", to: "name")) { $0.moveStarfishOut = "DAI" }),
-        Test(id: "sf-out", section: "Starfish", name: "Withdraw 0.10 DAI", place: "Starfish",
+        Test(id: "sf-out", section: "Starfish", name: "Withdraw 0.10 DAI", note: starfishFee(), place: "Starfish",
              open: filled(Fill(amount: "0.1")) { $0.moveStarfishOut = "DAI" }),
-        Test(id: "sf-out-as", section: "Starfish", name: "Withdraw 5 DAI as USDC", note: "Its fees are about $2. One hold; Tacit's relay swaps it on the way out", place: "Starfish",
-             open: filled(Fill(amount: "5", token: "USDC")) { $0.moveStarfishOut = "DAI" }),
-        Test(id: "sf-out-to", section: "Starfish", name: "Send 0.10 DAI to an Ethereum address", note: "It leaves Starfish for the address", place: "Starfish", missing: needsOther,
+        Test(id: "sf-out-as", section: "Starfish", name: "Withdraw \(said(least.starfishAs)) DAI as USDC", note: starfishFee("One hold; Tacit's relay swaps it on the way out"), place: "Starfish",
+             open: filled(Fill(amount: said(least.starfishAs), token: "USDC")) { $0.moveStarfishOut = "DAI" }),
+        Test(id: "sf-out-to", section: "Starfish", name: "Send 0.10 DAI to an Ethereum address", note: starfishFee("It leaves Starfish for the address"), place: "Starfish", missing: needsOther,
              open: filled(Fill(amount: "0.1", to: "other")) { $0.moveStarfishOut = "DAI" }),
         Test(id: "sf-in", section: "Starfish", name: "Get a DAI address, then pay it 4 DAI", note: "Its two fees are about $2, so a dime would not cover them", place: "Starfish",
              open: { $0.moveStarfishReceive = "DAI" }),
-        Test(id: "sf-swap", section: "Starfish", name: "Swap 5 DAI to ETH inside", note: "Its fees are about $2. One hold; close Casberi and it still lands. Finish shows only if Tacit's relay doesn't bring it in", place: "Starfish",
-             open: { shared.ask(["starfishSwapDraft": "ETH:5"]); $0.moveStarfishSwap = "DAI" }),
+        Test(id: "sf-swap", section: "Starfish", name: "Swap \(said(least.starfishSwap)) DAI to ETH inside", note: starfishFee("On less, its relay refuses. One hold; close Casberi and it still lands. Finish shows only if Tacit's relay doesn't bring it in"), place: "Starfish",
+             open: { shared.ask(["starfishSwapDraft": "ETH:\(said(least.starfishSwap))"]); $0.moveStarfishSwap = "DAI" }),
         Test(id: "sf-move", section: "Starfish", name: "Move TAC from Tacit to Starfish", note: "Two holds: send it, then Finish", place: "Starfish",
              open: { $0.moveStarfishMove = true }),
         Test(id: "sf-force", section: "Starfish", name: "Send a stuck one through Ethereum", place: "Starfish",
              missing: { stuck == nil ? "Only when a take-out has been stuck for hours" : nil },
              open: { $0.moveStarfishForce = stuck }),
 
-        Test(id: "tide-in", section: "Tide Pool", name: "Put in 0.003 ETH", note: "About $12, and about $2 in fees. The rest stays yours", place: "Tide Pool",
-             open: filled(Fill(amount: "0.003")) { $0.moveTideIn = tidePool }),
+        Test(id: "tide-in", section: "Tide Pool", name: "Put in 0.0034 ETH", note: "On less, its relay won't bring it back out: the tip may be a tenth of it at most. About 0.001 ETH goes in fees, the rest stays yours", place: "Tide Pool",
+             open: filled(Fill(amount: "0.0034")) { $0.moveTideIn = tidePool }),
         Test(id: "tide-out", section: "Tide Pool", name: "Take all of it back", place: "Tide Pool",
              missing: { TacitTide.shared.held.isEmpty ? "Put some in first" : nil },
              open: { $0.moveTideOut = TacitTide.shared.held.first?.slot }),
@@ -205,19 +227,28 @@ final class PhoneTests {
 
         // The pool's own least, read 2026-12-22: 0.004 ppETH and 10 ppUSDC
         // (`FreshAddress.assetConfig`). Past it, any amount moves.
-        Test(id: "pools-eth", section: "Privacy Pools", name: "Move 0.0042 ETH in", note: "About $6: the pool takes no less. It stays yours", place: "Privacy Pools",
-             open: filled(Fill(amount: "0.0042", token: "ETH")) { $0.movePrivately = .deposit }),
+        Test(id: "pools-eth", section: "Privacy Pools", name: "Move \(said(least.pools)) ETH in", note: "The pool takes no less. It stays yours, and pays for the rows below", place: "Privacy Pools",
+             open: filled(Fill(amount: said(least.pools), token: "ETH")) { $0.movePrivately = .deposit }),
         Test(id: "pools-usdc", section: "Privacy Pools", name: "Move 10.20 USDC in", note: "The pool takes no less. Skip it if ETH went in", place: "Privacy Pools",
              open: filled(Fill(amount: "10.2", token: "USDC")) { $0.movePrivately = .deposit }),
-        Test(id: "pools-link", section: "Privacy Pools", name: "Send 0.0035 ETH with a claim link", note: "About $5: a link holds no less. Take it back from Home and it is yours again", place: "Privacy Pools",
-             open: filled(Fill(amount: "0.0035", token: "ETH", link: true)) { $0.movePrivately = .send }),
-        Test(id: "pools-send", section: "Privacy Pools", name: "Send 0.0004 ETH out", note: "The relayer's fee comes out of it, so not a dime", place: "Privacy Pools", missing: needsOther,
-             open: { shared.fill = Fill(amount: "0.0004", token: "ETH", to: shared.other); $0.movePrivately = .send }),
-        Test(id: "pools-swap", section: "Privacy Pools", name: "Swap 0.0004 ETH to USDC inside", note: "The relayer's fee comes out of it, so not a dime", place: "Privacy Pools",
-             open: { shared.ask(["poolsSwapDraft": "USDC:0.0004"]); $0.movePoolsSwap = "ETH" }),
+        Test(id: "pools-base", section: "Privacy Pools", name: "Move \(said(least.poolsFromBase)) ETH in from Base", note: "The pool's least, and what Across keeps to carry it. One hold, on Base", place: "Privacy Pools",
+             open: filled(Fill(amount: said(least.poolsFromBase), token: "ETH", chain: YourAccountOp.base.chainId)) { $0.movePrivately = .deposit }),
+        Test(id: "pools-link", section: "Privacy Pools", name: "Send \(said(least.poolsLink)) ETH with a claim link", note: "$5: a link holds no less. Take it back from Home and it is yours again", place: "Privacy Pools",
+             open: filled(Fill(amount: said(least.poolsLink), token: "ETH", link: true)) { $0.movePrivately = .send }),
+        Test(id: "pools-send", section: "Privacy Pools", name: "Send \(said(least.poolsOut)) ETH out", note: poolsFee, place: "Privacy Pools", missing: needsOther,
+             open: { shared.fill = Fill(amount: said(least.poolsOut), token: "ETH", to: shared.other); $0.movePrivately = .send }),
+        Test(id: "pools-swap", section: "Privacy Pools", name: "Swap \(said(least.poolsOut)) ETH to USDC inside", note: poolsFee, place: "Privacy Pools",
+             open: { shared.ask(["poolsSwapDraft": "USDC:\(said(least.poolsOut))"]); $0.movePoolsSwap = "ETH" }),
 
-        Test(id: "rail-in", section: "Railgun", name: "Move about $0.40 in", place: "Railgun",
-             open: filled(Fill(dollars: 0.4)) { $0.moveRailgun = .init(contract: nil, takeBack: false) }),
+        Test(id: "pools-away", section: "Privacy Pools", name: "Send \(said(least.poolsAway)) ETH to Base", note: "Two steps on Ethereum, then Across brings it. Its fees come out of it", place: "Privacy Pools", missing: needsOther,
+             open: { shared.fill = Fill(amount: said(least.poolsAway), token: "ETH", to: shared.other, chain: YourAccountOp.base.chainId); $0.movePrivately = .send }),
+        Test(id: "pools-tag", section: "Privacy Pools", name: "Pay a zk.money tag 0.10 USDC", note: "Needs USDC in Privacy Pools. Not undone: it goes to the first tag in Contacts", place: "Privacy Pools",
+             missing: { savedTag == nil ? "Save a zk.money tag first" : nil },
+             open: { shared.fill = Fill(amount: "0.1", token: "USDC", tag: savedTag); $0.movePrivately = .send }),
+
+        // In ETH: any token a broadcaster doesn't take brings $10 of ETH along.
+        Test(id: "rail-in", section: "Railgun", name: "Move about $\(said(least.railgun)) of ETH in", note: "Pays for the rows below: each pays a broadcaster's fee, which follows Ethereum's gas", place: "Railgun",
+             open: filled(Fill(dollars: least.railgun)) { $0.moveRailgun = .init(contract: RailgunRouting.eth, takeBack: false) }),
         Test(id: "rail-send", section: "Railgun", name: "Send about $0.10 out", place: "Railgun", missing: needsOther,
              open: { shared.fill = Fill(dollars: 0.1); $0.moveRailgun = .init(contract: nil, takeBack: true, recipient: shared.other) }),
         Test(id: "rail-pay", section: "Railgun", name: "Send about $0.10 to a Railgun address", place: "Railgun",
@@ -228,8 +259,8 @@ final class PhoneTests {
         Test(id: "rail-back", section: "Railgun", name: "Take about $0.10 back", place: "Railgun",
              open: filled(Fill(dollars: 0.1)) { $0.moveRailgun = .init(contract: nil, takeBack: true) }),
 
-        Test(id: "aztec-in", section: "Aztec", name: "Move 0.30 USDC in", place: "Aztec",
-             open: filled(Fill(amount: "0.3", token: "USDC")) { $0.moveAztec = .deposit }),
+        Test(id: "aztec-in", section: "Aztec", name: "Move 0.16 USDC in", note: "Pays for the two rows below", place: "Aztec",
+             open: filled(Fill(amount: "0.16", token: "USDC")) { $0.moveAztec = .deposit }),
         Test(id: "aztec-out", section: "Aztec", name: "Send 0.10 USDC out to Ethereum", note: "Then claim it when it says it's ready", place: "Aztec", missing: needsOther,
              open: { shared.fill = Fill(amount: "0.1", token: "USDC", to: shared.other); $0.moveAztec = .send }),
 
@@ -247,11 +278,15 @@ final class PhoneTests {
         Test(id: "olla-back", section: "Earn", name: "Ask 150 AZTEC back", place: "Olla",
              open: { shared.ask(["moveLendAmount": "150"]); LendMove.opening = (YourAccountOp.ethereum.chainId, "AZTEC"); $0.moveLend = .takeBack }),
 
-        Test(id: "handle", section: "Other people, can't be undone", name: "Send to a payment app", note: "You choose who and how much", place: "Peer",
+        Test(id: "olla-claim", section: "Earn", name: "Claim the AZTEC Olla released", note: "No amount: it pays out all that is ready", place: "Olla",
+             missing: { LendMove.holdings.ollaReady.isEmpty ? "Ask some back from Olla first, then wait about a day" : nil },
+             open: { LendMove.opening = (YourAccountOp.ethereum.chainId, "AZTEC"); $0.moveLend = .takeBack }),
+
+        Test(id: "handle", section: "Other people, can't be undone", name: "Send to a payment app", note: "You choose who and how much. Cancel it from its row to test that too", place: "Peer",
              open: draft(["peerSendTo": "open"], "send")),
         Test(id: "gift-card", section: "Other people, can't be undone", name: "Buy a gift card", note: "You choose which", place: "Bitrefill",
              open: { $0.moveAsk = "buy" }),
-    ]
+    ] }
 
     /// TAC/ETH, the Tide Pool's first pair.
     private static var tidePool: Int? { TacitTide.pools.first?.slot }
@@ -268,9 +303,9 @@ final class PhoneTests {
 
     /// The ways into Tacit's first pool are only rehearsed while Casberi
     /// doesn't offer them: nobody puts real money where Tacit takes no more.
-    static let yours = tests.filter {
+    static var yours: [Test] { tests.filter {
         !nightly.contains($0.id) && (TacitFirstPool.takesDeposits || !["tacit-swap", "tacit-in"].contains($0.id))
-    }
+    } }
 
     static var sections: [(String, [Test])] {
         yours.reduce(into: []) { out, t in
@@ -345,7 +380,13 @@ extension PhoneTests {
         let file = URL.temporaryDirectory.appending(path: "phone-test.txt")
         let slips = URL.temporaryDirectory.appending(path: "phone-test-slips.txt")
         var said: [String] = []
-        for test in Self.tests {
+        for _ in 0..<6 where PhoneTestLeast.shared.unread?.isEmpty != true {
+            await PhoneTestLeast.shared.read()
+            if PhoneTestLeast.shared.unread?.isEmpty == false { try? await Task.sleep(for: .seconds(8)) }
+        }
+        // `-phoneTestsWalkOnly pools-base,pools-away`: these alone.
+        let only = UserDefaults.standard.string(forKey: "phoneTestsWalkOnly")?.split(separator: ",").map(String.init)
+        for test in Self.tests where only?.contains(test.id) != false {
             // The page before takes its words with it; none is read twice.
             Self.holdNow = nil
             Self.footNow = nil
@@ -521,6 +562,7 @@ private struct PhoneTestsLayer: View {
                     row("Send to", note ?? "Tap to use the address you copied", trailing: tests.other.map { AddressTail.short($0) } ?? "None")
                 }
                 .buttonStyle(RowPress())
+                Text(verbatim: PhoneTestLeast.shared.words).dsText(.label15).foregroundStyle(DS.textSecondary)
                 ForEach(PhoneTests.sections, id: \.0) { section, rows in
                     Text(verbatim: section).dsText(.label15).foregroundStyle(DS.textSecondary)
                         .padding(.top, DS.Space.s4)
@@ -532,6 +574,7 @@ private struct PhoneTestsLayer: View {
         }
         .background(DSPageBackground().ignoresSafeArea())
         .onAppear { live(.infinite) }
+        .task { await PhoneTestLeast.shared.keepReading() }
     }
 
     private func line(_ test: PhoneTests.Test) -> some View {
