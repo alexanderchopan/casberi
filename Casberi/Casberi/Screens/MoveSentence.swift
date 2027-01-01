@@ -4080,6 +4080,27 @@ struct MoveSentence: View, Equatable {
         return usd.compactMapValues { placeFigure($0) }
     }
 
+    /// The private places read and found empty: these say $0. One not read,
+    /// or holding what has no price, is not here, and says a dash.
+    private var chatEmptyPlaces: Set<PrivatePlaces.Place> {
+        let home = Dictionary(FeedScreen.privatePlaces.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let tacit = TacitAccount.shared.connected
+        func empty(_ id: String, kept: Bool = false, opened: Bool = false) -> Bool {
+            // Not among Home's places: nothing of yours was ever there.
+            guard let p = home[id] else { return !opened }
+            guard let usd = p.usd, usd < 0.01, p.unpriced.isEmpty else { return false }
+            return kept || p.readAt != nil
+        }
+        var out: Set<PrivatePlaces.Place> = []
+        if empty(FeedScreen.homeAztecPlace) { out.insert(.aztec) }
+        // Its notes are kept on this phone, so none is an answer.
+        if empty(FeedScreen.homePoolsPlace, kept: true) { out.insert(.pools) }
+        if empty(FeedScreen.homeRailgunPlace) { out.insert(.railgun) }
+        if empty(FeedScreen.homeTacitPlace, opened: tacit) { out.insert(.tacit) }
+        if !tacit || TacitStarfish.shared.reading.map({ $0.held.isEmpty }) ?? false { out.insert(.starfish) }
+        return out
+    }
+
     /// The held token and its network behind a thread token's id.
     private func chatHeld(_ id: String) -> (Tokens.Held, Op.Network)? {
         let parts = id.split(separator: "|", maxSplits: 1)
@@ -5763,6 +5784,7 @@ struct MoveSentence: View, Equatable {
         // sentence's word no longer does.
         // A menu closes by a tap outside it and needs no name.
         let head: CGFloat = (searches ? max(searchHeight, Self.listRowHeight) : 0) + (named ? Self.listRowHeight : 0)
+        let rise: CGFloat = which == .to && cardsInTo ? PrivateMatrix.headRise : 0
         return VStack(alignment: .leading, spacing: 0) {
             if named { MoveListBack(name: Self.rowName(which, verb: verb)) { tapBlank(which) } }
             if let hint {
@@ -5797,7 +5819,11 @@ struct MoveSentence: View, Equatable {
             .scrollIndicators(.hidden)
             // Scrolled to the end, the last row clears the home bar.
             .contentMargins(.bottom, inset, for: .scrollContent)
-            .frame(height: max(56, min(rowsHeight + inset, room - head)))
+            // Make private's heads rise over the list's top, which cut them:
+            // the list starts that much higher and its rows stay put.
+            .contentMargins(.top, rise, for: .scrollContent)
+            .frame(height: max(56, min(rowsHeight + inset, room - head)) + rise)
+            .padding(.top, -rise)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -7867,7 +7893,7 @@ struct MoveSentence: View, Equatable {
             let table = handToken.map { t in (t, privateTablePlaces(t).filter { searched($0.name) || searched(String(localized: "Private")) }) }
             if let (token, places) = table, !places.isEmpty {
                 PrivatePlaceTable(places: places, symbol: token.symbol, usd: token.usd, rides: token.rides,
-                                  read: chatRead(token.symbol), held: chatHeldFigures, ratesReading: chatRatesReading,
+                                  read: chatRead(token.symbol), held: chatHeldFigures, empty: chatEmptyPlaces, ratesReading: chatRatesReading,
                                   // Dealt where Make private asked for them.
                                   deals: privateOnly) { tableGo($0, token) }
                     // As wide as the cards it stands for, so its columns
@@ -7891,11 +7917,28 @@ struct MoveSentence: View, Equatable {
             }
             if table.map({ !$0.1.isEmpty }) ?? false {
             } else if !cards.isEmpty || publicShown {
-                MovePlaceCards(places: cards.sorted { $0.usd > $1.usd }.map(\.place) + safe)
-                    // First on the page they stand where From's do; under
-                    // what a search found, clear of it.
-                    .padding(.top, atRest ? 0 : DS.Space.s3)
-                    .containerValue(\.bubbleLoose, true)
+                // **THE SAME TABLE WITH NO TOKEN IN HAND.** Your private
+                // places were name-and-balance cards here and the table
+                // once a token was picked: one list in two dresses, and
+                // nobody could say why it changed. It is the table either
+                // way, with what you have and how soon; Cost and Earns are
+                // a token's, so they come with one.
+                let acts = Dictionary(cards.map { ($0.place.id, $0.place.act) }, uniquingKeysWith: { a, _ in a })
+                let mine = PrivatePlaces.Place.allCases.filter { acts[$0.rawValue] != nil }
+                if !mine.isEmpty {
+                    PrivatePlaceTable(places: mine, symbol: picked ?? "", read: chatRead(picked), held: chatHeldFigures, empty: chatEmptyPlaces,
+                                      brief: true, deals: false) { acts[$0.rawValue]??() }
+                        .padding(.horizontal, -MovePlaceCards.out)
+                        // First on the page they stand where From's do; under
+                        // what a search found, clear of it.
+                        .padding(.top, atRest ? 0 : DS.Space.s3)
+                        .containerValue(\.bubbleLoose, true)
+                }
+                if !safe.isEmpty {
+                    MovePlaceCards(places: safe)
+                        .padding(.top, mine.isEmpty && atRest ? 0 : DS.Space.s3)
+                        .containerValue(\.bubbleLoose, true)
+                }
             }
             // **THE PAYMENT APPS AFTER YOUR OWN PLACES (Move review,
             // 2026-12-09):** six other companies' icons led a list whose
@@ -8894,7 +8937,7 @@ struct MoveSentence: View, Equatable {
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }
                 .padding(.top, cardsOpen || cardsInTo ? MoveDeck.cardsGap : MoveReceipt.gap)
-                .deckUnderFoot()
+                .deckUnderFoot(above: cardsInTo ? PrivateMatrix.headRise : 0)
                 // The receipt's lines go up with its paper; the foot stays.
                 .movePaperHeld(paperHeld, in: Self.paperSpace)
                 // Wide enough for the cards; what else is listed steps back in.

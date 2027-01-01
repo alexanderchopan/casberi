@@ -404,8 +404,10 @@ Make private and Bridge live inside those pages.
   To is the one search (2026-12-07).
 - **Make private is Send with its To open, never a verb.**
   People who want "my USDC, private" do not think of Send, and could not
-  tell the places apart. So the places are one table (Hides, Ready, Cost,
-  Earns), and it stands in Send's To whenever a public token is in From:
+  tell the places apart. So the places are one table (You have, Ready, Cost,
+  Earns), named Make private, and it stands in Send's To always. With no
+  token in From it says You have and Ready alone, and fills in Cost and
+  Earns once a public token is there:
   whoever taps Send can compare them without knowing another page exists.
   Nothing standing on a screen is called Make private: a pink line under
   Home's keys and a row in a token's long press both opened Send under a
@@ -420,16 +422,17 @@ Make private and Bridge live inside those pages.
   since it asks something Send does not. Every receipt those doors end in
   is titled "Make private".
   **The table is a small matrix, like offers:** the places as Home's cards
-  under four words: Hides, Ready, Cost, Earns. It asks nothing more. Five
+  under four words: You have, Ready, Cost, Earns. It asks nothing more. Five
   choices that changed a line on each card were a lot to read, and made you
   ask five times to compare once. Each cell is a word or a number:
-  Hides is Sender or Both (sender and receiver); Cost is the place's own fee
+  You have is your balance in the place, which is what says the place is
+  yours and the money stays yours; Cost is the place's own fee
   on what you hold ("10¢"). The cards carry marks and no names, so the
   figures have room: you choose by the figures, and the place's page says its
   name. Starfish and Tacit wear one logo, so Starfish's card is the
-  dark one, Tacit's orange burnt nearly black, wherever it stands. VoiceOver says the name and every figure in full. "Both" holds between
-  two people on the same place; paying anyone else shows who got it, which is
-  said when you pay, not here. Places stand A–Z, nothing is called best, the
+  dark one, Tacit's orange burnt nearly black, wherever it stands. VoiceOver says the name and every figure in full. Who a payment from a
+  place hides is not a column: "Both" and "Sender" told nobody anything, so
+  it is said aloud on the card and told when you pay. Places stand A–Z, nothing is called best, the
   figure strictly ahead in its column is heavier, and what is not known is a
   dash, never a guess: a fee not read, and the cost from Base or Robinhood,
   whose crossing takes a fee of its own. A tap on a place opens its own page with the

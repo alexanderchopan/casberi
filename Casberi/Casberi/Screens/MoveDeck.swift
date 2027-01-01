@@ -1518,7 +1518,8 @@ extension View {
     /// bottom").** The body runs on under the foot, its scroll inset by the
     /// foot so the last row can rise above it, and fades out as it passes
     /// under the act's word: one surface to the panel's bottom, never a cut.
-    func deckUnderFoot(extra: CGFloat = 0) -> some View {
+    /// `above`: what the list draws over its own top, kept whole.
+    func deckUnderFoot(extra: CGFloat = 0, above: CGFloat = 0) -> some View {
         mask {
                 VStack(spacing: 0) {
                     Color.black
@@ -1526,6 +1527,7 @@ extension View {
                         .frame(height: MoveDeck.fade + MoveDeck.footHeight * 0.3)
                     Color.clear.frame(height: MoveDeck.footHeight * 0.7 + extra)
                 }
+                .padding(.top, -above)
             }
     }
 }
