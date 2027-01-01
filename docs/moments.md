@@ -20,22 +20,24 @@ Each entry is proposed until it is ruled on; built ones wait here until their bu
 
 | | Moment | Marks | Length | Reduce Motion | State |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Sound for card, key and paper, at the moments that already have a feel; follows the ringer switch | The same events the haptics mark | Under 0.35 s each | Unchanged | Sketched |
-| 2 | A month's row opens its page: Places and Subscriptions grow out of their rows, as Home's pages do | Where the page came from | 0.32 s | Cut | Cuts in one frame today; no drawing needed, it is moment 6 on one more page |
-| 3 | Swap: the two tokens change seats when you turn them round | Which is From and which is To | 0.3 s | Fade | To record and draw |
-| 4 | A deposit goes into Earn's card: the card gives and its figure rolls | Money starting to earn | 0.42 s | Figures fade | To record and draw |
-| 5 | Your first money: the first card comes up into an empty Home | The first balance | 0.5 s, once | Fade | To record and draw |
-| 6 | The Notes pocket changing cards | The folder picked | 0.3 s | Fade | To record and draw |
-| 7 | A note deleted: its paper leaves the pocket | The note gone | 0.3 s | Fade | To record and draw |
-| 8 | Buy: the wallet steps aside for the shop | Leaving your money for a shop | 0.32 s | Fade | To record and draw |
-| 9 | Round-ups: the change lands on its heap | Change saved | 0.4 s | The figure changes | To record and draw |
-| 10 | The receipt at the end of a send, printed once | The send finished | 0.5 s | Appears | To record and draw |
+| 1 | A key opens its page the way Buy does: the cards that stay hold still, what leaves drops away, what is new comes up | Leaving Home for a move | 0.3 s | Fade | Recorded. Buy does this today (0.33 s). Send cross-fades with both pages' words on top of each other for about 0.15 s. Earn is empty for about 0.1 s, then its table appears in one step. To draw |
+| 2 | Needs you grows out of its row, as Home's other pages do | Where the page came from | 0.32 s | Cut | Recorded. The page arrives in one frame today, then settles for 0.3 s |
+| 3 | A card on Home opens in one move: it opens and the page makes room together | The card you opened | 0.3 s | Fade | Recorded. Two moves today: the card opens (0.23 s), a pause, then the page scrolls (0.32 s) |
+| 4 | A token's page comes out of its card: the mark and figure travel from the row to the page's head | Which token the page is about | 0.4 s | Fade | Recorded. The page rises from the foot today (0.5 s) and its chart draws from the left; nothing ties it to the row. To draw |
+| 5 | Sound for card, key and paper, at the moments that already have a feel; follows the ringer switch | The same events the haptics mark | Under 0.35 s each | Unchanged | Sketched |
+| 6 | Swap: the two tokens change seats when you turn them round | Which is From and which is To | 0.3 s | Fade | To record and draw |
+| 7 | The receipt at the end of a send, printed once | The send finished | 0.5 s | Appears | To record on a real account (the demo stops at the hold) and draw |
+| 8 | A deposit goes into Earn: the row you paid into gives and its figures roll | Money starting to earn | 0.42 s | Figures fade | To record on a real account and draw |
+| 9 | Your first money: the first card comes up into an empty Home | The first balance | 0.5 s, once | Fade | To record and draw |
+| 10 | Round-ups: the change lands on its heap | Change saved | 0.4 s | The figure changes | To record and draw |
 
-A moment marked "To record and draw" is not built until it has a recording of today and a drawing.
+A moment marked "To record" is not built until it has a recording of today, and one marked "To draw" until it has a drawing.
+
+Recorded and left alone, because they already answer well: a token carried from its row into From (0.42 s), a place picked as To (0.18 s), Receive's cards turning in place (0.57 s), the month's Spent row opening its page (0.3 s), Linked opening in Home's list (0.3 s).
 
 ## Shipped
 
-Move an entry here with its build when it ships, so the list stays a queue.
+Move an entry here with its build when it ships, so the list stays a queue. Make private has since become part of Send, and the demo stops at the hold, so the rows about Make private, the hold, a finished move and a payment landing have not been recorded again; check them on a real account before relying on them.
 
 | Build | Moment |
 | --- | --- |
