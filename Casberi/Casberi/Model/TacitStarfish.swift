@@ -557,11 +557,13 @@ final class TacitStarfish {
         OutToken(symbol: "LINK", contract: "0x514910771af9ca656af840dff83e8264ecf986ca", decimals: 18),
         OutToken(symbol: "UNI", contract: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984", decimals: 18),
         OutToken(symbol: "AAVE", contract: "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9", decimals: 18),
+        OutToken(symbol: "TAC", contract: "0xa1313eb9f3a445606d9583bcac3ebeb56a858279", decimals: 18),
     ]
 
-    /// What `symbol` can be taken out as: Tacit trades ETH, DAI and wstETH.
+    /// What `symbol` can be taken out as. Tacit trades all four of Starfish's
+    /// tokens on the way out, TAC through its own TAC pool.
     nonisolated static func takesOutAs(_ symbol: String) -> [OutToken] {
-        ["ETH", "DAI", "wstETH"].contains(symbol) ? outTokens.filter { $0.symbol != symbol } : []
+        ["ETH", "TAC", "DAI", "wstETH"].contains(symbol) ? outTokens.filter { $0.symbol != symbol } : []
     }
 
     /// The relay sends one on by itself once its time is up; half an hour
@@ -1830,11 +1832,11 @@ final class TacitStarfish {
     }
 
     /// A price for a token a take-out arrives as: a dollar for the dollar
-    /// tokens, Starfish's own for wstETH, none for the rest.
+    /// tokens, Starfish's own for wstETH and TAC, none for the rest.
     static func outPrice(_ symbol: String) -> Double? {
         switch symbol {
         case "USDC", "USDT", "DAI": 1
-        case "wstETH": price("wstETH")
+        case "wstETH", "TAC": price(symbol)
         default: nil
         }
     }

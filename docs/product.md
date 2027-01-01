@@ -759,8 +759,10 @@ Make private and Bridge live inside those pages.
   sheet closes and the capsule says the rest, as Tacit's own send does; a
   failure opens Withdraw again with its reason.
   **To any Ethereum address, as another token:** To also takes a pasted
-  Ethereum address, an exit to them. Token then offers what ETH, DAI or
-  wstETH can arrive as (USDC, USDT, DAI, wstETH, WBTC, LINK, UNI, AAVE):
+  Ethereum address, an exit to them. Token then offers what ETH, TAC, DAI
+  or wstETH can arrive as (USDC, USDT, DAI, wstETH, WBTC, LINK, UNI, AAVE,
+  TAC). TAC has no Uniswap market, so its least is priced from Tacit's own
+  TAC pool, two nodes agreeing.
   Tacit's relay trades it on the way out, at a least this phone set and the
   page shows, and the trade pays only the address named. A price under the
   least for two hours and it arrives as the token that left; half an hour

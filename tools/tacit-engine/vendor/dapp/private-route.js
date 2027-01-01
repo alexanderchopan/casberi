@@ -245,7 +245,7 @@ const API_PATHS = [['GET', /^\/confidential\/(status|quote|relay|open|index|arme
   ['GET', /^\/tide-move\/(exit-quote-[124]|exit\/0x[0-9a-f]{40})$/], ['POST', /^\/tide-move\/exit$/],
   ['GET', /^\/starfish-move\/(quote|quote-eth|quote-dai|quote-wsteth|status\/[0-9a-f]{64})$/], ['POST', /^\/starfish-move\/complete$/],
   // a private swap handed to that relay to run (server/starfish-swap.mjs): its quote, the hand-over, the deposits prepared ahead for what it pays, and where it stands
-  ['GET', /^\/starfish-move\/(swap-quote-[134]-[134]|swap-quote-any-[134]|swap\/0x[0-9a-f]{40})$/], ['POST', /^\/starfish-move\/swap(-arrive)?$/]];
+  ['GET', /^\/starfish-move\/(swap-quote-[134]-[134]|swap-quote-any-[1-4]|swap-quote-buy-[12]|swap\/0x[0-9a-f]{40})$/], ['POST', /^\/starfish-move\/swap(-arrive)?$/]];
 export const API_DIRECT_ASK = 'The private route to the relay is not answering. Send this request to the relay directly? The relay will see your IP address.';
 export const API_DIRECT_NO = 'No direct request was sent. The private request may still have reached the relay. Check its status before retrying.';
 // the gateway's answer for a path it does not carry (worker-relay/src/lib/evm-pool-keeper-sealed.js): the request did not reach the API
@@ -261,6 +261,7 @@ const routedSealed = (name) => (routedMade[name] ||= sealedModule()
 // `readDirect: false`: a read the road cannot carry fails ("not available right now") instead of going straight, for a read that names the person's own script or address.
 // `readWait`: how long a read is waited on before it counts as the road not answering. `restOnSlow: false`: a read slower than that fails without leaving the road alone for a minute (a slow explorer
 // behind the road is not a road that failed), so one slow read does not switch off every other.
+// The fetch it returns has `carries(url, init)`: whether that request is one of the carried ones, for a caller that sends nothing the road does not carry (dapp/pool-v2/relay.js).
 function routedFetch(name, paths, { fetchImpl = (u, i) => fetch(u, i), now = () => Date.now(), ask = browserAsk, readDirect = true, readWait = RPC_WAIT_MS * 2, restOnSlow = true } = {}) {
   let skipUntil = 0, agreed = false, declinedUntil = 0, asking = null;
   const consent = () => (asking ||= Promise.resolve().then(() => ask(API_DIRECT_ASK)).then((answer) => {
@@ -278,13 +279,18 @@ function routedFetch(name, paths, { fetchImpl = (u, i) => fetch(u, i), now = () 
       decision.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
     });
   };
-  return async (url, init = {}) => {
+  // the carried path's entry, or null for another host, another path, or a page with no road
+  const carried = (url, init = {}) => {
+    const u = String(url), base = ROUTE[name]?.url;
+    if (!base || !ROUTE[name].gateway || !enabled() || !u.startsWith(`${base}/`)) return null;
+    const method = String(init.method || 'GET').toUpperCase(), path = u.slice(base.length).split('?')[0];
+    return paths.find(([m, re]) => m === method && re.test(path)) ?? null;
+  };
+  return Object.assign(async (url, init = {}) => {
     init.signal?.throwIfAborted();
     const direct = () => fetchImpl(url, init);
-    const u = String(url), base = ROUTE[name]?.url;
-    if (!base || !ROUTE[name].gateway || !enabled() || !u.startsWith(`${base}/`)) return direct();
-    const method = String(init.method || 'GET').toUpperCase(), path = u.slice(base.length).split('?')[0];
-    const hit = paths.find(([m, re]) => m === method && re.test(path));
+    const u = String(url), method = String(init.method || 'GET').toUpperCase();
+    const hit = carried(url, init);
     if (!hit) return direct();
     // a POST that only reads (an entry marked 'read') is a read: it is waited on, and when the road fails it fails, not asks (its optional fourth member is how long it is waited on).
     // A read marked 'named' names what the person does: it is waited on like a read, but when the road fails the person is asked, as for a write.
@@ -314,12 +320,12 @@ function routedFetch(name, paths, { fetchImpl = (u, i) => fetch(u, i), now = () 
     }
     init.signal?.throwIfAborted();
     return direct();
-  };
+  }, { carries: (url, init) => !!carried(url, init) });
 }
 // A Bitcoin read (/chain/main/...) is esploraFetch's, never this one's: it is refused here, so it cannot be sent straight to the API when the road fails.
 export const apiFetch = (opts) => {
   const f = routedFetch('api', API_PATHS, opts);
-  return (url, init) => (ROUTE.api?.url && String(url).startsWith(`${ROUTE.api.url}/chain/main/`) ? Promise.reject(new Error('A Bitcoin read goes through esploraFetch.')) : f(url, init));
+  return Object.assign((url, init) => (ROUTE.api?.url && String(url).startsWith(`${ROUTE.api.url}/chain/main/`) ? Promise.reject(new Error('A Bitcoin read goes through esploraFetch.')) : f(url, init)), { carries: f.carries });
 };
 
 // A read of the person's own Bitcoin script, address or transaction (dapp/esplora-route.js): the relay's /chain reads, carried by the same gateway, so the explorer behind them sees the relay and the relay
@@ -349,3 +355,27 @@ export const esploraFetch = ({ allowDirect = false, ...opts } = {}) => routedFet
 // quote or a submission holds the exit script and the spend, so a write is asked about before it is ever sent straight. A payload submitted twice is one (its id is a hash of what it holds).
 const BTC_POOL_PATHS = [['GET', /^\/btc-pool\/relay\/info$/], ['POST', /^\/btc-pool\/relay\/(quote|submit)$/], ['GET', /^\/btc-pool\/relay\/status\/[0-9a-f]{32}$/]];
 export const btcPoolFetch = (opts) => routedFetch('btcPool', BTC_POOL_PATHS, opts);
+
+// The pool v2 swap provider (fastbridge-lp/v2), which the relay's API carries under /swap-lp/ (server/index.mjs, off until SWAP_LP_URL names it): the provider sees the API, the API a
+// forwarder. A request names the person's swap (its amounts, its Bitcoin lock, its escrow lock), so none ever goes straight: when the road fails it fails, and so does a request for
+// any other host or path. The same list is in server/sealed-api.mjs (tests/route-api.test.mjs checks the two together).
+export const SWAP_LP_BASE = `${ROUTE.api.url}/swap-lp`;
+const SWAP_LP_PATHS = [
+  ['GET', /^\/swap-lp\/v2\/info$/, 'named'], ['POST', /^\/swap-lp\/v2\/(quote|swaps)$/, 'named'],
+  ['GET', /^\/swap-lp\/v2\/swaps\/(?:[0-9a-f]{64}-0|0x[0-9a-f]{64})$/, 'named'], ['POST', /^\/swap-lp\/v2\/swaps\/(?:[0-9a-f]{64}-0|0x[0-9a-f]{64})\/(nonce|sign|refund)$/, 'named']];
+export const SWAP_LP_DOWN = 'The private route to the swap provider is not answering, so nothing was sent to it. Try again in a minute.';
+export function swapLpFetch(opts = {}) {
+  const refuse = () => Promise.reject(Object.assign(new Error(SWAP_LP_DOWN), { routeDown: true }));
+  const f = routedFetch('api', SWAP_LP_PATHS, { ...opts, fetchImpl: refuse, ask: () => false });
+  return (url, init) => (f.carries(url, init) ? f(url, init).catch((e) => (init?.signal?.aborted ? Promise.reject(e) : refuse())) : refuse());
+}
+
+// A wallet's NFTs and their pictures (the portfolio's gallery, dapp/front/gallery.js), through the same gateway. Both name the wallet, the list by its address and the pictures by who holds
+// them, so neither ever goes straight: when the road fails they fail, and the page says the gallery is not available right now. The same list is in server/sealed-api.mjs.
+const NFT_PATHS = [['GET', /^\/nft\/holdings$/], ['GET', /^\/nft\/art$/]];
+export const NFT_DOWN = 'The private route is not answering. Try again in a minute.';
+export function nftFetch(opts = {}) {
+  const refuse = () => Promise.reject(Object.assign(new Error(NFT_DOWN), { routeDown: true }));
+  const f = routedFetch('api', NFT_PATHS, { readWait: ESPLORA_WAIT_MS, restOnSlow: false, ...opts, fetchImpl: refuse });      // (a picture made for the first time can take its collection's server many seconds)
+  return (url, init) => (f.carries(url, init) ? f(url, init).catch((e) => (init?.signal?.aborted ? Promise.reject(e) : refuse())) : refuse());
+}

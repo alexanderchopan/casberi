@@ -15,7 +15,7 @@ import SwiftUI
 ///
 /// **OR TO ANYONE'S ETHEREUM ADDRESS, AS ANOTHER TOKEN:** To takes a pasted
 /// 0x address, an exit to them. Token then offers what it can arrive as:
-/// ETH, DAI and wstETH are traded on their way out by Tacit's relay, held to
+/// ETH, TAC, DAI and wstETH are traded on their way out by Tacit's relay, held to
 /// a least this phone set, and what was held goes instead if the price runs.
 struct StarfishTakeOutSheet: View {
     let symbol: String

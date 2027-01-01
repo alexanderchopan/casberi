@@ -330,9 +330,11 @@ export async function starfishDepositCancel() {
 // route it picks when it runs, and the trade pays `to` or does not happen.
 // The least it may pay is set here, from Uniswap's quoter on the phone's own
 // nodes, never on the relay's word. A price past it for two hours and the
-// token that left goes to `to` instead. ETH, DAI and wstETH only.
+// token that left goes to `to` instead. TAC has no Uniswap market: Tacit's
+// wallet prices it against ETH from Tacit's own TAC pool, two nodes agreeing,
+// so TAC can leave as another token and another token can arrive as TAC.
 const EXIT_ASSETS = new Set([1, 2, 3, 4]);
-const OUT_ASSETS = new Set([1, 3, 4]);
+const OUT_ASSETS = new Set([1, 2, 3, 4]);
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 export async function starfishExitStart({ root, nodes, asset, units, to, gift = false, out = null, maxBounty = null, maxFee = null }) {
   if (flow) flow.go(false);
