@@ -719,7 +719,6 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | What you can do | `DSReplyActs`; a page's own pages `DSReplyDoors` |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |
 | A room's head | `DSRoomChassis` |
-| Marks by size; holdings by value | `DSCirclePack`; `HoldingsTreemap` |
 | A price over time | `TokenChartView` |
 | The iPad | `PadPhoneColumn`; sheets `padSheet()` |
 

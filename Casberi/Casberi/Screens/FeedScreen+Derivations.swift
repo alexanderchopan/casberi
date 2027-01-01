@@ -268,7 +268,7 @@ extension FeedScreen {
     /// (2026-07-20): things are stamped with the RESOLVED hex while the scope
     /// is the WATCHED spelling, so a raw compare empties an ENS/SNS-watched
     /// wallet's scoped feed entirely.
-    private func walletScopeTest() -> (Thing) -> Bool {
+    func walletScopeTest() -> (Thing) -> Bool {
         // An app the menu picked keeps its own rows, and an app
         // whose rows don't ride this room keeps none: its money is in the box.
         if let seat = selectedSeat { return { seat.owns($0.source) } }

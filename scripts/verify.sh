@@ -3176,13 +3176,8 @@ fi
 print -P "%F{green}✓ build%f"
 
 # ── 1a. The unit-test target ────────────────────────────────────────
-# `CasberiTests` has existed the whole time — a real `bundle.unit-test` target
-# in the pbxproj, wired into the shared scheme's TestAction, holding eleven
-# swift-testing cases over `GenParser` — and NOTHING HAS EVER RUN IT. This
-# pass built the app scheme and stopped, so the tests could have rotted
-# against any `GenParser` change with no signal anywhere. (CLAUDE.md said "no
-# test target" until 2026-08-19, which is how it stayed invisible: the doc
-# described the absence and the target was right there.)
+# Nothing ran this target for months while a doc said there was no test
+# target, so its tests could have rotted with no signal anywhere.
 #
 # It runs AFTER the app build on purpose — the build gate above is the faster,
 # broader failure, and a compile error should read as "the app is broken", not

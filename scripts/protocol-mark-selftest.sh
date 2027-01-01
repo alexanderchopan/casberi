@@ -23,7 +23,6 @@ cd "$(dirname "$0")/.."
 MARK="Casberi/Casberi/Model/ProtocolMark.swift"
 ASSETS="Casberi/Casberi/Assets.xcassets"
 ROW="Casberi/Casberi/Screens/WalletRow.swift"
-HISTORY="Casberi/Casberi/Screens/WalletHistoryScreen.swift"
 ROOM="Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift"
 BADGE="Casberi/Casberi/Design/AssetMark.swift"
 LEND="Casberi/Casberi/Screens/MoveLend.swift"
@@ -32,7 +31,7 @@ LENT="Casberi/Casberi/Screens/FeedScreen+WalletLent.swift"
 HELD="Casberi/Casberi/Screens/FeedScreen+WalletPrivate.swift"
 BAND="Casberi/Casberi/Screens/ShapedRows.swift"
 
-for f in "$MARK" "$ROW" "$HISTORY" "$ROOM" "$BADGE" "$LEND" "$PRIVATE" "$LENT" "$HELD" "$BAND"; do
+for f in "$MARK" "$ROW" "$ROOM" "$BADGE" "$LEND" "$PRIVATE" "$LENT" "$HELD" "$BAND"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -115,7 +114,6 @@ guard "the row's glyph draws the badge, a flag outranking it" "$ROW" \
   '\.protocolBadge\(flagged \? nil : badge\)'
 guard "the badge draws at the inline rung" "$BADGE" \
   'frame\(width: DS\.Mark\.inline, height: DS\.Mark\.inline\)'
-guard "the history page asks the rule" "$HISTORY" 'badge: ProtocolMark\.mark\('
 guard "Activity asks the rule" "$ROOM" 'let carrier = ProtocolMark\.mark\('
 guard "Activity's protocol row leads with the action glyph" "$ROOM" \
   'symbol: act\.symbol, tint: Color\(hex: act\.hex\),'

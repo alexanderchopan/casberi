@@ -7,8 +7,10 @@ import SwiftData
 /// where the other said $1,770. One page has one figure, `SpendingReading`'s,
 /// and Home's row says the same.
 ///
-/// An app's or one wallet's list is still Transactions: a month of someone
-/// else's account is not your December.
+/// What is older is the month before, on this same page: a second list of
+/// everything drew each row another way and mixed in the wallets you follow.
+/// An app's or one wallet's list goes back in place instead, since a month of
+/// someone else's account is not your December.
 struct WalletMonthRead {
     let start: Date
     /// Your own rows of the month, newest first; every reader takes `.live`.
@@ -16,8 +18,8 @@ struct WalletMonthRead {
     /// What reached you from outside, a paycheck into a bank as much as a
     /// payment to a wallet.
     var cameIn: Double = 0
-    /// Something of yours is older than the month.
-    var older = false
+    /// The month of your newest row older than this one; nil when none is.
+    var before: Date?
 }
 
 extension FeedScreen {
@@ -207,15 +209,43 @@ extension FeedScreen {
         let stream = walletStream(Self.walletMoves(walletMonthThings(all)), cap: nil)
         let landed = walletMonthRead?.start == walletMonthStart
         let moving = walletMonthIsNow && MoveUnderWayRow.shown
-        let older = landed && walletMonthRead?.older == true
+        let before = landed ? walletMonthRead?.before : nil
         if stream.rows.isEmpty, !moving {
             if landed { walletEmptySaid(.activity) } else { walletSkeletonRowsSection }
-            walletSeeAllSection(older: older)
+            walletMonthBefore(before)
         } else {
             walletStreamSections(stream.rows, ownMoves: stream.ownMoves, nextEventID: nextEventID,
                                  yours: walletMonthIsNow, scaled: true,
-                                 budget: RowWindow.budget(steps: windowSteps), older: older)
+                                 budget: RowWindow.budget(steps: windowSteps), before: before)
         }
+    }
+
+    /// The month before, by name, at the foot of this one. It turns the page,
+    /// as its bar does, and goes on past the last bar.
+    @ViewBuilder
+    func walletMonthBefore(_ month: Date?) -> some View {
+        if let month {
+            Section {
+                DSMoreRow(title: Text(verbatim: SpendingReading.monthName(month))) { walletPickMonth(month) }
+                    .walletListRow()
+            }
+        }
+    }
+
+    /// The month of your newest row before `from`. Read a page at a time: a
+    /// followed wallet's rows are not yours, and can fill a page alone.
+    private func walletMonthOfNewest(before from: Date, sources: [String]) -> Date? {
+        var before = FetchDescriptor<Thing>(
+            predicate: #Predicate { sources.contains($0.source) && $0.capturedAt < from },
+            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+        before.fetchLimit = 200
+        while let page = try? modelContext.fetch(before), !page.isEmpty {
+            if let newest = Self.walletMoves(Self.yourMoney(page)).first {
+                return Calendar.current.dateInterval(of: .month, for: newest.capturedAt)?.start
+            }
+            before.fetchOffset = (before.fetchOffset ?? 0) + page.count
+        }
+        return nil
     }
 
     /// The room's rows of the month, and past where the room's own bounded read
@@ -248,13 +278,11 @@ extension FeedScreen {
         let month = FetchDescriptor<Thing>(
             predicate: #Predicate { sources.contains($0.source) && $0.capturedAt >= first && $0.capturedAt < last },
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        var before = FetchDescriptor<Thing>(predicate: #Predicate { sources.contains($0.source) && $0.capturedAt < from })
-        before.fetchLimit = 1
         let near = Self.yourMoney((try? modelContext.fetch(month)) ?? []).filter { !SubscriptionsSource.isBill($0) }
         let mine = near.filter { $0.capturedAt >= from && $0.capturedAt < to }
         walletMonthRead = WalletMonthRead(
             start: from, things: mine, cameIn: Self.walletMonthCameIn(Self.walletMoves(near), from: from, to: to),
-            older: ((try? modelContext.fetchCount(before)) ?? 0) > 0)
+            before: walletMonthOfNewest(before: from, sources: sources))
     }
 
     /// What reached you from outside. A bank's and an app's rows count as the

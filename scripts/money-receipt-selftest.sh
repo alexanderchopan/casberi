@@ -332,12 +332,11 @@ grep -q 'MoneyReceipt.isReading(source: thing.source, ref: thing.sourceRef)' "$S
 # …and the sheet ends a reading at its box: no tiles, no history.
 grep -q 'if moneyReceipt.form == .record {' "$SHEET" \
   || { echo "✗ a reading draws the record's tiles and history again"; exit 1; }
-# A balance is never a transaction: Activity's list and its history share one
-# filter (Activity's stream left Home for its own page earlier).
-grep -q 'let moves = Self.walletMoves(all)' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
-  && grep -q 'walletSeeAllSection(older:' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
-  && grep -q 'FeedScreen.walletMoves(all.live)' "Casberi/Casberi/Screens/WalletHistoryScreen.swift" \
-  || { echo "✗ Transactions or its history lists states again"; exit 1; }
+# A balance is never a transaction: a month's list and one account's share one
+# filter.
+grep -q 'let moves = Self.walletMoves(all + walletAccountOlder' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
+  && grep -q 'walletStream(Self.walletMoves(walletMonthThings(all)), cap: nil)' "Casberi/Casberi/Screens/FeedScreen+Month.swift" \
+  || { echo "✗ Activity, a month's or an account's, lists states again"; exit 1; }
 # --- the harness ------------------------------------------------------------
 cat > "$TMP/main.swift" <<'SWIFT'
 import Foundation

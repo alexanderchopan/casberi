@@ -456,7 +456,7 @@ extension FeedScreen {
 
     func homeLinkedQuietRow(_ app: String) -> some View {
         HomeHoldingLine(name: app, act: { homeOpenLinked(app: app) }) {
-            BridgeIcon(name: app, size: DS.Mark.row * 0.7, circular: true)
+            BridgeIcon(name: app, size: DS.Face.row * 0.7, circular: true)
                 .frame(width: DS.Mark.row, height: DS.Mark.row)
         }
         .background { PageRow(id: app) }

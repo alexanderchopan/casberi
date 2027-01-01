@@ -178,13 +178,12 @@ enum DemoCensus {
 
         // ── Wallet: the cards under the crown ─────────────────────────────
         out.append(Surface(name: "wallet.portfolio", gate: .required) {
-            guard let read = await WalletIngest.portfolioRead(scopeTo: nil) else {
+            guard let p = await WalletIngest.portfolioRead(scopeTo: nil) else {
                 return .empty("nothing read")
             }
-            let p = read.portfolio
             return p.tokenCount > 0 && p.walletCount > 1
                 ? .ok("tokens=\(p.tokenCount) wallets=\(p.walletCount) total=\(TokenStats.compact(p.totalUSD))")
-                : .empty("tokens=\(p.tokenCount) wallets=\(p.walletCount) — not a combined map")
+                : .empty("tokens=\(p.tokenCount) wallets=\(p.walletCount) — not every wallet together")
         })
         out.append(Surface(name: "wallet.history", gate: .required) {
             guard let first = WalletStore.shared.addresses.first else { return .empty("no followed wallet") }

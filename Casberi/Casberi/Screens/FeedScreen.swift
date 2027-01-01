@@ -773,6 +773,9 @@ struct FeedScreen: View {
     @State var walletFeedRows: [Thing] = []
     /// The month page's own rows and what came in (`FeedScreen+Month.swift`).
     @State var walletMonthRead: WalletMonthRead?
+    /// One account's rows older than the room's read. Raw model refs, so
+    /// every reader takes `.live` first.
+    @State var walletAccountOlder: [Thing] = []
     /// The Apps folder sprung open from Activity's panel,
     /// drawn over the whole page, never inside the list row.
     @State var activityFolder: String?
@@ -1422,6 +1425,11 @@ struct FeedScreen: View {
             // the strip up the screen. The SCOPE chips were hooked here and
             // the FACE rail was not, because the first report named the chips.
             .onChange(of: chrome.walletScope) { _, _ in returnToRoomTop(proxy) }
+            // The foot of a month turns the page to the one before, and a page
+            // turned is read from its top.
+            .onChange(of: SpendingReading.shared.month) { _, month in
+                if month != nil, chrome.walletSection == .activity { returnToRoomTop(proxy) }
+            }
             // THE TRAY JUMPS: a category asked for scrolls
             // the Feed to its section, opened if it was folded.
             .onAppear {

@@ -37,7 +37,6 @@ FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
 TILES="Casberi/Casberi/Screens/WalletFeedTiles.swift"
-INGEST="Casberi/Casberi/Model/WalletIngest.swift"
 for f in "$FLOW" "$RISK" "$STABLE" "$EXPOSURE" "$USEROPS" "$PORTFOLIO"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
@@ -82,34 +81,12 @@ grep -q 'var amount: Double? = nil' Casberi/Casberi/Model/WalletIngest.swift \
 # isolation, and each was invisible as a duplicate unless you had the crown
 # card and the group header in view at the same time.
 #
-# (1) The FEED's combined map draws bare. Its title was the group header's own
-# three words verbatim, and its subline's money was the crown two cards up.
-# Both are gated on `.isEmpty` in `GenTagMap`, so an empty string really does
-# render nothing — and the emptiness has to be asserted HERE because nothing
-# else can see it: a map with a title and a map without one both look correct.
 # EVERY grep below is a HERESTRING, never `print … | grep -q` — the trap this
 # repo has already paid for twice (`ondevice-selftest.sh`, 2026-08-19). Under
 # `pipefail`, `grep -q` exits 0 the instant it matches and closes the pipe, the
 # writer takes SIGPIPE and exits 141, and 141 becomes the PIPELINE's status —
 # so a guard that found its string reports failure, and a negative guard that
 # should have fired reports success. A herestring has no pipe to signal.
-INGEST_CODE=$(sed 's://.*::' "$INGEST")
-# The combined document carries its "$35K across N tokens"
-# line again — it is the Holdings crown's NUMBER, read by `GenTagMap.roomReading`
-# to take the true-area treemap branch, which never drew for the
-# combined portfolio while the line was empty. It still DRAWS nothing: the
-# document renders only in the crown's slot, and the renderer hides the line
-# wherever the crown reads it. So: the title stays empty, and the hide is
-# asserted in the renderer rather than the emptiness in the document.
-grep -q 'root = TagMap(\\(q("")), \\(q(line))' <<< "$INGEST_CODE" \
-  || { echo "✗ the combined holdings map grew a title again, or lost the line"; \
-       echo "  the crown reads its number from."; exit 1; }
-# …and the SCOPED map keeps its label, which is a wallet's NAME and therefore
-# not a duplicate of anything. Asserted so the cut above can't be over-applied.
-grep -q 'TagMap(\\(q(g.label))' <<< "$INGEST_CODE" \
-  || { echo "✗ the per-wallet map lost its label — that one names the WALLET, and with"; \
-       echo "  several maps stacked it is the only thing telling them apart"; exit 1; }
-#
 # (2) Nothing sits above the map inside the card. A ruling promoted the
 # concentration sentence to `heading24` here, which put two 22pt lines on top
 # of each other once the group headers landed in the same pass.
@@ -150,10 +127,6 @@ DRIVER="$TMP/main.swift"
 # otherwise Foundation-only, which is what makes compiling it AS SHIPPED
 # possible at all — and worth doing rather than grepping, because every failure
 # in this file is a wrong NUMBER on a card that renders perfectly either way.
-#
-# `treemapCells` returns nothing on purpose: the cells are `WalletIngest`'s
-# arithmetic and are not what is under test here. Anything that depended on
-# their content would be testing the stub.
 STUBS="$TMP/stubs.swift"
 cat > "$STUBS" <<'SWIFT'
 import Foundation
@@ -162,7 +135,6 @@ enum WalletIngest {
     struct HoldingsGroup {
         let label: String
         var address: String? = nil
-        let cells: [String] = []
         let totalUSD: Double = 0
         let tokenCount: Int = 0
         var bySymbolAll: [String: Double] = [:]
@@ -170,8 +142,6 @@ enum WalletIngest {
         var partsBySymbol: [String: [String: Double]] = [:]
         var amountsBySymbol: [String: [String: Double]] = [:]
     }
-    static func treemapCells(bySymbol: [String: Double],
-                             routes: [String: String]) -> [String] { [] }
 }
 
 enum ExchangeBridge {
@@ -1056,18 +1026,6 @@ eq(wpTokens.totalUSD + wpApps + 303 + 289, wpAll.totalUSD, "Apps, Tokens, Lent a
 let wpPicked = wpAll.tokensOnly(appsApart: false)
 eq(wpPicked.positions.first { $0.symbol == "ETH" }?.usd, 2_800, "with no Apps beside it, an app's tokens stay in Tokens")
 check(!wpPicked.positions.contains { $0.symbol == "Lent" || $0.symbol == "Private" }, "…but never Lent or Private")
-// An app's tile id survives the cell parser: no space, no colon, no comma,
-// and it reads back to the same holder.
-for h in [WalletPortfolio.Holder(address: "cash:wise:1", label: "Wise, US", usd: 1),
-          WalletPortfolio.Holder(address: "privy:abc", label: "Zora app", usd: 1),
-          WalletPortfolio.Holder(address: "kraken", label: "Kraken", usd: 1)] {
-    let id = WalletPortfolio.appCellID(h)
-    check(!id.contains(" ") && !id.contains(":") && !id.contains(","), "an app tile's id is one parser token: \(id)")
-    check(WalletPortfolio.appCell(id)?.address == h.address && WalletPortfolio.appCell(id)?.label == h.label,
-          "an app tile's id reads back to its holder: \(h.label)")
-}
-check(WalletPortfolio.appCell("ETH") == nil && WalletPortfolio.appCell("@other") == nil, "a token or Other is no app")
-
 print("")
 if failures == 0 {
     print("✓ wallet-viz self-test: \(checks) checks passed")

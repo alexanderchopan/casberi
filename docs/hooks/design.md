@@ -115,7 +115,6 @@ canvas (https://claude.ai/artifact/4xhSVhPRyXNqB2KtCkknzt). Where each lives:
 
 ## A mark packs, a word tiles (2026-09-25)
 
-- **The wallet's holdings map and the source maps are CIRCLE PACKS (`Design/CirclePack.swift` + `Design/DSCirclePack.swift`): each item is one circle whose area is its share and whose mark is its label — no cell, no name, no wash, a 44pt floor instead of a fold.** The rule picking a figure: a cell with a mark of its own on one scale packs (token and `source` modes of `GenTagMap`, the brief's `SourceMix`); a word, or amounts not on one scale, keeps `UnitTreemap` (themes, OCR terms, the receipts' hosts, the devnets' holdings, the money hero's mini map). The pack speaks the treemap's beat — `settleIn` biggest first, the delight pass's travel on the caller's ids, `DSTileButtonStyle`, the Mac readout — because that is where the cohesion between two figures lives. `circle-pack-selftest.sh` compiles the geometry with `swiftc` and proves area ∝ share, the floor, no overlap, centring and input order, five mutations deep
 
 ## Moved from CLAUDE.md verbatim (2026-09-27, the context budget)
 

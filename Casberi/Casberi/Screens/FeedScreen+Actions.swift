@@ -380,30 +380,30 @@ extension FeedScreen {
             let reading = await WalletIngest.portfolioReading(scopeTo: scope, only: nil, excluding: excluding)
             var read = reading.read
             #if DEBUG
-            NSLog("[Casberi] walletHoldings| asked=%@ now=%@ total=%.0f", scope ?? "all", selectedWallet ?? "all", read?.portfolio.totalUSD ?? -1)
+            NSLog("[Casberi] walletHoldings| asked=%@ now=%@ total=%.0f", scope ?? "all", selectedWallet ?? "all", read?.totalUSD ?? -1)
             #endif
             // The scope may have moved while the read was in flight — a late
             // answer for a wallet we've since left must not paint (the same
             // guard `loadWalletLive` keeps).
             guard scope == selectedWallet, scopeKey == chrome.walletScope else { return }
-            if let seat, let whole = read?.portfolio {
+            if let seat, let whole = read {
                 let slice = Self.slice(whole, for: seat)
-                read = slice.isEmpty ? nil : (read?.doc ?? [], slice)
+                read = slice.isEmpty ? nil : slice
             }
             if let read {
                 // The same animated landing as `loadWalletLive`.
                 withAnimation(DS.Motion.standard) {
-                    portfolio = read.portfolio
+                    portfolio = read
                     portfolioScope = scopeKey
                 }
-                if DemoMode.isActive, scopeKey == nil { Self.demoReading = read.portfolio }
+                if DemoMode.isActive, scopeKey == nil { Self.demoReading = read }
                 // No last reading to draw first: the live one is the open.
                 WalletPerf.openDrew()
                 // Kept for the next open: the Wallet's own
                 // reading only — live, or the window's, dated when it was
                 // read — never one standing on last-known samples.
                 if let at = reading.readAt, !DemoMode.isActive {
-                    WalletLastReading.remember(read.portfolio, scope: scopeKey, wallets: watched, at: at)
+                    WalletLastReading.remember(read, scope: scopeKey, wallets: watched, at: at)
                 }
                 // A read that found the same figures still dates the Wallet
                 // tile now: `onChange` only fires on a change.

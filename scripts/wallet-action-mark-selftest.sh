@@ -38,10 +38,9 @@ APPROVALS="Casberi/Casberi/Model/WalletApprovals.swift"
 INGEST="Casberi/Casberi/Model/WalletIngest.swift"
 GLYPH="Casberi/Casberi/Design/KindGlyph.swift"
 ROW="Casberi/Casberi/Screens/WalletRow.swift"
-HISTORY="Casberi/Casberi/Screens/WalletHistoryScreen.swift"
 BOOK="Casberi/Casberi/Screens/AddressBookViews.swift"
 
-for f in "$MARK" "$APPROVALS" "$INGEST" "$GLYPH" "$ROW" "$HISTORY" "$BOOK"; do
+for f in "$MARK" "$APPROVALS" "$INGEST" "$GLYPH" "$ROW" "$BOOK"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -113,8 +112,6 @@ guard "KindGlyph honours the symbol override" "$GLYPH" \
 # so a feed row can size it; the overrides still pass straight through.
 guard "WalletRow.Mark.kind carries both overrides through" "$ROW" \
   'KindGlyph\(kind: kind, size: size, tint: tint, symbol: symbol\)'
-guard "the wallet history screen asks for the action mark" "$HISTORY" \
-  'WalletActionMark\.action\('
 guard "an address's own history asks for it too" "$BOOK" \
   'WalletActionMark\.action\('
 
@@ -135,8 +132,6 @@ guard_absent "the mark never reads a title" "$TMP/mark.nc" \
 # and the ruling is a no-op with every call site intact.
 guard "KindGlyph honours the tint override" "$GLYPH" \
   'let base = tint \?\? kind\.hue'
-guard "the wallet history screen passes the action's hue" "$HISTORY" \
-  'tint: Color\(hex: act\.hex\)'
 guard "an address's own history passes it too" "$BOOK" \
   'tint: Color\(hex: act\.hex\)'
 [[ $fail -eq 0 ]] || { echo "✗ wallet action mark: drift guards failed"; exit 1; }

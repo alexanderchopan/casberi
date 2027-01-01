@@ -462,8 +462,7 @@ extension FeedScreen {
     // MARK: - Activity
 
     /// **ACTIVITY, THE STREAM.** Every transaction by day,
-    /// no header, no cap but the room's own fetch, then the door to the whole
-    /// history behind it.
+    /// no header, a screenful at a time.
     @ViewBuilder
     func walletActivitySections(_ all: [Thing], nextEventID: UUID?) -> some View {
         if walletMonthOn {
@@ -473,18 +472,42 @@ extension FeedScreen {
         }
     }
 
-    /// One app's or one wallet's transactions.
+    /// One app's or one wallet's transactions, every one: past where the
+    /// room's own bounded read ends, its own rows go on in the same list.
     @ViewBuilder
     private func walletAccountActivity(_ all: [Thing], nextEventID: UUID?) -> some View {
-        let moves = Self.walletMoves(all)
+        let shown = Set(all.map(\.id))
+        let moves = Self.walletMoves(all + walletAccountOlder.live.filter { !shown.contains($0.id) })
         let stream = walletStream(moves, cap: nil)
         if stream.rows.isEmpty {
             walletSkeletonRowsSection
         } else {
             walletStreamSections(stream.rows, ownMoves: stream.ownMoves, nextEventID: nextEventID,
-                                 scaled: true)
-            walletSeeAllSection(older: all.count >= min(Self.sourceRoomFetchLimit, rowBudget ?? .max) || selectedWallet != nil || selectedSeat != nil)
+                                 scaled: true, budget: RowWindow.budget(steps: windowSteps))
         }
+    }
+
+    var walletAccountOlderKey: String {
+        "\(walletAccountOlderOn)|\(chrome.walletScope ?? "")|\(DemoMode.isActive)|\(Corpus.revision(in: modelContext))"
+    }
+
+    private var walletAccountOlderOn: Bool { chrome.walletSection == .activity && !walletMonthOn }
+
+    /// The account's rows older than the room's read, which holds the newest of
+    /// every account together: a quiet wallet's can all be past its end.
+    @MainActor
+    func loadWalletAccountOlder() {
+        guard walletAccountOlderOn else { walletAccountOlder = []; return }
+        let room = things.live
+        guard room.count >= Self.sourceRoomFetchLimit, let reach = room.map(\.capturedAt).min() else {
+            walletAccountOlder = []
+            return
+        }
+        let sources = RoomAccounts.roomSources(CategoryFold.walletRoom)
+        let older = FetchDescriptor<Thing>(
+            predicate: #Predicate { sources.contains($0.source) && $0.capturedAt <= reach },
+            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+        walletAccountOlder = ((try? modelContext.fetch(older)) ?? []).filter(walletScopeTest())
     }
 
     /// What each move adds to Activity's box and its days: its

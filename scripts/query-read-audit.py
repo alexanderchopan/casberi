@@ -194,7 +194,7 @@ def read_lines(body: str, name: str):
                   for m in re.finditer(rf"(?<![.\w]){name}\b(?!\s*[:=])", body)})
     # A read on a line that OPENS with `return` or `guard` is terminal: at most
     # one path reaches it, so several of them are one read, not several.
-    # `WalletHistoryScreen.visible` is `guard let scope else { return all }` and
+    # A `guard let scope else { return all }` and
     # then `return all.filter { … }`; `feedThings` is two `return`s. Both are one
     # evaluation and both were this check's first false findings.
     terminal = [n for n in hit if lines[n].lstrip()[:6] in ("return", "guard ")]

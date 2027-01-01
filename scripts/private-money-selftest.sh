@@ -279,7 +279,6 @@ use "Casberi/Casberi/Model/WalletIngest.swift" '{ await AztecAccountStore.shared
 use "Casberi/Casberi/Model/WalletIngest.swift" 'let privateParts = privatelyOn ? [await pooledRead, await railgunRead, await aztecRead] : []' "the private reads are made and not all summed into the total"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'if let privateAsOf { portfolio.asOf = min(portfolio.asOf ?? privateAsOf, privateAsOf) }' "a private place standing on its last reading is not dated"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'if await LendMove.within(seconds: LendMove.totalWait, Task { _ = await reading.value }) {' "the private places hold the total past its five seconds again"
-use "Casberi/Casberi/Model/WalletIngest.swift" 'if address == nil || !privately.isEmpty || !lent.isEmpty, groups.count' "Yours with private money draws one wallet's map and drops the Private block"
 use "Casberi/Casberi/Screens/FeedScreen+HomeHoldings.swift" 'let privately = lensOn ? homePrivatePlaces : []' "the Private section shows under Following or an app's pick (Privacy Pools has no pick)"
 use "Casberi/Casberi/Shell/ShellChrome.swift" 'MainActor.assumeIsolated { HoldingsFold.shared.show(.privately) }' "Privacy Pools' and Railgun's tiles do not land on Home's Private"
 use "Casberi/Casberi/Screens/FeedScreen+HomeHoldings.swift" 'walletPrivateGroupRows(place, rows: PrivateMoneyStore.shared.rows, mask: mask)' "a private place on Home opens on nothing"
@@ -302,8 +301,6 @@ use "Casberi/Casberi/Model/LendMove.swift" '            && ollaAnswered' "a part
 use "Casberi/Casberi/Model/LendMove.swift" 'guard let last = Self.lastReading(for: account) else { return nil }' "Lent does not stand on its last reading when Aave is not reached"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'if let lentAsOf { portfolio.asOf = min(portfolio.asOf ?? lentAsOf, lentAsOf) }' "a last Lent reading is presented as current"
 use "Casberi/Casberi/Model/WalletPortfolio.swift" '|| holderID == privateHolderID || holderID == lentHolderID' "Lent is drawn as a wallet or an app"
-use "Casberi/Casberi/Model/WalletIngest.swift" 'portfolio.sectionCells(appsApart: appsApart).joined(separator: ", ")' "the Holdings box is cut by token, not as the list is"
-use "Casberi/Casberi/Model/WalletIngest.swift" 'return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt:' "All's box keeps an app's money in its tokens' tiles"
 # Needs you and Take it back: the rows stand on Needs you's page
 # and in its count, the act is a word in a push row behind a dialog, the
 # ragequit is proved, checked against the chain BEFORE it is signed, and pays

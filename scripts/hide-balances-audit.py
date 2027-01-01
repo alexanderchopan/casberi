@@ -47,7 +47,6 @@ RAW = [
 # and an inferred "is this a wallet screen" is a judgement that drifts.
 WALLET_VIEWS = (
     "WalletFeedTiles.swift", "WalletScreen.swift", "WalletWatchField.swift",
-    "WalletHistoryScreen.swift",
     "WalletLiquidityCard.swift", "WalletPerpsCard.swift",
     "WalletApprovalExposureCard.swift",
     "AddressBookViews.swift",

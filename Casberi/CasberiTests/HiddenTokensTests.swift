@@ -13,11 +13,11 @@ struct HiddenTokensTests {
 
     /// Two wallets: one holds real USDC, the other a fake USDC and ETH.
     static var portfolio: WalletPortfolio {
-        var a = WalletIngest.HoldingsGroup(label: "A", address: "0xaaa", cells: [], totalUSD: 900, tokenCount: 1)
+        var a = WalletIngest.HoldingsGroup(label: "A", address: "0xaaa", totalUSD: 900, tokenCount: 1)
         a.bySymbolAll = ["USDC": 900]
         a.routeBySymbol = ["USDC": "ethereum:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
         a.partsBySymbol = ["USDC": [real: 900]]
-        var b = WalletIngest.HoldingsGroup(label: "B", address: "0xbbb", cells: [], totalUSD: 1_600, tokenCount: 2)
+        var b = WalletIngest.HoldingsGroup(label: "B", address: "0xbbb", totalUSD: 1_600, tokenCount: 2)
         b.bySymbolAll = ["USDC": 1_000, "ETH": 600]
         b.routeBySymbol = ["USDC": "base:0xdeadbeef00000000000000000000000000000e07a"]
         b.partsBySymbol = ["USDC": [fake: 1_000], "ETH": [HiddenTokens.contractKey(network: "eth-mainnet", contract: nil): 600]]

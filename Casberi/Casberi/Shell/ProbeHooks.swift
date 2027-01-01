@@ -3981,29 +3981,13 @@ enum ProbeHooks {
                 let unpriced = await WalletIngest.unpricedNetworks()
                 NSLog("Portfolio probe: held but unpriced = %@",
                       unpriced.isEmpty ? "none" : unpriced.joined(separator: ", "))
-                guard let read = await WalletIngest.portfolioRead(scopeTo: scope) else {
+                guard let p = await WalletIngest.portfolioRead(scopeTo: scope) else {
                     NSLog("Portfolio probe: nothing read (no watched wallet priced)")
                     return
                 }
-                let p = read.portfolio
-                // The doc's SHAPE, never a phrase in it (fixed 2026-08-22).
-                // This asked whether line 0 contained "Across your wallets" —
-                // a title the combined branch has not used since 2026-07-21,
-                // when it was changed to "What you hold" precisely because the
-                // balance headline already owned that phrase. So the one check
-                // this probe exists to make ("did the crown feature actually
-                // MERGE, or is this the first wallet's map wearing a new
-                // title") has reported `per-wallet` for every combined read
-                // for a month, and now that the title is empty entirely it
-                // could never be right again. The shape is exact and carries
-                // no copy: the combined branch emits ONE line (`root =
-                // TagMap`), the per-wallet branch always emits a `root =
-                // Stack` plus one `TagMap` per group, so it is two lines even
-                // for a single wallet.
-                let combined = read.doc.count == 1
-                NSLog("Portfolio probe: scope=%@ total=%@ tokens=%d wallets=%d map=%@ read=%@",
+                NSLog("Portfolio probe: scope=%@ total=%@ tokens=%d wallets=%d read=%@",
                       scope ?? "ALL", TokenStats.compact(p.totalUSD), p.tokenCount,
-                      p.walletCount, combined ? "COMBINED" : "per-wallet",
+                      p.walletCount,
                       // LIVE or the last-known standing in for it —
                       // the one line that separates "you hold nothing" from
                       // "we could not look".
@@ -4024,7 +4008,6 @@ enum ProbeHooks {
                           TokenStats.compact(position.usd), position.holders.count,
                           position.holders.count == 1 ? "" : "s", held)
                 }
-                for line in read.doc { NSLog("Portfolio probe doc: %@", line) }
             }
         },
         // `-defillamaProbe <address>` walks the DeFiLlama price backstop

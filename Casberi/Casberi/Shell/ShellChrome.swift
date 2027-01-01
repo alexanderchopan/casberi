@@ -775,6 +775,11 @@ final class ShellChrome {
         case .page(.home): return PlaceTab.wallet.label
         case .page(.activity) where walletScope == nil:
             return MainActor.assumeIsolated { SpendingReading.shared.monthName }
+        // A wallet you follow is named by its own name, as on its page.
+        case .page(.followedWallet):
+            return walletScope.map { scope in
+                MainActor.assumeIsolated { WalletStore.shared.label(forAddress: scope) } ?? WalletStore.shortAddress(scope)
+            } ?? WalletSection.followedWallet.label
         case .page(let page): return page.label
         }
     }

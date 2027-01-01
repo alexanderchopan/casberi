@@ -84,10 +84,6 @@ enum BridgeRouter {
         /// SimpleFIN CLAIMS the pasted token for an Access URL and checks it
         /// with one read before keeping it — Wise's reason.
         case simplefin
-        /// Every wallet transaction, day by day (2026-07-20) — the page behind
-        /// the Wallet feed's "See all". Carries the feed's wallet scope so the
-        /// door doesn't silently widen it; nil is every watched wallet.
-        case walletHistory(scope: String?)
         /// One picked NFT collection's pieces, three across — the
         /// door on each collection row under the NFTs crown.
         case nftCollection(wallet: String, collection: String, name: String)
@@ -118,7 +114,7 @@ enum BridgeRouter {
         /// (user: "i don't see the form rising").
         ///
         /// One exception, and it's about mechanics, not taxonomy: **the wallet
-        /// room pushes its own screens** (`.walletConnection`, `.walletHistory`)
+        /// room pushes its own screens** (`.walletConnection`)
         /// through `HomeRoute`, which is the stack BEHIND a sheet — so opening
         /// it in one would send its doors somewhere the person can't see. It's
         /// also where 0xBow's Connect landed.
@@ -157,7 +153,7 @@ enum BridgeRouter {
             return false
             #else
             switch self {
-            case .wallet, .walletHistory, .walletConnection, .detail:
+            case .wallet, .walletConnection, .detail:
                 return false
             default:
                 return true
@@ -204,7 +200,6 @@ enum BridgeRouter {
             case .appStoreConnect: TokenBridge.appStoreConnect.bridgeID
             case .wise:            TokenBridge.wise.bridgeID
             case .simplefin:       TokenBridge.simplefin.bridgeID
-            case .walletHistory(let scope): "wallethistory:\(scope ?? "all")"
             case .nftCollection(let wallet, let collection, _): "nftcollection:\(wallet):\(collection)"
             case .walletConnection: "walletconnection"
             case .detail(let id): "detail:\(id)"
@@ -392,7 +387,6 @@ struct BridgeDestinationView: View {
         case .wise:            WiseScreen()
         case .tacit:           TacitScreen()
         case .simplefin:       SimpleFINScreen()
-        case .walletHistory(let scope): WalletHistoryScreen(scope: scope)
         case .nftCollection(let wallet, let collection, let name):
             WalletNFTCollectionScreen(wallet: wallet, collection: collection, name: name)
         case .walletConnection: WalletConnectionScreen()

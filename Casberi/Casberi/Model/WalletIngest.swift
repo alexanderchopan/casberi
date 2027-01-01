@@ -2396,7 +2396,7 @@ enum WalletIngest {
     }
 
     /// One watched wallet's holdings — a label (name or short address) paired
-    /// with its top-5-by-value cells ("ETH 34, USDC 12, …").
+    /// with what it holds.
     struct HoldingsGroup {
         let label: String
         /// The watched wallet this group belongs to — nil for the combined
@@ -2404,9 +2404,8 @@ enum WalletIngest {
         /// the allocation bar which needs to key back to a wallet's face
         /// color without guessing from the label).
         var address: String? = nil
-        let cells: [String]
-        /// Total USD across every counted holding (the >= $1 set, not just
-        /// the top-5 cells) and how many that is — the subline's fact.
+        /// Total USD across every counted holding (the >= $1 set) and how
+        /// many that is.
         let totalUSD: Double
         let tokenCount: Int
         /// The counted positions summed by symbol (top few by value) — snapshotted
@@ -2419,9 +2418,8 @@ enum WalletIngest {
         /// top-8 clip per wallet would under-count both the combined token
         /// count and any symbol a wallet holds just outside its own top 8.
         var bySymbolAll: [String: Double] = [:]
-        /// symbol → "chain:address", the same route a cell's "@t:" marker
-        /// carries — kept beside the amounts so the COMBINED treemap can rebuild
-        /// its own cells (merged across wallets) without a second network read.
+        /// symbol → "chain:address", kept beside the amounts so a position
+        /// merged across wallets still opens its chart.
         var routeBySymbol: [String: String] = [:]
         /// symbol → contract key (`HiddenTokens.contractKey`) → USD: the
         /// contracts behind each symbol, so one can be hidden apart.
@@ -2442,40 +2440,8 @@ enum WalletIngest {
         /// nil on a last-known group. A figure served from the window is dated
         /// by this, never presented as now.
         var readAt: Date? = nil
-
-        /// "$12.4K across 5 tokens" live, or "$12.4K · as of 2h ago" when the
-        /// group is a stale last-known snapshot — compact, no cents theater.
-        var subline: String { WalletIngest.subline(totalUSD: totalUSD, tokenCount: tokenCount, stale: stale) }
     }
 
-    /// "$12.4K across 5 tokens" live, or "$12.4K · as of 2h ago" for a stale
-    /// last-known reading — compact, no cents theater. ONE spelling for a
-    /// wallet group and the combined portfolio: the room's holdings crown
-    /// reads its number off this line (`GenTagMap.roomReading`).
-    static func subline(totalUSD: Double, tokenCount: Int, stale: Date?) -> String {
-        let amount: String
-        if totalUSD >= 1_000_000 { amount = String(format: "$%.1fM", totalUSD / 1_000_000) }
-        else if totalUSD >= 10_000 { amount = String(format: "$%.0fK", totalUSD / 1_000) }
-        else if totalUSD >= 1_000 { amount = String(format: "$%.1fK", totalUSD / 1_000) }
-        else { amount = String(format: "$%.0f", totalUSD) }
-        if let stale {
-            let mins = max(1, Int(Date.now.timeIntervalSince(stale) / 60))
-            let ago: String
-            if mins < 60 { ago = "\(mins)m ago" }
-            else if mins < 60 * 24 { ago = "\(mins / 60)h ago" }
-            else { ago = "\(mins / 1_440)d ago" }
-            return String(localized: "\(amount) · as of \(ago)")
-        }
-        return String(localized: "\(amount) across \(tokenCount) token")
-    }
-
-    /// A treemap PER watched wallet, sized by USD value — the same TagMap
-    /// idiom Home uses. Real, from Alchemy's Portfolio API (balances +
-    /// metadata + prices in one call). Unpriced spam tokens have no price and
-    /// drop out; the top 5 per wallet are shown. Separate, not combined
-    /// (ruling 2026-07-09): two watched addresses are usually two different
-    /// purposes (main vs. cold, personal vs. a DAO) and summing them into one
-    /// total hid which wallet actually held what.
     /// Whether a wallet group's address is the one the feed is scoped to —
     /// hex compares case-insensitively (EIP-55 case is a checksum, not
     /// identity), base58 exactly (Solana case IS identity). Mirrors the
@@ -2487,29 +2453,14 @@ enum WalletIngest {
             : groupAddress == scope
     }
 
-    /// The holdings treemap document AND the portfolio behind it — one read,
-    /// both answers (2026-07-21). The doc is what the Wallet feed paints; the
-    /// portfolio is what its balance headline, concentration line, and
-    /// held-in breakdown all speak from, so no surface on that screen can
-    /// disagree with the map above it.
-    ///
-    /// Two shapes, by scope:
-    ///
-    /// - **Unscoped, more than one wallet** → ONE combined map. The room whose
-    ///   whole identity is "everything together" now answers what the
-    ///   portfolio is MADE of, not what each wallet separately holds. (Ruling
-    ///   2026-07-21, revising 2026-07-09's "separate, not combined":
-    ///   that ruling protected "which wallet holds what" at a time when the
-    ///   feed had no other way to ask — the wallet switcher, is that
-    ///   way now, one chip tap per wallet, and the held-in breakdown carries
-    ///   the same fact down to the position.)
-    /// - **Scoped, or a single wallet** → that wallet's own map, unchanged.
+    /// What a scope holds: every wallet of yours, your linked accounts and your
+    /// private money together, or one wallet alone.
     /// How old a window hit must be before the crown stamps it "as of":
     /// `AccountPageShape.ago` says "just now" under a minute.
     static let windowStampAfter: TimeInterval = 60
 
     @MainActor
-    static func portfolioRead(scopeTo address: String? = nil) async -> (doc: [String], portfolio: WalletPortfolio)? {
+    static func portfolioRead(scopeTo address: String? = nil) async -> WalletPortfolio? {
         await portfolioReading(scopeTo: address).read
     }
 
@@ -2520,7 +2471,7 @@ enum WalletIngest {
     @MainActor
     static func portfolioReading(scopeTo address: String? = nil, only: [String]? = nil,
                                  excluding: [String]? = nil) async
-        -> (read: (doc: [String], portfolio: WalletPortfolio)?, failed: Bool, readAt: Date?) {
+        -> (read: WalletPortfolio?, failed: Bool, readAt: Date?) {
         // Following reads every wallet you follow and nothing
         // that is not a wallet: no exchange, cash or Privy app.
         let combined = address == nil && only == nil
@@ -2552,8 +2503,7 @@ enum WalletIngest {
             let portfolio = WalletPortfolio.demoFixture(scopeTo: address, only: only, privy: privy, account: account,
                                                         excluding: excluding)
             guard !portfolio.isEmpty else { return (read: nil, failed: false, readAt: nil) }
-            // Cut by section, as the live read is.
-            return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt: nil)
+            return (read: portfolio, failed: false, readAt: nil)
         }
         let perfStart = WalletPerf.counts()
         let perfT0 = Date()
@@ -2693,58 +2643,7 @@ enum WalletIngest {
             portfolio.owed = WalletCash.owed()
         }
 
-        // More than one PLACE, not more than one wallet — a single wallet plus
-        // a connected exchange is exactly the case this feature exists for.
-        // `groups.isEmpty` also routes here even with only one other source
-        // (exchange-only, say): the per-wallet branch below
-        // builds its doc by indexing INTO `groups`, so with none to index a
-        // portfolio that's real (exchange balances) would otherwise
-        // fall through to an empty, broken `root = Stack([])` document.
-        // Yours with private money is two places too.
-        if address == nil || !privately.isEmpty || !lent.isEmpty, groups.count + (exchange.isEmpty ? 0 : 1) + (cash.isEmpty ? 0 : 1)
-            + (privy.isEmpty ? 0 : 1) + (privately.isEmpty ? 0 : 1) + (lent.isEmpty ? 0 : 1) > 1 || groups.isEmpty, !portfolio.isEmpty {
-            // NO TITLE AND NO SUBLINE (2026-08-22) — the map draws
-            // bare, and both empties are load-bearing rather than tidying.
-            //
-            // The title was "What you hold", chosen on 2026-07-21 over
-            // "Across your wallets" because the balance headline above already
-            // owned that phrase. The group headers then landed a 22pt
-            // "What you hold" directly above this card, so the fix became the
-            // bug: the room's biggest drawing introduced itself with the same
-            // three words that sat one line above it, VERBATIM. The same repeat again,
-            // one rung up.
-            //
-            // The subline was "$19.9K across 13 tokens in 3 wallets", and
-            // every clause of it is already on screen: the money IS the crown
-            // number two cards up (same read, same source), and the wallet
-            // count IS the row of face chips immediately under that number.
-            // Only "13 tokens" was new, and it moves to the allocation door,
-            // which is where a count belongs — on the control that opens all
-            // of them.
-            //
-            // Deleting them also squares the card up for free: `GenTagMap`
-            // pads itself `.horizontal s4` AND pads its title/subline
-            // `.leading s4`, so those two lines sat at 36pt while the cells,
-            // the tail and the door all sit at 18pt. They were the only two
-            // things in the card off the gutter.
-            //
-            // Safe as an empty string, not merely tolerated: `GenTagMap` gates
-            // BOTH on `.isEmpty` already, so nothing renders and nothing needs
-            // a renderer change. And this composer is feed-only — Home and the
-            // Today brief build their own `TagMap` documents, where the title
-            // is the only label there is and must stay.
-            // The line carries the total the room's crown reads —
-            // it was "" and the true-area treemap never drew for the
-            // combined portfolio; `GenTagMap` hides it where the crown draws.
-            return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt: readAt)
-        }
-
-        let ids = groups.indices.map { "w\($0)" }
-        var doc = ["root = Stack([\(ids.joined(separator: ", "))])"]
-        for (i, g) in groups.enumerated() {
-            doc.append("w\(i) = TagMap(\(q(g.label)), \(q(g.subline)), [\(g.cells.joined(separator: ", "))], \(q("token")))")
-        }
-        return (read: (doc: doc, portfolio: portfolio), failed: false, readAt: readAt)
+        return (read: portfolio, failed: false, readAt: readAt)
     }
 
     /// Cash at a bank, for the combined read only (`portfolioReading`).
@@ -2782,21 +2681,6 @@ enum WalletIngest {
         return await LendMove.holdings.walletHolding(account: account)
     }
 
-    /// One map over a whole portfolio — the combined read's, and an app's
-    /// slice of it when the menu picks one.
-    /// The Holdings box: cut by section, `appsApart` on All,
-    /// where Apps stands beside Tokens. Its count is the Tokens section's.
-    static func holdingsDoc(_ portfolio: WalletPortfolio, appsApart: Bool) -> [String] {
-        let line = subline(totalUSD: portfolio.totalUSD,
-                           tokenCount: portfolio.tokensOnly(appsApart: appsApart).tokenCount,
-                           stale: portfolio.asOf)
-        return ["root = TagMap(\(q("")), \(q(line)), [\(portfolio.sectionCells(appsApart: appsApart).joined(separator: ", "))], \(q("token")))"]
-    }
-
-    private static func q(_ s: String) -> String {
-        "\"\(s.replacingOccurrences(of: "\"", with: "'"))\""
-    }
-
     /// The top 8 positions by USD from a by-symbol map — the snapshot each value
     /// sample stores (bounded so the persisted history stays small), enough for
     /// the combined sheet's "what moved" without carrying a whale's whole book.
@@ -2831,7 +2715,6 @@ enum WalletIngest {
                   let bySymbol = sample.holdings, sample.usd > 0 else { return nil }
             return HoldingsGroup(label: entry.label.isEmpty ? entry.short : entry.label,
                                  address: entry.address,
-                                 cells: treemapCells(bySymbol: bySymbol, routes: [:]),
                                  // The recorded FULL total (the snapshot is just
                                  // the top positions, so its sum under-reports).
                                  totalUSD: sample.usd,
@@ -2842,13 +2725,6 @@ enum WalletIngest {
                                  partsBySymbol: WalletStore.shared.places(forAddress: entry.address),
                                  stale: sample.at)
         }
-    }
-
-    /// Builds a single-group treemap document (label + subline + cells) — the
-    /// `q`-escaped form the combined "bundle" view paints. Kept here so the
-    /// escaping matches `portfolioRead`'s and callers don't rebuild the string.
-    static func groupDocument(_ g: HoldingsGroup) -> [String] {
-        ["root = TagMap(\(q(g.label)), \(q(g.subline)), [\(g.cells.joined(separator: ", "))], \(q("token")))"]
     }
 
     /// Every watched wallet's holdings, one group per address — for a caller
@@ -2981,7 +2857,6 @@ enum WalletIngest {
             let routes = ["BTC": bitcoinChartRoute]
             return .group(HoldingsGroup(label: entry.label.isEmpty ? entry.short : entry.label,
                                         address: entry.address,
-                                        cells: treemapCells(bySymbol: bySymbol, routes: routes),
                                         totalUSD: usd, tokenCount: 1,
                                         topBySymbol: bySymbol, bySymbolAll: bySymbol,
                                         routeBySymbol: routes))
@@ -2998,7 +2873,7 @@ enum WalletIngest {
         guard let g = h.group else { return .empty }
         return .group(HoldingsGroup(label: entry.label.isEmpty ? entry.short : entry.label,
                                     address: entry.address,
-                                    cells: g.cells, totalUSD: g.total,
+                                    totalUSD: g.total,
                                     tokenCount: g.count,
                                     topBySymbol: topBySymbol(g.bySymbol),
                                     bySymbolAll: g.bySymbol,
@@ -3061,7 +2936,7 @@ enum WalletIngest {
     /// same empty treemap, but only the first should surface an error or hold a
     /// last-known card; the second is correct-and-empty (2026-07-17).
     private static func holdings(addresses: [String])
-        async -> (reached: Bool, group: (cells: [String], total: Double, count: Int,
+        async -> (reached: Bool, group: (total: Double, count: Int,
                                          bySymbol: [String: Double], routes: [String: String],
                                          parts: [String: [String: Double]],
                                          amounts: [String: [String: Double]], at: Date)?) {
@@ -3134,79 +3009,10 @@ enum WalletIngest {
         guard !bySymbol.isEmpty else { return (true, nil) }
 
         let routes = routeBySymbol.mapValues(\.route)
-        return (true, (treemapCells(bySymbol: bySymbol, routes: routes),
-                       bySymbol.values.reduce(0, +), bySymbol.count, bySymbol, routes, parts,
+        return (true, (bySymbol.values.reduce(0, +), bySymbol.count, bySymbol, routes, parts,
                        amounts.reduce(into: [:]) { out, entry in
                            out[entry.key] = entry.value.filter { !uncounted.contains(entry.key + "|" + $0.key) }
                        }, dated.at))
-    }
-
-    /// The top-5-by-value treemap cells for a by-symbol map. Extracted
-    /// (2026-07-21) so the COMBINED map — whose amounts are merged across
-    /// wallets rather than read in one call — builds its cells through the
-    /// exact same rule as a single wallet's, markers and all.
-    ///
-    /// Top 5 by value; sqrt-scale (`treemapWeight`) so a big holding doesn't
-    /// slice the rest to slivers. Icons for "token" mode are a bundled local
-    /// set keyed by symbol (TokenIcon) — Alchemy's own logo field turned out
-    /// null for nearly everything, so the cell string carries no icon data. A
-    /// routed cell trails "@t:chain:address" (stripped by KindCountRow.parse,
-    /// never shown) so a tap can open that token's chart. "@v:" carries the
-    /// position's display value (2026-07-21): the cell states the
-    /// number its area encodes — the area says "big", the number says how big.
-    /// Compact form only, so the marker never contains a space (the parser
-    /// slices it as one token).
-    static func treemapCells(bySymbol: [String: Double],
-                             routes: [String: String]) -> [String] {
-        let sorted = bySymbol.sorted { $0.value > $1.value }
-        // **THE TAIL IS ONE CELL.** Everything past the top five
-        // rides one "@other" cell, so the holdings treemap can size every tile
-        // by its true share of the whole — the top five alone would call a
-        // 60% holding 97%.
-        let rest = sorted.dropFirst(5).reduce(0) { $0 + $1.value }
-        let other = rest > 0 ? ["@other \(treemapWeight(rest))\(exactMarker(rest))"] : []
-        return sorted.prefix(5)
-            .map { sym, usd in
-                // A last reading keeps no routes, so a native coin
-                // takes its wrapped token's by symbol: ETH charted
-                // on a fresh read and opened nothing on a stale one.
-                let route = (routes[sym] ?? nativeRoute[sym.uppercased()]).map { " @t:\($0)" } ?? ""
-                // A spoofed symbol is marked HERE, on the display
-                // cell, never on the `bySymbol` key it came from — the key is
-                // the token's identity and is persisted in value samples. The
-                // symbol keeps its real spelling; the glyph is added, nothing
-                // is rewritten. It also drops the cell out of `TokenIcon`'s
-                // lookup, so a fake USDC can't wear the real one's mark. No
-                // space in the marker — the cell parser slices on one.
-                let label = SymbolConfusables.isSuspicious(sym) ? "⚠︎" + sym : sym
-                // **NO VALUE IN THE CELL (user ruling, *"if there is
-                // a list of holdings below that will show amounts, then do we
-                // need the amounts in the treemap? treemap is just to show
-                // proportions… remove it on both, make the treemap just the
-                // symbols"*).**
-                //
-                // The `@v:` marker put a compacted dollar figure in each cell,
-                // and every one of them is repeated exactly by the token list
-                // directly under the map — so the map spent its area saying
-                // twice what the rows say once, and the figure it showed was
-                // the ROUNDED one ("$21K"), which is the worse of the two
-                // places to read a number.
-                //
-                // What the map is for is the comparison between cells, and
-                // that is carried by area and rank, not by the labels. The
-                // symbol stays because a cell nobody can name is not a
-                // proportion of anything.
-                return "\(label) \(treemapWeight(usd))\(exactMarker(usd))\(route)"
-            } + other
-    }
-
-    /// **THE TILE'S DOLLARS ARE THE ROW'S (user, 2026-11-02: ETH read $416 on
-    /// its tile and $417 in the list).** The weight is a whole number in
-    /// square-root space, so a tile that read its money back off it was off
-    /// by a dollar; " @u:<dollars>" carries the exact figure, never shown in
-    /// the cell, read by the box's pressed reading alone.
-    static func exactMarker(_ usd: Double) -> String {
-        usd.isFinite && usd > 0 ? " @u:" + String(format: "%.2f", usd) : ""
     }
 
     /// One priced token a wallet holds — the shared read behind both the
@@ -4773,21 +4579,6 @@ enum WalletIngest {
     /// on the Wallet screen — and the backstop prices an unpriced native coin
     /// through it (`backstopPrices`). `robinhood-mainnet` has no
     /// `chainSlug` entry (no Dexscreener coverage), so it stays routeless.
-    /// A native coin's chart route by SYMBOL, for cells drawn
-    /// from a last reading, which keeps symbols and dollars only. Each is the
-    /// wrapped token on its home chain, from `wrappedNativeContract` and
-    /// `CoinFollow.wrapped` (WBTC for BTC); a symbol the map never names stays
-    /// routeless.
-    private static let nativeRoute: [String: String] = [
-        "ETH": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
-        "BTC": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
-        "POL": "polygon:0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-        "MATIC": "polygon:0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-        "HYPE": "hyperevm:0x5555555555555555555555555555555555555555",
-        "MON": "monad:0x3bd359c1119da7da1d913d1c4d2b7c461115433a",
-        "SOL": "solana:So11111111111111111111111111111111111111112",
-    ]
-
     private static let wrappedNativeContract: [String: String] = [
         "eth-mainnet": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
         "base-mainnet": "0x4200000000000000000000000000000000000006",
@@ -4883,7 +4674,7 @@ enum WalletIngest {
         let groups = await topHoldingsByWallet()
         if !groups.isEmpty {
             for g in groups {
-                out.append("OK \(g.label): \(g.cells.count) cells — \(g.cells.joined(separator: ", "))")
+                out.append("OK \(g.label): \(g.tokenCount) tokens, \(g.topBySymbol.keys.sorted().joined(separator: ", "))")
             }
         } else if priced == 0 && solTokens == 0 {
             out.append("Empty (correct): nothing priced held — only unpriced/airdrop tokens")
@@ -4931,12 +4722,6 @@ enum WalletIngest {
         return wrappedNativeContract[bits[0]].map { "\(slug):\($0)" }
     }
 
-    static func treemapWeight(_ usd: Double) -> Int {
-        let scaled = usd.squareRoot() * 10
-        guard scaled.isFinite else { return 1 }
-        return max(1, Int(min(scaled, 1_000_000)))
-    }
-
     /// A hex quantity as an Int, clamped to a safe range. `Int(Double)` traps
     /// on a non-finite or oversized value, and these hex strings come from
     /// untrusted on-chain data / the flaky public RPCs the wallet reads — a
@@ -4956,7 +4741,7 @@ enum WalletIngest {
     /// Greek, so a confusable symbol passes through untouched and paints
     /// "ÚЅDС" across a treemap cell at display size — the spoof in
     /// a bigger font than the row that started the hunt. That warning is
-    /// added in `treemapCells`, NOT here: this return value is an IDENTITY,
+    /// added where a symbol is drawn, NOT here: this return value is an IDENTITY,
     /// not a label — it keys `bySymbol`, `routeBySymbol`, and the holdings
     /// snapshot persisted in each `WalletStore.ValueSample`. Marking it here
     /// renamed the token in the record, so a holding sampled before the

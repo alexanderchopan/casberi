@@ -62,7 +62,6 @@ def section(room, item):
     return [{"tap": f"button:=Add to {room}"}, {"tap": f"button:^{item}"}]
 MARKETS = WALLET+[{"tap": "button:^Markets, What"}]
 PIVOT = [{"wait": 2}, {"tap": "button:=Apps"}, {"focus": "field:?Search"}, {"type": "Telegram"}, {"tap": "button:^Everything from Telegram"}]
-HISTORY = WALLET+[{"tap": "button:^Home, The line"}, {"swipeUp": 5}, {"tap": "button:^See all "}]
 ENTRIES = [
   # ---- Library, a page. Its counts box and the lists and trays it
   # raised are deleted (2026-10-30); Contacts and Calendars are their apps' pages,
@@ -157,7 +156,6 @@ ENTRIES = [
   # ---- The Wallet: every tile is the Wallet's page; what a tile raises rises over it ----
   rises("wallet-subscription", [FS+"subscription"], [D], WALLET+[{"tap": "button:^Subscriptions. "}, {"tap": "button:^Netflix, $12.99"}], "text:=Paid so far"),
   # The history is a page pushed on the pager; a row's thing rises over it.
-  rises("wallet-history-thing", ["Screens/WalletHistoryScreen.swift:sheetThing"], [D], HISTORY+[{"tap": "button:^Sent to Savings, "}], "button:=Share, Share"),
   rises("markets-follow-company", [FS+"watchAdd"], [D], MARKETS+[{"tap": "button:=Follow"}], GRAB),
   rises("markets-company", [FS+"company"], [D], MARKETS+[{"tap": "button:=Work"}, {"tap": "button:^Amazon, AMZN"}], GRAB),
   # ---- Notes, a page ----

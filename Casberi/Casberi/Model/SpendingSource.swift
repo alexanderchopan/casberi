@@ -257,7 +257,13 @@ final class SpendingReading {
     private(set) var monthly = Statement(page: Spending.Reading(total: 0, earlier: nil, places: []), months: [])
 
     /// "December": the month the pages read.
-    var monthName: String { (month ?? .now).formatted(.dateTime.month(.wide)) }
+    var monthName: String { Self.monthName(month ?? .now) }
+
+    /// "December", and "January 2026" once the name alone could be this year's.
+    static func monthName(_ month: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let back = calendar.dateComponents([.month], from: month, to: now).month ?? 0
+        return back < 12 ? month.formatted(.dateTime.month(.wide)) : month.formatted(.dateTime.month(.wide).year())
+    }
 
     private func readPage(now real: Date, calendar: Calendar) {
         let next = read(month: month, window: window, now: real, calendar: calendar)

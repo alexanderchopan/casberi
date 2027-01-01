@@ -84,7 +84,7 @@ KNOWN_TIME = {
 }
 
 def body(src: str, name: str) -> str | None:
-    # `private struct` counts — `WalletHistoryRow` is one, and requiring a bare
+    # `private struct` counts: requiring a bare
     # `struct` silently reported it MISSING rather than checking it.
     m = re.search(rf'^(?:private |fileprivate |internal |public )?struct {re.escape(name)}: View \{{',
                   src, re.M)
@@ -205,16 +205,10 @@ def check_complete(feedscreen: str) -> list[str]:
 # see `check_money`.
 MONEY_ROWS = {
     "BandRow": "Casberi/Casberi/Screens/ShapedRows.swift",
-    "WalletHistoryRow": "Casberi/Casberi/Screens/WalletHistoryScreen.swift",
 }
 
 # The rung each one states its figure at. `label15` unless named here.
-# Older transactions draws its amounts at Transactions' size since the
-# cohesion pass of 2026-12-24 (da9f7a50e, "its amounts at Transactions'
-# size"): `price20`, the design system's rung for a row's figure.
-MONEY_RUNG = {
-    "WalletHistoryRow": "price20",
-}
+MONEY_RUNG: "dict[str, str]" = {}
 
 # An activity row with no amount, and why — a row that draws EVENTS rather
 # than transfers has no figure to state. The same shape as `KNOWN_TIME` above:

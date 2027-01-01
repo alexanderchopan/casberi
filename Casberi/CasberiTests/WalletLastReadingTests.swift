@@ -7,7 +7,7 @@ import Testing
 struct WalletLastReadingTests {
 
     static var portfolio: WalletPortfolio {
-        var g = WalletIngest.HoldingsGroup(label: "You", address: "0xAAA", cells: [], totalUSD: 589, tokenCount: 1)
+        var g = WalletIngest.HoldingsGroup(label: "You", address: "0xAAA", totalUSD: 589, tokenCount: 1)
         g.bySymbolAll = ["ETH": 589]
         g.partsBySymbol = ["ETH": [HiddenTokens.contractKey(network: "eth-mainnet", contract: nil): 589]]
         return WalletPortfolio.from(groups: [g])

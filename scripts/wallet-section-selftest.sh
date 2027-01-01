@@ -254,7 +254,6 @@ mutate "home's empty copy promises a load state it cannot know" \
 # these files DOCUMENT the rules by naming what they must not do, so a guard
 # grepping raw source scores prose as compliance (the Obsidian/Cursor lesson).
 strip_comments() { perl -pe 's{//.*$}{}g' "$1"; }
-HISTORY="Casberi/Casberi/Screens/WalletHistoryScreen.swift"
 WALLETHOME="Casberi/Casberi/Screens/FeedScreen+WalletHome.swift"
 SCROLL="Casberi/Casberi/Screens/FeedScreen+Scroll.swift"
 WHOSE="Casberi/Casberi/Model/WalletWhose.swift"
@@ -262,7 +261,8 @@ WHOSESWITCH="Casberi/Casberi/Screens/WalletWhoseSwitch.swift"
 WINDOWED="Casberi/Casberi/Screens/WalletWindowed.swift"
 PORTFOLIO="Casberi/Casberi/Model/WalletPortfolio.swift"
 for f in "$MAIN" "$FEED" "$CHROME" "$SWITCH" "$CHROMEVIEW" "$SCOPEHEAD" \
-         "$SRC" "$CHASSIS" "$CHIPS" "$EMPTYFIG" "$HISTORY" "$WALLETHOME" "$SCROLL" \
+         "$SRC" "$CHASSIS" "$CHIPS" "$EMPTYFIG" "$WALLETHOME" "$SCROLL" \
+         "Casberi/Casberi/Screens/FeedScreen+Month.swift" \
          "$WHOSE" "$WHOSESWITCH" "$WINDOWED" "$PORTFOLIO"; do
   strip_comments "$f" > "$work/$(basename $f).bare"
 done
@@ -540,8 +540,12 @@ deny FeedScreen.swift "ahead: upcoming" \
   "what's ahead is back on Home — Home is only what happened"
 guard FeedScreen.swift "let all = visible.live.filter { !promoted.contains(\$0.id) }" \
   "Home's stream no longer drops the rows Coming up holds — a deadline would read as a move"
-guard WalletHistoryScreen.swift "RoomAccounts.roomSources(CategoryFold.walletRoom)" \
-  "the history screen no longer reads every source Home counts — its door opens a shorter list than it promises"
+guard FeedScreen+WalletPages.swift "walletAccountOlder.live.filter" \
+  "one account's list stops where the room's read ends, with nothing saying so"
+guard FeedScreen+Month.swift "Self.walletMoves(Self.yourMoney(page)).first" \
+  "the month before is a followed wallet's, so the page it turns to is empty"
+guard FeedScreen+Month.swift "{ walletPickMonth(month) }" \
+  "the foot of a month no longer turns the page to the one before"
 
 # ── the card seats' rows, Subscriptions and NFTs under Holdings
 # The Wallet's query carries the card seats, and three places must agree on
@@ -576,7 +580,7 @@ act = re.search(r"func walletAccountActivity\(.*?\n    }\n", src, re.S)
 # Your own month reads the same moves, the month's alone.
 month = re.search(r"func walletMonthSections\(.*?\n    }\n", src, re.S)
 ok = act and month \
-    and "Self.walletMoves(all)" in act.group(0) and "walletStream(moves, cap: nil)" in act.group(0) \
+    and "Self.walletMoves(all + walletAccountOlder" in act.group(0) and "walletStream(moves, cap: nil)" in act.group(0) \
     and "walletStream(Self.walletMoves(walletMonthThings(all)), cap: nil)" in month.group(0)
 sys.exit(0 if ok else 1)
 PY

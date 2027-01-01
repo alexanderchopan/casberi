@@ -1067,12 +1067,6 @@
   },
   {
    "covers": [
-    "Screens/WalletHistoryScreen.swift:sheetThing"
-   ],
-   "why": "the history opens from Activity's \"Older transactions\", drawn only when the fetch filled; the demo's Activity never fills it (measured 2026-10-31)"
-  },
-  {
-   "covers": [
     "Screens/AztecBrowser.swift:model.ask#ethConnect",
     "Screens/AztecBrowser.swift:model.ask#ethSign",
     "Screens/AztecBrowser.swift:model.ask#ethSend",

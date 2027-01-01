@@ -109,6 +109,7 @@ extension FeedScreen {
             let ahead = Set(upcoming.map(\.id))
             WalletActivityFigure(entries: Self.walletActivityEntries(Self.walletMoves(
                 visible.live.filter { !ahead.contains($0.id) && !SubscriptionsSource.isBill($0) })))
+                .task(id: walletAccountOlderKey) { loadWalletAccountOlder() }
         // Home's doors state their own count; Needs you's rows
         // say what waits, so it draws no box either.
         case .needsYou, .yourAccount:
@@ -1137,7 +1138,7 @@ extension FeedScreen {
                               panelled: Bool = false, headless: Bool = false,
                               nextEventID: UUID?, yours: Bool = true,
                               scaled: Bool = false, budget: Int? = nil,
-                              older: Bool = false) -> some View {
+                              before: Date? = nil) -> some View {
         // Steady rows on Transactions only (owner, 2026-12-10): Home's pane
         // and a followed wallet keep their rows as they are.
         let layout = walletStreamLayout(rows, ownMoves: ownMoves, steady: scaled)
@@ -1158,9 +1159,9 @@ extension FeedScreen {
                           fresh: layout.fresh, nextEventID: nextEventID,
                           movingLeads: moving,
                           ledger: scaled, steady: layout.steady)
-        // One door at a time: the way to what is older than the list stands
-        // once the list itself is whole.
-        if cut.hidden > 0 { olderRow(hidden: cut.hidden) } else { walletSeeAllSection(older: older) }
+        // One door at a time: the month before stands once the list is whole.
+        // No count on it: how many moves there are says nothing about your money.
+        if cut.hidden > 0 { olderRow(hidden: 0) } else { walletMonthBefore(before) }
     }
 
     /// The stream's first `budget` rows by day, and how many are behind the
@@ -1705,8 +1706,8 @@ extension FeedScreen {
             let split = Self.walletSteadySplit(raw)
             let usd = Self.walletRowUSD(thing)
             let bankMove = thing.source == SimpleFINShape.source
-            // The arrow in its name and its mark say it moved.
-            return WalletSteady(name: route, line: bankMove ? bank ?? "" : "",
+            let moved = bankMove ? bank.map { String(localized: "Moved · \($0)") } : nil
+            return WalletSteady(name: route, line: moved ?? String(localized: "Moved"),
                                 dollars: usd.flatMap(Self.walletSteadyDollars),
                                 quantity: bankMove ? nil : Self.walletSteadyQuantity(split.amount, split.symbol),
                                 lead: .glyph("arrow.left.arrow.right"),
@@ -1975,6 +1976,7 @@ extension FeedScreen {
     func walletSteadyRow(_ s: WalletSteady, thing: Thing, index: Int, fold: String? = nil) -> some View {
         let open = fold.map { walletDustOpen.contains($0) } ?? false
         let inGreen = s.ink == .into
+        let said = s.said
         return Button {
             DSHaptic.selection()
             if let fold {
@@ -1988,12 +1990,12 @@ extension FeedScreen {
             HStack(spacing: DS.Space.s3) {
                 walletSteadyLead(s.lead, name: s.face ?? s.name, thing: thing)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: s.name)
+                    Text(verbatim: said.name)
                         .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    if !s.line.isEmpty {
-                        Text(verbatim: s.line)
+                    if !said.line.isEmpty {
+                        Text(verbatim: said.line)
                             .dsText(.label15).foregroundStyle(DS.textSecondary)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -2507,31 +2509,6 @@ extension FeedScreen {
         }
         return order.map { ($0, groups[$0] ?? []) }
     }
-
-    /// The stream's door — only when there's more behind it than the preview
-    /// showed (no dead control when five rows is the whole history).
-    /// The history screen's scope: an app the menu picked (`seat:<name>`), an
-    /// address's book key, or nil for every row (step 4).
-    var walletHistoryScope: String? {
-        selectedSeat.map(RoomAccounts.scopeID) ?? selectedWallet.map(AddressBook.key(for:))
-    }
-
-    @ViewBuilder
-    func walletSeeAllSection(older: Bool) -> some View {
-        // **ONLY WHEN THERE IS MORE.** Activity already lists
-        // every row the room fetched; the door stands only when the fetch
-        // filled, so what it opens is older than what is here.
-        if older {
-            Section {
-                // The one More row, at the rows' pitch.
-                DSMoreRow(title: Text("Older activity")) {
-                    route.pushBridge(.walletHistory(scope: walletHistoryScope))
-                }
-                .walletListRow()
-            }
-        }
-    }
-
 }
 
 
@@ -2759,6 +2736,13 @@ struct WalletSteady {
     /// Who the mark is of, where the name says more ("To Savings").
     var face: String? = nil
     var money: String? { dollars ?? quantity.map { sign + $0 } }
+
+    /// The row's two lines. A move from one place to another says what
+    /// happened first and the places under it, since the pair as the name
+    /// wrapped over two.
+    var said: (name: String, line: String) {
+        name.contains(" → ") && !line.isEmpty ? (line, name) : (name, line)
+    }
 }
 
 /// Transactions' steady rows for one layout pass: each row's words, the

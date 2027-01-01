@@ -966,15 +966,20 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   added up. Its card holds up to six months as bars, each with its sum, then
   Places, Subscriptions and Fees (only when there are some), each a door to its
   page, then what came in, a paycheck into a bank as much as a payment to a
-  wallet. A bar turns the whole page to its month. What is older than the bars
-  is behind Older activity at the foot. One app's or one wallet's own list
-  has no month of yours in it and is called Activity, with In and Out
-  over it; so is the list behind Older activity, which says no count (how
-  many there are tells you nothing about your money) and lists a move between
-  two of your wallets once. Wherever such a move is listed it is what moved on
-  one line and who to who under it, and a swap is "RNBW for ETH" with what came
-  in, since the whole sentence wrapped; so are the icon's quick action and the widget, where a month's name
-  alone would not say what it opens.
+  wallet. A bar turns the whole page to its month, and so does
+  the row at the foot, which names the month before ("December") and goes on
+  past the last bar, skipping a month with nothing of yours. There was a second
+  list of everything behind it: it drew each row another way, in sentences that
+  wrapped, and mixed in the wallets you follow, which have their own pages.
+  One app's or one wallet's own list has no month of yours in it and is called
+  Activity, with In and Out over it; it goes back in place, a screenful at a
+  time, to its first row. No list says how many it holds: that tells you nothing
+  about your money. The icon's quick action and the widget are Activity too,
+  where a month's name alone would not say what it opens. Wherever a
+  move is listed it is what happened on one line and who to who under it
+  ("Made private", then "Public → Privacy Pools"), since the pair or the whole
+  sentence as the name wrapped; on a contact's page a swap is "RNBW for ETH"
+  with what came in.
 - **Its transactions:** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
   a move and stays on its card. A stranger's arrival under ten cents folds into one grey row at the end of its day ("3 tiny arrivals"), which opens them in place; a marked lookalike stays its own row (2026-12-09). A move of your own

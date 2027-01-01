@@ -196,11 +196,6 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "the WALK, not the fetch.",
 
     # --- Check 2: @Query-backed, predicated, and unbounded on purpose --------
-    ("Screens/WalletHistoryScreen.swift", "descriptor"):
-        "This IS the 'everything' page, and the door that opens it wears a "
-        "count taken from the feed's own unlimited query — a fetchLimit would "
-        "let 'See all · 700' open a page showing 500 with nothing saying so. "
-        "The five-row preview is what keeps the common case cheap.",
     # The source room's `init` USED to sit here, on the reasoning that a
     # permanent bound would make its head describe a room it never saw. A
     # ruling (2026-09-04) took the bound by splitting the two readers instead —
@@ -242,8 +237,7 @@ def strip_comments(text: str, blank_strings: bool = True) -> str:
     Not fussiness — this repo has been bitten by it five times over. Several of
     the files scanned here DOCUMENT this exact rule by naming `fetchLimit` and
     `FetchDescriptor<Thing>()` in the prose explaining why a bound was added or
-    refused (`FeedScreen`'s BOUNDED notes, `WalletHistoryScreen`'s 'a fetchLimit
-    here would…', `ProjectDetailScreen`'s 'Still UNBOUNDED'). A check reading
+    refused (`FeedScreen`'s BOUNDED notes, `ProjectDetailScreen`'s 'Still UNBOUNDED'). A check reading
     raw source scores the explanation as the thing it explains.
 
     `blank_strings` is off for check 3 alone, which has to see the text INSIDE
