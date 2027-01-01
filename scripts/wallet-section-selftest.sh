@@ -85,8 +85,8 @@ let doors = WalletSection.homeDoors + WalletSection.holdingsDoors
 check(Set(WalletSection.order).union(homePages).union(doors) == Set(WalletSection.allCases)
       && WalletSection.order.count + homePages.count + doors.count == WalletSection.allCases.count,
       "Home, its pages and the doors list every case once")
-check(WalletSection.homeDoors == [.yourAccount, .needsYou, .permissions, .threats],
-      "Home's doors are Your account, Needs you, Permissions, Threats")
+check(WalletSection.homeDoors == [.yourAccount, .needsYou],
+      "Home's doors are Your account and Needs you: what waits, the risks and what you allowed are one page")
 check(WalletSection.holdingsDoors == [.apps, .positions, .nfts],
       "what you hold leads to Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
 // **A DOOR WITH NO PAGE IS NO PAGE.** A line of the month, a row of Home,
@@ -117,7 +117,7 @@ check(WalletSection.order.first == .home, "home leads")
 check(WalletSection.home.isAlwaysPresent, "home is always present")
 check(!WalletSection.home.isConditional, "home is not conditional")
 check(!WalletSection.home.isConditional, "home is not conditional")
-for s in [WalletSection.activity, .positions, .permissions, .threats] {
+for s in [WalletSection.activity, .positions, .needsYou] {
     check(s.isConditional, "\(s.rawValue) is conditional")
 }
 
@@ -235,9 +235,9 @@ mutate "shows() lets a single scope draw a control" \
 # mutation that changes nothing proves nothing. The two mutations above hold
 # the row to one.
 mutate "an empty page left with nothing to say — the dead control this ruling depends on avoiding" \
-  's/Lookalike addresses, fake tokens, fake transfers\./ /'
+  's/Signatures, transfers, bills due, risks and what can spend from you\./ /'
 mutate "a door dropped from Home's row, its page unreachable" \
-  's/\.permissions, \.threats\]/.permissions]/'
+  's/\[\.yourAccount, \.needsYou\]/[.yourAccount]/'
 mutate "what you follow is named Accounts again, beside Holdings' Accounts" \
   's/case \.following:       return String\(localized: "Following"\)/case .following:       return String(localized: "Accounts")/'
 mutate "home loses its empty copy again, so the wallet room says nothing when nothing came back" \
@@ -482,12 +482,19 @@ guard FeedScreen.swift "case .positions, .apps, .nfts:" \
   "the holdings pages no longer share one empty gate — a page and its tile could disagree"
 guard FeedScreen.swift "var walletNothingHeld: Bool { blockStream.els.isEmpty }" \
   "holdings' empty gate no longer reads the treemap's own doc — figure and empty state drift, and the slot shows both or neither"
-# Permissions and Threats count off the checkup's own reads.
-# The counts are white, so the guard reads the figure itself.
-guard FeedScreen.swift 'walletDoor[(][.]permissions, figure: permissions > 0' \
-  "the Permissions door no longer reads the checkup's counts — its line and its page could disagree"
-guard FeedScreen.swift 'walletDoor[(][.]threats, figure: unseen > 0' \
-  "the Threats door no longer reads the checkup's counts"
+# One page and one count for what needs you: the asks, the risks not yet seen
+# and what you have allowed. Home's row, the door and the page's head read the
+# same parts, and Home says one ask with no line counting the rest.
+guard FeedScreen.swift 'let waits = needs [+] [(]selectedSeat == nil [?] risksUnseen : 0[)]' \
+  "the Needs you door no longer counts what waits and the risks not yet seen together"
+guard FeedScreen.swift 'walletRisksOpening[(]asks [+] fresh.count [+] fakes.count[)]' \
+  "the Needs you page no longer opens on the asks and the unseen risks as one number"
+guard FeedScreen.swift 'var homeNeedsYouCount: Int [{] NeedsYouBoard.shared.asks [+] homeRisksUnseen [}]' \
+  "Home's Needs you row no longer says the number its page opens on"
+deny FeedScreen.swift "more need you" \
+  "Home counts the asks behind its bubble again, a second number beside the row's"
+deny FeedScreen.swift "case [.]permissions|case [.]threats" \
+  "Permissions or Risks is a page of its own again, beside Needs you"
 guard FeedScreen.swift "case _ where walletScopeIsEmpty(section):" \
   "the slot no longer draws a scope's empty state — a chip onto an empty scope opens 258 blank points"
 guard FeedScreen.swift "WalletScopeEmptyFigure(section: section, reading: holdingsReads > 0)" \

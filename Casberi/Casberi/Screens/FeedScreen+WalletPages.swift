@@ -289,40 +289,10 @@ extension FeedScreen {
             // subjective isn't it?"): pink, amber and red stood on three doors
             // in a row and which count earned which was a judgement. The door
             // says what it counts; none is grey.
-            walletDoor(.needsYou, figure: "\(needs)", figureTone: needs > 0 ? DS.textPrimary : DS.textSecondary)
-            // **PERMISSIONS AND THREATS STAND WHILE EMPTY (user:
-            // "they wouldn't see … that they can use something like nymis").**
-            // A door that leaves while empty hides the page behind it: a fresh
-            // account never reached Threats, where Privacy by Nymis lives.
-            // So on All and on a picked account the two doors stand,
-            // their state one grey word. On an app pick they still
-            // leave while empty: the app's page is its own.
-            // ONE row per door, its trailing text computed: two rows under one
-            // anchor crossfade as the counts land (seen: "None" under "5").
-            let appPicked = selectedSeat != nil
-            if permissions > 0 || !appPicked {
-                // The count is white; a grant with no limit is
-                // said on its own row inside.
-                walletDoor(.permissions, figure: permissions > 0 ? "\(permissions)" : nil,
-                           figureTone: DS.textPrimary,
-                           word: permissions > 0 ? nil : String(localized: "None"))
-            }
-            if counts.flagged > 0 || !appPicked {
-                // Every threat is red on its own row; the door's
-                // count is white. The count is what you have
-                // not seen yet, and none left says so. No threat
-                // found, and the word says whether Nymis has looked (Needs you ruling,
-                // item 2): "Unscanned" while an account in scope has never
-                // been read, "None" once every one has.
-                let unseen = walletLive.flagged.live.filter { !ThreatsSeen.shared.contains($0.id) }.count
-                    + knownRisksUnseen
-                let word: String? = counts.flagged > 0 || unseen > 0
-                    ? (unseen > 0 ? nil : String(localized: "All seen"))
-                    : (walletPrivacySlots.contains { NymisScans.shared.reading($0.id) == nil }
-                       ? String(localized: "Unscanned") : String(localized: "None"))
-                walletDoor(.threats, figure: unseen > 0 ? "\(unseen)" : nil,
-                           figureTone: DS.textPrimary, word: word)
-            }
+            // One door and one count: what waits, and on your own money the
+            // risks not yet seen.
+            let waits = needs + (selectedSeat == nil ? risksUnseen : 0)
+            walletDoor(.needsYou, figure: "\(waits)", figureTone: waits > 0 ? DS.textPrimary : DS.textSecondary)
             // The quiet state ("Nothing needs you on Railgun") is deleted:
             // the doors standing at 0 and None say it, and an app
             // picked draws its account and Needs you instead.
@@ -446,11 +416,11 @@ extension FeedScreen {
             }
             // Holdings has no card: the balance over the map is
             // its door.
-            DSHomeCard(glyph: WalletSection.threats.glyph, name: WalletSection.threats.label,
+            DSHomeCard(glyph: WalletSection.needsYou.glyph, name: WalletSection.needsYou.label,
                        figure: riskWord,
                        figureTone: unseen > 0 ? DS.attentionInk : DS.textSecondary,
                        height: cardHeight) {
-                chrome.walletSection = .threats
+                chrome.walletSection = .needsYou
             }
             // **SPENDING IS A CARD (user: "yes" to a card for
             // iPad and Mac).** Its page had no door: the
@@ -691,37 +661,41 @@ extension FeedScreen {
                 DSFootnote("Your own node sees your address, even over Tor.")
                     .walletListRow()
             }
+        // **ONE PAGE FOR WHAT NEEDS YOU.** What waits on you leads, as the
+        // bubbles Home says them in; then what is new to look at, the scans
+        // and ratings, and what you have allowed. They were three pages
+        // (Needs you, Permissions, Risks) telling one story, each with its
+        // own count.
         case .needsYou:
-            walletNeedsYouPage(upcoming: upcoming, nextEventID: nextEventID)
-        case .permissions:
-            walletPermissionRows(standsEmpty: true)
-        case .threats:
+            let others = needsYouOtherAsks(all)
+            let asks = walletNeedsCount(upcoming: upcoming) + others.reduce(0) { $0 + $1.stands }
             let flaggedThreats = walletLive.flagged.live
             let fakes = flaggedThreats.filter {
                 !ThreatsSeen.shared.contains($0.id) || walletThreatsLeaving[$0.id] != nil
             }
             let relied = knownRisks
             let fresh = knownRisksToLookAt(relied)
-            walletRisksOpening(fresh.count + fakes.count)
+            walletRisksOpening(asks + fresh.count + fakes.count)
+            needsYouOtherAsksSection(others)
+            walletNeedsYouPage(upcoming: upcoming, nextEventID: nextEventID)
             walletRisksToLookAt(risks: fresh, fakes: fakes)
             // What gives your addresses away, by Nymis.
             let privacy = walletPrivacySlots
             walletPrivacySection(privacy)
             // What Walletbeat and ETHBEAT say about what you use (`BeatScan`).
             walletBeatSection
-            // Empty rows only while the whole page is empty: with a
-            // permission under it the page has rows.
+            // Said empty only while the whole page is: with a permission
+            // under it the page has rows.
             let allowed = selectedSeat == nil
                 && (counts(\.delegations) + counts(\.approvals) > 0 || walletShowsAztecGrants)
-            if walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed && !walletShowsBeatScans
-                && relied.isEmpty { walletSkeletonRowsSection }
-            // **PERMISSIONS ARE RISKS' (user: "we can finally
-            // combine permissions and risk").** Both answer "is anything
-            // unsafe?". The order is the user's: privacy, then what you
-            // allowed, then what was found ("privacy first then the
-            // permissions stuff then the threat stuff"). An app or
-            // Following picked keeps Permissions as its own door.
-            if selectedSeat == nil { walletPermissionRows(standsEmpty: false) }
+            if asks == 0 && walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed && !walletShowsBeatScans
+                && relied.isEmpty {
+                walletEmptySaid(.needsYou)
+                if selectedSeat == nil { walletSkeletonRowsSection }
+            }
+            // The order is the owner's: privacy, then what you allowed, then
+            // what was found. An app picked has none of its own.
+            if selectedSeat == nil { walletPermissionRows }
             // What you have seen stays at the foot: what your money relies on
             // (`KnownRisks`), then the fakes behind Seen.
             walletKnownRisksSection(relied.filter { risk in !fresh.contains { $0.seenID == risk.seenID } })
@@ -762,9 +736,6 @@ extension FeedScreen {
         let dated = groups.filter { $0.0 != Self.needsYouGroup }
         let onAll = walletOnAll
         let cards = onAll ? SpendingReading.shared.cards.filter { Self.cardAsk($0) != nil } : []
-        // Said, not drawn as grey rows: the page is a thread now, and a
-        // co-signer's offer may stand under it (2026-12-22).
-        if walletNeedsCount(upcoming: upcoming) == 0 { walletEmptySaid(.needsYou) }
         // **THE PAGE IS HOME'S THREAD, WHOLE (owner, 2026-12-22, "do all the
         // things you suggest"; design-decisions 12-17, "Needs you is a run
         // of bubbles").** It spoke three ways: Signatures on a named plate,
@@ -940,33 +911,13 @@ extension FeedScreen {
         }
     }
 
-    /// Permissions' rows: who acts for you, what you approved, what Aztec
-    /// apps hold, and what moves a Safe with nobody signing. On Risks the
-    /// empty rows are Risks' own, so they are not drawn twice.
+    /// What you have allowed: who acts for you, what you approved, what Aztec
+    /// apps hold, and what moves a Safe with nobody signing.
     @ViewBuilder
-    func walletPermissionRows(standsEmpty: Bool) -> some View {
-        // The authorizations you gave Aztec apps count as permissions too:
-        // the page is not empty while one stands.
-        if standsEmpty, counts(\.delegations) + counts(\.approvals) == 0, !walletShowsAztecGrants {
-            // What you just took back, else the empty rows.
-            if JustRevoked.today(scope: chrome.walletScope).isEmpty {
-                walletEmptySaid(.permissions)
-                walletSkeletonRowsSection
-            }
-            else { walletRevokedTodaySection }
-        }
-        // Its own page opens on what apps can spend, with what you can do
-        // about it under that (owner, 2026-12-15); on Risks the rows lead.
-        if standsEmpty {
-            walletPermissionsOpening
-            walletApprovalReplies
-            walletApprovalsSection
-            walletActingSection
-        } else {
-            walletActingSection
-            walletApprovalsSection
-            walletApprovalReplies
-        }
+    var walletPermissionRows: some View {
+        walletActingSection
+        walletApprovalsSection
+        walletApprovalReplies
         // The co-signer's own approvals, one door to the record.
         walletCoSignerSection
         walletAztecGrantsSection

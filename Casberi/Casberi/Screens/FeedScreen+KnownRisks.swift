@@ -25,17 +25,16 @@ extension FeedScreen {
         risks.filter { !ThreatsSeen.shared.contains($0.seenID) || walletThreatsLeaving[$0.seenID] != nil }
     }
 
-    /// **RISKS OPENS ON ITS ANSWER (owner, 2026-12-15):** Home said "Risks 7"
-    /// and the page began with a blank band. How many you have not seen, then
-    /// those very ones under it (`walletRisksToLookAt`). With none left it
-    /// draws nothing: a zero here would claim nothing was found. A row taking
-    /// its stamp still counts, so the page moves once, when they leave.
+    /// The page opens on the number Home's row says: what waits and what you
+    /// have not seen, then those very ones under it. With none it draws
+    /// nothing: a zero here would claim nothing was found. A row taking its
+    /// stamp still counts, so the page moves once, when they leave.
     @ViewBuilder
     func walletRisksOpening(_ count: Int) -> some View {
         if count > 0 {
             Section {
                 DSOpening(spacing: DS.Space.s1) {
-                    DSTypedHead(caption: String(localized: "To look at"), figure: count.formatted())
+                    DSTypedHead(caption: String(localized: "New"), figure: count.formatted())
                 }
                 .walletOpeningRow()
             }

@@ -141,7 +141,9 @@ extension FeedScreen {
         // Before the account is set up, and while it is empty, the start says
         // where money goes in: no spending, no risks yet.
         let adding = homeBare || homeAddStepStands(visible)
-        let asks = homeAsks(visible)
+        let standing = homeStandingAsks(visible)
+        let asks = homeAsks(standing, money: activityMoneyRows(visible))
+        let waiting = standing.filter { $0.from == .app }.compactMap(\.thing)
         Section {
             // While the cards say where you are paid, nothing else speaks.
             if !HomeReceive.shared.alone {
@@ -151,13 +153,18 @@ extension FeedScreen {
                     homeAddStepRow(visible)
                     homeAskPrivateRow
                 }
-                homeNeedsCard(asks)
+                homeNeedsCard(asks, standing: standing)
                 homeList(adding: adding)
             }
             .modifier(HomeThreadSteps())
             }
         }
         .environment(\.rowPressGlows, true)
+        // Kept for Home's Needs you row and its page: one count, made once.
+        .onChange(of: ["\(standing.reduce(0) { $0 + $1.stands })"] + waiting.map(\.id.uuidString), initial: true) { _, now in
+            NeedsYouBoard.shared.asks = Int(now.first ?? "") ?? 0
+            NeedsYouBoard.shared.apps = waiting
+        }
     }
 
     /// What you added, said by its own face and opening its page.
@@ -1136,11 +1143,14 @@ extension FeedScreen {
         #endif
     }
 
-    /// The risks found and not yet seen: Home's ask, the count
-    /// Home's Risks card wore.
+    /// The risks found and not yet seen.
     var homeRisksUnseen: Int {
         homeHeadShown ? risksUnseen : 0
     }
+
+    /// **ONE NUMBER.** What Home's Needs you row says and its page opens on:
+    /// every ask standing and every risk not yet seen, each counted once.
+    var homeNeedsYouCount: Int { NeedsYouBoard.shared.asks + homeRisksUnseen }
 
     /// The Risks page opens on the number Home's door wears.
     var risksUnseen: Int {

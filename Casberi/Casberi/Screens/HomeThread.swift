@@ -115,9 +115,8 @@ enum HomeThread {
 /// An ask, your reply to it, and beside the reply the small word that puts it
 /// off, or how many more wait behind it.
 struct HomeAskThread<Told: View, Reply: View>: View {
-    let later: () -> Void
-    /// Others wait behind this one: the line says so, and opens them.
-    var more: (words: String, open: () -> Void)? = nil
+    /// Nil where the ask is listed and nothing is put off.
+    let later: (() -> Void)?
     @ViewBuilder let told: Told
     @ViewBuilder let reply: Reply
     @State private var putOff = false
@@ -138,25 +137,13 @@ struct HomeAskThread<Told: View, Reply: View>: View {
     }
 
     @ViewBuilder private var beside: some View {
-        if let more {
-            Button {
-                DSHaptic.selection()
-                more.open()
-            } label: {
-                Text(verbatim: more.words).dsText(.label15).foregroundStyle(DS.attentionInk)
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.vertical, DS.Space.s3)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(RowPress())
-        } else {
-            notNow
-        }
+        if later != nil { notNow }
     }
 
     private var notNow: some View {
         Button {
             DSHaptic.selection()
+            guard let later else { return }
             guard !still else { withAnimation(DS.Motion.standard) { later() }; return }
             guard !putOff else { return }
             withAnimation(DS.Motion.stamp) { putOff = true }

@@ -22,7 +22,7 @@ extension FeedScreen {
     /// A page with no box: its first row is its head, or its list.
     func walletHeadBoxless(_ section: WalletSection) -> Bool {
         switch section {
-        case .threats, .permissions, .followedWallet, .recoveryKey, .needsYou, .nodes: true
+        case .followedWallet, .recoveryKey, .needsYou, .nodes: true
         case .apps: selectedSeat == nil
         // NFTs' list is the page: no box.
         case .nfts: walletNFTCount == nil
@@ -119,7 +119,7 @@ extension FeedScreen {
                 visible.live.filter { !ahead.contains($0.id) && !SubscriptionsSource.isBill($0) })))
         // Home's doors state their own count; Needs you's rows
         // say what waits, so it draws no box either.
-        case .permissions, .threats, .needsYou, .yourAccount:
+        case .needsYou, .yourAccount:
             EmptyView()
         case .recoveryKey, .nodes:
             walletPageFigure(section, upcoming: upcoming)
@@ -531,7 +531,7 @@ extension FeedScreen {
         switch section {
         // Activity and Home's doors state their own count, an empty one
         // included.
-        case .home, .activity, .yourAccount, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
+        case .home, .activity, .yourAccount, .needsYou, .recoveryKey, .nodes,
              .followedWallet:
             return false
         case .positions, .apps, .nfts:
@@ -540,11 +540,11 @@ extension FeedScreen {
     }
 
 
-    /// **THE PAGES AN APP PICK CANNOT FILL.** Risks, Permissions and
-    /// Settings are an address's readings, which an app pick clears, so they
-    /// are inert for every app. Home never is.
+    /// **THE PAGES AN APP PICK CANNOT FILL.** Settings is an address's
+    /// readings, which an app pick clears, so it is inert for every app. Home
+    /// never is, and Needs you keeps the app's own asks.
     func walletInertSections(visible: [Thing], upcoming: [Thing]) -> Set<WalletSection> {
-        var out: Set<WalletSection> = [.permissions, .threats, .yourAccount, .recoveryKey, .nodes]
+        var out: Set<WalletSection> = [.yourAccount, .recoveryKey, .nodes]
         // **AN APP THAT READS ONLY BALANCES HAS NO ACTIVITY (ruled, item
         // 5):** Acorns lands its accounts, states not moves, so its Activity
         // dims rather than open on "0 transactions this month".
@@ -815,36 +815,6 @@ extension FeedScreen {
             return
         }
         feedSheet = .thing(thing, walk: .none)
-    }
-
-    /// Permissions opens on what apps can spend of yours: the priced grants'
-    /// sum, and who has no limit in the amber the rows say it in. Nothing
-    /// priced says how many apps instead, never $0.
-    @ViewBuilder
-    var walletPermissionsOpening: some View {
-        let exposure = walletLive.exposure
-        if !exposure.isEmpty {
-            let open = exposure.all.filter { $0.unlimited || $0.forAll }
-            let spenders = Set(exposure.all.map(\.spender)).count
-            Section {
-                DSOpening(spacing: DS.Space.s1) {
-                    if exposure.total >= 1 {
-                        DSTypedHead(caption: String(localized: "Apps can spend"),
-                                    figure: WalletValue.exactMoney(exposure.total.rounded()))
-                    } else {
-                        DSTypedHead(caption: String(localized: "Apps with access"), figure: spenders.formatted())
-                    }
-                    if let first = open.first {
-                        let names = Set(open.map(\.spender)).count
-                        Text(verbatim: names == 1 ? String(localized: "\(first.spender) has no limit")
-                                                  : String(localized: "\(names) have no limit"))
-                            .dsText(.label15).foregroundStyle(DS.attentionInk)
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                }
-                .walletOpeningRow()
-            }
-        }
     }
 
     /// Taking access back, as your replies: the oldest grant to look at, then

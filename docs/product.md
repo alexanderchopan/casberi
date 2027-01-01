@@ -171,10 +171,14 @@ One scroll and the only root.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a loan near its line, a broken app), said as a bubble, with a button
   under it ("Open Wise") and "Not now". Your account's asks lead (not set up,
-  not backed up), then the Wallet's, then your apps', newest first. One stands,
-  and "3 more need you" beside its button opens the rest, each with "Not now". A card's offer is not an
+  not backed up), then the Wallet's, then your apps', newest first. One stands
+  on Home, and only one: the rest wait on the Needs you page, which Home's row
+  counts. A line beside the bubble counting them ("3 more need you") was a
+  second number that never matched the row's, so it is gone. A card's offer is not an
   ask: it stays on its card. A price rise is said once, as its two prices.
-- **Not now** puts an ask off (owner, 2026-12-21; `HomeAskLater`). Your account's
+- **Not now** puts away the bubble, and every ask standing with it, so the
+  next bubble is a new ask and never the one that stood behind. Nothing
+  leaves the Needs you page or its count by it (`HomeAskLater`). Your account's
   own come back after a week, or once money arrives, because until then losing
   the phone loses the money; Settings keeps saying "Not backed up". Any other
   stays away until it has something new to say.
@@ -186,7 +190,7 @@ One scroll and the only root.
   tap that only looked).
 - **The list** stands under the keys as three things, each drawn as what it
   is: what your money did this month (Spent, Rounded up, Earned) is a leaf
-  of a calendar, the month's name its title; what you keep an eye on (Following, Watchlist, Risks) is a
+  of a calendar, the month's name its title; what you keep an eye on (Following, Watchlist, Needs you) is a
   board its figures are posted on, a digit to a flap; and what you keep is
   your contacts' book beside a plate of rows (Settings and Add something,
   which becomes Link an account and Follow a wallet once those are all there
@@ -199,7 +203,7 @@ One scroll and the only root.
   A row opens where it
   stands, one at a time, and holds what its page held, so you never leave your
   money to read about it; tapped again it shuts.
-  The month, a followed wallet, a linked account and the whole of Risks keep their pages: they are
+  The month, a followed wallet, a linked account and Needs you keep their pages: they are
   looked through, not read. Back from one lands on the row you left.
   Nothing here needs a model; every answer is worked out on the phone.
   They were bubbles on Home for a day: eleven things in one voice were hard to
@@ -1006,13 +1010,14 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   Track on a charge opens with its price filled in, on Year when the last one
   was a year ago: you already have the figure in front of you. The form is in
   dollars, so a charge in another currency leaves the price to you.
-- **The icon's long press (2026-12-18):** Move, Risks (its count, "7 new",
+- **The icon's long press:** Move, Needs you (its count, "7 new",
   as Home's list says it), Transactions and Hide balances (Show balances
   while hidden, switched before the first frame). Require Face ID under them
   is iOS's own. Written as the app leaves the foreground (`QuickActions`).
 - **A tap on Home's balance hides it (owner, 2026-12-18)**, and a tap while
   hidden shows it again. It is the one switch (it left Settings 2026-12-23).
-- **Risks:** opens on how many you have not seen, the number on Home's door, then those very ones in one list under it, with one "Mark all as seen" (2026-12-23; they stood in two places with a verb in each). Seen, what you rely on stays at the foot in grey and the fakes go behind "Seen 3". Between them: Privacy, Ratings and Permissions, in that order. Permissions (approvals, including one NFT's, and delegations) and threats (address
+- **Needs you is one page.** What waits on you, the risks and what you have allowed told one story on three pages (Needs you, Permissions, Risks), each with its own count, so they are one page under the best name of the three. It opens on one number, the same one Home's row says: every ask standing and every risk you have not seen, each counted once. The asks lead, as the bubbles Home says them in; then the risks to look at; then Privacy, Ratings and what you have allowed; what you have seen stays at the foot. An app's own page keeps one door to it, with that app's asks.
+- **Its risks:** how many you have not seen count in the page's number, and those very ones stand in one list, with one "Mark all as seen" (2026-12-23; they stood in two places with a verb in each). Seen, what you rely on stays at the foot in grey and the fakes go behind "Seen 3". Between them: Privacy, Ratings and Permissions, in that order. Permissions (approvals, including one NFT's, and delegations) and threats (address
   poisoning, fake tokens, fake transfers). Opening a received transfer checks
   its sender again against the addresses you know today, so a lookalike that
   landed before you first paid the real one is flagged before Copy. Three scans, each run only on a

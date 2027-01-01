@@ -690,7 +690,8 @@ extension FeedScreen {
         let wallet = WalletHere.isOn
         let money = wallet ? activityMoneyRows(visible) : []
         let asks = wallet ? walletUpcoming(money) : []
-        let needs = wallet ? walletNeedsCount(upcoming: asks) : 0
+        // What waits and the risks not yet seen: one row, one page.
+        let needs = wallet ? walletNeedsCount(upcoming: asks) + homeRisksUnseen : 0
         // **THE ROW NAMES WHAT WAITS.** It read "Money · 13"
         // directly over the Money section, two Moneys in a row; it is the
         // first thing waiting now, and how many more.
@@ -713,7 +714,6 @@ extension FeedScreen {
         // **RISKS FOUND ARE AN ASK.** Home's Risks card left
         // with the cards; what it counted and you have not seen stands here,
         // one row onto Risks.
-        let risks = wallet ? homeRisksUnseen : 0
         // **EVERY APP THAT NEEDS YOU, ONE ROW EACH (owner, 2026-12-14,
         // canvas "Home", over 2026-12-08's three at most):** your account's,
         // the Wallet's, a broken app's, then what your apps ask, newest
@@ -722,11 +722,10 @@ extension FeedScreen {
         // Who can be answered, in the order the rows stand: a reply under a
         // bubble ends its run (`DSThreadRun`).
         let replies: [Bool] = (wants != nil ? [pending && !arrived] : []) + (showsNeeds ? [false] : [])
-            + (risks > 0 ? [false] : []) + waiting.map { _ in false }
+            + waiting.map { _ in false }
         let runs = DSThreadRun.runs(answered: replies)
         let afterAccount = wants != nil ? 1 : 0
-        let afterWallet = afterAccount + (showsNeeds ? 1 : 0)
-        if needs > 0 || wants != nil || !waiting.isEmpty || risks > 0 {
+        if needs > 0 || wants != nil || !waiting.isEmpty {
             SectionPanelGroup(anchor: Self.scrollAnchor(WalletSection.needsYou.label)) {
                 // "4 more" is the section's count, on its head (D1).
                 ActivityWord(name: WalletSection.needsYou.label, open: nil,
@@ -759,14 +758,6 @@ extension FeedScreen {
                     }
                     .environment(\.dsThreadAsks, true)
                     .environment(\.dsThreadName, first != nil ? DSThreadName(name: app, asks: true) : nil)
-                }
-                if risks > 0 {
-                    activityAskRow(glyph: WalletSection.threats.glyph,
-                                   name: WalletSection.threats.label, word: "\(risks)", run: runs[afterWallet]) {
-                        ActivitySeen.shared.leavingForPage()
-                        chrome.openWalletPage(.threats, fromActivity: WalletSection.needsYou.label,
-                                              keepingScope: true)
-                    }
                 }
                 if !waiting.isEmpty {
                     // What waits on you opens the thing, the whole row:

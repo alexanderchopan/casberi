@@ -43,9 +43,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// Every ask, from every page.
     case needsYou
     /// Approvals and delegations: who can spend from you.
-    case permissions
     /// Address poisoning, fake tokens, fake transfers.
-    case threats
     /// One wallet you follow, on its own page: what it did since
     /// you looked, what it holds, its activity. Read through the Wallet's
     /// pick (`walletScope` is its address); never your money.
@@ -77,8 +75,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
 
     /// Home's doors, in the row's order (Markets left for
     /// its tile).
-    static let homeDoors: [WalletSection] = [.yourAccount, .needsYou,
-                                             .permissions, .threats]
+    static let homeDoors: [WalletSection] = [.yourAccount, .needsYou]
     /// The pages Home's holdings card leads to: each goes back to Home.
     static let holdingsDoors: [WalletSection] = [.apps, .positions, .nfts]
     /// Your account's doors: the recovery key's check.
@@ -130,8 +127,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // and the app; on Home it is a mark beside Public.
         case .yourAccount:     return String(localized: "Settings")
         case .needsYou:        return String(localized: "Needs you")
-        case .permissions:     return String(localized: "Permissions")
-        case .threats:         return String(localized: "Risks")
         // The title names the wallet itself (`FeedScreen+RoomTitle`).
         case .followedWallet:  return String(localized: "Account")
         case .positions:       return String(localized: "Positions")
@@ -151,9 +146,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .home:            return String(localized: "The balance, and what needs you")
         case .activity:        return String(localized: "Every transaction, by day")
         case .yourAccount:     return String(localized: "Your account's keys and round-ups")
-        case .needsYou:        return String(localized: "What is waiting on you")
-        case .permissions:     return String(localized: "Who can spend from you")
-        case .threats:         return String(localized: "Address poisoning, fake tokens and fake transfers")
+        case .needsYou:        return String(localized: "What waits on you, what to look at, and what you have allowed")
         case .followedWallet:  return String(localized: "A wallet you follow")
         case .positions:       return String(localized: "Money lent, pooled, staked or held as a perp")
         case .apps:            return String(localized: "What each account holds for you")
@@ -178,8 +171,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .activity:        return String(localized: "Nothing yet")
         case .yourAccount:     return String(localized: "No account yet")
         case .needsYou:        return String(localized: "Nothing waiting")
-        case .permissions:     return String(localized: "No permissions")
-        case .threats:         return String(localized: "No risks")
         case .followedWallet:  return String(localized: "Nothing read yet")
         case .positions:       return String(localized: "No positions")
         case .apps:            return String(localized: "No accounts")
@@ -201,10 +192,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .yourAccount:
             return String(localized: "The account Casberi makes you, its keys and its round-ups.")
         case .needsYou:
-            return String(localized: "Signatures, transfers, keys, renewals and bills due.")
-        case .permissions:
+            return String(localized: "Signatures, transfers, bills due, risks and what can spend from you.")
             return String(localized: "A delegate or a token approval that can spend from you.")
-        case .threats:
             return String(localized: "Lookalike addresses, fake tokens, fake transfers.")
         case .followedWallet:
             return String(localized: "What it did since you looked, what it holds, and its moves.")

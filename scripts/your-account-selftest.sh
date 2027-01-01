@@ -553,7 +553,7 @@ grep -q 'YourAccountFacts.noteSigners(Set(live.flatMap' Casberi/Casberi/Screens/
 ! grep 'Every send and swap needs approval in' Casberi/Casberi/Screens/MoveSecurity.swift | grep -qv 'per network' || { echo "✗ the co-signer row grew its line back"; exit 1; }
 # The wash says the state: a threat red, an ask orange, on green, nothing for a zero.
 # A count on Home's doors is white (an amendment for the doors): no pink, amber or red figure, grey when nothing waits.
-grep -q 'figureTone: needs > 0 ? DS.textPrimary : DS.textSecondary' "$FIG" || { echo "✗ Needs you's count is no longer white, grey at none"; exit 1; }
+grep -q 'figureTone: waits > 0 ? DS.textPrimary : DS.textSecondary' "$FIG" || { echo "✗ Needs you's count is no longer white, grey at none"; exit 1; }
 ! grep -qE 'figureTone: (DS\.destructiveInk|DS\.pickInk|DS\.attentionInk|counts\.unlimited)' "$FIG" || { echo "✗ a count on Home's doors wears a state's colour again"; exit 1; }
 # Red until seen (an amendment): a seen threat leaves Home's count,
 # greys under its stamp and leaves the page.

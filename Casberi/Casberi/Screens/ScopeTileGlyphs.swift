@@ -28,8 +28,6 @@ enum ScopeTileGlyph {
     /// Approvals and delegations: who can spend from you. The key
     /// the user reserved for Permissions (2026-09-18) is its own again.
     static let permissions = "key"
-    /// The three kinds of transfer made to fool you.
-    static let threats     = "exclamationmark.shield"
     /// The tokens you watch: the star a watched address wears in
     /// the book, for the same act.
     static let watchlist   = "star"
@@ -186,8 +184,6 @@ extension WalletSection: DSTileScope {
         case .activity:        return ScopeTileGlyph.activity
         case .yourAccount:     return ScopeTileGlyph.yourAccount
         case .needsYou:        return ScopeTileGlyph.alerts
-        case .permissions:     return ScopeTileGlyph.permissions
-        case .threats:         return ScopeTileGlyph.threats
         case .followedWallet:  return ScopeTileGlyph.accounts
         case .positions:       return ScopeTileGlyph.positions
         case .apps:            return ScopeTileGlyph.apps

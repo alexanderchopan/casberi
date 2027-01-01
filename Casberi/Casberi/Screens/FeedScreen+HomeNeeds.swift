@@ -26,35 +26,45 @@ struct HomeAsk: Identifiable {
     /// Its long press's one word, when it is no thing of yours: a spotted
     /// subscription's "Not a subscription".
     var decline: (label: String, act: () -> Void)? = nil
+    /// How many asks it stands for: the wallet's own line names several.
+    var stands = 1
+    /// Whose ask it is, so the Needs you page draws each once.
+    var from: From = .other
     let open: () -> Void
+
+    enum From { case walletRow, walletRest, app, other }
+
+    func from(_ from: From) -> HomeAsk {
+        var ask = self
+        ask.from = from
+        return ask
+    }
+}
+
+/// What Home found waiting in your apps, kept for the Needs you page: a page
+/// reads only the Wallet's own things, so it cannot find these itself.
+@MainActor
+@Observable
+final class NeedsYouBoard {
+    static let shared = NeedsYouBoard()
+    /// Every ask standing on Home, each counted once.
+    var asks = 0
+    /// The things of your apps that ask.
+    var apps: [Thing] = []
 }
 
 extension FeedScreen {
-    /// **ONE STANDS, AND SAYS HOW MANY WAIT.** The front ask and its reply, with
-    /// "8 more need you" beside the reply; that opens them all, each with its
-    /// own Not now.
+    /// The one ask Home says, its reply under it and Not now beside that.
     @ViewBuilder
-    func homeNeedsCard(_ asks: [HomeAsk]) -> some View {
+    func homeNeedsCard(_ asks: [HomeAsk], standing: [HomeAsk]) -> some View {
         if !asks.isEmpty {
-            let fold = HoldingsFold.shared
-            let folds = asks.count > 1
-            let shown = folds && !fold.asksOpen ? Array(asks.prefix(1)) : asks
             VStack(spacing: HomeThread.gap) {
-                ForEach(Array(shown.enumerated()), id: \.element.id) { i, ask in
-                    homeAskRow(ask, behind: folds && !fold.asksOpen ? asks.count - 1 : 0)
+                ForEach(Array(asks.enumerated()), id: \.element.id) { i, ask in
+                    homeAskRow(ask, later: {
+                        for one in standing { HomeAskLater.shared.later(one.id, words: one.title) }
+                    })
                         .bubbleArrives(2 + i, from: DSBubble.dealt, returns: true)
                         .transition(.opacity)
-                }
-                if folds, fold.asksOpen {
-                    Button {
-                        DSHaptic.selection()
-                        withAnimation(DS.Motion.standard) { fold.toggleAsks() }
-                    } label: {
-                        Text("Show less").dsText(.label15).foregroundStyle(DS.textSecondary)
-                            .padding(.horizontal, DS.Space.s4).padding(.vertical, DS.Space.s3)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
                 }
             }
             .id(Self.scrollAnchor(WalletSection.needsYou.label))
@@ -69,12 +79,9 @@ extension FeedScreen {
         }
     }
 
-    private func homeAskRow(_ ask: HomeAsk, behind: Int) -> some View {
-        let words = behind == 1 ? String(localized: "1 more needs you") : String(localized: "\(behind) more need you")
-        let more: (words: String, open: () -> Void)? = behind == 0 ? nil : (words, {
-            withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggleAsks() }
-        })
-        return HomeAskThread(later: { HomeAskLater.shared.later(ask.id, words: ask.title) }, more: more) {
+    /// `later` nil on the Needs you page: nothing is put off where it is listed.
+    func homeAskRow(_ ask: HomeAsk, later: (() -> Void)?) -> some View {
+        HomeAskThread(later: later) {
             HomeTold(words: ask.words ?? Text(verbatim: ask.title).foregroundStyle(DS.textPrimary),
                      line: ask.reply == nil ? ask.line : nil,
                      said: "\(ask.title). \(ask.line)", arrow: ask.reply == nil, open: ask.open) {
@@ -106,7 +113,23 @@ extension FeedScreen {
     /// Every ask, in the order it presses: your account's, what the Wallet
     /// waits on now, a loan near its line, what your apps ask, an app that
     /// stopped, then what is dated ahead.
-    func homeAsks(_ visible: [Thing]) -> [HomeAsk] {
+    /// **ONE BUBBLE, FOR WHAT HAS JUST COME UP.** Home says the first ask you
+    /// have not put off. Not now puts off everything standing, so the next
+    /// bubble is a new ask and never the one behind it; the rest wait on the
+    /// Needs you page, which Home's row counts.
+    func homeAsks(_ standing: [HomeAsk], money: [Thing]) -> [HomeAsk] {
+        let kept = HomeAskLater.shared.kept
+        guard !kept.isEmpty else { return Array(standing.prefix(1)) }
+        return Array(standing.filter { ask in
+            guard let later = kept[ask.id] else { return true }
+            let arrived = ask.returns ? Self.walletMoves(money.filter { $0.isLive && $0.capturedAt > later.at && $0.capturedAt <= .now
+                && $0.transferDirection == "received" }).first?.capturedAt : nil
+            return !HomeAskLaterRule.hides(later, words: ask.title, returns: ask.returns, arrived: arrived, now: .now)
+        }.prefix(1))
+    }
+
+    /// Every ask standing, put off or not: what Needs you counts and lists.
+    func homeStandingAsks(_ visible: [Thing]) -> [HomeAsk] {
         if Self.homeAtRest { return [] }
         var out: [HomeAsk] = []
         let money = activityMoneyRows(visible)
@@ -119,7 +142,7 @@ extension FeedScreen {
         let upcoming = walletUpcoming(money)
         let things = Self.things(walletComingUpDays(upcoming).flatMap(\.1)).filter(\.isLive)
         let isAhead: (Thing) -> Bool = { ($0.dueAt ?? .distantPast) > .now }
-        out += things.filter { !isAhead($0) }.map(homeWalletAsk)
+        out += things.filter { !isAhead($0) }.map { homeWalletAsk($0).from(.walletRow) }
         if walletBorrowAtRisk, let loan = walletNearestLoan {
             out.append(HomeAsk(id: "loan", lead: .app(loan.name), title: String(localized: "Your loan \(loan.fall)"),
                                line: String(localized: "\(loan.name) · add to it or repay")) { homeOpen(.positions) })
@@ -129,15 +152,17 @@ extension FeedScreen {
         // The recovery key and the found account are your account's, above.
         let said = out.first?.id == "account" && (YourAccountArrived.shown || RecoveryKeyNudge.shown) ? 1 : 0
         let others = walletNeedsCount(upcoming: upcoming) - things.count - said
+        // The page draws that one itself, as the row it already is.
+        if said == 1 { out[0].from = .walletRow }
         if others > 0 {
             out.append(HomeAsk(id: "wallet", lead: .glyph(ScopeTileGlyph.wallets),
                                title: others == 1 ? String(localized: "One thing in your wallet")
                                    : String(localized: "\(others) things in your wallet"),
-                               line: String(localized: "Open to finish")) {
+                               line: String(localized: "Open to finish"), stands: others, from: .walletRest) {
                 chrome.openWalletPage(.needsYou, fromActivity: WalletSection.needsYou.label)
             })
         }
-        if !homeFeedless { out += activityNeedThings(visible).filter(\.isLive).map(homeAppAsk) }
+        if !homeFeedless { out += activityNeedThings(visible).filter(\.isLive).map { homeAppAsk($0).from(.app) } }
         // **A BROKEN APP IS AN ASK (improve spec 2026-12-10 item 20).**
         out += bridges.attention.map { app in
             HomeAsk(id: "app:" + app.id, lead: .app(app.name), title: String(localized: "\(app.name) stopped updating"),
@@ -146,20 +171,11 @@ extension FeedScreen {
                 route.openAccount(BridgeRouter.destination(forID: app.id))
             }
         }
-        out += things.filter(isAhead).map(homeWalletAsk)
+        out += things.filter(isAhead).map { homeWalletAsk($0).from(.walletRow) }
         out += homeSubscriptionAsks()
         var seen: Set<String> = []
         out = out.filter { seen.insert($0.id).inserted }
         // Put off, and nothing new to say since.
-        let kept = HomeAskLater.shared.kept
-        if !kept.isEmpty {
-            out = out.filter { ask in
-                guard let later = kept[ask.id] else { return true }
-                let arrived = ask.returns ? Self.walletMoves(money.filter { $0.isLive && $0.capturedAt > later.at && $0.capturedAt <= .now
-                    && $0.transferDirection == "received" }).first?.capturedAt : nil
-                return !HomeAskLaterRule.hides(later, words: ask.title, returns: ask.returns, arrived: arrived, now: .now)
-            }
-        }
         return Self.homeOneAsk ? Array(out.prefix(1)) : out
     }
 
@@ -342,6 +358,31 @@ extension FeedScreen {
     }
 
     /// An app's: the thing, over the app and what it asks of you.
+    /// The asks the Needs you page lists beside the wallet's own rows: your
+    /// apps, a loan, what Tacit waits on, subscriptions. An app pick has none.
+    func needsYouOtherAsks(_ visible: [Thing]) -> [HomeAsk] {
+        guard walletOnAll else { return [] }
+        var seen: Set<String> = []
+        return (homeStandingAsks(visible).filter { $0.from == .other }
+                + NeedsYouBoard.shared.apps.filter(\.isLive).map(homeAppAsk))
+            .filter { seen.insert($0.id).inserted }
+    }
+
+    @ViewBuilder
+    func needsYouOtherAsksSection(_ asks: [HomeAsk]) -> some View {
+        if !asks.isEmpty {
+            Section {
+                VStack(spacing: HomeThread.gap) {
+                    ForEach(asks) { ask in homeAskRow(ask, later: nil) }
+                }
+                .listRowInsets(.init(top: HomeThread.gap, leading: HomeThread.edge, bottom: HomeThread.gap,
+                                     trailing: HomeThread.edge))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+        }
+    }
+
     private func homeAppAsk(_ thing: Thing) -> HomeAsk {
         let app = Self.activityAppName(thing.source)
         let ask = Self.askName(thing)

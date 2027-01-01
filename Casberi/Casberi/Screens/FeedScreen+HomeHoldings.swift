@@ -23,8 +23,6 @@ final class HoldingsFold {
     /// All's own small fold.
     static let allSmall = "all"
     /// Every ask in Needs you stands (`homeNeedsCard`).
-    private(set) var asksOpen = false
-    func toggleAsks() { asksOpen.toggle() }
 
     private init() {
         #if DEBUG
@@ -66,7 +64,7 @@ final class HoldingsFold {
     }
 
     /// Shut, on All.
-    func land() { pick(.all); asksOpen = false }
+    func land() { pick(.all) }
 
     /// All's whole list: where a warning about the balance points.
     func openAll() { pick(.all); more = true }

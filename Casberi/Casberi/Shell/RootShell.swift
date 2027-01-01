@@ -2561,7 +2561,7 @@ private struct QuickActionLanding: ViewModifier {
         QuickActions.pending = nil
         switch kind {
         case .move: MoveMenu.home(chrome)
-        case .risks: chrome.openWalletPage(.threats, fromActivity: nil)
+        case .risks: chrome.openWalletPage(.needsYou, fromActivity: nil)
         case .transactions: chrome.openWalletPage(.activity, fromActivity: nil)
         case .privacy: break
         }

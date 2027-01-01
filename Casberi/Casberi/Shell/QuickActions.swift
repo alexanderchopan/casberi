@@ -29,7 +29,7 @@ enum QuickActions {
         let hidden = BalancePrivacy.shared.hidden
         UIApplication.shared.shortcutItems = [
             item(.move, String(localized: "Move"), nil, "dollarsign"),
-            item(.risks, String(localized: "Risks"),
+            item(.risks, String(localized: "Needs you"),
                  risksNew > 0 ? String(localized: "\(risksNew) new") : nil, "exclamationmark.shield"),
             item(.transactions, String(localized: "Transactions"), nil, "list.bullet"),
             item(.privacy, hidden ? String(localized: "Show balances") : String(localized: "Hide balances"),

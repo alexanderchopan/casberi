@@ -292,31 +292,6 @@ enum JustRevoked {
 extension FeedScreen {
     // MARK: - Permissions' rows
 
-    /// The grants taken back today, once nothing is left: the
-    /// empty pack draws its skeleton, and this says what went.
-    var walletRevokedTodaySection: some View {
-        walletCard(String(localized: "Revoked"), glyph: "checkmark.shield") {
-            ForEach(JustRevoked.today(scope: chrome.walletScope), id: \.grant.thingID) { taken in
-                HStack(spacing: DS.Space.s3) {
-                    AssetMark(name: taken.grant.spender, size: DS.Face.list)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: taken.grant.spender)
-                            .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        (Text(verbatim: "\(taken.grant.symbol) · ").foregroundStyle(DS.textTertiary)
-                            + Text("Revoked").foregroundStyle(DS.confirmInk))
-                            .dsText(.subhead15).lineLimit(1)
-                    }
-                    Spacer(minLength: DS.Space.s2)
-                    Text(taken.at, style: .time)
-                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                }
-                .walletRowPitch()
-                .accessibilityElement(children: .combine)
-                .walletStackRow()
-            }
-        }
-    }
 }
 
 extension WalletLiveState {

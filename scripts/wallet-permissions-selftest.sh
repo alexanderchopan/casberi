@@ -309,10 +309,10 @@ mutate "a grant is offered to the acting list as well as to the approvals list" 
 # ── drift guards: the wiring the compiled arithmetic cannot prove ────────────
 strip() { sed -E 's://.*::' "$1" | sed -E '/^[[:space:]]*\/\/\//d'; }
 
-# **PERMISSIONS IS A PAGE OFF HOME AGAIN** (it was Security's
-# upper half before): what acts as you, then what can spend for you.
+# What you have allowed is part of the Needs you page: what acts as you,
+# then what can spend for you.
 grep -q 'walletActingSection' "$FEED" && grep -q 'walletApprovalsSection' "$FEED" \
-  && grep -q 'case .permissions:' "$FEED" \
+  && grep -q 'var walletPermissionRows: some View' "$FEED" \
   || fail "Permissions no longer lists what acts as you and what can spend for you"
 
 # The scope's EMPTY flag must be the section's OWN gate, computed from the same
@@ -338,12 +338,12 @@ grep -q 'walletActingSection' "$FEED" && grep -q 'walletApprovalsSection' "$FEED
 FEED_BARE="$(mktemp -t wallet-perm-feed)"
 strip "$FEED" > "$FEED_BARE"
 
-# The gate is the Permissions page's: its skeleton draws on
-# the checkup's own counts, and the delegations count is the acting list's
-# own split. An Aztec app's authorizations are permissions
-# too, so the skeleton also waits on there being none of those.
-grep -q 'if standsEmpty, counts(\\.delegations) + counts(\\.approvals) == 0, !walletShowsAztecGrants {' "$FEED_BARE" && grep -q 'if JustRevoked.today(scope: chrome.walletScope).isEmpty {' "$FEED_BARE" && grep -q 'walletEmptySaid(.permissions)' "$FEED_BARE" \
-  || fail "the Permissions page's empty gate has drifted from the checkup's counts"
+# The page says it is empty only while nothing is allowed either: the gate
+# reads the checkup's own counts, and the delegations count is the acting
+# list's own split. An Aztec app's authorizations are permissions too.
+grep -q '&& (counts(\\.delegations) + counts(\\.approvals) > 0 || walletShowsAztecGrants)' "$FEED_BARE" \
+  && grep -q 'if asks == 0 && walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed && !walletShowsBeatScans' "$FEED_BARE" \
+  || fail "the Needs you page's empty gate has drifted from the checkup's counts"
 grep -q 'delegations: WalletPermissions.actingHolders(holders).count' "$FEED_BARE" \
   || fail "the checkup's delegations no longer count the acting list's own holders"
 
@@ -391,20 +391,15 @@ grep -q 'walletActingSection' "$FEED" \
 # The empty scope's skeleton gate sits between the case and the
 # lists, so the window is wide enough to reach past it (eight lines since
 # The revoked-today branch and the lead verb stand before them).
-# The lists stand on the Permissions page: the acting list,
-# then the approvals. Signatures waiting on you lead Needs you instead.
-# The lists are one builder, `walletPermissionRows`, drawn by
-# the Permissions page and by Risks, which holds Permissions on the whole
-# Wallet: the order is read where it is written once.
-# Since 2026-12-15 the page opens on what apps can spend, what you can do
-# about it, the approvals it counts, then who acts for you; Risks keeps the
-# acting list first.
-order=$(strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 18 'func walletPermissionRows(' \
-        | grep -oE 'wallet(PermissionsOpening|ApprovalReplies|ApprovalsSection|ActingSection)' | tr '\n' ' ')
-grep -q 'walletPermissionRows(standsEmpty: false)' "$FEED_BARE" \
-  || fail "Risks no longer draws Permissions' rows"
-[[ "$order" == "walletPermissionsOpening walletApprovalReplies walletApprovalsSection walletActingSection walletActingSection walletApprovalsSection walletApprovalReplies "* ]] \
-  || fail "Permissions no longer opens, offers its replies, then lists approvals and who acts; or Risks' own order changed (got: $order)"
+# The lists are one builder, `walletPermissionRows`, drawn by the Needs you
+# page: who acts for you, then the approvals, then what you can do about them.
+# Signatures waiting on you lead the page instead.
+order=$(strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 6 'var walletPermissionRows: some View' \
+        | grep -oE 'wallet(ApprovalReplies|ApprovalsSection|ActingSection)' | tr '\n' ' ')
+grep -q 'if selectedSeat == nil { walletPermissionRows }' "$FEED_BARE" \
+  || fail "the Needs you page no longer draws what you have allowed"
+[[ "$order" == "walletActingSection walletApprovalsSection walletApprovalReplies "* ]] \
+  || fail "what you have allowed no longer lists who acts, then approvals, then its replies (got: $order)"
 strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 8 'func walletNeedsYouPage(' | grep -q 'walletSignaturesSection' \
   || fail "signatures waiting on you no longer lead Needs you"
 

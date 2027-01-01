@@ -160,11 +160,13 @@ extension FeedScreen {
                 HomeMarkCluster(marks: [mover?.symbol].compactMap { $0 } + tokens.map(\.symbol), tokens: true)
             }
         case .risks:
-            let risks = homeRisksUnseen
-            HomeHoldingLine(name: WalletSection.threats.label,
-                            figure: risks > 0 ? String(localized: "\(risks) new") : String(localized: "None new"),
-                            figureInk: risks > 0 ? DS.attentionInk : DS.textSecondary, figureAs: .flaps,
-                            state: open, act: { homeOpenRow(.risks) }) {
+            // What waits and what is new to look at, on one page: nothing of
+            // it is drawn in place.
+            let count = homeNeedsYouCount
+            HomeHoldingLine(name: WalletSection.needsYou.label,
+                            figure: count > 0 ? String(localized: "\(count) new") : String(localized: "None new"),
+                            figureInk: count > 0 ? DS.attentionInk : DS.textSecondary, figureAs: .flaps,
+                            state: nil, act: { homeOpen(.needsYou) }) {
                 // Who looks: your wallet's rating, its links, what others can see.
                 HomeMarkCluster(marks: ["Walletbeat", "ETHBEAT", "Nymis"])
             }
@@ -352,31 +354,8 @@ extension FeedScreen {
                 + [HomeReply(id: "goal", name: String(localized: "Change")) { chrome.homeAdding = homeAdding(at: .savings) }]
         case .watchlist:
             [HomeReply(id: "watch", name: String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }]
-        case .risks: homeRiskActs
         default: []
         }
-    }
-
-    /// The page keeps the long part: the scans, the ratings, what you allowed
-    /// and what you have seen.
-    private var homeRiskActs: [HomeReply] {
-        let (risks, fakes) = homeRisksFresh
-        let total = risks.count + fakes.count
-        let all = HomeReply(id: "allRisks", name: String(localized: "All risks")) {
-            HomeChat.shared.leaving(.risks)
-            // Out of the card that held the first few, and back onto it.
-            PageGrow.shared.open(Self.homeRisksCard, chrome) { homeOpen(.threats) }
-        }
-        guard total > 0 else { return [all] }
-        return [HomeReply(id: "seen", name: total == 1 ? String(localized: "Mark as seen") : String(localized: "Mark all as seen")) {
-            walletMarkAllSeen(risks: risks, fakes: fakes)
-        }, all]
-    }
-
-    private var homeRisksFresh: (risks: [KnownRisks.Risk], fakes: [Thing]) {
-        (knownRisksToLookAt(knownRisks), walletLive.flagged.live.filter {
-            !ThreatsSeen.shared.contains($0.id) || walletThreatsLeaving[$0.id] != nil
-        })
     }
 
     /// What the replies' figures are read from, off the body.
@@ -413,7 +392,8 @@ extension FeedScreen {
                 case .roundUps: homeRoundUpsModule(mask: mask)
                 case .following: homeFollowingModule
                 case .watchlist: homeWatchlistModule
-                case .risks: homeRisksModule
+                // Needs you opens its page.
+                case .risks: EmptyView()
                 case .added: EmptyView()
                 }
             }
@@ -439,7 +419,7 @@ extension FeedScreen {
         case .roundUps: WalletDoor.roundUps.label
         case .following: WalletDoor.following.label
         case .watchlist: WalletDoor.watchlist.label
-        case .risks: WalletSection.threats.label
+        case .risks: WalletSection.needsYou.label
         case .added(let one): one.asked
         }
     }
@@ -461,12 +441,9 @@ extension FeedScreen {
             return followed.count == 1 ? Text("1 you follow holds \(money)") : Text("\(followed.count) you follow hold \(money)")
         case .watchlist:
             return homeWatchWords
+        // Needs you opens its page and is never answered in place.
         case .risks:
-            // One taking its stamp still counts, so the words and the list
-            // change together.
-            let fresh = homeRisksFresh
-            let new = fresh.risks.count + fresh.fakes.count
-            return new == 0 ? Text("No new risks") : new == 1 ? Text("\(HomeThread.figure("1")) new risk") : Text("\(HomeThread.figure("\(new)")) new risks")
+            return Text(verbatim: WalletSection.needsYou.label)
         case .added(let one):
             return Text(verbatim: one.ended)
         }
@@ -598,39 +575,9 @@ extension FeedScreen {
     private func homeOpenWatched(_ token: WatchedToken) {
         feedSheet = .watchedToken(token.id)
     }
-
-    private static let homeRisksCard = "homeRisksCard"
-
-    /// What you have not seen, and nothing else.
-    @ViewBuilder
-    private var homeRisksModule: some View {
-        let (risks, fakes) = homeRisksFresh
-        if !risks.isEmpty || !fakes.isEmpty {
-            DSOpening {
-                HomeChatMore(items: risks.map(HomeFreshRisk.known) + walletFakesShown(fakes, open: true).keyed.map(HomeFreshRisk.fake)) { one in
-                    switch one {
-                    case .known(let risk): walletKnownRiskRow(risk)
-                    case .fake(let row): if let thing = row.live { walletFakeRow(thing) }
-                    }
-                }
-            }
-            .background { PageRow(id: Self.homeRisksCard) }
-        }
-    }
-
 }
 
 // MARK: - Parts
-
-private enum HomeFreshRisk: Identifiable {
-    case known(KnownRisks.Risk), fake(KeyedThing)
-    var id: String {
-        switch self {
-        case .known(let risk): risk.seenID.uuidString
-        case .fake(let row): "\(row.id)"
-        }
-    }
-}
 
 struct HomeReply: Identifiable {
     let id: String
@@ -1076,7 +1023,7 @@ private struct HomeChatReads: ViewModifier {
             .onChange(of: SpendingReading.shared.page) { HomeChat.shared.reread() }
             .onChange(of: SpendingReading.shared.months) { HomeChat.shared.reread() }
             // The icon's Risks says the same number.
-            .onChange(of: risks, initial: true) { _, risks in QuickActions.risksNew = risks }
+            .onChange(of: risks + NeedsYouBoard.shared.asks, initial: true) { _, new in QuickActions.risksNew = new }
             .task(id: spendingKey) {
                 await GestureGate.idle()
                 guard !Task.isCancelled else { return }
