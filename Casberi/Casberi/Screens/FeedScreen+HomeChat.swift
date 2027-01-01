@@ -760,10 +760,11 @@ struct HomeMonthLine: View {
             VStack(spacing: DS.Space.s1) {
                 Text(verbatim: month).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
                     .frame(maxWidth: .infinity)
-                HomeHoldingLine(name: String(localized: "Spent"), figure: figure, figureAs: .heavy,
-                                figureSaid: said, act: nil) {
-                    // A card, not Transactions' clock: that said history.
-                    DSGlyphLead(glyph: "creditcard.fill")
+                // Named for what it opens, everything that happened; its
+                // figure says what it is, what you spent.
+                HomeHoldingLine(name: WalletSection.activity.label, figure: figure, figureAs: .heavy,
+                                figureSaid: said, figureIn: figure.map { String(localized: "\($0) spent") }, act: nil) {
+                    DSGlyphLead(glyph: "list.bullet")
                 }
             }
             .padding(.top, HomeLeafShape.head)
@@ -772,7 +773,7 @@ struct HomeMonthLine: View {
         .buttonStyle(HomeLeafPress(row: HomeLeafShape.piece(HomeChat.Row.month.id)))
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: [month, said ?? figure].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: [month, WalletSection.activity.label, said ?? figure.map { String(localized: "\($0) spent") }].compactMap { $0 }.joined(separator: ". ")))
     }
 }
 

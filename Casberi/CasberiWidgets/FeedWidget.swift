@@ -15,7 +15,7 @@ struct FeedWidget: Widget {
             FeedWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetField() }
         }
-        .configurationDisplayName("Transactions")
+        .configurationDisplayName("Activity")
         .description("Your money in and out today.")
         .supportedFamilies([.systemSmall])
     }
@@ -62,7 +62,7 @@ struct FeedWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                WidgetLabel(text: String(localized: "Transactions"))
+                WidgetLabel(text: String(localized: "Activity"))
                 Spacer(minLength: 0)
                 if feed?.rows.isEmpty == false {
                     Text("Today")

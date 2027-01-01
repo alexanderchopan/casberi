@@ -87,7 +87,7 @@ struct WalletHistoryScreen: View {
     private var title: String {
         if let seat = RoomAccounts.seat(scope, in: CategoryFold.walletRoom) { return seat.name }
         guard let scope, let label = wallet.label(forAddress: scope) else {
-            return String(localized: "Transactions")
+            return WalletSection.activity.label
         }
         return label
     }

@@ -260,7 +260,7 @@ extension FeedScreen {
         if !newest.isEmpty {
             Section {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Transactions")
+                    Text(WalletSection.activity.label)
                         .dsText(.label15).foregroundStyle(DS.textSecondary)
                         .padding(.bottom, DS.Space.s1)
                         .accessibilityAddTraits(.isHeader)
@@ -269,7 +269,7 @@ extension FeedScreen {
                             walletFollowedMove(thing, index: i)
                         }
                     }
-                    DSMoreRow(title: Text("All transactions")) {
+                    DSMoreRow(title: Text("All activity")) {
                         withAnimation(DS.Motion.standard) { chrome.walletSection = .activity }
                     }
                 }

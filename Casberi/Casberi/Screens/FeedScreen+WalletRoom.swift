@@ -2524,7 +2524,7 @@ extension FeedScreen {
         if older {
             Section {
                 // The one More row, at the rows' pitch.
-                DSMoreRow(title: Text("Older transactions")) {
+                DSMoreRow(title: Text("Older activity")) {
                     route.pushBridge(.walletHistory(scope: walletHistoryScope))
                 }
                 .walletListRow()

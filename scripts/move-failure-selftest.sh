@@ -231,9 +231,9 @@ steps "$STEPS"
 "$TMP/steps" || { echo "✗ move failure: an ending is written on the wrong move"; exit 1; }
 
 # Every sentence the rule knows as "may have gone" is one the app still says.
-for said in "It may have gone: check Transactions first." "Can't tell if it landed · check Transactions first" \
+for said in "It may have gone: check Activity first." "Can't tell if it landed · check Activity first" \
   "Not confirmed. Check your Railgun balance before resending." "Not in a block after 4 minutes. Check your Railgun balance first." \
-  "Not landed after 30 minutes. Check Transactions first" "An earlier send is still on its way. Wait for your balance." \
+  "Not landed after 30 minutes. Check Activity first" "An earlier send is still on its way. Wait for your balance." \
   "It may be on its way already: wait for your balance."; do
   [[ $(grep -rlF --include="*.swift" -- "$said" Casberi/Casberi | wc -l) -ge 2 || "$said" == "It may have gone: check"* ]] \
     || { echo "✗ nothing says \"$said\" any more: MoveFailure.unsure is out of step"; exit 1; }

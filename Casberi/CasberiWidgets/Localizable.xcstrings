@@ -2087,30 +2087,30 @@
         }
       }
     },
-    "Transactions": {
+    "Activity": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Transacciones"
+            "value": "Actividad"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "取引"
+            "value": "アクティビティ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "거래"
+            "value": "활동"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "交易"
+            "value": "动态"
           }
         }
       }

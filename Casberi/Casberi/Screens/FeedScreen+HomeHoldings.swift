@@ -1240,6 +1240,9 @@ struct HomeHoldingLine<Mark: View>: View {
     /// move): after the name it started wherever the name ended, so a run
     /// of them could not be read down.
     var trails: String? = nil
+    /// The figure in its words ("$59 spent"): what is not the figure is grey
+    /// beside it, on the side the language puts it.
+    var figureIn: String? = nil
     let act: (() -> Void)?
     let mark: Mark
 
@@ -1248,12 +1251,12 @@ struct HomeHoldingLine<Mark: View>: View {
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
          figure: String? = nil, figureInk: Color = DS.textPrimary, figureAs: HomeFigureAs = .plain, quiet: Bool = false,
          pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, figureSaid: String? = nil,
-         trails: String? = nil,
+         trails: String? = nil, figureIn: String? = nil,
          act: (() -> Void)?,
          @ViewBuilder mark: () -> Mark) {
         self.name = name; self.nameInk = nameInk; self.fact = fact; self.factInk = factInk
         self.figure = figure; self.figureInk = figureInk; self.figureAs = figureAs; self.quiet = quiet
-        self.tall = tall; self.spoken = spoken; self.state = state; self.figureSaid = figureSaid; self.trails = trails; self.act = act; self.mark = mark()
+        self.tall = tall; self.spoken = spoken; self.state = state; self.figureSaid = figureSaid; self.trails = trails; self.figureIn = figureIn; self.act = act; self.mark = mark()
     }
 
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
@@ -1351,6 +1354,23 @@ struct HomeHoldingLine<Mark: View>: View {
     }
 
     @ViewBuilder private var money: some View {
+        if let figure, let figureIn, let at = figureIn.range(of: figure) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
+                aside(figureIn[..<at.lowerBound])
+                circled
+                aside(figureIn[at.upperBound...])
+            }
+        } else {
+            circled
+        }
+    }
+
+    @ViewBuilder private func aside(_ words: Substring) -> some View {
+        let said = words.trimmingCharacters(in: .whitespaces)
+        if !said.isEmpty { Text(verbatim: said).dsText(.body20).cardInked(DS.textSecondary) }
+    }
+
+    @ViewBuilder private var circled: some View {
         if let figureSaid { sum.homeFigureCircle(figureSaid, air: 0) } else { sum }
     }
 

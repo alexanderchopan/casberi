@@ -191,7 +191,7 @@ One scroll and the only root.
   spent, across launches (2026-12-23: it was lost at the next launch, and by a
   tap that only looked).
 - **The list** stands under the keys as three things, each drawn as what it
-  is: what your money did this month (Spent, Rounded up, Earned) is a leaf
+  is: what your money did this month (Activity, Rounded up, Earned) is a leaf
   of a calendar, the month's name its title; what you keep an eye on (Needs you, Watchlist, Following, Linked: what wants you now, what moves daily, what you mostly check on) is a
   board its figures are posted on, a digit to a flap; and what you keep is
   your contacts' book beside a plate of rows (Settings and Add something,
@@ -204,7 +204,7 @@ One scroll and the only root.
   bubble over it, the only one there, so a Home with no bubble needs nothing.
   Notes stands with what you keep only while you still have notes written
   before Casberi stopped taking them.
-  The month goes by its name and says what you spent in it, "December, $1,770".
+  The month goes by its name and says what happened in it and what you spent, "December", then "Activity, $1,770 spent": Spent alone hid what came in, was swapped or moved.
   A row opens where it
   stands, one at a time, and holds what its page held, so you never leave your
   money to read about it; tapped again it shuts.
@@ -813,7 +813,7 @@ Make private and Bridge live inside those pages.
   id at Starfish's leader for two days (60 while this phone holds a deposit's
   record or a proven spend), asked after every wallet pass with
   no key, moves the balance and notifies when it lands (and stays in
-  Transactions as Tacit's own moves do), and says "Waiting
+  Activity as Tacit's own moves do), and says "Waiting
   on Starfish's next block" when slow. A deposit Starfish refused, or put in
   no block for a week, stays,
   amber, with Get it back (the landing contract's `reclaim`, Face ID).
@@ -967,9 +967,9 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   Places, Subscriptions and Fees (only when there are some), each a door to its
   page, then what came in, a paycheck into a bank as much as a payment to a
   wallet. A bar turns the whole page to its month. What is older than the bars
-  is behind Older transactions at the foot. One app's or one wallet's own list
-  has no month of yours in it and is still called Transactions, with In and Out
-  over it; so is the list behind Older transactions, which says no count (how
+  is behind Older activity at the foot. One app's or one wallet's own list
+  has no month of yours in it and is called Activity, with In and Out
+  over it; so is the list behind Older activity, which says no count (how
   many there are tells you nothing about your money) and lists a move between
   two of your wallets once. Wherever such a move is listed it is what moved on
   one line and who to who under it, and a swap is "RNBW for ETH" with what came
@@ -1047,7 +1047,7 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   was a year ago: you already have the figure in front of you. The form is in
   dollars, so a charge in another currency leaves the price to you.
 - **The icon's long press:** Move, Needs you (its count, "7 new",
-  as Home's list says it), Transactions and Hide balances (Show balances
+  as Home's list says it), Activity and Hide balances (Show balances
   while hidden, switched before the first frame). Require Face ID under them
   is iOS's own. Written as the app leaves the foreground (`QuickActions`).
 - **A tap on Home's balance hides it (owner, 2026-12-18)**, and a tap while
@@ -1125,7 +1125,7 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   usually your own money kept elsewhere, it reads in Home's order. One card
   holds "Holds", the total, what that did since you looked ("$246 less since
   Nov 30", else how many moves it made), its line and its three biggest
-  holdings. Then Send and Copy address as your replies, then Transactions:
+  holdings. Then Send and Copy address as your replies, then Activity:
   the three newest in Home's row shape, each with its day, and a door to all
   of them. With one wallet followed, Home's Following row opens this page
   directly, and back goes to Home. The next wallet is followed from Home's
@@ -1471,11 +1471,11 @@ signed by this phone's key with a recovery key and an optional co-signer.
   past it, nothing is signed and the page prices it again. Ready, the receipt stands on the foot, its torn edge just over the act. Every act that moves money is a
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
-  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A status, an error and a notification name the place and say what happened and what to do, never what runs under it (a broadcaster, a relayer, a proof, shielding) or the company behind it: nobody should have to know how a place works to read where their money is. The wait on the phone is "Preparing on this iPhone", what is paid to have a move sent is "Sending fee", and a refusal is the place's ("Privacy Pools is busy. Nothing sent. Retry in a minute."). Public nodes that turn a read away for their load are asked once more, then it says "Ethereum's public nodes are busy", never the node's own words, which name its plans and its website. A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its receipt, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
+  network had it, and after that "It may have gone through: check Activity before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A status, an error and a notification name the place and say what happened and what to do, never what runs under it (a broadcaster, a relayer, a proof, shielding) or the company behind it: nobody should have to know how a place works to read where their money is. The wait on the phone is "Preparing on this iPhone", what is paid to have a move sent is "Sending fee", and a refusal is the place's ("Privacy Pools is busy. Nothing sent. Retry in a minute."). Public nodes that turn a read away for their load are asked once more, then it says "Ethereum's public nodes are busy", never the node's own words, which name its plans and its website. A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its receipt, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood come from Zerion and Alchemy, said nowhere (2026-12-10, out of Risks: a wrong figure cannot spend what is not there); only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a
-  swap from another network that can pay its own fee, already filled in. A day on Transactions says how many of its
+  swap from another network that can pay its own fee, already filled in. A day on Activity says how many of its
   rows had no price; Home's "as of" line says when a read is out. Move's
   menu stands on the page's own colour, Home out of sight: the balance and the verbs are all there is to read. Bitrefill refuses every Tor exit, so
   a gift card order goes direct and its receipt says "Bitrefill, not through
@@ -1563,7 +1563,7 @@ under a thing is a guess.
   A public send, swap or crossing you leave keeps running in the background
   and says when it lands (2026-12-08).
 - **Three widgets:** Wallet (the balance and Home's cards),
-  Transactions (today's, withheld under Hide balances), Watchlist, each a small tile made of Home's own pieces.
+  Activity (today's, withheld under Hide balances), Watchlist, each a small tile made of Home's own pieces.
 
 ## iPad
 
@@ -1610,7 +1610,7 @@ Declined or removed, and not coming back without a new decision:
 - **Lifestyle apps,** cut 2026-12-05: Apple Health, Strava, Garmin, Apple Music,
   Spotify, Duolingo, Kindle, Raindrop, Readwise; and Bankr, Radicle, Splits,
   ETH Validators. **Peer as an app** went too; Send's cash-out through Peer
-  stays, and Peer trades keep their names in Transactions.
+  stays, and Peer trades keep their names in Activity.
 - **A demo for users.** The demo is a testing and screenshot tool, and test
   builds draw no "Exit demo" over its pages. A shipped build still does, for
   an old install left in one.

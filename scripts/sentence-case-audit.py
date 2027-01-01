@@ -360,9 +360,6 @@ KNOWN_PROPER: set[str] = {
     # The Wallet's Activity page, named by the receipt that opens it
     # ("Opens Activity", a finished move's paper, 402c3429f).
     "Activity",
-    # Home's Transactions row and its page, named by Round-ups' door to it
-    # ("Its buys are in Transactions", 2026-12-07).
-    "Transactions",
     # Facet tags — naming a tag, not describing an action.
     "Release", "Review",
     # Weekday and month abbreviations: a date stamp, not a shout.

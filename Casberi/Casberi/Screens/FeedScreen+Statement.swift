@@ -13,8 +13,8 @@ extension FeedScreen {
 
     static func statementMoney(_ usd: Double) -> String {
         // Whole dollars, as Home says them (2026-12-15); cents only where
-        // they are most of the figure.
-        usd.formatted(.currency(code: "USD").precision(.fractionLength(abs(usd) < 10 ? 2 : 0)))
+        // they are most of the figure. Nothing is $0, not $0.00.
+        usd.formatted(.currency(code: "USD").precision(.fractionLength(abs(usd) >= 0.005 && abs(usd) < 10 ? 2 : 0)))
     }
 
     // MARK: - Places: the figure, the line by day, then the places

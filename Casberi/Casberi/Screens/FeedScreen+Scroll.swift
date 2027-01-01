@@ -947,8 +947,8 @@ extension FeedScreen {
         // What your account still wants, as Needs you would say it.
         let wants = pending ? String(localized: "Finish setup") : (yours != nil ? yourAccountNeeds : nil)
         // On Home the head's Activity holds the doors (2026-12-06): the
-        // panel's word is Transactions, over the verb that starts them.
-        let word = homeHeadShown ? String(localized: "Transactions") : String(localized: "Wallet")
+        // panel's word is the list's own, over the verb that starts it.
+        let word = homeHeadShown ? WalletSection.activity.label : String(localized: "Wallet")
         let back = homeHeadShown ? Self.homeWalletName : word
         SectionPanelGroup(anchor: Self.scrollAnchor(word)) {
             ActivityWord(name: word, open: {

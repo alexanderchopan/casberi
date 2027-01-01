@@ -33,11 +33,11 @@ enum MoveFailure {
     /// The app's sentences for a send that may have gone, as this phone says
     /// them: matched in its own language, which the English markers miss.
     private static var unsure: [String] {
-        [String(localized: "\(gap). It may have gone: check Transactions first."),
-         String(localized: "Can't tell if it landed · check Transactions first"),
+        [String(localized: "\(gap). It may have gone: check Activity first."),
+         String(localized: "Can't tell if it landed · check Activity first"),
          String(localized: "Not confirmed. Check your Railgun balance before resending."),
          String(localized: "Not in a block after 4 minutes. Check your Railgun balance first."),
-         String(localized: "Not landed after 30 minutes. Check Transactions first"),
+         String(localized: "Not landed after 30 minutes. Check Activity first"),
          String(localized: "An earlier send is still on its way. Wait for your balance."),
          String(localized: "Ethereum would refuse it. It may be on its way already: wait for your balance."),
          String(localized: "Ethereum would refuse it (\(gap)). It may be on its way already: wait for your balance.")]
@@ -72,7 +72,7 @@ enum MoveFailure {
             }
             return swap ? String(localized: "\(what). Nothing was swapped.") : String(localized: "\(what). Nothing was sent.")
         case .maybe:
-            return String(localized: "\(what). It may have gone: check Transactions first.")
+            return String(localized: "\(what). It may have gone: check Activity first.")
         }
     }
 

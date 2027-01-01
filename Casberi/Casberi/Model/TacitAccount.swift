@@ -1094,7 +1094,7 @@ final class TacitAccount {
             case "TooLittle": return String(localized: "Too little to swap. Nothing was sent")
             case "Moved": return String(localized: "Price moved. Nothing sent. Check the new figures")
             case "NothingQuoted", "NothingProved": return String(localized: "The quote ran out. Nothing was sent. Try again")
-            case "NotLanded": return String(localized: "Not landed after 30 minutes. Check Transactions first")
+            case "NotLanded": return String(localized: "Not landed after 30 minutes. Check Activity first")
             case "Leader", "ChainRead": return String(localized: "Tacit's chain didn't answer. Try again")
             case "Settling": return String(localized: "Your last Tacit move is still landing. Nothing sent. Retry")
             case "TooManyNotes": return String(localized: "Too many TAC pieces for one send. Nothing sent. Send less")

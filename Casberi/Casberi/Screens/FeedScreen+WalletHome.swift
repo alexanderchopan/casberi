@@ -48,7 +48,7 @@ extension FeedScreen {
     static var subscriptionsName: String { String(localized: "Subscriptions") }
     static var spendingName: String { String(localized: "Spending") }
     static var cardsName: String { String(localized: "Cards") }
-    static var transactionsName: String { String(localized: "Transactions") }
+    static var transactionsName: String { WalletSection.activity.label }
 
     // MARK: - Overview
 

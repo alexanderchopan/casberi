@@ -1136,9 +1136,6 @@ extension FeedScreen {
     /// The Wallet's moves on Home, as their section says it: Activity
     /// (was "Wallet" before). The rail's Activity page keeps
     /// "Wallet", where Activity is the page itself.
-    /// Since 2026-12-06 the group's name is not a door: its Transactions
-    /// line is, and that line and its page say one word, so the
-    /// group keeps "Activity" and the page is "Transactions".
     static var homeWalletName: String {
         #if targetEnvironment(macCatalyst)
         WalletSection.activity.label

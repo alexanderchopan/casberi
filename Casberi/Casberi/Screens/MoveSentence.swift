@@ -11335,7 +11335,7 @@ struct MoveSentence: View, Equatable {
                                 taken = true
                                 guard Date().timeIntervalSince(since) >= PublicPendingRule.receiptGrace else { continue }
                                 withAnimation(DS.Motion.standard) {
-                                    receipt?.detail = String(localized: "Can't tell if it landed · check Transactions first")
+                                    receipt?.detail = String(localized: "Can't tell if it landed · check Activity first")
                                 }
                                 return
                             }

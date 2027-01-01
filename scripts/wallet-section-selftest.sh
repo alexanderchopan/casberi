@@ -72,7 +72,7 @@ for gone in ["holdings", "security", "comingUp", "risk", "watch", "cards", "acco
     check(WalletSection(rawValue: gone) == nil, "\(gone) is not a scope")
 }
 check(WalletSection.order.count == 1, "the wallet draws no tile row: one place is a label, not a control")
-check(WalletSection.activity.label == "Transactions", "the money's stream reads Transactions, the word its door on Home says (2026-12-07)")
+check(WalletSection.activity.label == "Activity", "the money's stream reads Activity, the word its door on Home says (2026-12-07)")
 // **EVERY OTHER CASE IS A PAGE BEHIND A DOOR.** Home's five, what you
 // hold's three and Settings' two; together with the tiles they are every
 // case, each once, so a new page cannot be silently unlisted.
