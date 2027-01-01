@@ -246,6 +246,10 @@ final class SheetSweepTests: XCTestCase {
             w.hold(Self.element(w, s, hittable: true), s)
         } else if let s = step["maybe"] as? String {
             w.maybe(Self.element(w, s), within: 6, s)
+        } else if let s = step["scrollTo"] as? String {
+            // A row far down a long, lazily drawn page (Needs you): swipe
+            // until it is drawn, however many asks stand over it tonight.
+            w.scrollUntil(Self.element(w, s), s)
         } else if let s = step["focus"] as? String {
             w.focus(Self.element(w, s), s)
         } else if let text = step["type"] as? String {

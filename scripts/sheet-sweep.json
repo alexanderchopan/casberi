@@ -82,7 +82,10 @@
      "wait": 8
     },
     {
-     "swipeUp": 2
+     "maybe": "button:~ more"
+    },
+    {
+     "swipeUp": 1
     },
     {
      "tap": "button:^Hulu, "
@@ -543,11 +546,14 @@
     "-openRoom",
     "Wallet",
     "-openSection",
-    "permissions"
+    "needsYou"
    ],
    "steps": [
     {
      "wait": 8
+    },
+    {
+     "scrollTo": "button:^MetaMask Delegator"
     },
     {
      "tap": "button:^MetaMask Delegator"
@@ -565,11 +571,14 @@
     "-openRoom",
     "Wallet",
     "-openSection",
-    "threats"
+    "needsYou"
    ],
    "steps": [
     {
      "wait": 8
+    },
+    {
+     "scrollTo": "button:^Shield"
     },
     {
      "tap": "button:^Shield"
@@ -589,14 +598,14 @@
     "-openRoom",
     "Wallet",
     "-openSection",
-    "threats"
+    "needsYou"
    ],
    "steps": [
     {
      "wait": 8
     },
     {
-     "swipeUp": 1
+     "scrollTo": "button:^Main"
     },
     {
      "tap": "button:^Main"
@@ -616,14 +625,14 @@
     "-openRoom",
     "Wallet",
     "-openSection",
-    "threats"
+    "needsYou"
    ],
    "steps": [
     {
      "wait": 8
     },
     {
-     "swipeUp": 1
+     "scrollTo": "button:^Where your money sits"
     },
     {
      "tap": "button:^Where your money sits"
@@ -647,9 +656,6 @@
     },
     {
      "tap": "button:^Aztec, "
-    },
-    {
-     "swipeUp": 1
     },
     {
      "tap": "button:^Fee Juice"
@@ -746,7 +752,7 @@
      "wait": 8
     }
    ],
-   "anchor": "button:^Stop watching"
+   "anchor": "button:^Unwatch"
   },
   {
    "id": "notes-trash",
@@ -865,7 +871,7 @@
      "wait": 8
     },
     {
-     "tap": "button:~6.50, Today"
+     "tap": "button:^Blue Bottle, $"
     }
    ],
    "anchor": "button:=Sheet Grabber"

@@ -171,13 +171,16 @@ final class JourneyTests: XCTestCase {
     @MainActor func testStopTracking() {
         let w = Walk("stoptracking", launch: Walk.demo + ["-subscriptionTrack", "Hulu:15.99"], test: self)
         openMonth(w)
-        // Subscriptions stand whole on their page; each plan
-        // is one button named for it first ("Hulu, $15.99, Renews …"), its
-        // menu holding Stop tracking.
+        // Subscriptions are a line of the month; each plan is one button
+        // named for it first ("Hulu, $15.99, Renews …") that opens its
+        // sheet, where Stop tracking asks once before it does.
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
+        // The line shows the next few to renew and folds the rest ("4 more").
+        w.maybe(w.el(.button, "label ENDSWITH %@", " more"), within: 4, "the rest of Subscriptions")
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Hulu, "), "Hulu on Subscriptions")
-        w.hold(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), "hold Hulu")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), "Hulu")
         w.tap(w.visible(.button, "label == %@", "Stop tracking"), "Stop tracking")
+        w.tap(w.app.sheets.buttons["Stop tracking"].firstMatch, "Stop tracking, confirmed")
         w.gone(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), within: 8, "Hulu gone")
         w.finish()
     }
