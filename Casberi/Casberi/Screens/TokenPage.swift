@@ -33,9 +33,6 @@ struct TokenPage<Places: View>: View {
     /// ("Ethereum · Railgun") are its own. Nil for a public token.
     var within: String?
     let verbs: [Verb]
-    /// What the page offers under its keys, as Home does under its own:
-    /// Make private.
-    var asks: [Verb] = []
     /// What stands where the chart would when nothing prices this contract:
     /// a token you don't hold has no figure either, so a bare name would be
     /// a dead end. A held token draws nothing there.
@@ -88,19 +85,6 @@ struct TokenPage<Places: View>: View {
                             .foregroundStyle(DS.textSecondary) // never a place's colour
                     }
                     if !verbs.isEmpty || stopWatching != nil { keys.padding(.top, DS.Space.s4) }
-                    if !asks.isEmpty {
-                        // Home's own words under its keys, in the same ink:
-                        // in keys beside Send and Swap they read as two more
-                        // verbs, and the same offer looked different a tap
-                        // away from where it was first seen.
-                        HStack(spacing: DS.Space.s6) {
-                            ForEach(asks) { ask in
-                                HomePrivateVerb(word: ask.word, act: ask.act)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.top, DS.Space.s2)
-                    }
                     // One plain line, as every Wallet page draws its chart
                     // (2026-12-15); the pill says which way (2026-12-22).
                     chart.padding(.top, DS.Space.s6)
@@ -148,7 +132,7 @@ struct TokenPage<Places: View>: View {
         let verbs = verbs.sorted { $0.word.localizedStandardCompare($1.word) == .orderedAscending }
         // What you do with the money first, then the one that ends the watch.
         return DSVerbKeys(keys: verbs.map { verb in .init(id: verb.id, word: verb.word, glyph: verb.glyph, act: verb.act) }
-                          + (stopWatching.map { [.init(id: "stop", word: String(localized: "Stop watching"), act: $0)] } ?? []))
+                          + (stopWatching.map { [.init(id: "stop", word: String(localized: "Unwatch"), glyph: "minus.circle", act: $0)] } ?? []))
     }
 
     // MARK: - What it last did

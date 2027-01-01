@@ -166,7 +166,7 @@ extension FeedScreen {
                 }
             }
             Button(role: .destructive) { stopWatching(token) } label: {
-                Label(String(localized: "Stop watching"), systemImage: "minus.circle")
+                Label(String(localized: "Unwatch"), systemImage: "minus.circle")
             }
         }
         .walletListRow()

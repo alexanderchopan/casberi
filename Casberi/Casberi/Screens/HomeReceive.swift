@@ -464,7 +464,7 @@ struct HomeMoveKeys: View {
     }
 }
 
-/// The words, one drawing for both places that say them under the keys.
+/// Make private's words under Home's keys.
 struct HomePrivateVerb: View {
     var word = MakePrivateChat.title
     let act: () -> Void

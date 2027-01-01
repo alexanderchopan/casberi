@@ -219980,34 +219980,6 @@
         }
       }
     },
-    "Stop following" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dejar de seguir"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "フォローをやめる"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "팔로우 취소"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "取消关注"
-          }
-        }
-      }
-    },
     "Stop following %@" : {
       "localizations" : {
         "es" : {
@@ -220368,34 +220340,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "停止跟踪 %@？"
-          }
-        }
-      }
-    },
-    "Stop watching" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dejar de seguir"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "監視をやめる"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지켜보기 중지"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "停止关注"
           }
         }
       }

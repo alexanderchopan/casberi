@@ -151,8 +151,6 @@ struct WalletTokenSheet: View {
         let account = YourAccountDemo.shownAddress
         let send = MoveSentence.holdingDraft(.send, symbol: position.symbol, parts: position.parts, account: account)
         let swap = MoveSentence.holdingDraft(.swap, symbol: position.symbol, parts: position.parts, account: account)
-        // Make private: Send's own page, To on the private places (2026-12-17).
-        let hide = MoveSentence.privateDraft(symbol: position.symbol, parts: position.parts, account: account)
         // Earn, opened with this token picked, where a place pays on it.
         let earn = send.flatMap { MoveSentence.earnDraft(position.symbol, near: $0.network) }
         TokenPage(symbol: position.symbol,
@@ -166,7 +164,6 @@ struct WalletTokenSheet: View {
                           swap.map { d in .init(word: String(localized: "Swap"), glyph: MoveMenu.Verb.swap.glyph) { ask(d) } },
                           earn.map { d in .init(word: MoveMenu.Verb.earn.label, glyph: MoveMenu.Verb.earn.glyph) { ask(d) } }]
                       .compactMap { $0 },
-                  asks: [hide.map { d in .init(word: MakePrivateChat.title) { ask(d) } }].compactMap { $0 },
                   stopWatching: stopWatching.map { stop in { stop(); dismiss() } },
                   open: open) {
             // In one place, the line above says it.

@@ -783,7 +783,7 @@ struct AddressCard: View {
             if WalletHere.isOn, isWatched {
                 Button(role: .destructive) {
                     WalletUnwatch.perform(current, context: modelContext, chrome: chrome, bridges: bridges)
-                } label: { Label("Stop following", systemImage: "minus.circle") }
+                } label: { Label("Unfollow", systemImage: "minus.circle") }
             } else if WalletHere.isOn, WalletStore.shared.canWatchMore, !current.kind.isMonogram {
                 Button {
                     // The BOOK's address, which is the resolved form — the same
@@ -1199,7 +1199,7 @@ struct AddressCard: View {
         // tiles and the pinned slab were this card's own parts.
         VStack(alignment: .trailing, spacing: DS.Space.s2) {
             if hasOverflow { overflowMenu }
-            DSVerbKeys(keys: replies(copyValue), across: 4)
+            DSVerbKeys(keys: replies(copyValue))
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, DS.Space.s4)

@@ -255,7 +255,7 @@ detail small under it.
   each with Contacts' own faces; a typed name finds your own people before it
   is looked up. The whole row follows. In Add that is your answer and the
   chat ends on it, a bubble that opens the wallet's page; from Following it stays open and each + turns to a tick.
-  One you follow already opens its page, where Stop following is (2026-12-23).
+  One you follow already opens its page, where Unfollow is.
   Under them, the Safes you sign for and Sign for another Safe.
   Connect a wallet stands under the names.
 - **A Tron address is refused by name** (2026-12-22): Casberi reads no Tron,
@@ -393,9 +393,9 @@ Make private and Bridge live inside those pages.
   tell the places apart. So the places are one table (Hides, Ready, Cost,
   Earns), and it stands in Send's To whenever a public token is in From:
   whoever taps Send can compare them without knowing another page exists.
-  Make private's four doors (under Home's keys with a public token open, on
-  a token's page and its long press, and a reply under Home's balance when
-  public money arrives) open that same Send, the token in From and To open
+  Make private's doors (under Home's keys with a public token open, a
+  token's long press, and a reply under Home's balance when public money
+  arrives) open that same Send, the token in From and To open
   on the table, so the first time shows that making money private is a
   send. A page of its own hid that. A door that names no token opens
   Send's From. What a token needs first is said under To, with its way on
@@ -1067,7 +1067,10 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   moved since you looked under "Since Nov 30", with what moved, the rest
   under "Quiet", a name and its figure alone. A page listed the same
   wallets a second time, and nothing in the app opened it. Each wallet
-  opens its own page from the row.
+  opens its own page from the row. The row and the page count a wallet's
+  moves by one rule: what waits on a signature, what has a date coming, a
+  bill, a balance as it stands and an offer are not moves, and a private
+  move is counted once.
   **A wallet's own page is a second Home** (owner, 2026-12-19): since it is
   usually your own money kept elsewhere, it reads in Home's order. One card
   holds "Holds", the total, what that did since you looked ("$246 less since
@@ -1089,7 +1092,7 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   is not today. The first time it appears a toast says so. A
   token counts only when the key opens it and Tacit's set, checked against
   its pool on Ethereum, holds it, so a figure can be short and never long.
-  Stop following once and it stays gone, on every device, and the address is
+  Unfollow once and it stays gone, on every device, and the address is
   not asked about again. Forgetting Tacit takes it too, and opening Tacit
   again brings it back. Posted weighed against Private: a Bitcoin explorer
   learns that address is being looked at, through Tor where Tor is on.
@@ -1104,12 +1107,15 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   the token its figure is about once you watch more than one ("ETH +2.1%").
   A watched token opens a sheet, never a page, and it is the held token's
   own: one you hold shows what you have, where, and its keys; one you
-  don't shows its name, its chart and Swap for it as its key. Stop watching
-  is the last button in the bar on both, as Stop following is on a
-  wallet's page: the same act is drawn the same way wherever it stands.
+  don't shows its name, its chart and Swap for it as its key. Unwatch
+  is the last button in the bar on both, as Unfollow is on a wallet's
+  page: the same act is drawn the same way wherever it stands. One word
+  each, so four buttons stand on one row; a menu that offers the same act
+  says the same word.
   One held only in private places says what is
   there, and its keys are those places' own. Two pictures of one token
-  read as two tokens.
+  read as two tokens. The sheet has no Make private link: Send is a
+  button on it, and Send's To is where the private places are compared.
   A token on All says its day's move only at five percent or more, in
   whole percents ("+13%"): a tenth is noise beside the money. It stands
   at the trailing edge, before the money: after the name it began wherever

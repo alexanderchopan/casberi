@@ -202,14 +202,14 @@ SWIFT
 
 swiftc -O -o "$TMP/run" "$RULES" "$TMP/main.swift" 2>&1 | grep -v "^$" || true
 [[ -x "$TMP/run" ]] || { echo "✗ watchlist-selftest: compile failed"; exit 1; }
-# Stop watching is a button in the bar on every watched token's sheet, held or
-# not, as Stop following is on a wallet's page. A row at the foot drew the
+# Unwatch is a button in the bar on every watched token's sheet, held or
+# not, as Unfollow is on a wallet's page. A row at the foot drew the
 # same act two ways.
 grep -qF 'stopWatching: { stop(); dismiss() },' Casberi/Casberi/Screens/WatchedTokenSheet.swift \
-  && grep -qF '[.init(id: "stop", word: String(localized: "Stop watching"), act: $0)]' Casberi/Casberi/Screens/TokenPage.swift \
-  && ! grep -qF 'Text("Stop watching")' Casberi/Casberi/Screens/TokenPage.swift \
+  && grep -qF '.init(id: "stop", word: String(localized: "Unwatch"), glyph: "minus.circle", act: $0)' Casberi/Casberi/Screens/TokenPage.swift \
+  && ! grep -qF 'Text("Unwatch")' Casberi/Casberi/Screens/TokenPage.swift \
   && [ "$(grep -cF 'stopWatching:' Casberi/Casberi/Screens/FeedScreen+Sheets.swift)" = 2 ] \
-  || { echo "✗ Stop watching is no longer a button in the bar, or a held token you watch has no way to stop"; exit 1; }
+  || { echo "✗ Unwatch is no longer a button in the bar, or a held token you watch has no way to stop"; exit 1; }
 # A watched token held only in private places says what is there: the public read lists none of it.
 grep -qF '.filter(\.privately),' Casberi/Casberi/Screens/FeedScreen+Sheets.swift \
   && grep -qF 'return BalancePrivacy.shared.withheld ? BalancePrivacy.mask : WalletValue.exactMoney(heldUSD)' Casberi/Casberi/Screens/WatchedTokenSheet.swift \

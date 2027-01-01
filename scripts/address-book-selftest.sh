@@ -204,8 +204,8 @@ grep -q 'WalletUnwatch.perform(' "$TMP/views-bare.swift" \
 # destructive verb and the book's were both spelled "Remove" and meant two
 # different things, so unwatching read as a delete that had failed. Each failure
 # below renders as a perfectly ordinary menu.
-grep -q 'Label("Stop following"' "$TMP/views-bare.swift" \
-  || { echo "✗ the address card's follow verb is not 'Stop following'"; exit 1; }
+grep -q 'Label("Unfollow"' "$TMP/views-bare.swift" \
+  || { echo "✗ the address card's follow verb is not 'Unfollow'"; exit 1; }
 grep -qE 'Label\("Remove", ' "$TMP/views-bare.swift" \
   && { echo "✗ the address card says the bare 'Remove' again"; exit 1; }
 

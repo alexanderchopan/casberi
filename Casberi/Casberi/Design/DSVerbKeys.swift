@@ -21,18 +21,15 @@ struct DSVerbKeys: View {
     }
 
     let keys: [Key]
-    /// The most keys one bar holds. Three by default, so a page's usual
-    /// three stand on one bar and no caller counts them: at two, a third
-    /// key fell to a bar of its own, as wide as the two above it.
-    var across = 3
+    /// The most keys one bar holds. Four, so a page's keys stand on one
+    /// bar: split two and two, four keys read as a grid, which no page here
+    /// draws.
+    var across = 4
 
-    /// Bars as even as they come: four at three across is two and two, never
-    /// three and one.
+    /// One bar up to `across`; past that, a full bar and then the rest.
     static func bars(_ count: Int, across: Int) -> [Range<Int>] {
         guard count > 0, across > 0 else { return [] }
-        let rows = (count + across - 1) / across
-        let wide = (count + rows - 1) / rows
-        return stride(from: 0, to: count, by: wide).map { $0..<min($0 + wide, count) }
+        return stride(from: 0, to: count, by: across).map { $0..<min($0 + across, count) }
     }
 
     var body: some View {

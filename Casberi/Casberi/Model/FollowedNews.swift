@@ -90,16 +90,38 @@ final class FollowedNews {
         fetch.fetchLimit = 600
         let rows = (try? context.fetch(fetch)) ?? []
         let store = WalletStore.shared
-        var out: [String: [FollowedSince.Move]] = [:]
-        for address in followed { out[address] = [] }
-        for thing in rows where thing.isLive && thing.securityFlag == nil {
+        // The Safe queue as the page reads it: what waits on your signature.
+        let pending = Set(SafeBridge.pendingSnapshot().map(\.ref))
+        var mine: [String: [Thing]] = [:]
+        for thing in rows where thing.isLive && thing.securityFlag == nil && Self.isMove(thing, safePending: pending, now: now) {
             guard let stored = thing.walletAddress,
                   let address = followed.first(where: { store.scopeMatches(stored, scope: $0) }),
                   let since = seen[address], thing.capturedAt > since else { continue }
-            out[address, default: []].append(.init(title: thing.title, at: thing.capturedAt))
+            mine[address, default: []].append(thing)
+        }
+        // A private move is listed twice, by the place and by the chain; the
+        // page counts it once.
+        var out: [String: [FollowedSince.Move]] = [:]
+        for address in followed {
+            let things = mine[address] ?? []
+            let twins = MoneyReceipt.privateTwins(things.map { ($0.sourceRef, $0.content) })
+            out[address] = things.enumerated().filter { !twins.contains($0.offset) }
+                .map { .init(title: $0.element.title, at: $0.element.capturedAt) }
         }
         if out != moves { moves = out }
         revision &+= 1
+    }
+
+    /// **A MOVE IS WHAT THE WALLET'S OWN PAGE COUNTS AS ONE.** Its page leaves
+    /// out what waits on someone or has a date coming (an unlock, a vote
+    /// closing), a bill that repeats, a balance as it stands and an offer:
+    /// none of those is something the wallet did. Counted here and not there,
+    /// Home's row said 29 moves over a page that said 26.
+    static func isMove(_ thing: Thing, safePending: Set<String>, now: Date) -> Bool {
+        if MoneyReceipt.isState(source: thing.source, ref: thing.sourceRef) || MoneyReceipt.isOffer(ref: thing.sourceRef) { return false }
+        if SubscriptionsSource.isBill(thing, now: now) || WalletNeedsYou.dueSoon(thing.dueAt, now: now) { return false }
+        return !WalletNeedsYou.waiting(source: thing.source, ref: thing.sourceRef, tags: thing.tags,
+                                       capturedAt: thing.capturedAt, safePending: safePending, zfi: .init(), now: now)
     }
 
     /// The wallets with news, newest move first, then the quiet ones in the

@@ -49,7 +49,7 @@ extension FeedScreen {
                 Button(role: .destructive) {
                     WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)
                 } label: {
-                    Label(String(localized: "Stop following"), systemImage: "minus.circle")
+                    Label(String(localized: "Unfollow"), systemImage: "minus.circle")
                 }
             }
         }
@@ -208,13 +208,13 @@ extension FeedScreen {
         var acts: [DSVerbKeys.Key] = []
         // Nothing here can be sent to a Bitcoin address.
         if YourAccountDemo.shownAddress != nil, !BitcoinAddress.isWatchable(hex) {
-            acts.append(.init(id: "send", word: String(localized: "Send")) {
+            acts.append(.init(id: "send", word: String(localized: "Send"), glyph: MoveMenu.Verb.send.glyph) {
                 DSHaptic.selection()
                 chrome.moveDraft = MoveSentence.sendDraft(to: hex)
                 chrome.moveTray = true
             })
         }
-        acts.append(.init(id: "copy", word: String(localized: "Copy address")) {
+        acts.append(.init(id: "copy", word: String(localized: "Copy address"), glyph: "doc.on.doc") {
             DSPasteboard.copy(hex)
             DSHaptic.tap()
             chrome.flash(String(localized: "Copied"), detail: String(localized: "\(name)'s address"))
@@ -223,7 +223,7 @@ extension FeedScreen {
         // Following, where it was, is gone.
         // Last in the bar: the likeliest leads.
         if let entry = WalletUnwatch.entry(for: address) {
-            acts.append(.init(id: "stop", word: String(localized: "Stop following")) {
+            acts.append(.init(id: "stop", word: String(localized: "Unfollow"), glyph: "minus.circle") {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {
                     chrome.walletScope = nil

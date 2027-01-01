@@ -140,4 +140,13 @@ for f in Model/TacitAccount.swift Screens/FeedScreen+WalletPrivate.swift Screens
     if grep -qE 'bitcoinTAC|TacitBitcoin\.shared\.(lines|usd)' "$APP/$f"; then fail "what Tacit holds on Bitcoin is counted in Tacit's own card ($f)"; fi
 done
 
+# Home's row counts a wallet's moves as its page does: the page's own rule
+# for what is no move, and the Safe queue it reads.
+grep -qF 'Self.isMove(thing, safePending: pending, now: now)' "$APP/Model/FollowedNews.swift" \
+  && grep -qF 'SafeBridge.pendingSnapshot()' "$APP/Model/FollowedNews.swift" \
+  && grep -qF 'MoneyReceipt.privateTwins(things.map' "$APP/Model/FollowedNews.swift" \
+  || fail "Home's Following row counts moves by a rule of its own again: it said 29 over a page that said 26"
+# The token sheet carries no Make private link: Send is a button on it.
+if grep -qE 'asks:|HomePrivateVerb' "$APP/Screens/TokenPage.swift" "$APP/Screens/WalletTokenSheet.swift"; then fail "the token sheet offers Make private again, beside its Send button"; fi
+
 print "✓ followed-since self-test passed"

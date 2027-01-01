@@ -691,7 +691,7 @@ guard DSChip.swift "if ranges.count > 1" \
 # two the Feed's Wallet section offered (it grew; that section is deleted,
 # and the menu is the Accounts header's alone). The list
 # is Following, a door on Home: your own account apart (it is Your account's),
-# every other account a row with its Rename and Stop following.
+# every other account a row with its Rename and Unfollow.
 # Following is a row of Home that opens in place, and each wallet has its own
 # page. A page listing them said the row a second time.
 deny FeedScreen.swift "walletFollowingPage" \
@@ -707,8 +707,8 @@ deny WalletHome "walletDoor(.following, figure:" \
 grep -q -- 'guard stage == .follow else { return false }' Casberi/Casberi/Screens/HomeAddChat.swift \
   && grep -q -- 'close { chrome.landOnAccount(address) }' Casberi/Casberi/Screens/HomeAddChat.swift \
   || fail "drift: a wallet you follow no longer opens from the +'s Wallets, the one list of them (2026-12-23)"
-grep -q -- 'id: "stop", word: String(localized: "Stop following")' Casberi/Casberi/Screens/FeedScreen+Followed.swift \
-  || fail "drift: a followed wallet's page lost Stop following (2026-12-23)"
+grep -q -- 'id: "stop", word: String(localized: "Unfollow"), glyph: "minus.circle")' Casberi/Casberi/Screens/FeedScreen+Followed.swift \
+  || fail "drift: a followed wallet's page lost Unfollow"
 # The switch: three words, Following lit for any wallet you follow, its lit
 # word a way back (a second tap on Following leaves one wallet for all).
 guard WalletWhose.swift "case yours, following, everything" \
