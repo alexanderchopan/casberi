@@ -201,6 +201,7 @@ struct MovePrivateSentence<Head: View>: View {
             #endif
             #if DEBUG
             NSLog("[Casberi] movePrivate: %@ %@", move.mode == .send ? "send" : "deposit", String(describing: move.stage))
+            if UserDefaults.standard.bool(forKey: "movePrivateGo"), move.crossingUnread { await move.readCrossing() }
             if UserDefaults.standard.bool(forKey: "movePrivateGo"), move.stage == .ready, ready {
                 await move.run()
             }
@@ -279,7 +280,7 @@ struct MovePrivateSentence<Head: View>: View {
 
     /// Ready to act: an amount, and switch on, an address.
     private var ready: Bool {
-        move.stage == .ready && move.amountFits && (move.mode == .deposit || move.recipient.map(PrivateMoney.isAddress) == true || move.tag != nil)
+        move.stage == .ready && move.amountFits && !move.crossingUnread && (move.mode == .deposit || move.recipient.map(PrivateMoney.isAddress) == true || move.tag != nil)
     }
 
     // MARK: - The sentence
@@ -720,7 +721,7 @@ struct MovePrivateSentence<Head: View>: View {
         if let why = move.crossingFailure {
             usdcShortLine(why)
         } else if move.crossingKey != nil {
-            let fee = move.crossingFee.flatMap { PrivateMoney.numberUp($0, decimals: move.decimals, places: move.isDollar ? 2 : 6) }
+            let fee = move.crossingUnread ? nil : move.crossingFee.flatMap { PrivateMoney.numberUp($0, decimals: move.decimals, places: move.isDollar ? 2 : 6) }
             MoveDeckFacts(facts: [
                 .init(name: String(localized: "Across"),
                       value: fee.map { String(localized: "about \($0) \(move.word(move.symbol))") } ?? String(localized: "Checking…"),
@@ -1158,6 +1159,17 @@ struct MovePrivateSentence<Head: View>: View {
                 // As Aztec's, Railgun's and public Send's: never a grey Hold
                 // to send that says nothing (2026-12-15).
                 MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
+            } else if move.crossingUnread {
+                // **NO HOLD BEFORE ACROSS'S FEE IS KNOWN.** Held while the
+                // receipt said "Checking…", it sent at a cost not shown yet,
+                // and then waited on the same check.
+                if open != nil {
+                    MoveFootWord(word: String(localized: "Next")) { withAnimation(DS.Motion.standard) { open = nil } }
+                } else if move.crossingFailure != nil {
+                    MoveFootWord(word: String(localized: "Try again")) { Task { await move.readCrossing() } }
+                } else {
+                    MoveFootWord(word: String(localized: "Checking…"), ink: DS.textSecondary)
+                }
             } else {
                 MoveHoldWord(word: moment == nil ? check.holdWord : MakePrivateMoment.holdWord, ink: check.holdInk(DS.moveInk),
                              enabled: ready && check.covers(payee), hides: moment != nil) {
