@@ -66,9 +66,9 @@ extension ShieldBridge {
         guard status == 200, let token = (json as? [String: Any])?["token"] as? String else {
             let why = ((json as? [String: Any])?["message"] as? String) ?? ((json as? [String: Any])?["error"] as? String)
             let reason = ((json as? [String: Any])?["reason"] as? String) ?? ""
+            if linkedElsewhere(reason: reason, why: why) { throw linkedFailure(coSigner: coSigner) }
             throw Failure(message: why.map { String(localized: "Shield refused the sign-in: \($0)") }
-                          ?? String(localized: "Shield did not accept your account's signature"),
-                          overLimit: linkedElsewhere(reason: reason, why: why))
+                          ?? String(localized: "Shield did not accept your account's signature"))
         }
         session = (account, token, Date.now.addingTimeInterval(20 * 60))
         return token
@@ -114,12 +114,13 @@ extension ShieldBridge {
             let reason = (o?["reason"] as? String) ?? ""
             NSLog("shieldBridge| no limit | %@ | status %d | %@", direction.rawValue, status, reason)
             guard status != 0 else { throw Failure(message: String(localized: "Shield did not answer")) }
+            if linkedElsewhere(reason: reason, why: why) { throw linkedFailure(coSigner: coSigner) }
             // Shield's own "needs_passport" refusal names the score.
             throw Failure(message: reason == "pending_hold"
                             ? String(localized: "An earlier try holds part of your limit. It frees within 35 minutes.")
                             : why ?? String(localized: "Shield did not give a limit for this move"),
                           forScore: reason == "needs_passport",
-                          overLimit: limitReasons.contains(reason) || linkedElsewhere(reason: reason, why: why))
+                          overLimit: limitReasons.contains(reason))
         }
         let limit = Limit(maxAmount: string(o["maxAmount"]), nonce: string(o["nonce"]), deadline: string(o["deadline"]),
                           signature: l1 ?? "", aztecSignature: l2)
@@ -136,6 +137,15 @@ extension ShieldBridge {
         let r = reason.lowercased()
         return r.contains("link") || r.contains("binding") || r.contains("conflict")
             || (why?.lowercased().contains("already linked") ?? false)
+    }
+
+    /// Shield's own words name an account nobody can reconnect to, past
+    /// where the line is cut; these say what is tied and what moves it.
+    static func linkedFailure(coSigner: Bool) -> Failure {
+        Failure(message: coSigner
+                    ? String(localized: "Shield ties your co-signer to another Aztec account")
+                    : String(localized: "Shield ties this iPhone to another Aztec account. Use a co-signer with a score."),
+                overLimit: true)
     }
 
     /// The last limit out Shield signed, until a send uses it.

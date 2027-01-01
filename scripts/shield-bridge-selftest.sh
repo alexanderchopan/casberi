@@ -687,6 +687,18 @@ grep -q 'guard let coSigner = found, let theirs, theirs.eligible, !theirs.sancti
   && (( $(grep -c 'limit = try await Self.limit(.outOfAztec, asset: asset, units: units, account: coSigner, aztec: aztec, coSigner: true)' "$APP") == 2 )) \
   && grep -q 'where refused.overLimit {' "$APP" \
   || { echo "✗ an exit signs in to Shield other than by your co-signer"; exit 1; }
+# In as out: a limit used up, or this iPhone's key tied to another Aztec
+# account, passes to the co-signer, and with none the refusal is said.
+passes_on() {
+  awk '/ShieldBridge.depositFromKey\(/{k=NR} k&&/where refused.overLimit \{/{r=NR} r&&/guard viaCoSigner != nil else \{ throw refused \}/{g=NR} g&&/ShieldBridge.depositFromCoSigner\(/{c=NR} END{exit !(k && r && g && c)}' "$1" \
+    && (( $(grep -c 'if linkedElsewhere(reason: reason, why: why) { throw linkedFailure(coSigner: coSigner) }' "$2") == 2 ))
+}
+passes_on "$MOVEAZ" "$APP" \
+  || { echo "✗ a move into Aztec stops at this iPhone's Shield key with a co-signer that could make it"; exit 1; }
+sed 's/where refused.overLimit {/where refused.forScore {/' "$MOVEAZ" > "$TMP/moveaz.swift"
+passes_on "$TMP/moveaz.swift" "$APP" && { echo "✗ a move in that never passes to the co-signer goes unseen"; exit 1; }
+sed 's/if linkedElsewhere(reason: reason, why: why) { throw/if false { throw/' "$APP" > "$TMP/shieldapp.swift"
+passes_on "$MOVEAZ" "$TMP/shieldapp.swift" && { echo "✗ a tied key that is not passed over goes unseen"; exit 1; }
 grep -q 'guard stage == .reading || stage == .ready else { return }' "$MOVEAZ" \
   || { echo "✗ a refresh behind the stored balance can undo a move under way"; exit 1; }
 grep -q 'if typed.hasPrefix(".") { typed = "0" + typed }' "$MOVEAZ" \
