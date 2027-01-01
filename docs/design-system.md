@@ -26,7 +26,7 @@ Casberi's four principles, in order, are Yours, Private, Posted and Crafted (`do
 **Alive.**
 10. Every button answers the hand. A row or word wears `RowPress`; a disc or a pick (a chip, a switch) wears `PressSpring`; every button that does something is a key (`PressKey`). Never `.plain`.
 11. Change moves, it doesn't jump. Picks crossfade on `DS.Motion.standard`, changing glyphs morph (`dsSymbolSwap`), and indicators glide without bouncing.
-12. Motion marks an event, once: money in, a goal reached, something read. Never a page opening for the hundredth time. During a refresh, motion is Core Animation, and deferred work waits for a still hand (`GestureGate`). Reduce Motion fades or draws still.
+12. Motion marks an event, once: money in, something read. Never a page opening for the hundredth time. During a refresh, motion is Core Animation, and deferred work waits for a still hand (`GestureGate`). Reduce Motion fades or draws still.
 13. The keyboard covers the Move bar; it never lifts it.
 
 ## Materials

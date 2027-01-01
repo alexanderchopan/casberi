@@ -704,14 +704,6 @@ extension FeedScreen {
         })
     }
 
-    /// **THE SAVINGS GOAL'S STATUS, IN HOLDINGS (user:
-    /// "agree roundups and savings goal move there").** The percent the two
-    /// private balances have reached, one of All's doors; nil with no goal.
-    var walletSavingsGoalPercent: String? {
-        guard walletShowsPrivatePlaces, let goal = SavingsGoalStore.shared.shown else { return nil }
-        return SavingsGoal.percent(saved: SavingsGoal.savedNow(), goal: goal)
-    }
-
     /// Your private balance by token, in dollars: Privacy Pools' held notes
     /// and Railgun's, the money the Wallet counts as one "Private" venue.
     var walletPrivateByToken: [String: Double] {

@@ -706,12 +706,6 @@ extension FeedScreen {
         if selectedSeat == nil, nftShelfEntry != nil {
             out.append(.init(name: WalletSection.nfts.label, figure: walletNFTCount) { homeOpen(.nfts) })
         }
-        if let percent = walletSavingsGoalPercent {
-            out.append(.init(name: String(localized: "Savings goal"), figure: percent) {
-                DSHaptic.selection()
-                chrome.homeAdding = homeAdding(at: .savings)
-            })
-        }
         // The tokens you hid keep a door: the list that brings each back.
         let hidden = portfolioUnhidden?.hiddenItems(walletHidden).count ?? 0
         if hidden > 0 {

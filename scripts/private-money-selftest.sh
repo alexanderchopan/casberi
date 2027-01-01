@@ -247,8 +247,7 @@ use "$MSCREEN" 'chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveR
   && ! grep -q 'Text("Add money")' "$HOLD" && grep -q '                walletOpenHolding(holding)' "$HOLD" \
   && grep -q '            chrome.movePrivately = .send' "Casberi/Casberi/Screens/WalletHoldingSheet.swift" \
     || { echo "✗ A place's name opens a send, Add money is back, or a private row's page no longer sends from it"; exit 1; }
-# The savings goal's sheet is the section's own; any other sheet
-# would be a private flow outside Move.
+# Any sheet of Holdings' own would be a private flow outside Move.
 # On its way's steps are a read: the sheet moves nothing, and its
 # one door opens Move. A claim link's sheet is the link's own
 # (docs/specs/claim-links-spec.md): Copy, Share and Take it back, which can

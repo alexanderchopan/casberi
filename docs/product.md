@@ -161,8 +161,8 @@ One scroll and the only root.
     it; opening another closes the first. Private ends in "Add your Tacit
     account" until you have added yours.
   - One rule: a group opens in place, a token opens its sheet. "8 more" opens
-    every token of $10 or more, then the ones under $10, Positions, NFTs and
-    Savings goal, and shuts it again. The card is always shut when you come back.
+    every token of $10 or more, then the ones under $10, Positions and NFTs,
+    and shuts it again. The card is always shut when you come back.
   - A token that moved 5% or more today says so on its row; a warning inside a
     shut card shows its amber word on "8 more". No percentages, small charts or
     sorting.
@@ -239,13 +239,14 @@ detail small under it.
   grey. One that cannot be answered yet is not offered: Round-ups waits until
   you have an account, Co-signer stands while you have none, and Tacit takes its
   place until yours is added.
-- **Round-ups** is the goal and Round-ups together (owner, 2026-12-23). It opens on
-  what stands ("You've saved $320 of $500", "Round-ups is on, to the next $1"),
-  then asks which to change.
+- **Round-ups** opens on what stands ("Round-ups is on, to the next $1") and
+  asks the step straight away. There is no savings goal: it counted only two
+  private places, moved with prices, and a wallet for moving money is not
+  where you save. Rounded up says what round-ups moved.
 - **Each is the app's own page, in the chat** (owner, 2026-12-21: "we have
   contacts today … that should be embedded here"), never questions made up for
   it: Contacts whole, with New contact its own tray; Follow; the Linked list;
-  Track a subscription with its form; Watch; Savings goal; Round-ups.
+  Track a subscription with its form; Watch; Round-ups.
 - **Contacts** is everyone A–Z in one bubble, on one line each, the address's
   tail at the end, and Search at the foot beside the way out. New contact is
   the list's first row, in the ink of something new. A row of recent faces

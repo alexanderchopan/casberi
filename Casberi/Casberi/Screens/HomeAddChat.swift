@@ -10,9 +10,8 @@ import SwiftData
 /// learned the move and home card are 'one thing', in reality so are settings
 /// and the plus menu").** Your face left the card's corner, where it was a
 /// second door beside the balance; Settings is the list's last row, and opens in
-/// the chat as every other row does. The goal and Round-ups are one row,
-/// Round-ups: "Savings" read as a savings account. The names are plural: what
-/// the row opens lists what you have.
+/// the chat as every other row does. The names are plural: what the row
+/// opens lists what you have.
 ///
 /// **NO SECOND LINE (owner, 2026-12-24: "we could have the entire menu
 /// without subtext").** Most of the grey lines said the name again ("Watchlist"
@@ -46,7 +45,8 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         // Subscriptions' own, as on their tile: what comes round again.
         case .subscription: SubscriptionWords.planGlyph
         case .watch: "chart.line.uptrend.xyaxis"
-        case .savings: "target"
+        // Round-ups' own, as on its row.
+        case .savings: ScopeTileGlyph.roundUps
         case .coSigner: "key.fill"
         case .tacit, .settings: "" // Tacit's logo and your own face, never a glyph
         }
@@ -65,8 +65,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .link: String(localized: "Which account?")
         case .subscription: String(localized: "What do you pay for?")
         case .watch: String(localized: "Which token?")
-        case .savings: HomeSavings.standing.isEmpty ? String(localized: "Save how?")
-            : String(localized: "Change what?")
+        case .savings: HomeSavings.roundUpsAsk
         case .settings: String(localized: "Change what?")
         case .coSigner: String(localized: "What's its address?")
         case .tacit: YourAccountFacts.coSigners.first
@@ -76,28 +75,12 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
     }
 }
 
-/// What stands of your savings, each a line said as Savings opens: how far
-/// the goal is, and Round-ups while they are on.
+/// What stands of Round-ups, said as its row opens: the step, while they are on.
 @MainActor enum HomeSavings {
     static var roundUps: RoundUps.Setting { YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting }
 
     static var standing: [String] {
-        var out: [String] = []
-        if let goal = SavingsGoalStore.shared.shown {
-            let saved = SavingsGoal.savedNow()
-            let sum = WalletValue.money(goal.dollars)
-            out.append(BalancePrivacy.shared.withheld
-                ? String(localized: "You're \(SavingsGoal.percent(saved: saved, goal: goal)) of the way to your goal")
-                : saved >= goal.dollars ? String(localized: "You reached your goal, \(sum)")
-                : String(localized: "You've saved \(WalletValue.money(saved)) of \(sum)"))
-        }
-        if roundUps.on { out.append(String(localized: "Round-ups is on, to the next $\(roundUps.step)")) }
-        return out
-    }
-
-    static var goalAsk: String {
-        SavingsGoalStore.shared.shown != nil ? String(localized: "New goal?")
-            : String(localized: "How much?")
+        roundUps.on ? [String(localized: "Round-ups is on, to the next $\(roundUps.step)")] : []
     }
 
     static var roundUpsAsk: String {
@@ -209,7 +192,7 @@ struct HomeAddChat: View {
         case contact, follow
         case link, linking(app: String), wallet(app: String), simplefin
         case subscription, price(SubscriptionAddTray.Pick)
-        case watch, savings, goal, goalBy(Double), roundUps, coSigner, tacit
+        case watch, roundUps, coSigner, tacit
         case settings, setting(SettingsAsk)
         case done(HomeAddFace?, Text)
 
@@ -243,8 +226,7 @@ struct HomeAddChat: View {
     @State private var waiting = false
     /// What was added, for Home's chat to hold once the thread is put away.
     @State private var landing: [HomeAddPast] = []
-    /// Which of `landing` a new goal, or new Round-ups, stands in for.
-    @State private var landedGoal: UUID?
+    /// Which of `landing` new Round-ups stands in for.
     @State private var landedRoundUps: UUID?
     /// Earlier adds whose pages still stand.
     @State private var alive: Set<UUID> = []
@@ -284,7 +266,7 @@ struct HomeAddChat: View {
         // Every row a page's reply names (2026-12-24): Watchlist, Subscriptions
         // and Linked opened on Settings' plate under their own question.
         var stage: Stage = switch at {
-        case .savings: .savings
+        case .savings: .roundUps
         case .follow: .follow
         case .watch: .watch
         case .subscription: .subscription
@@ -409,15 +391,10 @@ struct HomeAddChat: View {
         }
         #if DEBUG
         .task {
-            // `-homeAddPick tacit`: that reply given as the thread opens;
-            // `goal` and `roundUps` are Savings' two, a question further in.
+            // `-homeAddPick tacit`: that reply given as the thread opens.
             guard adding.at == nil, let named = UserDefaults.standard.string(forKey: "homeAddPick") else { return }
             try? await Task.sleep(for: .milliseconds(700))
-            if named == "goal" || named == "roundUps" {
-                choose(.savings, beat: false)
-                if named == "goal" { askGoal() } else { askRoundUps() }
-                return
-            }
+            if named == "roundUps" { choose(.savings, beat: false); return }
             guard let pick = HomeAddItem(rawValue: named) else { return }
             choose(pick)
             // `-homeAddSetting security`: with `settings`, that step of it.
@@ -830,7 +807,7 @@ struct HomeAddChat: View {
     }
 
     /// Added: an answer can no longer be changed here, or it would add a
-    /// second one. A goal and Round-ups replace themselves, so theirs can.
+    /// second one. Round-ups replaces itself, so its answer can.
     private var settled: Bool {
         guard case .done = stage else { return false }
         return item != .savings
@@ -895,9 +872,6 @@ struct HomeAddChat: View {
         case .settings: settingsPlate
         case .setting(let step):
             SettingsStep(ask: step, go: { setting($0, $1) }, settle: settle, say: say, read: { site = .read($0) })
-        case .savings: savingsAsk
-        case .goal: goalAsk
-        case .goalBy(let sum): goalBy(sum)
         case .roundUps: roundUpsAsk
         case .tacit: tacit
         case .simplefin: simplefin
@@ -970,7 +944,7 @@ struct HomeAddChat: View {
         case .link: .link
         case .subscription: .subscription
         case .watch: .watch
-        case .savings: .savings
+        case .savings: .roundUps
         case .settings: .settings
         case .coSigner: .coSigner
         case .tacit: .tacit
@@ -1023,15 +997,10 @@ struct HomeAddChat: View {
         let asked = lines.first?.words ?? item?.words ?? ""
         let one = HomeAddPast(asked: asked, ended: said, face: face?.past, page: page)
         HomeAddPastStore.shared.keep(one)
-        // A goal and Round-ups each replace themselves, so the last stands.
+        // Round-ups replaces itself, so the last stands.
         if item == .savings {
-            if case .roundUps = stage {
-                landing.removeAll { $0.id == landedRoundUps }
-                landedRoundUps = one.id
-            } else {
-                landing.removeAll { $0.id == landedGoal }
-                landedGoal = one.id
-            }
+            landing.removeAll { $0.id == landedRoundUps }
+            landedRoundUps = one.id
         }
         landing.append(one)
         asking += 1
@@ -1090,7 +1059,6 @@ struct HomeAddChat: View {
 
     private var field: Field? {
         switch stage {
-        case .goal: Field(placeholder: String(localized: "Amount"), keyboard: .decimalPad)
         case .simplefin where !claiming: Field(placeholder: String(localized: "Setup Token"))
         case .setting(.name): Field(placeholder: String(localized: "Name"), capitals: .words)
         case .setting(.node(let key)):
@@ -1164,11 +1132,6 @@ struct HomeAddChat: View {
         guard ready else { return }
         let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         switch stage {
-        case .goal:
-            guard let sum = SavingsGoal.dollars(typed: words) else { return }
-            answer(WalletValue.money(sum))
-            ask(String(localized: "By when?"), .goalBy(sum))
-            return
         case .simplefin:
             claim(words)
             return
@@ -1375,70 +1338,6 @@ struct HomeAddChat: View {
             let said = line.said(verdict)
             lines.append(Line(words: said.text))
             if said.ok { stand(at: .setting(.nodes)) } else { model.typed[key] = nil; focused = true }
-        }
-    }
-
-    // MARK: Savings
-
-    /// The goal and Round-ups, one row since 2026-12-23: both put money away.
-    @ViewBuilder private var savingsAsk: some View {
-        let goal = SavingsGoalStore.shared.shown != nil ? String(localized: "Change the goal") : String(localized: "Set a goal")
-        reply(goal) { askGoal(goal) }
-        let change = roundUps.on ? String(localized: "Change Round-ups") : String(localized: "Turn on Round-ups")
-        reply(change) { askRoundUps(change) }
-    }
-
-    private func askGoal(_ words: String = String(localized: "Set a goal")) {
-        answer(words)
-        ask(HomeSavings.goalAsk, .goal)
-    }
-
-    private func askRoundUps(_ words: String = String(localized: "Turn on Round-ups")) {
-        answer(words)
-        ask(HomeSavings.roundUpsAsk, .roundUps)
-    }
-
-    // MARK: A goal
-
-    /// **THE GOAL IS A CONVERSATION (owner, 2026-12-22):** the sum is typed
-    /// as your reply, then "By when?" with a day to tap. It was a form under
-    /// the question. Nothing here moves money.
-    @ViewBuilder private var goalAsk: some View {
-        if SavingsGoalStore.shared.goal != nil {
-            quiet(String(localized: "Remove goal")) {
-                withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(nil) }
-                answer(String(localized: "Remove goal"))
-                finish(nil, Text("Your goal is removed"), said: String(localized: "Your goal is removed"))
-            }
-        }
-    }
-
-    @ViewBuilder private func goalBy(_ sum: Double) -> some View {
-        reply(String(localized: "No date")) { keepGoal(sum, by: nil, saying: String(localized: "No date")) }
-        ForEach([3, 6, 12], id: \.self) { months in
-            if let day = Calendar.current.date(byAdding: .month, value: months, to: .now) {
-                let words = months == 12 ? String(localized: "In a year") : String(localized: "In \(months) months")
-                reply(words) { keepGoal(sum, by: day, saying: words) }
-            }
-        }
-    }
-
-    private func keepGoal(_ dollars: Double, by: Date?, saying: String) {
-        let goal = SavingsGoal.Goal(dollars: dollars, by: by)
-        withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(goal) }
-        answer(saying)
-        let money = WalletValue.money(dollars)
-        let sum = HomeThread.figure(money)
-        guard let by else {
-            finish(nil, Text("Your goal is \(sum)"), said: String(localized: "Your goal is \(money)"))
-            return
-        }
-        if let weekly = SavingsGoal.weekly(goal: dollars, saved: SavingsGoal.savedNow(), by: by, now: .now) {
-            finish(nil, Text("Your goal is \(sum) by \(Self.said(by)), \(weekly)"),
-                   said: String(localized: "Your goal is \(money) by \(Self.said(by)), \(weekly)"))
-        } else {
-            finish(nil, Text("Your goal is \(sum) by \(Self.said(by))"),
-                   said: String(localized: "Your goal is \(money) by \(Self.said(by))"))
         }
     }
 

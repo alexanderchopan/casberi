@@ -351,7 +351,7 @@ extension FeedScreen {
         switch ask {
         case .roundUps:
             walletRoundUpsVerbs.map { verb in HomeReply(id: verb.word, name: verb.word) { walletDo(verb) } }
-                + [HomeReply(id: "goal", name: String(localized: "Change")) { chrome.homeAdding = homeAdding(at: .savings) }]
+                + [HomeReply(id: "change", name: String(localized: "Change")) { chrome.homeAdding = homeAdding(at: .savings) }]
         case .watchlist:
             [HomeReply(id: "watch", name: String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }]
         default: []

@@ -617,7 +617,7 @@ ok = ok and "assets.prefix(shown)" in cards and "HomePlaceCard(" not in rest
 door = body("homeAllDoor")
 ok = ok and "homeMoreLine(" in door and "\"Less\"" in door and " more\")" in body("homeMoreLine")
 ok = ok and "homeMoreLine(" not in rows and "\"Less\"" not in rows and "HomePlaceCard(band: HomePlaceBand.rest, open: fold.more, last: true, group: true)" in cards and "homeAllDoor(" not in cards
-order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
+order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "\"Hidden\"")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")
 # A Linked account's line is the one door out: its app's transactions (2026-12-19).
