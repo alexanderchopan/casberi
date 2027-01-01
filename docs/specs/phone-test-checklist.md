@@ -15,7 +15,9 @@ mark it Passed, Failed or Not tried.
 
 **Before we start**
 - [ ] The Tests build, installed over your Casberi. Your account and money stay.
-- [ ] Amounts are about $0.10 where the place allows it, and under $1 where its fee or its bridge needs more, except Privacy Pools, which takes no less than 0.004 ETH (about $6) or $10.10 of USDC; that money stays yours. A claim link there holds at least $5 of it: take it back. On Ethereum, about $5 of USDC and $20 of ETH, fees included; on Base, about $3 of each.
+- [ ] Every row is filled with the least that goes through, read when the list opens (`Shell/PhoneTestLeast.swift`): $0.10 where the place allows it, else its minimum, or its fee and a dime. Fees follow Ethereum's gas, so the same row costs more in a dear week.
+- [ ] Starfish is the dear one. On 2027-01-01 it took $3.05 in and $3.07 out, for every move; the week this list was written it took $0.25. Its rows close while that is over $1 and open again when it falls; taking back a link, and a stuck take-out, stay open.
+- [ ] Privacy Pools takes no less than 0.004 ETH or $10.10 of USDC, and a claim link holds at least $5. That money stays yours: take the link back.
 - [ ] Your co-signer's wallet to hand. Tests send to its address unless you paste another at the top of the list.
 - [ ] Read every fee on the slip. If one looks silly for the amount, skip that test.
 
@@ -32,9 +34,10 @@ co-signer. In the order they depend on each other, by place:
 2. **Starfish:** 0.90 USDC in (twice), a link, the link taken back, a send to a Starfish address, take out, a swap inside, TAC moved in, a stuck one sent through Ethereum
 3. **Tide Pool:** ETH in, all of it back
 4. **Tacit:** TAC in, back to public, to a Tacit address, a swap into private TAC, a farm joined and left
-5. **Privacy Pools:** ETH in, a claim link, a send out, a swap inside
+5. **Privacy Pools:** ETH in, ETH in from Base, a claim link, a send out, a swap inside, a send to Base, a zk.money tag
 6. **Railgun** and **Aztec:** in, out, to a private address there; Railgun's swap and take-back too
-7. **Other people:** a payment app, a gift card
+7. **Earn:** the AZTEC Olla released, once it has
+8. **Other people:** a payment app, a gift card
 
 A way in is listed even where the nightly covers it, because the row under it
 spends that money. Round-ups has no row: it goes with your next send.
@@ -48,14 +51,16 @@ into Aztec, and a move into Railgun. It can't answer for Pimlico or a bridge.
 Starfish, the Tide Pool, Tacit, Privacy Pools, Railgun and Aztec, held and
 followed in the app with a stand-in for the place's servers. That says Casberi's
 side works. Only a small real move says the place's does.
-The self-test fails if any kind of transaction has no line in that run.
+The self-test fails if any kind of transaction has no line in that run, or is not
+named there as done by hand (`BYHAND`: in from Base, out to Base, a zk.money tag,
+and claiming from Olla).
 The same run then opens every test's page on the copies and checks the one no
 move makes, the limit order, reaches a slip.
 Last come Tacit's own moves on the copy of Ethereum: Starfish deposits from an
 account in ETH, TAC, DAI and wstETH, its any-wallet address, a swap inside it in
 all six pairs, and the Tide Pool in, given back and out (`ONLY=tacit` runs them
-alone, no simulator). Claiming staked AZTEC waits about a day for Olla, so
-nothing tests it.
+alone, no simulator). Claiming staked AZTEC waits about a day for Olla, so only
+the list tests it.
 
 **Opened every night on the real networks, nothing sent** (`scripts/money-dry-run.sh`):
 every test in the list, with the test account and nobody holding. A page that

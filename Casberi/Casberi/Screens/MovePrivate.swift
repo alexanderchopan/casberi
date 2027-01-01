@@ -189,7 +189,10 @@ struct MovePrivateSentence<Head: View>: View {
             }
             #if DEBUG || TESTS
             if let f = PhoneTests.take(), let a = f.amount, let t = f.token {
-                if f.link { try? move.payLink() } else if let to = f.to { move.recipient = to; await move.checkRecipient() }
+                // The network first: picking one empties the amount.
+                if move.mode == .deposit, f.chain == YourAccountOp.base.chainId { move.origin = YourAccountOp.base }
+                if let tag = f.tag { move.pay(tag: tag) } else if f.link { try? move.payLink() } else if let to = f.to { move.recipient = to; await move.checkRecipient() }
+                if move.mode == .send, let chain = f.chain { move.destination = chain }
                 move.pick(a, of: t)
                 open = nil
             }
