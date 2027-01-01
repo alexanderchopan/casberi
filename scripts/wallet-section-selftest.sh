@@ -485,8 +485,6 @@ guard FeedScreen.swift "var walletNothingHeld: Bool { blockStream.els.isEmpty }"
 # One page and one count for what needs you: the asks, the risks not yet seen
 # and what you have allowed. Home's row, the door and the page's head read the
 # same parts, and Home says one ask with no line counting the rest.
-guard FeedScreen.swift 'let waits = needs [+] [(]selectedSeat == nil [?] risksUnseen : 0[)]' \
-  "the Needs you door no longer counts what waits and the risks not yet seen together"
 guard FeedScreen.swift 'walletRisksOpening[(]asks [+] fresh.count [+] fakes.count[)]' \
   "the Needs you page no longer opens on the asks and the unseen risks as one number"
 guard FeedScreen.swift 'var homeNeedsYouCount: Int [{] NeedsYouBoard.shared.asks [+] homeRisksUnseen [}]' \
@@ -533,9 +531,11 @@ deny FeedScreen.swift 'walletMonthLine(WalletDoor.earned.label' \
   "December says what you earned again — Home's list has a row for it"
 deny FeedScreen.swift "SpendingReading.shared.latest" \
   "a Spending door is one purchase again — the same row and figure as Activity's"
-# Home is the overview, no list: the stream is Activity's.
-guard FeedScreen.swift "walletHomeDoors(upcoming: upcoming)" \
-  "Home no longer draws its six doors"
+# The Wallet's own Home, with its doors and cards, stood only on the Mac: the
+# phone and the iPad always turn to the feed's Home, an account's transactions
+# or a wallet's page before it draws.
+deny FeedScreen.swift "func walletHomeDoors|func walletHomeCards|func walletDoor[(]" \
+  "the Wallet's older Home doors are back, with no way to reach them"
 deny FeedScreen.swift "func walletHomeSections(" \
   "Home's lists are back — the stream is Activity's, the readings Spending's"
 guard FeedScreen.swift "walletStream(moves, cap: nil)" \
@@ -703,14 +703,6 @@ guard DSChip.swift "if ranges.count > 1" \
 # page. A page listing them said the row a second time.
 deny FeedScreen.swift "walletFollowingPage" \
   "Following is a page again, beside Home's row that lists the same wallets"
-# **ON ACCOUNT, NEVER ON HOME (user: "following sut becomes a row
-# under private account").** The Account page lists who you follow under its
-# private places; Home, where the switch stands, still has no Following door.
-perl -0ne 'print $1 if /(func walletHomeDoors\(upcoming.*?)\n    \/\/ MARK: - Holdings. doors/s' \
-  Casberi/Casberi/Screens/FeedScreen+WalletPages.swift | perl -pe 's{//.*$}{}g' > "$work/WalletHome.bare"
-[[ -s "$work/WalletHome.bare" ]] || fail "drift: Home's doors and cards could not be read — the Following check proves nothing"
-deny WalletHome "walletDoor(.following, figure:" \
-  "Home has a Following door again beside the switch's Following"
 grep -q -- 'guard stage == .follow else { return false }' Casberi/Casberi/Screens/HomeAddChat.swift \
   && grep -q -- 'close { chrome.landOnAccount(address) }' Casberi/Casberi/Screens/HomeAddChat.swift \
   || fail "drift: a wallet you follow no longer opens from the +'s Wallets, the one list of them (2026-12-23)"

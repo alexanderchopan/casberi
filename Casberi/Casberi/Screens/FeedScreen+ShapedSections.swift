@@ -163,13 +163,6 @@ extension FeedScreen {
                 walletScopeChromeSection(section, visible: visible,
                                          upcoming: upcoming, inert: inert,
                                          streamTotal: all.count)
-                // THE PANE IS THE ROOM'S SECOND COLUMN: under the
-                // box, the newest activity. Activity's own page lists it in
-                // the list column, so its pane keeps the box alone.
-                if roomBoxPlace == .paneBox, section != .activity {
-                    walletPaneActivity(all, nextEventID: nextEventID)
-                        .environment(\.dsPaneBoxRow, true)
-                }
                 // THE FOUR `walletGroupHeader` GROUPS BECOME SCOPES.
                 // Renamed to short nouns and split twice — NFTs out of "What you
                 // hold", and "What it's doing" into Positions and Risk — so the
@@ -204,10 +197,6 @@ extension FeedScreen {
                     // no list: the stream is Activity's, the readings
                     // Spending's, what the money is Holdings'.
                     walletSeatItemRows(all)
-                    // Home is the balance and its doors. The
-                    // three places' rows and On its way
-                    // are gone from it: Holdings lists both.
-                    walletHomeDoors(upcoming: upcoming)
                 case .activity:
                     walletActivitySections(all, nextEventID: nextEventID)
                 case .yourAccount, .needsYou,

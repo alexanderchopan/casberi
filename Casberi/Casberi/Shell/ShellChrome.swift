@@ -477,19 +477,8 @@ final class ShellChrome {
                 walletScope = nil
                 return
             }
-            if walletScope != oldValue {
-                walletPickLanding = walletScope != nil
-                walletScopeChangedAt = .now
-            }
         }
     }
-
-    /// When the pick last changed, so a count settling after it is no beat.
-    @ObservationIgnored var walletScopeChangedAt = Date.distantPast
-
-    /// A Wallet pick not yet landed: Home turns to Activity once if the
-    /// pick has nothing on Home. Never observed; Home reads it.
-    @ObservationIgnored var walletPickLanding = false
 
     /// The app picked in every other merged room, keyed by room
     /// and held as a `RoomAccounts` scope id — the Wallet keeps `walletScope`,

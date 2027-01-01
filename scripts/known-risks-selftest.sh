@@ -63,6 +63,6 @@ swiftc -O -o "$TMP/run" "$SRC" "$TMP/main.swift" 2>"$TMP/build.log" \
 
 grep -q 'walletKnownRisksSection' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift || { echo "✗ Risks no longer draws What you rely on"; exit 1; }
 n=$(grep -c '+ knownRisksUnseen' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift Casberi/Casberi/Screens/FeedScreen+HomeHead.swift | awk -F: '{s+=$2} END {print s}')
-# Two places count them: the older cards, and the one number Home's row, the
-# door and the page all read (`risksUnseen`).
-[[ "$n" -ge 2 ]] || { echo "✗ a count of risks no longer adds the known risks ($n of 2)"; exit 1; }
+# One place counts them: the number Home's row and the page both read
+# (`risksUnseen`).
+[[ "$n" -ge 1 ]] || { echo "✗ the count of risks no longer adds the known risks"; exit 1; }

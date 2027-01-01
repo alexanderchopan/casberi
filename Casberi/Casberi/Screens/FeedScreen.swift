@@ -760,8 +760,6 @@ struct FeedScreen: View {
     /// away, stamping a junk key) — this page never sees another room's name.
     @State var newSince: Date?
     @State var visitFrozen = false
-    /// The apps on Home's Activity card, read in a task.
-    @State var activityFaces: [String] = []
     /// The Feed's Notes section reads its own rows too: the
     /// Feed's list is the newest `allRoomFetchLimit` things and drops the
     /// apps you write in, so a note older than that window, or any journal

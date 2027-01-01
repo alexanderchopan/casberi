@@ -545,7 +545,6 @@ grep -q 'last = worded(error, on: net)' Casberi/Casberi/Model/YourAccountChain.s
 # Security's box went with Security; the facts now trail Your
 # account's door on Home as the one missing control, in amber.
 FIG=Casberi/Casberi/Screens/FeedScreen+WalletPages.swift
-grep -q 'if let facts = YourAccountFacts.current, facts.signers == 0' "$FIG" && grep -q 'walletDoor(.yourAccount, word: yourAccountWants, wordTone: DS.attentionInk)' "$FIG" || { echo "✗ Home's Your account door no longer trails the missing co-signer off the last reading"; exit 1; }
 grep -q 'YourAccountFacts.noteSigners(Set(live.flatMap' Casberi/Casberi/Screens/MoveSecurity.swift || { echo "✗ the box's Signers figure is no longer stamped by Security's read"; exit 1; }
 # The box's "Limit a month" went with the box; the limit is Your account's row word.
 # The co-signer row is its name, address and switch ("it's just on or off").
@@ -553,8 +552,6 @@ grep -q 'YourAccountFacts.noteSigners(Set(live.flatMap' Casberi/Casberi/Screens/
 ! grep 'Every send and swap needs approval in' Casberi/Casberi/Screens/MoveSecurity.swift | grep -qv 'per network' || { echo "✗ the co-signer row grew its line back"; exit 1; }
 # The wash says the state: a threat red, an ask orange, on green, nothing for a zero.
 # A count on Home's doors is white (an amendment for the doors): no pink, amber or red figure, grey when nothing waits.
-grep -q 'figureTone: waits > 0 ? DS.textPrimary : DS.textSecondary' "$FIG" || { echo "✗ Needs you's count is no longer white, grey at none"; exit 1; }
-! grep -qE 'figureTone: (DS\.destructiveInk|DS\.pickInk|DS\.attentionInk|counts\.unlimited)' "$FIG" || { echo "✗ a count on Home's doors wears a state's colour again"; exit 1; }
 # Red until seen (an amendment): a seen threat leaves Home's count,
 # greys under its stamp and leaves the page.
 grep -q 'needsYouRow(glyph: kind.glyph, critical: stamp == nil,' Casberi/Casberi/Screens/FeedScreen+WalletSecurity.swift || { echo "✗ a fake transfer's row is no longer red with the other threats until seen"; exit 1; }
