@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A token you watch and don't hold, on the held token's page: the same mark
 /// and name, the same chart, the swap that would get you some as its key,
-/// and Stop watching at its foot. No figure, because none of it is yours
+/// and Stop watching beside it. No figure, because none of it is yours
 /// yet. One you hold opens its own sheet, which says the same and what you
 /// have. One held only in private places shows what is there, and its keys
 /// are those places' own pages.

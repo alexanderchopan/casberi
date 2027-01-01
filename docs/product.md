@@ -1105,9 +1105,9 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   A watched token opens a sheet, never a page, and it is the held token's
   own: one you hold shows what you have, where, and its keys; one you
   don't shows its name, its chart and Swap for it as its key. Stop watching
-  is a row at the foot of both, never a key: keys are what you do with the
-  money, and as a key it stood on one sheet and was missing from a token
-  you both hold and watch. One held only in private places says what is
+  is the last button in the bar on both, as Stop following is on a
+  wallet's page: the same act is drawn the same way wherever it stands.
+  One held only in private places says what is
   there, and its keys are those places' own. Two pictures of one token
   read as two tokens.
   A token on All says its day's move only at five percent or more, in

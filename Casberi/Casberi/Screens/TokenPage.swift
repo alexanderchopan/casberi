@@ -40,9 +40,9 @@ struct TokenPage<Places: View>: View {
     /// a token you don't hold has no figure either, so a bare name would be
     /// a dead end. A held token draws nothing there.
     var unpriced: AnyView? = nil
-    /// A token you watch: the way to stop, at the page's foot. It is no
-    /// key, since the keys are what you can do with the money, and a key
-    /// for it stood on one token's sheet and was missing from the next.
+    /// A token you watch: the way to stop, the last of its keys, as Stop
+    /// following is on a wallet's page. Every sheet of a watched token has
+    /// it, held or not.
     var stopWatching: (() -> Void)? = nil
     let open: (Thing) -> Void
     @ViewBuilder let places: () -> Places
@@ -87,7 +87,7 @@ struct TokenPage<Places: View>: View {
                         DSFactLines(line)
                             .foregroundStyle(DS.textSecondary) // never a place's colour
                     }
-                    if !verbs.isEmpty { keys.padding(.top, DS.Space.s4) }
+                    if !verbs.isEmpty || stopWatching != nil { keys.padding(.top, DS.Space.s4) }
                     if !asks.isEmpty {
                         // Home's own words under its keys, in the same ink:
                         // in keys beside Send and Swap they read as two more
@@ -106,17 +106,6 @@ struct TokenPage<Places: View>: View {
                     chart.padding(.top, DS.Space.s6)
                         .environment(\.priceOpens, true)
                     places()
-                    if let stopWatching {
-                        Button(action: stopWatching) {
-                            Text("Stop watching")
-                                .dsText(.body20).fontWeight(.semibold)
-                                .foregroundStyle(DS.textPrimary)
-                                .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(RowPress())
-                        .padding(.top, DS.Space.s4)
-                    }
                 }
                 .padding(.horizontal, DSRoomChassis.leadInset)
                 MoneyHistoryRows(title: String(localized: "Activity"), rows: moves, onOpen: open)
@@ -157,7 +146,9 @@ struct TokenPage<Places: View>: View {
     /// from Home.
     private var keys: some View {
         let verbs = verbs.sorted { $0.word.localizedStandardCompare($1.word) == .orderedAscending }
-        return DSVerbKeys(keys: verbs.map { verb in .init(id: verb.id, word: verb.word, glyph: verb.glyph, act: verb.act) })
+        // What you do with the money first, then the one that ends the watch.
+        return DSVerbKeys(keys: verbs.map { verb in .init(id: verb.id, word: verb.word, glyph: verb.glyph, act: verb.act) }
+                          + (stopWatching.map { [.init(id: "stop", word: String(localized: "Stop watching"), act: $0)] } ?? []))
     }
 
     // MARK: - What it last did
