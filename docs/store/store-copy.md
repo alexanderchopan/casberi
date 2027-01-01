@@ -57,10 +57,14 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (5.0.16, build 1276)
+### iOS What's New (5.0.16, build 1280)
 
 Home
 • Earn is one table of every place that pays.
+• A finished deposit goes into Earn, and you see your balance there go up.
+• Activity shows everything that happened, month by month.
+• Linked is a row on Home, with what your accounts hold.
+• Needs you is one page for everything waiting on you.
 • Round-ups is one row on Home that opens in place.
 • Places, Subscriptions and Fees open inside the month.
 • The Watchlist row names the token that moved most, and a token you watch opens the same sheet as one you hold.
@@ -71,7 +75,7 @@ Home
 • Link an account, Follow a wallet, Watch a token and Track a subscription open the same way from every page.
 
 Move money
-• Send lists your private places as one table: what each hides, how soon it's ready, what it costs and what it earns.
+• Send lists your private places in one table, Make private: what you have there, how soon it's ready, what it costs and what it earns.
 • Make private opens Send with your token filled in and that table to choose from.
 • Receive is one page: every place you can be paid, under Private and Public.
 • Pick a token and a network, with the same pickers as Send, and the cards that take it stay lit.
