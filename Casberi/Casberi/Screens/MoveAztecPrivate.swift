@@ -864,7 +864,7 @@ final class AztecMove {
                 // Railgun's is: Checking · Signing · Sent on Ethereum.
                 steps.begin(.move, plan: .signed(.ethereum, onThisPhone: viaKey != nil))
                 let gas = try await gasPlan(asset)
-                if viaKey != nil {
+                if viaKey != nil { do {
                     let moved = amountUSD
                     // **BEHIND ITS SHEET ONCE FACE ID HAS ANSWERED (2026-11-27,
                     // amends the send-behind-its-sheet rule):** through your Shield key nothing
@@ -888,7 +888,15 @@ final class AztecMove {
                     HomeMoneyAsk.shared.wentPrivate(symbol)
                     stage = .done(sent.transaction)
                     break
-                }
+                } catch let refused as ShieldBridge.Failure where refused.overLimit {
+                    // **IN AS OUT.** Shield counts every limit it signed and
+                    // ties a key to the first Aztec account it signs in for;
+                    // your co-signer's are its own. Shield says so before
+                    // anything is signed or sent. With none, its reason stands.
+                    guard viaCoSigner != nil else { throw refused }
+                    stage = .working(String(localized: "Checking…"))
+                    steps.begin(.move, plan: .signed(.ethereum, onThisPhone: false))
+                } }
                 guard let coSigner = viaCoSigner else { return }
                 let sent = try await ShieldBridge.depositFromCoSigner(asset, units: units, coSigner: coSigner, gas: gas, sale: buysGas ? gasSale : nil, wraps: wraps) { words in
                     self.stage = .working(words)

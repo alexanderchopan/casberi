@@ -1416,6 +1416,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - Nothing moving in or out of Aztec is lost when Casberi closes mid-move
   (2026-12-15): what a claim needs is kept before the money is sent, and a
   move whose receipt was never read is found again on Ethereum.
+- A move into Aztec that Shield refuses from this iPhone (its day's limit
+  used, or its key tied to another Aztec account) goes on through your
+  co-signer when Shield scores it, as a move out does. With none, it says why.
 - Send from Aztec waits for gas that is on its way ("Ready in a few
   minutes"), and adding gas is never shown as a sent payment (2026-12-15).
 - A payment out of Aztec to an Ethereum address is claimed unlinked
