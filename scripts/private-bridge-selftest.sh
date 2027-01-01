@@ -132,6 +132,8 @@ held() {
   grep -qF 'if crossing?.task == task { crossing?.at = Date() }' "$1" || return 1
   grep -A1 'Task.sleep(for: .seconds(Self.crossingWait))' "$1" | grep -qF 'self.crossingUnread' || return 1
 }
+grep -qF '} else if move.isDollar, let short = move.dollarShort(move.symbol) {' Casberi/Casberi/Screens/MovePrivate.swift \
+  || { echo "✗ a move of ETH shows USDC's minimum"; exit 1; }
 PM=Casberi/Casberi/Model/PrivateMove.swift; PUI=Casberi/Casberi/Screens/MovePrivate.swift
 held "$PM" "$PUI" || { echo "✗ a move from Base can be held before Across's fee is known, or its proof ages while it is made"; exit 1; }
 sed 's/ && !move.crossingUnread//' "$PUI" > "$TMP/ui.swift"

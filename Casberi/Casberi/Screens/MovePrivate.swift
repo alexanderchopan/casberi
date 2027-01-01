@@ -399,9 +399,10 @@ struct MovePrivateSentence<Head: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     MoveDeckFacts(facts: sendFacts)
                 }
-            } else if move.onEthereum, let short = move.shortDollar?.words {
+            } else if move.isDollar, let short = move.dollarShort(move.symbol) {
                 // What there is and earns is the Amount line's note;
-                // the minimum it misses stays the page's alert.
+                // the minimum it misses stays the page's alert, for the
+                // dollar being moved: over an ETH move it read as ETH's.
                 usdcShortLine(short)
             }
         case .needsFunds:
