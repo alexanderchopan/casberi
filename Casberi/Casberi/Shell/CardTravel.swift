@@ -467,6 +467,54 @@ final class CardTravel {
         }
     }
 
+    /// A token's page comes out of its card: the card's own line, its mark and
+    /// name, goes to the page's head as the page rises, so the page is seen
+    /// to be that card's. Asked before the page is raised. Nothing moves for
+    /// a token with no card on the screen.
+    func raise(token symbol: String, to line: String) {
+        guard on, let window = Self.window,
+              let card = cards.allObjects.first(where: { $0.window === window && $0.name?.caseInsensitiveCompare(symbol) == .orderedSame })
+        else { return }
+        var from = card.convert(card.bounds, to: window)
+        from.size.height = min(from.height, Self.cardLine)
+        guard from.height > 0, window.bounds.inset(by: window.safeAreaInsets).contains(from),
+              let slab = window.resizableSnapshotView(from: from, afterScreenUpdates: false, withCapInsets: .zero) else { return }
+        let holder = UIView(frame: from)
+        holder.clipsToBounds = true
+        holder.layer.cornerRadius = DS.Radius.card
+        holder.layer.cornerCurve = .continuous
+        holder.isUserInteractionEnabled = false
+        holder.accessibilityElementsHidden = true
+        slab.frame = CGRect(origin: .zero, size: from.size)
+        holder.addSubview(slab)
+        window.addSubview(holder)
+        Task { @MainActor in
+            // The page is a few frames in arriving; its head is asked where
+            // it will stand, not where the rising sheet has it now.
+            var to: CGRect?
+            for _ in 0..<24 {
+                try? await Task.sleep(for: .milliseconds(16))
+                // The rising page is put in over everything the window held.
+                window.bringSubviewToFront(holder)
+                guard let head = chips.allObjects.first(where: { $0.name == line && $0.window === window }) else { continue }
+                let now = head.convert(head.bounds, to: window)
+                if now.height > 0, now == to { break }
+                to = now.height > 0 ? now : to
+            }
+            guard let to else { Self.fade(holder); return }
+            // As long as the sheet takes to rise, and gone as it lands.
+            UIView.animate(withDuration: 0.44, delay: 0, usingSpringWithDamping: 0.95, initialSpringVelocity: 0) {
+                holder.frame = CGRect(x: to.minX, y: to.minY, width: from.width, height: to.height)
+                slab.center.y = to.height / 2
+            }
+            UIView.animate(withDuration: 0.14, delay: 0.3, options: .curveEaseIn, animations: { holder.alpha = 0 },
+                           completion: { _ in holder.removeFromSuperview() })
+        }
+    }
+
+    /// A card's own line, over whatever is open under it.
+    private static let cardLine: CGFloat = 56
+
     /// Swap turned round: what stood in From goes down to To's seat and what
     /// stood in To comes up to From's, so you see which is which now. Asked
     /// before the change, while both lines hold what they held; To is open

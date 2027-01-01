@@ -69,6 +69,7 @@ extension FeedScreen {
 
     /// A held token's own sheet, where it is by network and place.
     func walletOpenToken(_ position: WalletPortfolio.Position) {
+        CardTravel.shared.raise(token: position.symbol, to: TokenPageHead.line)
         feedSheet = .walletToken(position.symbol)
     }
 

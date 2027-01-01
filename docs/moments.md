@@ -23,13 +23,13 @@ Each entry is proposed until it is ruled on; built ones wait here until their bu
 | 1 | A key opens its page in one go: Home's cards turn into the page's, and the two pages' words are never read through each other | Leaving Home for a move | 0.3 s | Fade | Built, recorded: Send 0.3 s, Earn 0.32 s with no empty page. Waits for its build |
 | 2 | Needs you grows out of its row, as Home's other pages do | Where the page came from | 0.25 s | Cut | Built, recorded. Waits for its build |
 | 3 | A card on Home opens in one move: it opens and the page makes room together | The card you opened | 0.25 s | Fade | Built, recorded. Waits for its build |
-| 4 | A token's page comes out of its card: the mark and figure travel from the row to the page's head | Which token the page is about | 0.4 s | Fade | Recorded. The page rises from the foot today (0.5 s) and its chart draws from the left; nothing ties it to the row. To draw |
+| 4 | A token's page comes out of its card: the card's own line lifts off and lands on the page's head as the page rises | Which token the page is about | 0.55 s, the page's own rise | Fade | Built, recorded. The line reaches the head a few frames before the page does. Waits for its build |
 | 5 | Sound for card, key and paper, at the moments that already have a feel; follows the ringer switch | The same events the haptics mark | Under 0.35 s each | Unchanged | Sketched |
 | 6 | Swap: the two lines change seats when you turn them round | Which is From and which is To | 0.35 s | Fade | Built, recorded. The line coming up still says To for about 0.1 s before it settles. Waits for its build |
-| 7 | The receipt at the end of a send, printed once | The send finished | 0.5 s | Appears | To record on a real account (the demo stops at the hold) and draw |
-| 8 | A deposit goes into Earn: the row you paid into gives and its figures roll | Money starting to earn | 0.42 s | Figures fade | To record on a real account and draw |
+| 7 | The receipt at the end of a send, printed once | The send finished | 0.5 s | Appears | Already plays: recorded from the sample send, the paper is taken, the receipt prints up from the foot and Sent is stamped. About 0.3 s of empty page stands between the two. Not seen on a real send |
+| 8 | A deposit goes into Earn: the row you paid into gives and its figures roll | Money starting to earn | 0.42 s | Figures fade | Not built: nothing in the demo finishes a deposit, so today's arrival has not been seen |
 | 9 | Your first money: the first card comes up into an empty Home | The first balance | 0.5 s, once | Fade | To record and draw |
-| 10 | Round-ups: the change lands on its heap | Change saved | 0.4 s | The figure changes | To record and draw |
+| 10 | Round-ups: the change lands on its heap | Change saved | 0.4 s | The figure changes | Already plays: recorded from the sample, Saved is stamped beside the figure, which then rolls to the month's. Left as it is |
 
 A moment marked "To record" is not built until it has a recording of today, and one marked "To draw" until it has a drawing.
 

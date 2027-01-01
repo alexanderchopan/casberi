@@ -612,7 +612,7 @@ extension FeedScreen {
         walletPreviewRow(entry.place, line: entry.fact, lineInk: entry.warns ? DS.attentionInk : DS.textSecondary,
                          figure: entry.usd > 0 ? mask ?? WalletValue.exactMoney(entry.usd) : entry.amount.map(WalletValue.held),
                          figureTone: entry.counted ? DS.textPrimary : DS.textSecondary,
-                         act: { if let open = opens[entry.key] { open() } else { feedSheet = .walletToken(entry.symbol) } }) {
+                         act: { if let open = opens[entry.key] { open() } else { CardTravel.shared.raise(token: entry.symbol, to: TokenPageHead.line); feedSheet = .walletToken(entry.symbol) } }) {
             if let mark = Self.placeMark(entry.placeID) {
                 DSPlaceMark(mark: mark)
             } else {

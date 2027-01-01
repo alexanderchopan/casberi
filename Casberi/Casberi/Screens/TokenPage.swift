@@ -68,6 +68,8 @@ struct TokenPage<Places: View>: View {
                             .minimumScaleFactor(0.7)
                             .accessibilityAddTraits(.isHeader)
                     }
+                    // Where its card's line lands as the page rises (`CardTravel.raise`).
+                    .background { TravelMark(kind: .chip, name: TokenPageHead.line) }
                     // A token you don't hold has no worth to lead with.
                     if !figure.isEmpty {
                         // The sign small and raised, as it stands beside
@@ -158,4 +160,9 @@ struct TokenPage<Places: View>: View {
         }
         moves = Array(mine.prefix(3)).keyed
     }
+}
+
+/// The name the page's head is found by when a card's line is carried to it.
+enum TokenPageHead {
+    static let line = "tokenPageHead"
 }
