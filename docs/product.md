@@ -249,12 +249,17 @@ detail small under it.
   contacts today … that should be embedded here"), never questions made up for
   it: Contacts whole, with New contact its own tray; Follow; the Linked list;
   Track a subscription with its form; Watch; Round-ups.
+- **Contacts opens from Home's book.** It is not a row of Link an account:
+  it is not an account, and that row was a second way in. A door that names
+  one person still opens that person.
 - **Contacts** is everyone A–Z in one bubble, on one line each, the address's
   tail at the end, and Search at the foot beside the way out. New contact is
   the list's first row, in the ink of something new. A row of recent faces
   and a large key stood over the list: the faces named people already in it,
   and the page had six shapes where Settings has three. A contact's page
   leads with what you do with them as one bar of keys, the likeliest first,
+  Send is one key and one word: to their zk.money tag where they have one,
+  else to their address. It was Pay beside Send, two words for one act.
   and Remove from Contacts is its last line. A door that names one person (the bubble that says they are in your contacts) opens that person's page over the whole list; it landed on the list cut to their one row, to be tapped again. No letter heads, and no wallet badge on every row. No email is shown or searched: no app here reads mail. Home's number is the page's own, everyone it lists. Wallets nobody has
   named stay a group of their own, each with Name.
 - **Follow a wallet is one page in two frames** (2026-12-21): Add and

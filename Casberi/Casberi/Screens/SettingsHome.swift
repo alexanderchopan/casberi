@@ -284,7 +284,8 @@ struct SettingsHome: View {
     /// Every app the search admits, under its category: categories in the
     /// product's order, Other last; apps A–Z.
     private var appCategories: [(category: String, apps: [BridgeCatalog.Offer])] {
-        let offers = BridgeCatalog.offers.filter { Self.inLibrary($0) }
+        // Contacts is Home's book, never an account to link: one way in.
+        let offers = BridgeCatalog.offers.filter { Self.inLibrary($0) && $0.name != "Contacts" }
         let other = String(localized: "Other")
         let byCategory = Dictionary(grouping: offers) { BridgeCatalog.category(of: $0) }
         // **THE SIX IN ORDER (2026-12-05, product.md: Wallet · Build ·
@@ -348,10 +349,6 @@ struct SettingsHome: View {
     /// their way in.
     private func openFromFolder(_ name: String) {
         DSHaptic.selection()
-        // CONTACTS AND CALENDAR OPEN THEIR LISTS (user, 2026-10-30): the two
-        // lists Library's box held that live nowhere else are their apps'
-        // pages, each with its own way in, whether or not the app is yours.
-        if name == "Contacts" { route.push(.contacts("")); return }
         // A linked account opens its setup from this list, never its
         // balances (owner, 2026-12-19).
         if let app = yours(name) {

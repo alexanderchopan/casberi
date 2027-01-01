@@ -409,7 +409,6 @@ extension FeedScreen {
 
     func homeAdding(at: HomeAddItem?, asks: SettingsAsk? = nil, standing: Bool = false, fromBubble: Bool = false) -> HomeAdding {
         HomeAdding(items: homeAddable, held: walletHeldTokens, openApp: { name in
-            if name == "Contacts" { route.push(.contacts("")); return }
             guard let bridge = bridges.bridges.first(where: { $0.name == name && $0.status != .paused }) else { return }
             route.pushBridge(BridgeRouter.destination(forID: bridge.id))
         }, at: at, fromBubble: fromBubble, asks: asks,

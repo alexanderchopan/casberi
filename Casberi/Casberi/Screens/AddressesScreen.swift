@@ -415,7 +415,7 @@ struct AddressesSection: View {
         }
     }
 
-    /// The found row's replies: keep it, then follow it or pay it, the
+    /// The found row's replies: keep it, then follow it or send to it, the
     /// likeliest last.
     private func resolverActs(_ hit: Resolved) -> [DSReplyActs.Act] {
         var out: [DSReplyActs.Act] = [
@@ -426,7 +426,7 @@ struct AddressesSection: View {
         }
         if WalletHere.isOn, YourAccountDemo.shownAddress != nil,
            let tag = hit.identities.first(where: { $0.kind == .zkMoney })?.body {
-            out.append(.init(String(localized: "Pay \(hit.name)"), id: "pay") {
+            out.append(.init(String(localized: "Send to \(hit.name)"), id: "send") {
                 chrome.moveDraft = MoveSentence.sendDraft(to: tag, on: YourAccountOp.ethereum)
                 chrome.moveTray = true
             })
@@ -1341,7 +1341,7 @@ struct ContactSheet: View {
     }
 
     /// **WHAT YOU CAN DO WITH THEM, THE LIKELIEST FIRST.** One run of keys
-    /// under the card: the money, Pay and Send; then how to reach them
+    /// under the card: the money, Send; then how to reach them
     /// (Messages through the system composer, the one sanctioned
     /// write, where the person taps Send; Copy where they have exactly one
     /// address); then Rename, the one that changes the book. A key is drawn
@@ -1349,13 +1349,12 @@ struct ContactSheet: View {
     /// Messages at all.
     private var verbs: [DSVerbKeys.Key] {
         var out: [DSVerbKeys.Key] = []
-        // A contact with a zk.money tag is someone to pay: the likeliest
-        // thing to do here, so it stands first; the tag's own row opens the
-        // same Send.
-        if let tag = contact.identities.first(where: { $0.kind == .zkMoney }), let pay = door(for: tag) {
-            out.append(.init(id: "pay", word: String(localized: "Pay")) { pay() })
-        }
-        if let to = sendAddress {
+        // One Send key, one word for the act. To their zk.money tag where
+        // they have one, the private way; the tag's own row opens the same
+        // Send. Else to their one address.
+        if let tag = contact.identities.first(where: { $0.kind == .zkMoney }), let send = door(for: tag) {
+            out.append(.init(id: "send", word: String(localized: "Send")) { send() })
+        } else if let to = sendAddress {
             // Move rises once the card has gone, as Pay's does (`onDisappear`).
             out.append(.init(id: "send", word: String(localized: "Send")) {
                 sending = to
