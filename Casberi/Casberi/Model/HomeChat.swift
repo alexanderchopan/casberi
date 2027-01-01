@@ -34,7 +34,9 @@ final class HomeChat {
     /// Home's list, in its order: your money's figures, then what may need a
     /// look. The month is read by scrolling, so it opens its page.
     enum Row: String, CaseIterable, Identifiable {
-        case month, roundUps, earned, linked, following, watchlist, risks
+        /// Their order on Home. In the second plate: what wants you now, what
+        /// moves daily, then what you mostly only check on.
+        case month, roundUps, earned, risks, watchlist, following, linked
         var id: String { "homeRow." + rawValue }
 
         var plate: Plate {
@@ -57,7 +59,7 @@ final class HomeChat {
 
     /// The open row's answer.
     private(set) var trail: [Turn] = []
-    /// What you added, after the list.
+    /// What you added, under the keys.
     private(set) var landings: [Turn] = []
     var turns: [Turn] { trail + landings }
     var openRow: Row? { trail.first?.ask.row }
@@ -204,12 +206,13 @@ final class HomeChat {
         latest = Landing(target: row.id, inPlace: true)
     }
 
-    /// What the Add thread did, once it is put away. Nothing scrolls where
+    /// What the Add thread did, once it is put away: Home goes to its cards,
+    /// since it is said right under their keys. Nothing scrolls where
     /// `quietly`: you are on your way to the thing's own page.
     func landed(_ adds: [HomeAddPast], quietly: Bool) {
         guard !adds.isEmpty else { return }
         landings += adds.map { Turn(ask: .added($0)) }
-        if !quietly { latest = landings.last.map { Landing(target: target($0)) } }
+        if !quietly { tops += 1 }
     }
 
     func putAway(_ id: UUID) {

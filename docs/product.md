@@ -192,7 +192,7 @@ One scroll and the only root.
   tap that only looked).
 - **The list** stands under the keys as three things, each drawn as what it
   is: what your money did this month (Spent, Rounded up, Earned) is a leaf
-  of a calendar, the month's name its title; what you keep an eye on (Following, Watchlist, Needs you) is a
+  of a calendar, the month's name its title; what you keep an eye on (Needs you, Watchlist, Following, Linked: what wants you now, what moves daily, what you mostly check on) is a
   board its figures are posted on, a digit to a flap; and what you keep is
   your contacts' book beside a plate of rows (Settings and Add something,
   which becomes Link an account and Follow a wallet once those are all
@@ -215,8 +215,10 @@ One scroll and the only root.
   scan, so they are rows. Rounded up stands while Round-ups are on, Earned once
   your money has made a cent this month, Following while
   you follow a wallet, Watchlist while you watch a token, Linked while
-  something is linked. None stands empty to nudge. What Add
-  something makes lands under the list. Coming back to the app shuts what you
+  something is linked. None stands empty to nudge. What you
+  add is said right under the keys, over the month, since under the list
+  it was the last thing on the page; an app you unlink since is not said
+  to be linked. Coming back to the app shuts what you
   had open.
 - Empty, Home draws the start: set up your wallet. Once the account has been
   made at first open and its walk is not yet taken, the start says "Your
@@ -967,7 +969,11 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   wallet. A bar turns the whole page to its month. What is older than the bars
   is behind Older transactions at the foot. One app's or one wallet's own list
   has no month of yours in it and is still called Transactions, with In and Out
-  over it; so are the icon's quick action and the widget, where a month's name
+  over it; so is the list behind Older transactions, which says no count (how
+  many there are tells you nothing about your money) and lists a move between
+  two of your wallets once. Wherever such a move is listed it is what moved on
+  one line and who to who under it, and a swap is "RNBW for ETH" with what came
+  in, since the whole sentence wrapped; so are the icon's quick action and the widget, where a month's name
   alone would not say what it opens.
 - **Its transactions:** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
@@ -985,13 +991,15 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   left, then your history with them ("At Whole Foods", "With Savings",
   "ETH trades"). A private move's receipt names the place with its mark
   ("From Privacy Pools", "From Aztec"), never "Private" (2026-12-08).
-- **Linked:** the accounts your apps hold. It stands in Home's list over
-  Following, Watchlist and Needs you, with what they hold in all, and that
+- **Linked:** the accounts your apps hold. It stands in Home's list last
+  of its board, under Needs you, Watchlist and Following, with what they hold in all, and that
   sum is its own: the balance does not count it. Home's
   Linked row opens in place into one line an account ("Apple Wallet ·
   Savings", whole dollars, biggest first), and a line opens that app's
   transactions.
-  One account: the row goes straight there. Setting accounts up is the
+  An account that says nothing of what it holds (a card) is in that list by
+  its name; where none says, the row counts them. The row is always Linked,
+  as Following is. One account: the row goes straight there. Setting accounts up is the
   catalogue's (Add's Linked accounts), which shows no balances.
 - **Earned:** what your money made this month: interest, rewards and fees, in
   dollars at the price when each was read, never what a price did (a gain or

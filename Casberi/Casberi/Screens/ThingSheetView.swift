@@ -2990,7 +2990,9 @@ struct ThingSheetView: View {
         // Between your own accounts the other one is named (2026-12-07):
         // a receive from Everyday lists what else moved between you.
         if MovedStage(thing) != nil || WalletStore.shared.watches(thing.counterpartyAddress),
-           let other = MoneyReceiptSource.walletLabel(thing.counterpartyAddress) {
+           // Never "With You": of the two, the one that is not your account.
+           let other = MoneyReceiptSource.walletLabel(FeedScreen.isYourAccount(thing.counterpartyAddress ?? "")
+                                                          ? thing.walletAddress : thing.counterpartyAddress) {
             return String(localized: "With \(other)")
         }
         // A list is named for what it lists, never the party.

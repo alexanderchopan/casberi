@@ -344,15 +344,24 @@ extension FeedScreen {
 
     /// Its app's transactions, which go back to Home; never its setup.
     func homeOpenLinked(_ holder: WalletPortfolio.Holder) {
+        homeOpenLinked(RoomAccounts.seats(for: CategoryFold.walletRoom).first { $0.holds(holder.address) },
+                       row: holder.address) { chrome.openApp(holder.label) }
+    }
+
+    /// The same for an app that holds nothing it can tell; its own page where
+    /// it has no transactions.
+    func homeOpenLinked(app: String) {
+        homeOpenLinked(RoomAccounts.seats(for: CategoryFold.walletRoom).first { $0.name == app && $0.source != nil && $0.picks },
+                       row: app) { openAppPage(app) }
+    }
+
+    private func homeOpenLinked(_ seat: RoomAccounts.Seat?, row: String, without: () -> Void) {
         DSHaptic.selection()
         ActivitySeen.shared.leavingForPage()
-        if let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) }) {
-            PageGrow.shared.open(holder.address, chrome) {
-                chrome.walletScope = RoomAccounts.scopeID(seat)
-                chrome.openWalletPage(.activity, fromActivity: nil, keepingScope: true)
-            }
-        } else {
-            chrome.openApp(holder.label)
+        guard let seat else { return without() }
+        PageGrow.shared.open(row, chrome) {
+            chrome.walletScope = RoomAccounts.scopeID(seat)
+            chrome.openWalletPage(.activity, fromActivity: nil, keepingScope: true)
         }
     }
 
@@ -432,6 +441,25 @@ extension FeedScreen {
             AssetMark(name: symbol, size: DS.Mark.row)
         }
         .accessibilityHint(Text(MoveMenu.Verb.receive.label))
+    }
+
+    /// The linked apps that say nothing of what you hold (a card, an app
+    /// whose balance is not read): listed by name, with no figure.
+    var homeLinkedQuiet: [String] {
+        let said = Set(homeLinkedHolders.map(Self.venueMark))
+        return homeLinkedSources.map(\.name).filter { name in
+            !said.contains(name) && !homeLinkedHolders.contains { holder in
+                RoomAccounts.seats(for: CategoryFold.walletRoom).contains { $0.name == name && $0.holds(holder.address) }
+            }
+        }
+    }
+
+    func homeLinkedQuietRow(_ app: String) -> some View {
+        HomeHoldingLine(name: app, act: { homeOpenLinked(app: app) }) {
+            BridgeIcon(name: app, size: DS.Mark.row * 0.7, circular: true)
+                .frame(width: DS.Mark.row, height: DS.Mark.row)
+        }
+        .background { PageRow(id: app) }
     }
 
     var homeLinkedHolders: [WalletPortfolio.Holder] {

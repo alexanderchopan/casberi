@@ -34,7 +34,9 @@ enum RelatedThings {
     /// what `-corpusDupeProbe` hunts), and surfacing our own bug to a person as
     /// "you kept this before" would launder it into a feature.
     static func keptBefore(_ thing: Thing, in corpus: [Thing]) -> Thing? {
-        guard thing.isLive else { return nil }
+        // A transaction happened, nobody kept it: a move between two of your
+        // wallets lands from each side and offered its own other half.
+        guard thing.isLive, thing.kind != .transaction else { return nil }
         // A reading of an account — a charge, a proposal, a deploy, a block —
         // shares its app's title month after month ("Quillmark Pro · $29.00"),
         // so a same-title match there is a different record (the sweep's P6).

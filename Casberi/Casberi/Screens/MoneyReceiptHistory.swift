@@ -46,6 +46,13 @@ struct MoneyHistoryRows: View {
                                     .dsText(.body20).monospacedDigit().foregroundStyle(DS.textPrimary)
                             } else if let trade = SwapStage(thing) {
                                 swapRow(trade, at: thing.capturedAt)
+                            } else if let moved = MovedStage(thing) {
+                                // What moved, then who to who under it.
+                                VStack(alignment: .leading, spacing: 1) {
+                                    ledgerLine(String(localized: "Moved"), day: thing.capturedAt, figure: moved.shown)
+                                    Text(verbatim: moved.pair)
+                                        .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                                }
                             } else if let figure = Self.figure(thing) {
                                 // **A TRANSFER IS ONE LINE:** what
                                 // happened, its day in grey, the amount with

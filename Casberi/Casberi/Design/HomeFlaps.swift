@@ -18,6 +18,8 @@ struct HomeFlaps: View {
     let ink: Color
     @ScaledMetric(relativeTo: .body) private var wide: CGFloat = 14
     @ScaledMetric(relativeTo: .body) private var tall: CGFloat = 27
+    /// From a flap's middle down to its digit's foot.
+    @ScaledMetric(relativeTo: .body) private var foot: CGFloat = 7
 
     var body: some View {
         HStack(alignment: .center, spacing: DS.Space.s1 + DS.Space.hair) {
@@ -42,6 +44,9 @@ struct HomeFlaps: View {
                 }
             }
         }
+        // A name beside it stands on the digits' foot: taken from the raised
+        // currency sign, money's rows stood higher than the others.
+        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + foot }
         .accessibilityHidden(true)
     }
 

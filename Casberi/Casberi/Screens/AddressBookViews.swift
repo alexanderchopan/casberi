@@ -1763,8 +1763,12 @@ struct AddressCard: View {
         let subject = AddressBook.key(for: current.address)
         let hidden = BalancePrivacy.shared.withheld
         let transfers = live.enumerated().map { index, thing -> AddressSpine.Transfer in
-            let parts = AddressHistoryRow.parts(direction: thing.transferDirection,
-                                                amount: thing.transferAmount,
+            // Between two wallets you watch the title says who to who; on one of
+            // their own pages it is sent there or received from there.
+            let moved = MovedStage(thing)
+            let parts = AddressHistoryRow.parts(direction: moved.map { AddressBook.key(for: $0.toAddress) == subject ? "sent" : "received" }
+                                                    ?? thing.transferDirection,
+                                                amount: moved?.amount ?? thing.transferAmount,
                                                 fallbackTitle: WalletValue.title(thing),
                                                 hidden: hidden,
                                                 mask: BalancePrivacy.mask)
@@ -2174,8 +2178,17 @@ struct AddressHistoryScreen: View {
                                 // all — unlike the card, this screen is not
                                 // itself the counterparty, and it is where
                                 // the rename cascade keeps a stage.
-                                Text(WalletValue.title(thing)).dsText(.subhead15)
-                                    .foregroundStyle(DS.textPrimary).lineLimit(2)
+                                if let moved = MovedStage(thing) {
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text("Moved \(moved.shown)").dsText(.subhead15)
+                                            .foregroundStyle(DS.textPrimary).lineLimit(1)
+                                        Text(verbatim: moved.pair).dsText(.label15)
+                                            .foregroundStyle(DS.textSecondary).lineLimit(1)
+                                    }
+                                } else {
+                                    Text(WalletValue.title(thing)).dsText(.subhead15)
+                                        .foregroundStyle(DS.textPrimary).lineLimit(2)
+                                }
                                 Spacer(minLength: DS.Space.s2)
                                 Text(thing.capturedAt.formatted(.dateTime.month(.abbreviated).day()))
                                     .dsText(.label15).foregroundStyle(DS.textTertiary)

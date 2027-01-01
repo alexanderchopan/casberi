@@ -37,14 +37,6 @@ extension FeedScreen {
         }
     }
 
-    /// Linked is the one A–Z list of accounts: yours marked, the rest a tap
-    /// from linking.
-    func homeOpenLinked() {
-        DSHaptic.selection()
-        ActivitySeen.shared.leavingForPage()
-        route.present(.apps)
-    }
-
     /// Your own positions are at the foot of Earn's page: it opens there.
     func homeOpenPositions() {
         DSHaptic.selection()
@@ -165,6 +157,7 @@ extension FeedScreen {
             if !HomeReceive.shared.alone {
             homeListReads()
             Group {
+                homeLandedThreads()
                 if !homeBare {
                     homeAddStepRow(visible)
                     homeAskPrivateRow
@@ -807,7 +800,8 @@ extension FeedScreen {
         if Earned.shared.usd() >= Earned.homeFloor { out.insert(.earned) }
         // Risks is always here once there is an account to read.
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.insert(.risks) }
-        if !homeApps.isEmpty { out.insert(.linked) }
+        // Whether or not it says what it holds: a card's app is linked too.
+        if !homeApps.isEmpty || !homeLinkedSources.isEmpty { out.insert(.linked) }
         if !FollowedNews.followed.isEmpty { out.insert(.following) }
         // Watchlist only once a token is watched.
         if !Watchlist.shared.tokens.isEmpty { out.insert(.watchlist) }

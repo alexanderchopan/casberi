@@ -615,7 +615,7 @@ ok = ok and "homeMoreLine(" in door and "\"Less\"" in door and " more\")" in bod
 ok = ok and "homeMoreLine(" not in rows and "\"Less\"" not in rows and "HomePlaceCard(band: HomePlaceBand.rest, open: fold.more, last: true, group: true)" in cards and "homeAllDoor(" not in cards
 order = [extras.find(k) for k in ("String(localized: \"Positions\")", "WalletSection.nfts.label", "\"Hidden\"")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
-ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")
+ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in re.sub(r"private func homeOpenLinked\(.*?\n    }\n", "", src, flags=re.S)
 # Linked is a row of Home's list with its own total, never among the cards or
 # in the balance: All is what is in Casberi. A Linked account's line is the one
 # door out, its app's transactions.
@@ -624,8 +624,8 @@ head = open(d + "/FeedScreen+HomeHead.swift").read()
 ok = ok and "homeLinked" not in cards and "homeLinked" not in rows and "homeAppsUSD" not in body("homeMoreLine")
 ok = ok and "ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }" in chat and "case .linked: homeLinkedModule(mask: mask)" in chat
 ok = ok and "let sum = sides.publicUSD + sides.privateUSD\n" in head and "wallet.offerBalance([.all: pub + priv, .privately: priv, .publicly: pub])" in head
-ok = ok and "if !homeApps.isEmpty { out.insert(.linked) }" in head
-ok = ok and "max(0, shown.totalUSD - homeAppsUSD)" in head and "holders.count == 1 ? holders[0].label : String(localized: \"Linked\")" in chat
+ok = ok and "if !homeApps.isEmpty || !homeLinkedSources.isEmpty { out.insert(.linked) }" in head and "case linked, contacts" not in chat and "homeLandedThreads()" in head
+ok = ok and "max(0, shown.totalUSD - homeAppsUSD)" in head and "HomeHoldingLine(name: String(localized: \"Linked\")," in chat
 chips = " ".join(open(d + "/FeedScreen+HomeChips.swift").read().split())
 ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land()" in chips
 # A chip changes the rows in place: its one scroll is under the veil, still.

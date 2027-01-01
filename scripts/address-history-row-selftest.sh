@@ -67,7 +67,7 @@ strip_comments "$ROW"   > "$TMP/row-bare.swift"
 # worthless if the card never calls it, if it hands it a title it parsed back
 # out of prose, or if the view paints a verdict over the fact.
 
-grep -q 'AddressHistoryRow.parts(direction: thing.transferDirection,' "$VIEWS" \
+grep -q 'amount: moved?.amount ?? thing.transferAmount,' "$VIEWS" \
   || { echo "✗ the card no longer takes its row split from AddressHistoryRow — the split would be the view's own and nothing could test it"; exit 1; }
 grep -q 'fallbackTitle: WalletValue.title(thing)' "$VIEWS" \
   || { echo "✗ the fallback title no longer comes from WalletValue.title — an unsplittable row would print its amount straight through the hide-balances mask"; exit 1; }

@@ -42,6 +42,13 @@ struct MovedStage {
     let fromAddress: String
     let toAddress: String
 
+    /// Who to who, a row's second line: in the name it wrapped at the arrow.
+    var pair: String { "\(fromLabel) → \(toLabel)" }
+    /// The amount as a row says it, withheld while balances are hidden.
+    @MainActor var shown: String {
+        BalancePrivacy.shared.amount(amount, unit: MoneyReceipt.split(amount).unit)
+    }
+
     init?(_ thing: Thing) {
         guard thing.kind == .transaction, thing.source == "Wallet",
               thing.title.hasPrefix("Moved "),

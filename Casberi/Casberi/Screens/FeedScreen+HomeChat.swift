@@ -39,8 +39,7 @@ extension FeedScreen {
 
     // MARK: - The list
 
-    /// The rows and what the open one holds, the plate, and what you added this
-    /// visit.
+    /// The rows and what the open one holds, and the plate.
     @ViewBuilder
     func homeList(adding: Bool) -> some View {
         let chat = HomeChat.shared
@@ -91,11 +90,28 @@ extension FeedScreen {
                 .homeChatRow()
         }
         .environment(\.bubbleStep, 0.03)
-        ForEach(chat.landings) { turn in
+    }
+
+    /// **WHAT YOU ADDED, RIGHT UNDER THE KEYS.** It stood after the whole
+    /// list, under everything Home holds, so the answer to what you had just
+    /// done was the last thing on the page.
+    @ViewBuilder
+    func homeLandedThreads() -> some View {
+        ForEach(homeLandings) { turn in
             homeChatTurn(turn, leads: false)
-                .padding(.top, HomeThread.gap * 2)
+                // In the column of the cards' marks, as what needs you is.
+                .padding(.leading, HomeThread.lead)
+                .padding(.bottom, HomeThread.gap)
                 .id(turn.id.uuidString)
                 .homeChatRow()
+        }
+    }
+
+    /// An app unlinked since is not said to be linked.
+    private var homeLandings: [HomeChat.Turn] {
+        HomeChat.shared.landings.filter { turn in
+            guard case .added(let one) = turn.ask, case .app(let name)? = one.page else { return true }
+            return bridges.bridges.contains { $0.name == name && $0.status != .paused }
         }
     }
 
@@ -139,13 +155,19 @@ extension FeedScreen {
         case .linked:
             // What your banks, exchanges and apps hold, apart from the balance.
             let holders = homeLinkedHolders
-            let marks = holders.map(Self.venueMark)
-            // One account says its own name; several are Linked, whoever holds them.
-            HomeHoldingLine(name: holders.count == 1 ? holders[0].label : String(localized: "Linked"),
-                            figure: mask ?? WalletValue.exactMoney(homeAppsUSD),
-                            figureAs: .flaps, state: holders.count == 1 ? nil : open, act: {
-                                if holders.count == 1, let only = holders.first { HomeChat.shared.leaving(row: .linked); homeOpenLinked(only) }
-                                else { homeOpenRow(.linked) }
+            let quiet = homeLinkedQuiet
+            let marks = holders.map(Self.venueMark) + quiet
+            let count = holders.count + quiet.count
+            // Its own word however many there are, as Following's is, over
+            // what they hold, or how many where none says.
+            HomeHoldingLine(name: String(localized: "Linked"),
+                            figure: homeApps.isEmpty ? "\(count)" : mask ?? WalletValue.exactMoney(homeAppsUSD),
+                            figureInk: homeApps.isEmpty ? DS.textSecondary : DS.textPrimary,
+                            figureAs: .flaps, state: count == 1 ? nil : open, act: {
+                                guard count == 1 else { homeOpenRow(.linked); return }
+                                HomeChat.shared.leaving(row: .linked)
+                                if let only = holders.first { homeOpenLinked(only) }
+                                else if let only = quiet.first { homeOpenLinked(app: only) }
                             }) {
                 HomeMarkCluster(marks: marks)
             }
@@ -215,12 +237,10 @@ extension FeedScreen {
     }
 
     /// What you keep, and the way to more of it.
-    enum HomeKept: Hashable { case linked, contacts, notes, settings, add, link, follow, watch }
+    enum HomeKept: Hashable { case contacts, notes, settings, add, link, follow, watch }
 
     private var homeKept: [HomeKept] {
         var out: [HomeKept] = []
-        // Money you linked is a card; an app with none has no other door.
-        if homeApps.isEmpty, !homeLinkedSources.isEmpty { out.append(.linked) }
         if HomeChat.shared.peopleCount > 0 { out.append(.contacts) }
         if HomeChat.shared.notes > 0 { out.append(.notes) }
         out.append(.settings)
@@ -283,10 +303,6 @@ extension FeedScreen {
     private func homeKeptRow(_ one: HomeKept) -> some View {
         let chat = HomeChat.shared
         switch one {
-        case .linked:
-            let linked = homeLinkedSources
-            HomeHoldingLine(name: String(localized: "Linked"), figure: "\(linked.count)", figureInk: DS.textSecondary,
-                            act: { homeOpenLinked() }) { HomeMarkCluster(marks: linked.map(\.name)) }
         case .contacts:
             HomeHoldingLine(name: HomeAddItem.contact.label,
                             act: { homeOpenKept(.contact) }) {
@@ -453,6 +469,7 @@ extension FeedScreen {
             let sum = mask ?? AppleWalletRoom.money(SpendingReading.shared.roundUpsMonth, "USD")
             return Text("You rounded up \(HomeThread.figure(sum)) in \(Self.homeChatMonth(.now))")
         case .linked:
+            guard !homeApps.isEmpty else { return Text("Linked") }
             return Text("Your linked accounts hold \(HomeThread.figure(mask ?? WalletValue.exactMoney(homeAppsUSD)))")
         case .following:
             let followed = FollowedNews.followed
@@ -549,6 +566,8 @@ extension FeedScreen {
         return DSOpening {
             VStack(spacing: 0) {
                 ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }
+                // The ones that hold nothing they can tell, after the rest.
+                ForEach(homeLinkedQuiet, id: \.self) { homeLinkedQuietRow($0) }
             }
             .environment(\.homeHoldingTall, 1)
         }

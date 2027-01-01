@@ -42,7 +42,7 @@ struct WalletHistoryScreen: View {
         // What happened, never a state: Home's Transactions
         // filter, so the door's count opens the list it counts.
         let moves = FeedScreen.walletMoves(all.live)
-        guard let scope else { return moves }
+        guard let scope else { return Self.ownMovesOnce(moves) }
         // An app the Wallet's menu picked: its own rows.
         if let seat = RoomAccounts.seat(scope, in: CategoryFold.walletRoom) {
             return moves.filter { $0.source == seat.source }
@@ -50,6 +50,17 @@ struct WalletHistoryScreen: View {
         // Through the resolution cache, not a raw compare — things carry the
         // resolved hex, the scope is the watched spelling (2026-07-20).
         return moves.filter { wallet.scopeMatches($0.walletAddress, scope: scope) }
+    }
+
+    /// A move between two wallets you watch lands once from each side, under
+    /// one name: on the list of everything it is one row, as on the month's.
+    private static func ownMovesOnce(_ moves: [Thing]) -> [Thing] {
+        var said = Set<String>()
+        return moves.filter { thing in
+            guard thing.transferDirection == nil, thing.title.hasPrefix("Moved "),
+                  let hash = MoneyReceipt.txHash(inLink: thing.content) else { return true }
+            return said.insert(hash + thing.title).inserted
+        }
     }
 
     /// Day groups, newest first — the same grammar the feed's stream uses, so
@@ -85,25 +96,25 @@ struct WalletHistoryScreen: View {
         List {
             // **THE PAGE OPENS AS EVERY PAGE DOES (owner, 2026-12-24).** It
             // was the last Wallet page under a system large title, with a
-            // two-sentence empty block: its name is a row, its answer is the
-            // opening card, and an empty page says so there.
+            // two-sentence empty block: its name is a row, and an empty page
+            // says so in the opening card.
             Section {
                 if !inSheetStack {
                     DSRoomTitleRow(title: title).dsRoomTitleListRow()
                 }
-                DSOpening(spacing: DS.Space.s1) {
-                    if visible.isEmpty {
+                // No count over the list: how many there are tells you
+                // nothing about your money.
+                if visible.isEmpty {
+                    DSOpening(spacing: DS.Space.s1) {
                         Text("Nothing here yet")
                             .dsText(.heading24).foregroundStyle(DS.textPrimary)
-                    } else {
-                        DSTypedHead(caption: String(localized: "Transactions"), figure: visible.count.formatted())
                     }
+                    .dsOpeningEdge()
+                    .listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+                                              bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
-                .dsOpeningEdge()
-                .listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
-                                          bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
             }
             if !visible.isEmpty {
                 ForEach(groups, id: \.0) { label, rows in
@@ -168,6 +179,8 @@ struct WalletHistoryScreen: View {
     /// cases the answer is on the title, and repeating it per row is noise).
     private func walletLabel(_ thing: Thing) -> String? {
         guard scope == nil, wallet.addresses.count > 1 else { return nil }
+        // A move between two of them names both already.
+        if thing.transferDirection == nil, thing.title.hasPrefix("Moved ") { return nil }
         return wallet.label(forAddress: thing.walletAddress)
     }
 }
@@ -205,8 +218,9 @@ private struct WalletHistoryRow: View {
         // The feed row's anatomy (`DSFeedRow`) at the Wallet's pitch
         // (`walletRowPitch`), the transaction's own mark in the lead. Who
         // carried it rides the glyph's corner, never leads.
-        DSFeedRow(name: titleText,
-                  line: walletLabel.map { Text(verbatim: $0) },
+        let moved = MovedStage(thing), trade = SwapStage(thing)
+        DSFeedRow(name: moved != nil ? String(localized: "Moved") : trade.map(Self.tradeName) ?? titleText,
+                  line: (moved?.pair ?? walletLabel).map { Text(verbatim: $0) },
                   lineLines: 1,
                   trailingBesideLine: true) {
             WalletMarkView(mark: .kind(thing.kind, flagged: thing.isFlagged,
@@ -222,7 +236,13 @@ private struct WalletHistoryRow: View {
                 // coinbase.eth" at the title rung — while the SAME transaction
                 // in the Wallet room draws it as a signed figure in this slot.
                 // One room, one pushed screen, two grammars for one fact.
-                if let money = moneyAmount {
+                if let plain = moved?.shown ?? trade.map(Self.tradeFigure) {
+                    // It stayed yours, or came in for what went out: no sign
+                    // and no colour.
+                    Text(verbatim: plain)
+                        .dsText(.price20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                        .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                } else if let money = moneyAmount {
                     // `BandRow`'s rung: one size at a row's right.
                     Text(money.text)
                         // Transactions' figure rung (2026-12-24: it was 15).
@@ -237,6 +257,18 @@ private struct WalletHistoryRow: View {
         }
         .walletRowPitch()
         .contentShape(Rectangle())
+    }
+
+    /// A trade in the receipts' words, "RNBW for ETH", with what came in at the
+    /// edge: both amounts in the name took it to a second line.
+    private static func tradeName(_ trade: SwapStage) -> String {
+        let out = MoneyReceipt.split(trade.outAmount).unit ?? trade.outAmount
+        let into = MoneyReceipt.split(trade.inAmount).unit ?? trade.inAmount
+        return String(localized: "\(out) for \(into)")
+    }
+
+    private static func tradeFigure(_ trade: SwapStage) -> String {
+        BalancePrivacy.shared.amount(trade.inAmount, unit: MoneyReceipt.split(trade.inAmount).unit)
     }
 
     /// The signed amount, when this row really moved a token — `BandRow`'s own
@@ -262,7 +294,9 @@ private struct WalletHistoryRow: View {
         let base = WalletValue.title(thing)
         guard moneyAmount != nil, let amount = thing.transferAmount,
               let range = base.range(of: " \(amount)") else { return base }
-        return base.replacingCharacters(in: range, with: "")
+        // "Blue Bottle · $6.50" leaves its dot behind.
+        let rest = base.replacingCharacters(in: range, with: "")
+        return rest.hasSuffix(" ·") ? String(rest.dropLast(2)) : rest
     }
 
     private func shortTime(_ date: Date) -> String {
