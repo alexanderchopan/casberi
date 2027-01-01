@@ -226,9 +226,12 @@ extension FeedScreen {
         out.append(.settings)
         // Linking, following and watching never leave the choices: each adds
         // to a list Home keeps. Once they are all that is left, each is its
-        // own row, since "something" would promise a list. The lists
-        // themselves only show what you have.
-        if homeAddable.allSatisfy({ $0 == .link || $0 == .follow || $0 == .watch }) { out += [.link, .follow, .watch] }
+        // own row, since "something" would promise a list. Watching moves
+        // to the foot of the Watchlist once there is one: three adds made
+        // the plate, and the book beside it, a row too tall.
+        if homeAddable.allSatisfy({ $0 == .link || $0 == .follow || $0 == .watch }) {
+            out += Watchlist.shared.tokens.isEmpty ? [.link, .follow, .watch] : [.link, .follow]
+        }
         else { out.append(.add) }
         return out
     }
@@ -596,9 +599,19 @@ extension FeedScreen {
                     // It reaches past its row, to a page's edge; here, to the cards'.
                     .padding(.horizontal, DSRoomChassis.rowInset - HomeSlipPaper.margin)
                 DSOpening {
-                    HomeChatMore(items: tokens) { token in watchlistRow(token) { homeOpenWatched(token) }.background { PageRow(id: token.id) } }
+                    homeWatchlistRows(tokens)
                 }
             }
+        }
+    }
+
+    /// The tokens you watch and, under them, the way to watch another: the
+    /// one list that carries its own add.
+    @ViewBuilder
+    private func homeWatchlistRows(_ tokens: [WatchedToken]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HomeChatMore(items: tokens) { token in watchlistRow(token) { homeOpenWatched(token) }.background { PageRow(id: token.id) } }
+            homeAddRow(String(localized: "Watch a token"), id: "watch", homeAdding(at: .watch))
         }
     }
 
