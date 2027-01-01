@@ -797,6 +797,17 @@ final class WalletStore {
 
     func balanceSamples(_ side: HoldingsLens = .all, wallets: () -> [ValueSample] = { [] }) -> [ValueSample] {
         if DemoMode.isActive { return demoBalanceSamples(side) }
+        // All is Private and Public together. Its own record counted linked
+        // accounts until they left the balance, so it is summed from the two
+        // sides: the line has no step on the day they left.
+        if side == .all {
+            let pub = valueSamples(forAddress: Self.sideKey(.publicly))
+            return valueSamples(forAddress: Self.sideKey(.privately)).compactMap { p in
+                guard let q = pub.min(by: { abs($0.at.timeIntervalSince(p.at)) < abs($1.at.timeIntervalSince(p.at)) }),
+                      abs(q.at.timeIntervalSince(p.at)) < 300 else { return nil }
+                return ValueSample(at: p.at, usd: p.usd + q.usd)
+            }
+        }
         let kept = valueSamples(forAddress: Self.sideKey(side))
         guard side == .publicly else { return kept }
         // Public is older than its own record: the wallets' line is its

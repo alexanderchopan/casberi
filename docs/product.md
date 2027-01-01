@@ -46,8 +46,11 @@ its own.
 - **The loop:** Home shows you, Move moves it. Asking a model is not the loop.
 - **Three places for money:** Private and Public are what Casberi can move
   (Tacit included, since Casberi sends from it). **Linked** is what it only
-  reads (exchanges, banks, cards' own balances, Privy's apps): counted in the
-  balance, never moved by Move. A wallet you follow is neither: it is usually
+  reads (exchanges, banks, cards' own balances, Privy's apps): a row of
+  Home's list with its own total, never in the balance and never moved by
+  Move. The balance is what is in Casberi, so the cards under it add up to
+  it and every one of them can be moved. What a linked account warns of
+  still reaches Needs you and notifies. A wallet you follow is neither: it is usually
   your own elsewhere, and is never counted.
 - **Platforms:** iPhone and iPad. The Mac is not shipped.
 
@@ -151,9 +154,8 @@ One scroll and the only root.
 - **What you hold is on Home; there is no Holdings page.**
   - All: your biggest tokens, a card each, then "8 more",
     one card, shut or open, that opens into rows. Every card is the same dark
-    (light grey on the light theme) and its logo is its colour. Linked leads (by the app's own name
-    when one app holds it all) while it is one of the biggest; smaller, "8 more"
-    counts it. The rows add up to the balance. A private token with no price
+    (light grey on the light theme) and its logo is its colour. Linked is not among them: it is a row of
+    Home's list. The rows add up to the balance. A private token with no price
     is left out of it and named ("Not counted: TAC in Railgun"); the rest of
     its place still counts.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
@@ -209,8 +211,8 @@ One scroll and the only root.
   They were bubbles on Home for a day: eleven things in one voice were hard to
   scan, so they are rows. Rounded up stands while Round-ups are on, Earned once
   your money has made a cent this month, Following while
-  you follow a wallet, Watchlist while you watch a token, Linked only when
-  something is linked and no card shows it. None stands empty to nudge. What Add
+  you follow a wallet, Watchlist while you watch a token, Linked while
+  something is linked. None stands empty to nudge. What Add
   something makes lands under the list. Coming back to the app shuts what you
   had open.
 - Empty, Home draws the start: set up your wallet. Once the account has been
@@ -970,7 +972,9 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   left, then your history with them ("At Whole Foods", "With Savings",
   "ETH trades"). A private move's receipt names the place with its mark
   ("From Privacy Pools", "From Aztec"), never "Private" (2026-12-08).
-- **Linked (owner, 2026-12-19):** the accounts your apps hold. Home's
+- **Linked:** the accounts your apps hold. It stands in Home's list over
+  Following, Watchlist and Needs you, with what they hold in all, and that
+  sum is its own: the balance does not count it. Home's
   Linked row opens in place into one line an account ("Apple Wallet ·
   Savings", whole dollars, biggest first), and a line opens that app's
   transactions.

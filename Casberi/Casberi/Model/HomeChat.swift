@@ -13,7 +13,7 @@ final class HomeChat {
     enum Ask: Equatable {
         /// A month is its first day.
         case earned(Date)
-        case roundUps, following, watchlist, risks
+        case roundUps, linked, following, watchlist, risks
         /// Something you added, landing here as its thread is put away.
         case added(HomeAddPast)
 
@@ -22,6 +22,7 @@ final class HomeChat {
             switch self {
             case .earned: .earned
             case .roundUps: .roundUps
+            case .linked: .linked
             case .following: .following
             case .watchlist: .watchlist
             case .risks: .risks
@@ -33,13 +34,13 @@ final class HomeChat {
     /// Home's list, in its order: your money's figures, then what may need a
     /// look. The month is read by scrolling, so it opens its page.
     enum Row: String, CaseIterable, Identifiable {
-        case month, roundUps, earned, following, watchlist, risks
+        case month, roundUps, earned, linked, following, watchlist, risks
         var id: String { "homeRow." + rawValue }
 
         var plate: Plate {
             switch self {
             case .month, .roundUps, .earned: .money
-            case .following, .watchlist, .risks: .watched
+            case .linked, .following, .watchlist, .risks: .watched
             }
         }
     }

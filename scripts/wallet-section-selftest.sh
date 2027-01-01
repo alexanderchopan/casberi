@@ -605,11 +605,11 @@ rows, cards, rest, extras = body("homeAllRows"), body("homeAllCards"), body("hom
 def runs(text, keys):
     order = [text.find(k) for k in keys]
     return all(i >= 0 for i in order) and order == sorted(order)
-ok = runs(rows, ("homeLinkedRows(", "homeTokenRows(assets.prefix(shown)", "if fold.more {", "homeRestRows("))
+ok = runs(rows, ("homeTokenRows(assets.prefix(shown)", "if fold.more {", "homeRestRows("))
 ok = ok and runs(rest, ("drawn.count).dropFirst(shown)", "under $10", "ForEach(extras)"))
 # On the money card each of the biggest is a card, and the rest are one card of
 # rows: never a card for every token.
-ok = ok and runs(cards, ("homeLinkedLine(", "ForEach(Array(big.enumerated())", "if more {", "homeMoreLine(", "homeRestRows("))
+ok = ok and runs(cards, ("ForEach(Array(big.enumerated())", "if more {", "homeMoreLine(", "homeRestRows("))
 ok = ok and "assets.prefix(shown)" in cards and "HomePlaceCard(" not in rest
 # One line stands for the rest, and shuts it again. With cards it is one grey
 # card, shut and open, so it never changes from page to card as it opens; as
@@ -620,8 +620,15 @@ ok = ok and "homeMoreLine(" not in rows and "\"Less\"" not in rows and "HomePlac
 order = [extras.find(k) for k in ("String(localized: \"Positions\")", "WalletSection.nfts.label", "\"Hidden\"")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")
-# A Linked account's line is the one door out: its app's transactions (2026-12-19).
-ok = ok and "homeLinkedAccountRow(holder" in body("homeLinkedRows").replace("private func homeLinkedRows","") and "homeLinkedAccountRow($0" in cards
+# Linked is a row of Home's list with its own total, never among the cards or
+# in the balance: All is what is in Casberi. A Linked account's line is the one
+# door out, its app's transactions.
+chat = open(d + "/FeedScreen+HomeChat.swift").read()
+head = open(d + "/FeedScreen+HomeHead.swift").read()
+ok = ok and "homeLinked" not in cards and "homeLinked" not in rows and "homeAppsUSD" not in body("homeMoreLine")
+ok = ok and "ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }" in chat and "case .linked: homeLinkedModule(mask: mask)" in chat
+ok = ok and "let sum = sides.publicUSD + sides.privateUSD\n" in head and "wallet.offerBalance([.all: pub + priv, .privately: priv, .publicly: pub])" in head
+ok = ok and "if !homeApps.isEmpty { out.insert(.linked) }" in head
 chips = " ".join(open(d + "/FeedScreen+HomeChips.swift").read().split())
 ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land()" in chips
 # A chip changes the rows in place: its one scroll is under the veil, still.

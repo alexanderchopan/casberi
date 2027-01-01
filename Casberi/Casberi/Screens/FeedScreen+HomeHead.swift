@@ -323,7 +323,7 @@ extension FeedScreen {
     /// its views and its rows, never a bare figure.
     var homeHoldsOffPublic: Bool {
         guard homeHeadShown, !homeBare, !homeFirstReadOut else { return false }
-        return homeSides.privateUSD + homeAppsUSD >= 1
+        return homeSides.privateUSD >= 1
     }
 
     /// **THE HEAD HOLDS ITS SHAPE WHILE IT READS (2026-12-08, user:
@@ -635,7 +635,7 @@ extension FeedScreen {
         // TAC held only in Tacit is on no wallet's read.
         let tac = HoldingMoves.key("TAC")
         if moves[tac] == nil { moves[tac] = TacitAccount.shared.tacMove }
-        return Self.homeDayChange(entries, apps: homeAppsUSD, lens: lens, moves: moves)
+        return Self.homeDayChange(entries, apps: 0, lens: lens, moves: moves)
     }
 
     static func homeDayChange(_ entries: [HoldingsAssets.Entry], apps: Double, lens: HoldingsLens,
@@ -657,7 +657,7 @@ extension FeedScreen {
         guard let figures, figures.asOf == .distantFuture, walletShowsPrivatePlaces,
               homePrivatePlaces.allSatisfy({ $0.usd != nil && $0.unpriced.isEmpty }) else { return }
         let (pub, priv) = homeSides
-        wallet.offerBalance([.all: pub + priv + homeAppsUSD, .privately: priv, .publicly: pub])
+        wallet.offerBalance([.all: pub + priv, .privately: priv, .publicly: pub])
     }
 
     /// The line under the balance: your money's own record, whole or the side
@@ -703,30 +703,22 @@ extension FeedScreen {
                                 asOf: asOf)
     }
 
-    /// The cards Home draws under All, for the Wallet tile: Linked where it
-    /// leads, your biggest tokens, then what is left over. Read as the figures
+    /// The cards Home draws under All, for the Wallet tile: your biggest
+    /// tokens, then what is left over. Read as the figures
     /// are handed over and never in a body: it folds everything you hold.
     private var homeWidgetCards: [WidgetWalletHome.Card] {
         let assets = homeListedAssets(mask: nil).assets
-        let linked = homeAppsUSD
-        let leads = !homeApps.isEmpty && HoldingsAssets.linkedLeads(linked, over: assets.map(\.worth))
-        let rows = HoldingsAssets.shut(assets.count, linked: leads, extras: linked > 0 && !leads)
+        let rows = HoldingsAssets.shut(assets.count, linked: false, extras: false)
         var cards: [WidgetWalletHome.Card] = []
-        if leads {
-            let apps = homeLinkedHolders.map(Self.venueMark)
-            let one = Set(apps).count == 1 ? homeLinkedHolders.first?.label : nil
-            cards.append(WidgetPublish.card(one ?? String(localized: "Linked"), usd: linked, band: HomePlaceBand.group,
-                                            mark: "linked", face: HomeMarkCluster(marks: apps)))
-        }
         for asset in assets.prefix(rows.shown) {
             cards.append(WidgetPublish.card(asset.symbol, usd: asset.usd, band: HomePlaceBand.token(asset.symbol),
                                             mark: WidgetFeedTile.tokenMark(asset.symbol),
                                             face: AssetMark(name: asset.symbol, size: DS.Mark.row)))
         }
         let rest = assets.dropFirst(rows.shown)
-        let count = rest.count + (linked > 0 && !leads ? 1 : 0)
+        let count = rest.count
         if count > 0 {
-            cards.append(WidgetPublish.card(nil, usd: rest.reduce(0) { $0 + $1.usd } + (leads ? 0 : linked), count: count,
+            cards.append(WidgetPublish.card(nil, usd: rest.reduce(0) { $0 + $1.usd }, count: count,
                                             band: HomePlaceBand.rest, mark: "rest",
                                             face: HomeMarkCluster(marks: rest.map(\.symbol), tokens: true)))
         }
@@ -805,6 +797,7 @@ extension FeedScreen {
         if Earned.shared.usd() >= Earned.homeFloor { out.insert(.earned) }
         // Risks is always here once there is an account to read.
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.insert(.risks) }
+        if !homeApps.isEmpty { out.insert(.linked) }
         if !FollowedNews.followed.isEmpty { out.insert(.following) }
         // Watchlist only once a token is watched.
         if !Watchlist.shared.tokens.isEmpty { out.insert(.watchlist) }
@@ -865,14 +858,14 @@ extension FeedScreen {
     /// approved counted apart), so it could not agree. With neither side
     /// drawn, the portfolio's total.
     ///
-    /// **WHAT APPS HOLD FOR YOU IS IN IT (user, 2026-12-05: "the total on all
-    /// doesn't match", then "add it to All").** Holdings' Accounts row stood
-    /// at $32,892 under an All of $5,284: the balance now adds Home's third
-    /// section, Accounts (`homeApps`), so every dollar you have is in it once.
+    /// What apps hold for you is not in it: Linked is a row of Home's list
+    /// with its own total, so the balance is what is in Casberi and the cards
+    /// under it add up to it.
     func homeBalanceUSD(_ shown: WalletPortfolio) -> Double {
         let sides = homeSides
-        let sum = sides.publicUSD + sides.privateUSD + homeAppsUSD
-        return sum >= 1 ? sum : shown.totalUSD
+        let sum = sides.publicUSD + sides.privateUSD
+        // With neither side drawn, the tokens alone: an app's money is Linked's.
+        return sum >= 1 ? sum : shown.tokensOnly(appsApart: walletOnAll).totalUSD
     }
 
     /// What apps hold for you, on All only (an app's pick or a followed

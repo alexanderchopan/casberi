@@ -305834,6 +305834,34 @@
         }
       }
     },
+    "Your linked accounts hold %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus cuentas vinculadas tienen %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクした口座の合計は%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결된 계정에 %@ 있음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你关联的账户共有 %@"
+          }
+        }
+      }
+    },
     "Your loan %@" : {
       "localizations" : {
         "es" : {

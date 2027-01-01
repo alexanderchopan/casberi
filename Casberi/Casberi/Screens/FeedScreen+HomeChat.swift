@@ -136,6 +136,18 @@ extension FeedScreen {
                 if places.count == 1 { BridgeIcon(name: places[0].name, size: DS.Face.row, circular: true) }
                 else { HomeMarkCluster(marks: places.map(\.name)) }
             }
+        case .linked:
+            // What your banks, exchanges and apps hold, apart from the balance.
+            let holders = homeLinkedHolders
+            let marks = holders.map(Self.venueMark)
+            HomeHoldingLine(name: Set(marks).count == 1 ? holders.first?.label ?? String(localized: "Linked") : String(localized: "Linked"),
+                            figure: mask ?? WalletValue.exactMoney(homeAppsUSD),
+                            figureAs: .flaps, state: holders.count == 1 ? nil : open, act: {
+                                if holders.count == 1, let only = holders.first { HomeChat.shared.leaving(row: .linked); homeOpenLinked(only) }
+                                else { homeOpenRow(.linked) }
+                            }) {
+                HomeMarkCluster(marks: marks)
+            }
         case .following:
             let followed = FollowedNews.followed
             let held = followed.compactMap { wallet.valueSamples(forAddress: $0).last?.usd }
@@ -390,6 +402,7 @@ extension FeedScreen {
                 // Earned opens Earn: nothing of it is drawn in place.
                 case .earned: EmptyView()
                 case .roundUps: homeRoundUpsModule(mask: mask)
+                case .linked: homeLinkedModule(mask: mask)
                 case .following: homeFollowingModule
                 case .watchlist: homeWatchlistModule
                 // Needs you opens its page.
@@ -417,6 +430,7 @@ extension FeedScreen {
         switch ask {
         case .earned: WalletDoor.earned.label
         case .roundUps: WalletDoor.roundUps.label
+        case .linked: String(localized: "Linked")
         case .following: WalletDoor.following.label
         case .watchlist: WalletDoor.watchlist.label
         case .risks: WalletSection.needsYou.label
@@ -432,6 +446,8 @@ extension FeedScreen {
         case .roundUps:
             let sum = mask ?? AppleWalletRoom.money(SpendingReading.shared.roundUpsMonth, "USD")
             return Text("You rounded up \(HomeThread.figure(sum)) in \(Self.homeChatMonth(.now))")
+        case .linked:
+            return Text("Your linked accounts hold \(HomeThread.figure(mask ?? WalletValue.exactMoney(homeAppsUSD)))")
         case .following:
             let followed = FollowedNews.followed
             let held = followed.compactMap { wallet.valueSamples(forAddress: $0).last?.usd }
@@ -518,6 +534,17 @@ extension FeedScreen {
                 }
                 .accessibilityElement(children: .combine)
             }
+        }
+    }
+
+    /// Each linked account and what it holds.
+    private func homeLinkedModule(mask: String?) -> some View {
+        let holders = homeLinkedHolders
+        return DSOpening {
+            VStack(spacing: 0) {
+                ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }
+            }
+            .environment(\.homeHoldingTall, 1)
         }
     }
 
@@ -1127,7 +1154,7 @@ struct HomeChatFollows: ViewModifier {
                 .task {
                     guard let spec = UserDefaults.standard.string(forKey: "homeChat") else { return }
                     try? await Task.sleep(for: .seconds(8))
-                    let asks: [String: HomeChat.Ask] = ["roundUps": .roundUps, "following": .following, "watchlist": .watchlist, "risks": .risks]
+                    let asks: [String: HomeChat.Ask] = ["roundUps": .roundUps, "linked": .linked, "following": .following, "watchlist": .watchlist, "risks": .risks]
                     for word in spec.split(separator: ",") {
                         guard let ask = asks[String(word)] else { continue }
                         withAnimation(DS.Motion.standard) { HomeChat.shared.open(ask) }
