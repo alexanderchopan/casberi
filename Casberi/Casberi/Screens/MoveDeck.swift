@@ -1314,12 +1314,12 @@ struct MoveFootWord: View {
             .onChange(of: word, initial: true) { _, _ in PhoneTests.footNow = (footID, word) }
             .onDisappear { if PhoneTests.footNow?.id == footID { PhoneTests.footNow = nil } }
             #if targetEnvironment(simulator)
-            // A rehearsal taps Review for itself, once a test, as it holds.
+            // A run taps Review for itself, once a test, as it holds.
             .task(id: word) {
-                guard PhoneTests.runs, MoneyRehearsal.isOn else { return }
+                guard PhoneTests.runs else { return }
                 if word == "Done" { PhoneTests.rehearsed(nil) }
                 if word == "Try again" { PhoneTests.rehearsed("the page says Try again") }
-                guard let action, PhoneTests.taps(word) else { return }
+                guard let action, MoneyRehearsal.isOn || PhoneTests.realRun, PhoneTests.taps(word) else { return }
                 try? await Task.sleep(for: .seconds(2))
                 if !Task.isCancelled { action() }
             }

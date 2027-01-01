@@ -247,7 +247,8 @@ final class PhoneTests {
              open: filled(Fill(amount: said(least.pools), token: "ETH")) { $0.movePrivately = .deposit }),
         Test(id: "pools-usdc", section: "Privacy Pools", name: "Move 10.20 USDC in", note: "The pool takes no less. Skip it if ETH went in", place: "Privacy Pools",
              open: filled(Fill(amount: "10.2", token: "USDC")) { $0.movePrivately = .deposit }),
-        Test(id: "pools-base", section: "Privacy Pools", name: "Move \(said(least.poolsFromBase)) ETH in from Base", note: "The pool's least, and what Across keeps to carry it. One hold, on Base", place: "Privacy Pools",
+        Test(id: "pools-base", section: "Privacy Pools", name: "Move \(said(least.poolsFromBase)) ETH in from Base", note: "The pool's least, and what Across keeps to carry it. One hold, on Base. Your first deposit has to come from Ethereum", place: "Privacy Pools",
+             missing: { least.poolsFromBase > 0.007 ? "Skip today: with the bridge's fee this high it takes \(said(least.poolsFromBase)) ETH" : nil },
              open: filled(Fill(amount: said(least.poolsFromBase), token: "ETH", chain: YourAccountOp.base.chainId)) { $0.movePrivately = .deposit }),
         Test(id: "pools-link", section: "Privacy Pools", name: "Send \(said(least.poolsLink)) ETH with a claim link", note: "$5: a link holds no less. Take it back from Home and it is yours again", place: "Privacy Pools",
              open: filled(Fill(amount: said(least.poolsLink), token: "ETH", link: true)) { $0.movePrivately = .send }),
@@ -325,9 +326,9 @@ final class PhoneTests {
 
     /// The order that needs the least money at once: a place is filled before
     /// the rows that spend from it, and Tide Pool gives its ETH back before
-    /// Railgun asks for some. Privacy Pools is filled from Base, early, because
-    /// what goes in takes a while to be ready.
-    static let order = ["top-up", "swap-across", "limit", "pools-base", "aztec-in", "aztec-out", "aztec-pay", "tide-in", "tide-out",
+    /// Railgun asks for some. Privacy Pools is filled early, because what goes
+    /// in takes a while to be ready.
+    static let order = ["top-up", "swap-across", "limit", "pools-eth", "aztec-in", "aztec-out", "aztec-pay", "tide-in", "tide-out",
                         "pools-link", "pools-send", "pools-swap", "pools-away", "rail-in", "rail-send", "rail-pay", "rail-swap", "rail-back"]
 
     static var sections: [(String, [Test])] {
@@ -481,13 +482,13 @@ extension PhoneTests {
     /// A page's own steps ended: said for the moves no notice speaks of. Only
     /// once this test's own hold is made: the page before it may still say Done.
     static func rehearsed(_ failure: String?) {
-        guard MoneyRehearsal.isOn, !mayHold,
+        guard runs, !mayHold,
               let test = tests.filter({ shared.marks[$0.id]?.mark == .opened })
                   .max(by: { shared.marks[$0.id]?.at ?? .distantPast < shared.marks[$1.id]?.at ?? .distantPast }) else { return }
         shared.mark(test.id, failure == nil ? .opened : .failed, failure ?? "page finished")
     }
 
-    /// The words a rehearsal taps on its way to the hold.
+    /// The words a run taps on its way to the hold.
     static func taps(_ word: String) -> Bool {
         ["Review", "Start", "Get the address"].contains(word) && mayHold
     }
@@ -500,14 +501,38 @@ extension PhoneTests {
         if YourAccountOp.pretending { YourAccountTokens.remember(.init(symbol: "DAI", decimals: 18, contract: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"),
                                    on: YourAccountOp.base) }
         let file = URL.temporaryDirectory.appending(path: "fork-next.txt")
+        // What the page up now asks for, for a run that is waiting on it.
+        let stands = URL.temporaryDirectory.appending(path: "fork-stands.txt")
         while !Task.isCancelled {
-            if let id = try? String(contentsOf: file, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
-               let test = Self.tests.first(where: { $0.id == id }) {
+            let asked = (try? String(contentsOf: file, encoding: .utf8))?.split(whereSeparator: \.isWhitespace).map(String.init) ?? []
+            if asked.first == "stop" {
+                // Given up on: a page that is ready a moment later is not held.
+                Self.mayHold = false
+                chrome.moveTray = false
                 try? FileManager.default.removeItem(at: file)
-                NSLog("forkRun| %@ %@", id, test.missing() ?? "opened")
-                Self.mayHold = true
-                open(test, in: chrome)
+                NSLog("forkRun| stopped")
+            } else if let id = asked.first, Self.tests.contains(where: { $0.id == id }) {
+                try? FileManager.default.removeItem(at: file)
+                // Tor can take a minute to find its way after a launch.
+                for _ in 0..<12 where Self.realRun && PhoneTestLeast.shared.unread?.isEmpty != true {
+                    await PhoneTestLeast.shared.read()
+                    if PhoneTestLeast.shared.unread?.isEmpty != true { try? await Task.sleep(for: .seconds(8)) }
+                }
+                if Self.realRun { await PhoneTestLeast.shared.read() }
+                // `<id> <address>`: where this one sends.
+                if asked.count > 1, PrivateMoney.isAddress(asked[1]) { pasted = asked[1] }
+                if let test = Self.tests.first(where: { $0.id == id }) {
+                    let why = test.missing() ?? (Self.realRun ? PhoneTestLeast.shared.refusal(id) : nil)
+                    NSLog("forkRun| %@ %@", id, why.map { "missing: " + $0 } ?? "opened")
+                    if why == nil {
+                        Self.holdNow = nil
+                        Self.footNow = nil
+                        Self.mayHold = true
+                        open(test, in: chrome)
+                    }
+                }
             }
+            try? (Self.holdNow?.word ?? Self.footNow?.word ?? "-").write(to: stands, atomically: true, encoding: .utf8)
             try? await Task.sleep(for: .milliseconds(500))
         }
     }

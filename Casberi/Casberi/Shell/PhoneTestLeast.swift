@@ -105,7 +105,12 @@ final class PhoneTestLeast {
             if let gas { poolsAway = Self.up(fee * 1.25 + gas * 200_000 * 1.5 + 0.00035, 4) }
         }
         pools = 0.0041
-        if let gas { poolsFromBase = Self.up(0.0041 + max(gas * 2_500_000, 0.0001), 4) }
+        // Casberi refuses a bridge that could keep over 5%, and allows for half
+        // as much again as its fee (`PrivateBridge.input`): thirty fees at least.
+        if let gas {
+            let fee = max(gas * 2_500_000, 0.0001)
+            poolsFromBase = Self.up(max(0.0041, fee * 30) + fee * 1.5, 4)
+        }
         if let eth {
             poolsLink = Self.up((ClaimLink.leastUSD + 0.05) / eth, 4)
             if let keeps {
@@ -114,7 +119,7 @@ final class PhoneTestLeast {
                 across = Self.up(max(keeps.least, keeps.fee * 20) * 1.1 / eth, 4)
             }
             // A broadcaster is paid about 1.5M gas for a send, twice that for a swap.
-            if let gas { railgun = Self.up(0.4 + gas * 1_500_000 * 1.3 * eth * 5, 0) }
+            if let gas { railgun = Self.up(0.4 + gas * 1_500_000 * 1.05 * eth * 5, 1) }
         }
         unread = [(eth == nil, "ETH's price"), (gas == nil, "gas"), (starfishFees == nil, "Starfish"), (poolsFee == nil, "Privacy Pools"),
                   (acrossFee == nil, "Across")].filter(\.0).map(\.1)
@@ -139,6 +144,19 @@ final class PhoneTestLeast {
         guard let pool = network.yield.first(where: \.native),
               let wei = await PrivateMove.relayerFee(pool, network: network, inputs: 1, outputs: 2), let n = Double(wei), n > 0 else { return nil }
         return n / 1e18
+    }
+
+    /// Why the real-money run leaves a test alone: its amount was not read, or
+    /// is past the most that run may move, whatever a fee has done since.
+    func refusal(_ id: String) -> String? {
+        let most: [String: (now: Double, most: Double)] = [
+            "swap-across": (across, 0.002), "pools-eth": (pools, 0.005), "pools-base": (poolsFromBase, 0.007),
+            "pools-send": (poolsOut, 0.002), "pools-swap": (poolsOut, 0.002), "pools-away": (poolsAway, 0.003), "rail-in": (railgun, 6),
+        ]
+        guard let m = most[id] else { return nil }
+        if Self.pretend { return nil }
+        if unread?.isEmpty != true { return "today's amounts were not read" }
+        return m.now > m.most ? "it would move \(m.now), past the run's most of \(m.most)" : nil
     }
 
     /// Rounded up, to so many places.

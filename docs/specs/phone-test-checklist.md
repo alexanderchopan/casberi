@@ -69,10 +69,11 @@ every test in the list, with the test account and nobody holding. A page that
 reaches a slip it could hold has had its quote, fee and route answered by the
 real servers. It can't say the money lands.
 
-**Sent for real before a ship** (`scripts/money-real-run.sh`): a dime on Base,
-a lend and its take-back, by the test account: the real bundler and the
-paymaster that takes the fee in USDC. First run 2026-12-23: sent in 48 seconds
-for under a cent.
+**Made for real by the test account** (`scripts/money-real-run.sh`, started by
+a person): sends, swaps, a lend, a limit order, Across, Privacy Pools, Aztec and
+Railgun, in the order that reuses the same money. `--list` says what is left
+and what it needs. A limit order it places stays open until it ends. Tide Pool,
+Tacit and Starfish need a co-signer the test account does not have yet.
 
 The test account (`0x23cd62DA9098cA5C53f28Fe5168d42f9eA5E529a`) is a throwaway
 whose keys live in one simulator on the Mac, "Casberi Test Money". The app

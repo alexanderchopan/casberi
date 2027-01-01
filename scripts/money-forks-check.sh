@@ -14,6 +14,7 @@
 #   ONLY=rehearse money-forks-check.sh   the rehearsed ones alone
 #   ONLY=across money-forks-check.sh    the swap to another network alone
 #   ONLY=send money-forks-check.sh      the first send on Base alone: paid in while the app is already open
+#   ONLY=run money-forks-check.sh   money-real-run.sh itself, on pretend money
 #   ONLY=open:<id>,<id> money-forks-check.sh   those pages alone, opened and not held
 #   money-forks-check.sh --self-test
 #
@@ -368,6 +369,13 @@ rehearse_all() {
   echo "Rehearsed: $REHEARSED of 33"
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; put_back
 }
+# `ONLY=run`: the real-money run's own script on these copies, in the rows a copy
+# can answer. It makes the same holds and reads the same balances.
+if [[ "${ONLY:-}" == run ]]; then
+  RUN_PRETEND=1 RUN_SIM="$U" RUN_ACCOUNT="$A" BASE_RPC=$BASE ETH_RPC=$ETH OTHER=$OTHER RUN_AFTER="${RUN_AFTER:-45}" \
+    scripts/money-real-run.sh ${=RUN_ROWS:-send-base top-up swap lend lend-back limit swap-across pools-eth pools-base aztec-in rail-in}
+  exit $?
+fi
 if [[ "${ONLY:-}" == rehearse ]]; then rehearse_all; exit $fail; fi
 # `ONLY=open:pools-base,pools-away`: those pages alone, with pretend money in the
 # account, and how far each got. Nothing is held.
