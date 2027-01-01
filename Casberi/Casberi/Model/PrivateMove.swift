@@ -337,6 +337,9 @@ final class PrivateMove {
     @ObservationIgnored private var crossing: (key: String, at: Date?, task: Task<PrivateOnEthereum.Ride, Error>)?
     /// A quote older than this is asked again.
     private static let crossingLife: TimeInterval = 120
+    /// A check this long says so and offers Try again. The proof is left
+    /// going: an answer that comes later is taken, and Try again waits on it.
+    private static let crossingWait: TimeInterval = 180
 
     /// What Across keeps of this amount is not known yet, so it can't be
     /// held to send: nobody approves a cost they have not seen.
@@ -386,12 +389,19 @@ final class PrivateMove {
             return
         }
         if standing(key) == nil { crossingFee = nil; crossingRead = nil }
+        let late = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.crossingWait))
+            guard !Task.isCancelled, let self, self.crossingKey == key, self.crossingUnread else { return }
+            self.crossingFailure = String(localized: "This is taking too long. Nothing was sent.")
+        }
+        defer { late.cancel() }
         do {
             let ride = try await crossingRide()
             guard crossingKey == key, let s = ride.spends.flatMap({ Decimal(string: $0) }),
                   let a = ride.arrives.flatMap({ Decimal(string: $0) }) else { return }
             crossingFee = PrivateMoney.plain(s - a)
             crossingRead = key
+            crossingFailure = nil
         } catch {
             guard crossingKey == key, !(error is CancellationError) else { return }
             crossingFailure = failureWords(error, network: network)
