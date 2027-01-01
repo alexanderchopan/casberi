@@ -102,8 +102,6 @@ WELL_ALLOWED = {
     "SafeAskSheet.swift": (1, "the pasted statement, an entry field"),
     "ThingContent.swift": (1, "a monospaced text block"),
     "NoteSheetViews.swift": (1, "a monospaced code block"),
-    "DSHomeCard.swift": (1, "Home's six cards, each one button: a control's face, ruled by the user ("
-                            "\"we do cards like buttons\"; the lifted ink card lost its bottom edge on the black page)"),
     "FeedScreen+HomeHead.swift": (1, "the phone's Home lead: the start's quiet well only; the head's grey plate "
         "is deleted with the balance's lines on the page"),
     "FeedScreen+DaySections.swift": (1, "the first run's \"Set up your feed\", the pair of the money card over it "
