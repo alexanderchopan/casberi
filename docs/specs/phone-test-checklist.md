@@ -28,10 +28,12 @@ Home and Transactions both say so.
 ## 0. What the Tests list holds
 
 Only what needs a person: a real bridge, a private place's own servers, a
-co-signer. In the order they depend on each other, by place:
+co-signer. The list opens with one numbered run, in the order that needs the
+least money at once (`PhoneTests.order`), and keeps the rest under "Not today".
+By place:
 
-1. **Your account:** a swap to Ethereum, a limit order (then cancel it), a send on Robinhood
-2. **Starfish:** 0.90 USDC in (twice), a link, the link taken back, a send to a Starfish address, take out, a swap inside, TAC moved in, a stuck one sent through Ethereum
+1. **Your account:** 2 USDC to ETH on Base for the rows after it, a swap to Ethereum, a limit order (then cancel it), a send on Robinhood
+2. **Starfish:** USDC in, a link, the link taken back, a send to a Starfish address, take out, a swap inside, TAC moved in, a stuck one sent through Ethereum
 3. **Tide Pool:** ETH in, all of it back
 4. **Tacit:** TAC in, back to public, to a Tacit address, a swap into private TAC, a farm joined and left
 5. **Privacy Pools:** ETH in, ETH in from Base, a claim link, a send out, a swap inside, a send to Base, a zk.money tag

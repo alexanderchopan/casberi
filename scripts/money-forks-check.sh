@@ -34,8 +34,9 @@ OTHER=0x7de2a10054fc3AAD8e352a84C2e95a45Ae6C6A66   # nobody's: made from a phras
 OPENED="handle gift-card"
 # Real money alone answers these: a private deposit or send that crosses by
 # Across, a tag zk.money pays out, and AZTEC Olla holds for about a day. The
-# walk still opens their pages.
-BYHAND="pools-base pools-away pools-tag olla-claim"
+# walk still opens their pages. The top-up is the swap the nightly makes, the
+# other way round.
+BYHAND="top-up pools-base pools-away pools-tag olla-claim"
 
 # moved <before> <after> up|down <at least>: whether a balance changed enough.
 moved() { python3 -c 'import sys; b,a,w,n=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],int(sys.argv[4]); sys.exit(0 if (a-b if w=="up" else b-a)>=n else 1)' "$@"; }

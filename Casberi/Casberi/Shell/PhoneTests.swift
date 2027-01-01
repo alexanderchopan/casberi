@@ -111,7 +111,7 @@ final class PhoneTests {
     struct Test: Identifiable {
         let id: String
         let section: String
-        let name: String
+        var name: String
         /// What to do past the hold, or what it needs; nil when the hold is all.
         var note: String? = nil
         /// The place the app names when it says how a move went.
@@ -168,6 +168,7 @@ final class PhoneTests {
         Test(id: "send-base", section: "Your account", name: "Send 0.10 USDC on Base", missing: needsOther, open: toOther("0.1", "USDC@Base")),
         Test(id: "send-eth", section: "Your account", name: "Send 0.00007 ETH on Ethereum", missing: needsOther, open: toOther("0.00007", "ETH@Ethereum")),
         Test(id: "swap", section: "Your account", name: "Swap 0.00007 ETH to USDC", open: draft(["moveSwapDraft": "0.00007|ETH|USDC"], "swap")),
+        Test(id: "top-up", section: "Your account", name: "Swap 2 USDC to ETH on Base", note: "Base ETH for the rows below. It stays yours", open: draft(["moveSwapDraft": "2|USDC|ETH"], "swap")),
         Test(id: "swap-across", section: "Your account", name: "Swap \(said(least.across)) ETH to USDC on Ethereum", note: "All but the fee comes back as USDC. On less, Across's fee is over the 5% Casberi allows", open: draft(["moveSwapDraft": "\(said(least.across))|ETH|USDC@Ethereum"], "swap")),
         Test(id: "limit", section: "Your account", name: "Limit order, 0.10 USDC to ETH", note: "Cancel it afterwards from the order's row", place: "CoW Swap",
              open: draft(["moveSwapDraft": "0.1|USDC|ETH", "moveWhenDraft": "10%"], "swap")),
@@ -322,9 +323,24 @@ final class PhoneTests {
         !nightly.contains($0.id) && (TacitFirstPool.takesDeposits || !["tacit-swap", "tacit-in"].contains($0.id))
     } }
 
+    /// The order that needs the least money at once: a place is filled before
+    /// the rows that spend from it, and Tide Pool gives its ETH back before
+    /// Railgun asks for some. Privacy Pools is filled from Base, early, because
+    /// what goes in takes a while to be ready.
+    static let order = ["top-up", "swap-across", "limit", "pools-base", "aztec-in", "aztec-out", "aztec-pay", "tide-in", "tide-out",
+                        "pools-link", "pools-send", "pools-swap", "pools-away", "rail-in", "rail-send", "rail-pay", "rail-swap", "rail-back"]
+
     static var sections: [(String, [Test])] {
-        yours.reduce(into: []) { out, t in
-            if out.last?.0 == t.section { out[out.count - 1].1.append(t) } else { out.append((t.section, [t])) }
+        let all = yours
+        let steps = order.compactMap { id in all.first { $0.id == id } }.enumerated().map { i, test in
+            var step = test
+            // Its section's heading is gone, so the row says the place.
+            step.name = "\(i + 1). " + (test.section == "Your account" ? "" : "\(test.section): ") + test.name
+            return step
+        }
+        return all.filter { !order.contains($0.id) }.reduce(into: [("In this order", steps)]) { out, t in
+            let title = "Not today: \(t.section)"
+            if out.last?.0 == title { out[out.count - 1].1.append(t) } else { out.append((title, [t])) }
         }
     }
 
