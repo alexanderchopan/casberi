@@ -66,6 +66,8 @@ struct EarnTable: View {
                         card(line, n: n, of: group.1.count, turn: (g == 0 ? 0 : groups[0].1.count) + n)
                     }
                 }
+                // The first group shares Home's height, as Send's does.
+                .environment(\.homeStack, g == 0 ? HomeStack(cards: group.1.count, lines: HomeHeadShape.lines) : HomeStack())
             }
         }
         .onAppear { arrived = true }
@@ -115,7 +117,6 @@ struct EarnTable: View {
                     }
                 }
             } rows: { EmptyView() }
-            .environment(\.homeStack, HomeStack())
             .zIndex(Double(n))
             // They arrive one after another, top down, and are all there in
             // under half a second. With Reduce Motion they are simply there.

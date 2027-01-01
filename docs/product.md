@@ -580,7 +580,12 @@ Make private and Bridge live inside those pages.
   reads on Ethereum, no new host). A name and an ID only: the ID also names
   the key's Bitcoin side, which Casberi neither holds nor shows.
 - **Earn:** lending and staking you can enter and leave from the phone.
-  It is one table. What is earning stands bare, as Move's balance does, then
+  It is one table. Deposit and Withdraw stand at its head, where Send's From
+  and To do, and the one pressed turns into its own From and To in the same
+  place. There is no figure over it: the You have column says what each row
+  holds and Home's Earned says what it made, and a figure pushed the rows
+  off the place Home's cards stand. So the first row is on Home's first
+  card, at rest and with a key down. Then
   a row for every pool that can earn, under Private and Public: the place's
   mark, the token or pair, and three figures in the same columns on every
   row, Earns, You have and Earned. A place is its mark and not its name,
@@ -970,7 +975,7 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
 - **Earned:** what your money made this month: interest, rewards and fees, in
   dollars at the price when each was read, never what a price did (a gain or
   an average cost would be a guess). It is a row of Home's list, and a tap on it opens Earn: what was earned
-  and where it earns are one page, so the months stand under Earn's keys and
+  and where it earns are one page, so the months stand under Earn's table and
   each row says what it made. A second list of places under the row said the
   same thing twice. The month's page does not say it: told in both, one sum
   read as two. Each place's own

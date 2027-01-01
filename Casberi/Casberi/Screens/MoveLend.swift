@@ -746,7 +746,7 @@ struct MoveLendSentence<Head: View>: View {
         }, header: AnyView(EmptyView()), bleed: Self.cardOut, lift: MoveReceipt.gap, lines: {
             EmptyView()
         }, content: {
-            ScrollViewReader { proxy in
+            ScrollViewReader { _ in
                 MoveDeckScroll {
                     VStack(spacing: HomeThread.gap) {
                         moneyCard
@@ -763,12 +763,6 @@ struct MoveLendSentence<Head: View>: View {
                         }
                     }
                     .padding(.top, Self.cardTop)
-                    .id(Self.earnTop)
-                }
-                // The keys can stand a scroll down the page: pressed there,
-                // the question they ask comes into view.
-                .onChange(of: asking) { _, now in
-                    if now != nil { withAnimation(DS.Motion.standard) { proxy.scrollTo(Self.earnTop, anchor: .top) } }
                 }
             }
         }, word: { EmptyView() })
@@ -782,19 +776,6 @@ struct MoveLendSentence<Head: View>: View {
         #endif
     }
 
-    /// Home's bar, of two, under the table. A key stays down while the page
-    /// asks its question; pressed again, it lets go.
-    private var homeKeys: some View {
-        HStack(spacing: MoveBarKey.seam) {
-            MoveBarKey(word: String(localized: "Deposit"), glyph: "arrow.down.to.line", on: asking == .lend, first: true, last: false) {
-                withAnimation(DS.Motion.standard) { ask(asking == .lend ? nil : .lend) }
-            }
-            MoveBarKey(word: String(localized: "Withdraw"), glyph: "arrow.up.to.line", on: asking == .takeBack, first: false, last: true) {
-                withAnimation(DS.Motion.standard) { ask(asking == .takeBack ? nil : .takeBack) }
-            }
-        }
-    }
-
     private func ask(_ mode: LendMove.Mode?) {
         asking = mode
         // Let go, the token it was held for goes with it.
@@ -802,11 +783,11 @@ struct MoveLendSentence<Head: View>: View {
         DSHaptic.selection()
     }
 
-    private static var earnTop: String { "earnTop" }
     /// Past the page's own edge, to where Home's money stands.
     private static var cardOut: CGFloat { DSRoomChassis.leadInset - HomeSlipPaper.margin }
-    /// Down to where Move's balance starts.
-    private static var cardTop: CGFloat { 24 }
+    /// Up to where Send's From stands, so the first row lands on Home's
+    /// first card. Measured on screen against Home and Send.
+    private static var cardTop: CGFloat { -(DS.Space.s1 * 6) }
 
     /// What earns, as one table: the balance, a row for each pool, the two
     /// keys, and the months under them.
@@ -814,31 +795,29 @@ struct MoveLendSentence<Head: View>: View {
         let rows = tableRows
         let months = Earned.shared.months()
         return VStack(alignment: .leading, spacing: 0) {
-            // **THE QUESTION TAKES THE FIGURE'S PLACE:** Deposit or Withdraw
-            // asks From and To where the balance stood, so the rows under it
-            // hold still and the page is never left to answer.
-            // The head is always as tall as the question, so nothing under
-            // it shifts when a key goes down.
+            // Deposit and Withdraw stand where Send's From and To do, and the
+            // one pressed turns into its own From and To in the same place,
+            // so the rows under them start where Home's cards do and never
+            // shift. No figure: the column says what each row holds, and
+            // Home's Earned says what it made.
             ZStack(alignment: .bottomLeading) {
                 askedHead(.takeBack).hidden().accessibilityHidden(true)
-                earningHead(rows).opacity(asking == nil ? 1 : 0).accessibilityHidden(asking != nil)
+                restHead.opacity(asking == nil ? 1 : 0).accessibilityHidden(asking != nil)
+                    .allowsHitTesting(asking == nil)
                 if let asking { askedHead(asking).transition(.opacity) }
             }
             if !rows.isEmpty {
                 EarnTable(rows: rows)
                     .homePlaceCards()
+                    .padding(.top, DS.Space.s1 * 2)
             }
-            homeKeys
-                .homePlaceCards()
-                // The cards bring their own air, which is Home's.
-                .padding(.top, rows.isEmpty ? DS.Space.s3 : HomeStack.air)
             // What each month earned, under the keys: the page that says
             // where money earns also says what it came to.
             if months.count > 1, !typeSize.isAccessibilitySize {
                 StatementMonthBars(months: months, onOpen: nil, said: Text("Earned each month"))
                     .frame(height: StatementMonthBars.height)
                     .homePlaceCards()
-                    .padding(.top, DS.Space.s4)
+                    .padding(.top, rows.isEmpty ? DS.Space.s3 : HomeStack.air)
             }
         }
         .padding(.horizontal, DS.Space.s4)
@@ -848,28 +827,15 @@ struct MoveLendSentence<Head: View>: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The sum of the rows under it, so the figure and its column agree.
-    private func earningHead(_ rows: [EarnTableRow]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Earning")
-                .dsText(.widgetChrome15)
-                .foregroundStyle(DS.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-                // Clear of the figure's tops, as Home's stamp is.
-                .offset(y: -DS.Space.s1)
-                .padding(.bottom, DS.Space.s1 * 2)
-            ZStack(alignment: .leading) {
-                MoveHomeBalance(usd: rows.reduce(0) { $0 + $1.worth }, whole: MoveMenuFigures.shared.home?.total)
-                    .opacity(move.readFor == nil ? 0 : 1)
-                    .accessibilityHidden(move.readFor == nil)
-                // Reading: the figure's place, empty.
-                if move.readFor == nil {
-                    Capsule().fill(DS.fillFaint).frame(width: 140, height: 40)
-                        .accessibilityLabel(Text("Reading what is earning"))
-                }
-            }
-            .padding(.bottom, DS.Space.s1)
+    /// The page's two acts, at rest: each a key in From and To's own shape.
+    private var restHead: some View {
+        MovePadWell(joined: false) {
+            MovePadSide(word: String(localized: "Deposit"), text: String(localized: "Choose"), glyph: "arrow.down.to.line",
+                        tone: .empty, seat: .top) { withAnimation(DS.Motion.standard) { ask(.lend) } }
+            MovePadSide(word: String(localized: "Withdraw"), text: String(localized: "Choose"), glyph: "arrow.up.to.line",
+                        tone: .empty, seat: .bottom) { withAnimation(DS.Motion.standard) { ask(.takeBack) } }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// From and To, still to choose: a row under them is the answer.
