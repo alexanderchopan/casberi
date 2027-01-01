@@ -55,7 +55,7 @@ final class EarnLanding {
             withAnimation(DS.Motion.swap) { for row in rows { paid[row] = nil } }
             return
         }
-        for row in rows {
+        for row in rows where paid[row] != nil {
             DSHaptic.card()
             withAnimation(DS.Motion.press) { gives = row }
             try? await Task.sleep(for: .seconds(DS.Motion.giveHold))

@@ -84,7 +84,9 @@ struct EarnTable: View {
             // The page is in and still first.
             try? await Task.sleep(for: .seconds(DS.Motion.duration + 0.25))
             guard !Task.isCancelled else { return }
-            await EarnLanding.shared.land(risen, still: still)
+            // On its own: each row shown changes what this waits on, which
+            // would cut the next one's landing short.
+            Task { await EarnLanding.shared.land(risen, still: still) }
         }
     }
 

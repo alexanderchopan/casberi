@@ -240,7 +240,8 @@ extension FeedScreen {
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         before.fetchLimit = 200
         while let page = try? modelContext.fetch(before), !page.isEmpty {
-            if let newest = Self.walletMoves(Self.yourMoney(page)).first {
+            // A bill is not listed, so a month of only bills would open empty.
+            if let newest = Self.walletMoves(Self.yourMoney(page)).first(where: { !SubscriptionsSource.isBill($0) }) {
                 return Calendar.current.dateInterval(of: .month, for: newest.capturedAt)?.start
             }
             before.fetchOffset = (before.fetchOffset ?? 0) + page.count
