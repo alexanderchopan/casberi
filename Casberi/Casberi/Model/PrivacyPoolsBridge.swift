@@ -142,10 +142,11 @@ enum PrivacyPoolsBridge {
 
     private static let aspBase = "https://api.0xbow.io/1/public"
 
-    /// Where v1 deposits are managed — the door a status row opens (only v1
-    /// rows get one since 2026-11-16). `app.0xbow.io` stopped resolving by
-    /// 2026-10-21; v1 lives at the project's own domain.
-    static let v1AppURL = "https://privacypools.com"
+    /// Where v1 deposits are managed: the door a status row opens (only v1
+    /// rows get one). 0xBow closed v1 to new deposits and gave the project's
+    /// own domain to v2, where a v1 deposit is not shown; v1 keeps a site of
+    /// its own, for withdrawing or moving to v2.
+    static let v1AppURL = "https://v1.privacypools.com"
 
     // MARK: - V2 (same addresses on every v2 chain; mainnet read only)
 
