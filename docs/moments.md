@@ -27,7 +27,7 @@ Each entry is proposed until it is ruled on; built ones wait here until their bu
 | 5 | Sound for card, key and paper, at the moments that already have a feel; follows the ringer switch | The same events the haptics mark | Under 0.35 s each | Unchanged | Sketched |
 | 6 | Swap: the two lines change seats when you turn them round | Which is From and which is To | 0.35 s | Fade | Built, recorded. The line coming up still says To for about 0.1 s before it settles. Waits for its build |
 | 7 | The receipt at the end of a send, printed once | The send finished | 0.5 s | Appears | Already plays: recorded from the sample send, the paper is taken, the receipt prints up from the foot and Sent is stamped. About 0.3 s of empty page stands between the two. Not seen on a real send |
-| 8 | A deposit goes into Earn: the row you paid into gives and its figures roll | Money starting to earn | 0.42 s | Figures fade | Not built: nothing in the demo finishes a deposit, so today's arrival has not been seen |
+| 8 | A deposit goes into Earn: its bar goes into the Earn key, which goes down; opened after, the row you paid into gives and "You have" rolls up | Money starting to earn | 0.32 s and 0.43 s | Bar fades, figure fades | Built for Aave, Olla and Tacit's farms. Recorded from a sample, not seen on a real deposit. Waits for its build |
 | 9 | Your first money: the first card comes up into an empty Home | The first balance | 0.5 s, once | Fade | To record and draw |
 | 10 | Round-ups: the change lands on its heap | Change saved | 0.4 s | The figure changes | Already plays: recorded from the sample, Saved is stamped beside the figure, which then rolls to the month's. Left as it is |
 

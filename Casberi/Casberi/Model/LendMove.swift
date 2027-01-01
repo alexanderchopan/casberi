@@ -299,6 +299,8 @@ final class LendMove {
     static var opening: (chainId: Int, symbol: String)?
 
     nonisolated static func key(_ m: Market) -> String { "\(m.chainId)|\(m.symbol)" }
+    /// Its row in Earn's table.
+    nonisolated static func row(_ m: Market) -> String { "earn|" + key(m) }
 
     var market: Market? { AaveLend.market(chainId: chainId, symbol: symbol) }
     var network: YourAccountOp.Network? { YourAccountOp.networks.first { $0.chainId == chainId } }
@@ -621,6 +623,17 @@ final class LendMove {
 
     // MARK: - Acting
 
+    /// The move in one sentence: Face ID asks it, and the bar on Home says it.
+    func sentence(_ m: Market) -> String {
+        switch (m.place, mode) {
+        case (.olla, _) where claims: String(localized: "Claim \(figure) from Olla")
+        case (.olla, .lend): String(localized: "Deposit \(figure) on Olla")
+        case (.olla, .takeBack): String(localized: "Withdraw \(figure) from Olla")
+        case (.aave, .lend): String(localized: "Deposit \(figure) on Aave")
+        case (.aave, .takeBack): String(localized: "Withdraw \(figure) from Aave")
+        }
+    }
+
     func run(account: String) async {
         guard stage == .ready, let m = market, let net = network, let units else { return }
         if YourAccountDemo.isDemo(account) {
@@ -677,13 +690,7 @@ final class LendMove {
         case (.aave, .lend): String(localized: "Deposited on Aave")
         case (.aave, .takeBack): String(localized: "Withdrawn from Aave")
         }
-        let reason = switch (m.place, mode) {
-        case (.olla, _) where claims: String(localized: "Claim \(figure) from Olla")
-        case (.olla, .lend): String(localized: "Deposit \(figure) on Olla")
-        case (.olla, .takeBack): String(localized: "Withdraw \(figure) from Olla")
-        case (.aave, .lend): String(localized: "Deposit \(figure) on Aave")
-        case (.aave, .takeBack): String(localized: "Withdraw \(figure) from Aave")
-        }
+        let reason = sentence(m)
         // The rows in the foot, as every Move sentence has.
         let steps = PrivateSendSteps.shared
         let started = steps.begin(.move, plan: plan, from: .earn)
@@ -982,6 +989,10 @@ final class LendMove {
         var all = Self.bases()
         let id = Self.basisID(account, m)
         let have = all[id].flatMap { Decimal(string: $0.units) } ?? 0, u = Decimal(string: units) ?? 0
+        // Earn's row shows it land the next time it is seen.
+        if mode == .lend {
+            EarnLanding.shared.paid(into: Self.row(m), before: dollars(lent[Self.key(m)] ?? "0", in: m) ?? 0, added: dollars(units, in: m) ?? 0)
+        } else { EarnLanding.shared.left(Self.row(m)) }
         switch mode {
         case .lend:
             all[id] = Basis(units: Self.digits(have + u), since: all[id]?.since ?? .now)

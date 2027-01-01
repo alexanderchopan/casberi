@@ -192,18 +192,31 @@ extension FeedScreen {
         let lens: HoldingsLens = lensOn ? fold.lens : .all
         let lent = walletLentStanding
         let tokens = portfolioShown?.tokensOnly(appsApart: walletOnAll).positions ?? []
+        #if DEBUG
+        // `-homeTokens <n>`: All as an account holding that many tokens has it.
+        let listed = homeListedAssets(mask: mask), opens = listed.opens
+        let most = UserDefaults.standard.object(forKey: "homeTokens") == nil ? nil : Optional(UserDefaults.standard.integer(forKey: "homeTokens"))
+        let assets = most.map { Array(listed.assets.prefix($0)) } ?? listed.assets
+        #else
         let (assets, opens) = homeListedAssets(mask: mask)
+        #endif
         let privately = lensOn ? homePrivatePlaces : []
         let publicly = lensOn ? homePublicGroups(tokens: tokens, lent: lent) : []
+        #if DEBUG
+        let extras = most == nil ? homeHoldingExtras(mask: mask) : []
+        #else
         let extras = homeHoldingExtras(mask: mask)
+        #endif
         // A new account holds nothing yet: the two tokens most arrive as.
         // Linked is a row of Home's list with its own total: All is what is in
         // Casberi.
-        let rows = HoldingsAssets.shut(max(assets.count, assets.isEmpty ? 2 : 0), linked: false, extras: !extras.isEmpty)
+        let empties = lensOn ? HoldingsAssets.empties(assets.map(\.id)) : assets.isEmpty ? Self.homeFirstTokens : []
+        let rows = HoldingsAssets.shut(assets.count + empties.count, linked: false, extras: !extras.isEmpty)
         // **AS TALL AS ALL (owner, 2026-12-21: Home is one screen at rest).**
         // A shorter view takes that height; one with more places grows the
-        // card when you pick it, never Home as it opens.
-        let lines = rows.lines
+        // card when you pick it, never Home as it opens. Your own cards
+        // stand as tall with one token as with a dozen.
+        let lines = lensOn ? max(rows.lines, HoldingsAssets.shutRows) : rows.lines
 
         // **BOTH SIDES STAND THROUGH RECEIVE'S TURN.** The cards you hold and
         // the cards you are paid at are each other's backs (`HomeCardTurn`).
@@ -228,7 +241,8 @@ extension FeedScreen {
                     // it opens.
                     let doored = rows.lines > rows.shown
                     VStack(spacing: 0) {
-                        homeAllCards(assets, opens: opens, tokens: tokens, shown: rows.shown, 
+                        homeAllCards(assets, empties: Array(empties.prefix(max(0, rows.shown - assets.count))),
+                                     opens: opens, tokens: tokens, shown: rows.shown,
                                      extras: extras, mask: mask, more: doored,
                                      stack: HomeStack(cards: rows.lines, lines: lines))
                     }
@@ -374,31 +388,20 @@ extension FeedScreen {
     /// view that was a plain list, while Private's and Public's are cards. Past the biggest, a card each would be a wall of colour, so
     /// "8 more" is one grey card that opens into rows, as Linked does.
     @ViewBuilder
-    private func homeAllCards(_ assets: [HoldingsAssets.Asset], opens: [String: () -> Void],
+    private func homeAllCards(_ assets: [HoldingsAssets.Asset], empties: [String], opens: [String: () -> Void],
                               tokens: [WalletPortfolio.Position], shown: Int, 
                               extras: [HomeHoldingExtra], mask: String?, more: Bool, stack: HomeStack) -> some View {
         let fold = HoldingsFold.shared
         let moves = walletHoldingMoves
         let big = Array(assets.prefix(shown))
-        let empties = assets.isEmpty ? Self.homeFirstTokens : []
         let cards = big.count + empties.count
         // How many cards lie over each one's foot: the last lies over them all.
         let stood = cards + (more ? 1 : 0)
         homeAllNotes.modifier(HomeCardWords()).modifier(HomeCardTurn(place: 0))
         VStack(spacing: 0) {
-            // Nothing held yet: what will fill it, empty, and the way in.
-            ForEach(Array(empties.enumerated()), id: \.element) { n, symbol in
-                HomePlaceCard(band: HomePlaceBand.token(symbol), open: false, last: n == empties.count - 1 && !more,
-                              shades: n > 0, named: symbol) {
-                    homeEmptyLine(symbol, mask: mask)
-                } rows: { EmptyView() }
-                    .modifier(HomeCardTurn(place: n))
-                    .modifier(CardDepth(ahead: stood - 1 - n))
-                    .zIndex(Double(n + 1))
-            }
             ForEach(Array(big.enumerated()), id: \.element.id) { n, asset in
                 HomePlaceCard(band: HomePlaceBand.token(asset.symbol), open: fold.openToken == asset.id,
-                              last: n == big.count - 1 && !more, shades: n > 0, named: asset.symbol.uppercased()) {
+                              last: n == cards - 1 && !more, shades: n > 0, named: asset.symbol.uppercased()) {
                     homeTokenLine(asset, position: tokens.first { $0.symbol.uppercased() == asset.id },
                                   move: moves[HoldingMoves.key(asset.symbol)], mask: mask)
                 } rows: {
@@ -409,6 +412,17 @@ extension FeedScreen {
                 .modifier(HomeCardTurn(place: n))
                 .modifier(CardDepth(ahead: stood - 1 - n))
                 .zIndex(Double(n + 1))
+            }
+            // Fewer than three: what would stand there, empty, and the way
+            // in. One card alone took the whole stack's room and was mostly blank.
+            ForEach(Array(empties.enumerated()), id: \.element) { n, symbol in
+                HomePlaceCard(band: HomePlaceBand.token(symbol), open: false, last: n == empties.count - 1 && !more,
+                              shades: big.count + n > 0, named: symbol) {
+                    homeEmptyLine(symbol, mask: mask)
+                } rows: { EmptyView() }
+                    .modifier(HomeCardTurn(place: big.count + n))
+                    .modifier(CardDepth(ahead: stood - 1 - big.count - n))
+                    .zIndex(Double(big.count + n + 1))
             }
             if more {
                 HomePlaceCard(band: HomePlaceBand.rest, open: fold.more, last: true, group: true) {
@@ -425,7 +439,7 @@ extension FeedScreen {
         .homePlaceCards()
     }
 
-    /// The tokens a new account sees first, at $0.
+    /// The tokens an app's or a followed wallet's empty list names, at $0.
     private static let homeFirstTokens = ["ETH", "USDC"]
 
     /// What is said over All's list: a phone still finding its money, and what
@@ -439,7 +453,8 @@ extension FeedScreen {
     }
 
     private func homeEmptyLine(_ symbol: String, mask: String?) -> some View {
-        HomeHoldingLine(name: symbol, figure: mask ?? "$0", figureInk: DS.textSecondary,
+        // Nothing of yours yet: as quiet as its figure, beside one you hold.
+        HomeHoldingLine(name: symbol, nameInk: DS.textSecondary, figure: mask ?? "$0", figureInk: DS.textSecondary,
                         act: { MoveMenu.receive(chrome, reduceMotion: reduceMotion) }) {
             AssetMark(name: symbol, size: DS.Mark.row)
         }
@@ -1243,9 +1258,6 @@ struct HomeHoldingLine<Mark: View>: View {
     /// move): after the name it started wherever the name ended, so a run
     /// of them could not be read down.
     var trails: String? = nil
-    /// The figure in its words ("$59 spent"): what is not the figure is grey
-    /// beside it, on the side the language puts it.
-    var figureIn: String? = nil
     let act: (() -> Void)?
     let mark: Mark
 
@@ -1254,12 +1266,12 @@ struct HomeHoldingLine<Mark: View>: View {
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
          figure: String? = nil, figureInk: Color = DS.textPrimary, figureAs: HomeFigureAs = .plain, quiet: Bool = false,
          pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, figureSaid: String? = nil,
-         trails: String? = nil, figureIn: String? = nil,
+         trails: String? = nil,
          act: (() -> Void)?,
          @ViewBuilder mark: () -> Mark) {
         self.name = name; self.nameInk = nameInk; self.fact = fact; self.factInk = factInk
         self.figure = figure; self.figureInk = figureInk; self.figureAs = figureAs; self.quiet = quiet
-        self.tall = tall; self.spoken = spoken; self.state = state; self.figureSaid = figureSaid; self.trails = trails; self.figureIn = figureIn; self.act = act; self.mark = mark()
+        self.tall = tall; self.spoken = spoken; self.state = state; self.figureSaid = figureSaid; self.trails = trails; self.act = act; self.mark = mark()
     }
 
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
@@ -1357,23 +1369,6 @@ struct HomeHoldingLine<Mark: View>: View {
     }
 
     @ViewBuilder private var money: some View {
-        if let figure, let figureIn, let at = figureIn.range(of: figure) {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
-                aside(figureIn[..<at.lowerBound])
-                circled
-                aside(figureIn[at.upperBound...])
-            }
-        } else {
-            circled
-        }
-    }
-
-    @ViewBuilder private func aside(_ words: Substring) -> some View {
-        let said = words.trimmingCharacters(in: .whitespaces)
-        if !said.isEmpty { Text(verbatim: said).dsText(.body20).cardInked(DS.textSecondary) }
-    }
-
-    @ViewBuilder private var circled: some View {
         if let figureSaid { sum.homeFigureCircle(figureSaid, air: 0) } else { sum }
     }
 

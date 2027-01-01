@@ -760,9 +760,9 @@ struct HomeMonthLine: View {
                 Text(verbatim: month).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
                     .frame(maxWidth: .infinity)
                 // Named for what it opens, everything that happened; its
-                // figure says what it is, what you spent.
+                // figure is what you spent, bare as every row's is.
                 HomeHoldingLine(name: WalletSection.activity.label, figure: figure, figureAs: .heavy,
-                                figureSaid: said, figureIn: figure.map { String(localized: "\($0) spent") }, act: nil) {
+                                figureSaid: said, act: nil) {
                     DSGlyphLead(glyph: "list.bullet")
                 }
             }

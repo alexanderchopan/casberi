@@ -204,7 +204,7 @@ One scroll and the only root.
   bubble over it, the only one there, so a Home with no bubble needs nothing.
   Notes stands with what you keep only while you still have notes written
   before Casberi stopped taking them.
-  The month goes by its name and says what happened in it and what you spent, "December", then "Activity, $1,770 spent": Spent alone hid what came in, was swapped or moved.
+  The month goes by its name and says what happened in it and what you spent, "December", then "Activity" with what you spent as a bare figure, as every row there has: Spent alone hid what came in, was swapped or moved.
   A row opens where it
   stands, one at a time, and holds what its page held, so you never leave your
   money to read about it; tapped again it shuts.
@@ -926,7 +926,9 @@ Make private and Bridge live inside those pages.
 - After Face ID the sheet closes; a capsule says the step under way and a toast
   the end. A failure reopens the page. On Home the capsule alone says a move
   running behind its sheet, and when the move ends it goes down into the
-  month's row, which takes the new figure: the same news in a bubble as well
+  month's row, which takes the new figure (a deposit's goes into the Earn key,
+  since it spends nothing, and its row in Earn gives and rolls when you next
+  see it): the same news in a bubble as well
   pushed Home down and up for a frame each.
 
 ### Wallet pages

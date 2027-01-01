@@ -404,7 +404,8 @@ struct PageRow: UIViewRepresentable {
 
     /// The same, only while all of it is on the screen, between the clock and
     /// the foot, and nothing over it hides it.
-    @MainActor static func shown(_ id: String) -> CGRect? {
+    /// `itself` is its own width, for a key that is one of several across.
+    @MainActor static func shown(_ id: String, itself: Bool = false) -> CGRect? {
         guard let view = stood.object(forKey: id as NSString), let window = view.window, let row = frame(id) else { return nil }
         var over: UIView? = view
         while let one = over {
@@ -412,7 +413,8 @@ struct PageRow: UIViewRepresentable {
             over = one.superview
         }
         let seen = window.bounds.inset(by: window.safeAreaInsets)
-        return row.minY >= seen.minY && row.maxY <= seen.maxY ? row : nil
+        guard row.minY >= seen.minY && row.maxY <= seen.maxY else { return nil }
+        return itself ? view.convert(view.bounds, to: window) : row
     }
 
     func makeUIView(context: Context) -> UIView {

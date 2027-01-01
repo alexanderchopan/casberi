@@ -353,11 +353,17 @@ struct MoveStepCapsule: View {
         return run.isRunning || run.ok == true
     }
 
-    /// The month's row, where Home is in front with nothing over it and the
-    /// whole row is on the screen.
-    private func monthRow() -> CGRect? {
+    /// The month's row, or the Earn key for a deposit: where Home is in front
+    /// with nothing over it and the whole of it is on the screen.
+    private func landsOn(deposit: Bool) -> CGRect? {
         guard PhoneHome.isOn, overHome, chrome.homeInFront, !chrome.moveTray, chrome.homeAdding == nil else { return nil }
-        return PageRow.shown(HomeChat.Row.month.id)
+        return PageRow.shown(deposit ? EarnLanding.key : HomeChat.Row.month.id, itself: deposit)
+    }
+
+    /// The move put money into Earn.
+    private func isDeposit(_ started: Date) -> Bool {
+        guard steps.awayFrom == .earn || steps.awayFrom == .tacitJoin else { return false }
+        return EarnLanding.shared.took(since: started)
     }
 
     /// The word that ends it, felt once, a rest to read it, the way out, then
@@ -390,20 +396,25 @@ struct MoveStepCapsule: View {
     /// is circled, once. With the row off the screen, or Home not in front,
     /// the bar sinks off the foot on the same clock. Reduce Motion: it fades
     /// where it stands and the figure changes.
+    ///
+    /// **A DEPOSIT GOES INTO THE EARN KEY INSTEAD** (`EarnLanding`): the
+    /// month's figure is what you spent, and it is not that.
     private func leave(_ started: Date) async {
         // Put away by hand as its rest ended: one way out, not two.
         guard dropped != started else {
             try? await Task.sleep(for: .seconds(DS.Motion.rowTrip))
             return
         }
-        let row = monthRow()
+        let deposit = isDeposit(started)
+        let row = landsOn(deposit: deposit)
         into = row
         withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.sink) { dropped = started }
-        NSLog("moveStepCapsule| leaves %@", row == nil ? "off the foot" : "into the month")
+        NSLog("moveStepCapsule| leaves %@", row == nil ? "off the foot" : deposit ? "into Earn" : "into the month")
         try? await Task.sleep(for: .seconds(reduceMotion ? DS.Motion.duration : DS.Motion.rowTrip))
         // The row's circle and its one tick start as the figure turns
         // (`HomeFigureCircle`), with no beat after the bar.
-        if row != nil { HomeFigureCircle.barArrived = .now }
+        if row != nil, deposit { if !reduceMotion { EarnLanding.shared.pressKey() } }
+        else if row != nil { HomeFigureCircle.barArrived = .now }
         HomeMonthHold.shared.release()
         HomeChat.shared.reread()
     }
@@ -417,8 +428,9 @@ struct MoveStepCapsule: View {
             MoveSlip(run: run, now: now, head: head, stamp: stamp, torn: isTorn)
         }
         .buttonStyle(PressSpring())
-        // Where it stands before it is moved, so the way to the row is right.
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { stands = $0 }
+        // Where it stands before it is moved. On its way its own place on the
+        // screen changes too, and measured then it only ever got halfway.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if dropped != run.started { stands = $0 } }
         // Glass does not tear or tilt: it goes into the row, or sinks away.
         .modifier(FootBarLeaves(gone: isDropped ? 1 : 0, own: stands, row: into, reduceMotion: reduceMotion))
         // A landed slip can be put away early: a pull down sends it on its way.
@@ -643,7 +655,7 @@ struct MoveStepCapsule: View {
     }
 
     #if DEBUG
-    /// `-awayReceiptSample send|swap|private|long`: a move behind its sheet with
+    /// `-awayReceiptSample send|swap|private|long|earn`: a move behind its sheet with
     /// nothing sent, Checking, Signing, Sending a second and a half apart,
     /// then landed, so its receipt prints out of the card (NSLogs
     /// `awayReceipt:`).
@@ -655,17 +667,18 @@ struct MoveStepCapsule: View {
         sampled = true
         // The sample moves no money, so the month's row starts under its
         // figure and turns to it as the bar arrives.
-        HomeMonthHold.shared.sample(less: 120)
+        if raw != "earn" { HomeMonthHold.shared.sample(less: 120) }
         try? await Task.sleep(for: .seconds(6))
         let steps = PrivateSendSteps.shared
         let swap = raw == "swap"
-        let source: PrivateSendSteps.Source = raw == "private" ? .railgun : .move
+        let source: PrivateSendSteps.Source = raw == "private" ? .railgun : raw == "earn" ? .earn : .move
         sample = raw == "private" ? StepSubject(name: "ana.eth", brand: "Railgun")
+            : raw == "earn" ? StepSubject(name: "Deposit 25 USDC on Aave", network: MoveSentence.networkMark(chainId: 8453))
             : swap ? StepSubject(name: "ETH → USDC", network: MoveSentence.networkMark(chainId: 8453))
             : StepSubject(name: "ana.eth", amount: "−120 USDC", network: MoveSentence.networkMark(chainId: 8453))
         sampleNetwork = "Base"
         // `long`: a claim link's landed words, long enough to wrap (2026-12-18).
-        let done = swap ? "Swapped on Base" : raw == "long" ? "0.25 ETH is on its way to your link on Ethereum, ready to share" : "Sent on Base"
+        let done = raw == "earn" ? "Deposited on Aave" : swap ? "Swapped on Base" : raw == "long" ? "0.25 ETH is on its way to your link on Ethereum, ready to share" : "Sent on Base"
         steps.forget(.move)
         steps.begin(.move, plan: .init(steps: [.checking, .signing, .init(key: .sent, running: swap ? "Swapping on Base" : "Sending on Base", done: done)]), swap: swap)
         steps.sendAway(from: source, landed: done)
@@ -676,6 +689,8 @@ struct MoveStepCapsule: View {
         steps.mark(.sent, from: source)
         try? await Task.sleep(for: .seconds(1.5))
         steps.finish(from: source)
+        // The demo lends $150 on Base: $25 of it is the sample's.
+        if raw == "earn" { EarnLanding.shared.paid(into: "earn|8453|USDC", before: 125, added: 25) }
         NSLog("[Casberi] awayReceipt: landed")
     }
     #endif
@@ -736,6 +751,10 @@ struct MoveStepCapsule: View {
         case .tacitJoin:
             return StepSubject(name: TacitFarmJoin.shared.name ?? "Tacit", brand: "Tacit")
         case .earn:
+            // What went where: "Earn" alone did not say which way it moved.
+            if let move = LendMove.kept, let m = move.market {
+                return StepSubject(name: move.sentence(m), network: MoveSentence.networkMark(chainId: m.chainId))
+            }
             return StepSubject(name: String(localized: "Earn"))
         case nil:
             return nil

@@ -253,7 +253,8 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-figureCircleSample YES` — circle the month's figure on Home 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first][:ethereum]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`); `:ethereum` lands it on Ethereum, so Home asks Make private
 - `-moveStampSample <word>` — press a stamp ("Sent") on any private or Earn slip on the demo, since those moves need real money to end (`MoveReceiptDeck`).
-- `-awayReceiptSample send|swap|private|long` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears; `long` lands a line long enough to wrap (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
+- `-homeTokens <n>` — All as an account holding n tokens has it (0, 1, 2), to see the empty cards behind yours
+- `-awayReceiptSample send|swap|private|long|earn` — a move behind its sheet with nothing sent (`earn`: a deposit, whose bar goes into the Earn key and whose row gives when Earn is opened), landing ~10s after mount, so its slip prints, stamps and tears; `long` lands a line long enough to wrap (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
 
 Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it), `casberi://account`, `casberi://settings`, `casberi://transactions` (its widget's door), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
 

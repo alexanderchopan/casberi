@@ -150,6 +150,13 @@ enum HoldingsAssets {
     }
     static let shutRows = 4
 
+    /// **NEVER FEWER THAN THREE CARDS.** The empty ones behind what you hold:
+    /// the tokens most arrive as, less the ones you have.
+    static func empties(_ held: [String]) -> [String] {
+        let have = Set(held.map { $0.uppercased() })
+        return Array(["ETH", "USDC", "USDT"].filter { !have.contains($0) }.prefix(max(0, 3 - held.count)))
+    }
+
     /// A place's height in a view of `count`: the card keeps one height, so a
     /// shorter list takes the room in its own rows, up to a limit.
     static func placePitch(_ count: Int, lines: Int, line: Double, tallest: Double) -> Double {

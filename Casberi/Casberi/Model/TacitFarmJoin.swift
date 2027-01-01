@@ -34,6 +34,11 @@ final class TacitFarmJoin {
     /// second deposit in its place.
     private(set) var unbonded = false
 
+    /// What the farm's row in Earn held as the deposit began, in dollars.
+    private var before: Double = 0
+    /// Its row in Earn's table.
+    static func row(_ lpAsset: String) -> String { "earn|farm|" + lpAsset }
+
     private init() {}
 
     var busy: Bool {
@@ -92,6 +97,9 @@ final class TacitFarmJoin {
         let steps = PrivateSendSteps.shared
         switch step {
         case .proving:
+            let account = TacitAccount.shared
+            shared.before = account.reading?.farmed?.first { $0.lpAsset == shared.lpAsset && $0.loose != true }
+                .flatMap { account.farmUSD($0) } ?? 0
             steps.forget(.move)
             steps.begin(.move, plan: plan, quiet: true)
             if let onAway = shared.onAway, steps.sendAway(from: .tacitJoin, landed: String(localized: "In Tacit's farm")) {
@@ -99,7 +107,11 @@ final class TacitFarmJoin {
             }
         case .signing: steps.mark(.signing, from: .tacitJoin)
         case .sending, .bonding: steps.mark(.sent, from: .tacitJoin)
-        case .done: steps.finish(from: .tacitJoin)
+        case .done:
+            if let lp = shared.lpAsset {
+                EarnLanding.shared.paid(into: row(lp), before: shared.before, added: (Double(shared.eth) ?? 0) * TacitAccount.shared.farmMarket.ethUsd)
+            }
+            steps.finish(from: .tacitJoin)
         // Not seen in the farm: never said to be in it.
         case .away: steps.unseen(String(localized: "Sent. It shows once Tacit sees it"), from: .tacitJoin)
         case .failed(let why): steps.fail(why, from: .tacitJoin)

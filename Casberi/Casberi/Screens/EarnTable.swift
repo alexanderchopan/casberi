@@ -16,6 +16,10 @@ struct EarnTableRow: Identifiable {
     var earns: String? = nil
     /// What you have in it, in dollars.
     var have: String? = nil
+    /// A deposit is in it that the table has not shown landing yet: what it
+    /// said before, said until it gives (`EarnLanding`).
+    var rises = false
+    var was: String? = nil
     /// What it has earned you.
     var earned: String? = nil
     /// What it is worth, to order a place's rows and the places.
@@ -42,6 +46,7 @@ struct EarnTable: View {
     /// A long place shows its biggest three; the rest are a tap away.
     @State private var whole: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var still
     @ScaledMetric(relativeTo: .subheadline) private var earnsWide: CGFloat = 48
     @ScaledMetric(relativeTo: .subheadline) private var haveWide: CGFloat = 74
     @ScaledMetric(relativeTo: .subheadline) private var earnedWide: CGFloat = 62
@@ -66,13 +71,31 @@ struct EarnTable: View {
                 VStack(spacing: 0) {
                     ForEach(Array(group.1.enumerated()), id: \.element.id) { n, line in
                         card(line, n: n, of: group.1.count)
+                            .offset(y: gives(line.id, after: n > 0 ? group.1[n - 1].id : nil))
                     }
                 }
                 // The first group shares Home's height, as Send's does.
                 .environment(\.homeStack, g == 0 ? HomeStack(cards: group.1.count, lines: HomeHeadShape.lines) : HomeStack())
             }
         }
+        .task(id: rows.filter(\.rises).map(\.id)) {
+            let risen = rows.filter(\.rises).map(\.id)
+            guard !risen.isEmpty else { return }
+            // The page is in and still first.
+            try? await Task.sleep(for: .seconds(DS.Motion.duration + 0.25))
+            guard !Task.isCancelled else { return }
+            await EarnLanding.shared.land(risen, still: still)
+        }
     }
+
+    /// How far a card gives as a deposit lands on it, and the one under it follows.
+    private func gives(_ id: String, after: String?) -> CGFloat {
+        guard let gives = EarnLanding.shared.gives else { return 0 }
+        return gives == id ? HomeCardGives.dip : gives == after ? HomeCardGives.follows : 0
+    }
+
+    /// What a row holds, as it says it now.
+    private func have(_ r: EarnTableRow) -> String? { r.rises ? r.was : r.have }
 
     // MARK: - Rows
 
@@ -126,7 +149,7 @@ struct EarnTable: View {
 
     @ViewBuilder private func row(_ r: EarnTableRow) -> some View {
         let said = [r.placeName, r.name, r.note, r.earns.map { String(localized: "Earns \($0)") },
-                    (mask ?? r.have).map { String(localized: "You have \($0)") },
+                    (mask ?? have(r)).map { String(localized: "You have \($0)") },
                     (r.earned.map { mask ?? $0 }).map { String(localized: "Earned \($0)") }].compactMap { $0 }.joined(separator: ". ")
         let line = HStack(spacing: HomeHoldingLine<Color>.gap) {
             DSPlaceMark(mark: Self.mark(r.place)).frame(width: DS.Mark.row, height: DS.Mark.row)
@@ -135,7 +158,7 @@ struct EarnTable: View {
                     name(r)
                     // No room for columns at this size: each figure says its own word.
                     cell(r.earns.map { String(localized: "Earns \($0)") })
-                    cell((mask ?? r.have).map { String(localized: "You have \($0)") })
+                    cell((mask ?? have(r)).map { String(localized: "You have \($0)") })
                     cell(r.earned.map { String(localized: "Earned \(mask ?? $0)") })
                 }
                 .padding(.vertical, DS.Space.s1)
@@ -145,7 +168,7 @@ struct EarnTable: View {
                 // A rate in words (points a day) takes what the name leaves.
                 HStack(spacing: 0) {
                     cell(r.earns).frame(minWidth: earnsWide, alignment: .trailing)
-                    cell(mask ?? r.have).frame(width: haveWide, alignment: .trailing)
+                    cell(mask ?? have(r)).frame(width: haveWide, alignment: .trailing)
                     cell(r.earned.map { mask ?? $0 }).frame(width: earnedWide, alignment: .trailing)
                 }
                 .layoutPriority(1)
@@ -185,6 +208,7 @@ struct EarnTable: View {
         if let words {
             Text(verbatim: words).dsText(.label15).monospacedDigit().cardInked(DS.textPrimary)
                 .lineLimit(1).fixedSize()
+                .contentTransition(still ? .opacity : .numericText())
         } else {
             Color.clear.frame(width: 0, height: 0)
         }

@@ -30,6 +30,13 @@ gone "$PAGE" 'proxy.scrollTo(Self.earnTop' "pressing a key on Earn scrolls the p
 use "$TABLE" 'g == 0 ? HomeStack(cards: group.1.count, lines: HomeHeadShape.lines) : HomeStack()' "Earn's first group no longer shares Home's height, as Send's does"
 use "$TABLE" 'EarnRows.fold(held: here.map(\.held), whole: whole.contains(place))' "the table folds its rows by another rule"
 use "$TABLE" 'if let act = r.act, !r.dim {' "a dimmed row still takes a tap"
+# A deposit goes into Earn: its bar into the key, never the month's "spent", and its row says the old figure until it gives.
+STEPS="Casberi/Casberi/Screens/PrivateStepRows.swift"
+LAND="Casberi/Casberi/Shell/EarnLanding.swift"
+use "$STEPS" 'PageRow.shown(deposit ? EarnLanding.key : HomeChat.Row.month.id, itself: deposit)' "a deposit's bar goes into what you spent again"
+use "$LAND" 'usd >= one.before + one.added / 2 else { return nil }' "a row could roll to a figure the chain has not said"
+use "$TABLE" 'r.rises ? r.was : r.have' "Earn shows the deposit before its row gives"
+use "$STEPS" 'if dropped != run.started { stands = $0 }' "the bar measures itself while it moves, so it stops halfway to where it goes"
 # One Earn page: the page that asked where a token earns is gone, and nothing leads to it.
 gone "Casberi/Casberi/Screens Casberi/Casberi/Model Casberi/Casberi/Shell" 'earnAskDraft' "something still opens the page Earn's table replaced"
 gone "Casberi/Casberi/Screens Casberi/Casberi/Model Casberi/Casberi/Shell" 'Make it earn' "the app still names the page Earn's table replaced"

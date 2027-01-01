@@ -61,6 +61,9 @@ struct FootBarLeaves: ViewModifier, Animatable {
     private static let small: CGFloat = 0.6
     /// How far along it starts to fade: read until it is most of the way.
     private static let fades: CGFloat = 0.55
+    /// A key is further off and much smaller: faded that early, the bar was
+    /// gone well short of it and the key went down for no reason seen.
+    private static let fadesIntoKey: CGFloat = 0.85
 
     var animatableData: CGFloat {
         get { gone }
@@ -70,11 +73,14 @@ struct FootBarLeaves: ViewModifier, Animatable {
     func body(content: Content) -> some View {
         let lands = reduceMotion || own.isEmpty ? nil : row
         let way = reduceMotion ? 0 : gone
+        // No wider than what it goes into.
+        let small = min(Self.small, (lands?.width ?? own.width) / max(own.width, 1))
+        let fades = small < Self.small ? Self.fadesIntoKey : Self.fades
         content
-            .scaleEffect(lands == nil ? 1 : 1 - (1 - Self.small) * way)
+            .scaleEffect(lands == nil ? 1 : 1 - (1 - small) * way)
             .offset(x: (lands.map { $0.midX - own.midX } ?? 0) * way,
                     y: (lands.map { $0.midY - own.midY } ?? Self.sinks) * way)
-            .opacity(Double(reduceMotion ? 1 - gone : 1 - max(0, gone - Self.fades) / (1 - Self.fades)))
+            .opacity(Double(reduceMotion ? 1 - gone : 1 - max(0, gone - fades) / (1 - fades)))
     }
 }
 

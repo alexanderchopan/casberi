@@ -897,8 +897,10 @@ struct MoveLendSentence<Head: View>: View {
             case .none: nil
             }
             let off = EarnRows.dims(held: has, name: name, asks: asks, wanted: wanted)
+            let was = has ? EarnLanding.shared.before(id, now: usd) : nil
             out.append(EarnTableRow(id: id, place: place, placeName: placeName, name: name, note: note, earns: earns,
                                     have: has ? usd.map { MoveSentence.money($0, whole: true) } : nil,
+                                    rises: was != nil, was: was.flatMap { $0 > 0 ? MoveSentence.money($0, whole: true) : nil },
                                     earned: earned.flatMap { $0 >= 0.005 ? LendMove.usd($0) : nil },
                                     worth: has ? usd ?? 0 : 0, held: has, dim: off, act: act))
         }
@@ -909,7 +911,7 @@ struct MoveLendSentence<Head: View>: View {
             let net = YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network
             let put: (() -> Void)? = Self.some(move.held[key]) ? { deposit(m) }
                 : swapFor.map { buy in { buy(token(m), m.chainId) } }
-            add("earn|\(key)", m.place == .olla ? "olla" : "aave", m.placeName, m.symbol, note: m.place == .olla ? nil : net,
+            add(LendMove.row(m), m.place == .olla ? "olla" : "aave", m.placeName, m.symbol, note: m.place == .olla ? nil : net,
                 earns: AaveLend.rateOnly(move.rates[key]), usd: move.lent[key].flatMap { move.dollars($0, in: m) },
                 earned: move.earned(m).flatMap { move.dollars($0.units, in: m) }, has: has, put: put, take: { withdraw(m) })
         }
@@ -975,7 +977,7 @@ struct MoveLendSentence<Head: View>: View {
                     let name = TacitFarms.name(p.pair)
                     let joins = p.pair.contains("cETH") && (!DemoMode.isActive || TacitWalk.on)
                     let put: () -> Void = { if joins, let farmJoin { farmJoin(p.lpAsset, name) } else { farmPage = true } }
-                    add("earn|farm|\(p.lpAsset)", "tacit", "Tacit", name, note: TacitFarms.dayLine(p),
+                    add(TacitFarmJoin.row(p.lpAsset), "tacit", "Tacit", name, note: TacitFarms.dayLine(p),
                         earns: TacitFarms.rateWords(rate), usd: position.flatMap { account.farmUSD($0) },
                         earned: position.flatMap { held in account.tacPrice.map { held.pendingTAC * $0 } },
                         has: position != nil, put: paying.contains { $0.lpAsset == p.lpAsset } ? put : nil,

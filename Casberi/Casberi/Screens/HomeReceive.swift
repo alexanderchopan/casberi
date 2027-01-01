@@ -453,7 +453,8 @@ struct HomeMoveKeys: View {
                 let receives = verb == .receive
                 let takes = pick.start(verb) != nil
                 MoveBarKey(word: verb.label, glyph: verb.glyph, ink: takes ? pick.ink : nil,
-                        on: receives && HomeReceive.shared.on,
+                        // A deposit's bar goes into it, and it goes down.
+                        on: receives && HomeReceive.shared.on || verb == .earn && EarnLanding.shared.keyDown,
                         first: verb == verbs.first, last: verb == verbs.last) {
                     // A fresh one: Move drops a draft five minutes old.
                     let start = pick.start(verb)
@@ -463,6 +464,7 @@ struct HomeMoveKeys: View {
                         MoveGrow.shared.open(verb, chrome, start: start)
                     }
                 }
+                .background { if verb == .earn { PageRow(id: EarnLanding.key) } }
                 .accessibilityValue(takes ? Text(verbatim: pick.name) : Text(verbatim: ""))
                 .accessibilityHint(receives ? Text("Shows your addresses") : Text(verbatim: ""))
             }
