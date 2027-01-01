@@ -142,6 +142,7 @@ struct MovePadSide: View {
     var body: some View {
         HStack(spacing: DS.Space.s2) {
             pill.background { TravelMark(kind: .chip, open: tone == .open || tone == .aztecOpen, name: word) }
+                .opacity(ChipTrade.shared.on ? 0 : 1)
             if let remove {
                 Button {
                     remove()

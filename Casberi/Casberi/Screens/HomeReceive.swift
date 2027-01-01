@@ -413,13 +413,19 @@ struct HomeMoveKeys: View {
         // screen: Home slides up as far as shows them and what stands under.
         .onChange(of: HoldingsFold.shared.openToken ?? HoldingsFold.shared.openPlace) { _, open in
             Task { @MainActor in
+                let seat = chrome.footSeat
+                let most = HoldingsFold.shared.more ? Self.slideInList : Self.slide
+                // As the card grows, in one move with it.
+                if open != nil, seat.height > 0, !reduceMotion {
+                    await HomeTurnPlace.follow(Self.place, above: seat.minY - DS.Space.s3, most: most)
+                    return
+                }
                 // Once the card has its height.
                 try? await Task.sleep(for: .milliseconds(420))
                 guard (HoldingsFold.shared.openToken ?? HoldingsFold.shared.openPlace) == open else { return }
                 guard open != nil else { HomeTurnPlace.unslide(Self.place); return }
-                let seat = chrome.footSeat
                 guard seat.height > 0 else { return }
-                HomeTurnPlace.clear(Self.place, above: seat.minY - DS.Space.s3, most: HoldingsFold.shared.more ? Self.slideInList : Self.slide)
+                HomeTurnPlace.clear(Self.place, above: seat.minY - DS.Space.s3, most: most)
             }
         }
     }

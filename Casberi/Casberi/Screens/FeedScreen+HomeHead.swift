@@ -27,10 +27,14 @@ extension FeedScreen {
 
     /// One of the Wallet's pages, from Home's head: it keeps whose money
     /// Home showed, and goes back to Home.
-    func homeOpen(_ section: WalletSection) {
+    /// `row`: the row of Home's list it opens out of, and closes back onto.
+    func homeOpen(_ section: WalletSection, from row: String? = nil) {
         DSHaptic.selection()
         ActivitySeen.shared.leavingForPage()
-        chrome.openWalletPage(section, fromActivity: nil, keepingScope: true)
+        guard let row else { chrome.openWalletPage(section, fromActivity: nil, keepingScope: true); return }
+        PageGrow.shared.open(row, chrome) {
+            chrome.openWalletPage(section, fromActivity: nil, keepingScope: true)
+        }
     }
 
     /// Linked is the one A–Z list of accounts: yours marked, the rest a tap

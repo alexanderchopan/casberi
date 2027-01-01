@@ -179,7 +179,7 @@ extension FeedScreen {
             HomeHoldingLine(name: WalletSection.needsYou.label,
                             figure: count > 0 ? String(localized: "\(count) new") : String(localized: "None new"),
                             figureInk: count > 0 ? DS.attentionInk : DS.textSecondary, figureAs: .flaps,
-                            state: nil, act: { homeOpen(.needsYou) }) {
+                            state: nil, act: { HomeChat.shared.leaving(row: .risks); homeOpen(.needsYou, from: HomeChat.Row.risks.id) }) {
                 // Who looks: your wallet's rating, its links, what others can see.
                 HomeMarkCluster(marks: ["Walletbeat", "ETHBEAT", "Nymis"])
             }
@@ -268,12 +268,12 @@ extension FeedScreen {
     private var homeBook: some View {
         let name = HomeAddItem.contact.label
         return Button { homeOpenKept(.contact) } label: { Color.clear }
-            .buttonStyle(HomeBook(count: HomeChat.shared.peopleCount, name: name))
+            .buttonStyle(HomeBook(name: name))
             .frame(maxHeight: .infinity)
             .background { PageRow(id: Self.homeKeptRow(name)) }
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text(verbatim: "\(name). \(HomeChat.shared.peopleCount)"))
+            .accessibilityLabel(Text(verbatim: name))
     }
 
     @ViewBuilder
@@ -285,7 +285,7 @@ extension FeedScreen {
             HomeHoldingLine(name: String(localized: "Linked"), figure: "\(linked.count)", figureInk: DS.textSecondary,
                             act: { homeOpenLinked() }) { HomeMarkCluster(marks: linked.map(\.name)) }
         case .contacts:
-            HomeHoldingLine(name: HomeAddItem.contact.label, figure: "\(chat.peopleCount)", figureInk: DS.textSecondary,
+            HomeHoldingLine(name: HomeAddItem.contact.label,
                             act: { homeOpenKept(.contact) }) {
                 // Nobody named by address: the phone's own contacts, say.
                 if chat.people.isEmpty { DSGlyphLead(glyph: HomeAddItem.contact.glyph) }
@@ -867,6 +867,26 @@ struct HomeTurnPlace: UIViewRepresentable {
         let to = within(list, list.contentOffset.y + under)
         slid = (from, to)
         list.setContentOffset(CGPoint(x: list.contentOffset.x, y: to), animated: !UIAccessibility.isReduceMotionEnabled)
+    }
+
+    /// The same while what stands over it is still growing: the list goes up
+    /// with it a frame at a time, so a card opening and the page making room
+    /// are one move. It waited for the card to finish, then slid: two moves
+    /// with a pause between. Stops at `most`, so what opened keeps its top.
+    @MainActor static func follow(_ id: String, above edge: CGFloat, most: CGFloat, frames: Int = 30) async {
+        var gone: CGFloat = 0
+        for _ in 0..<frames {
+            guard let (mark, list) = found(id), !list.isTracking else { return }
+            let under = min(mark.convert(mark.bounds, to: nil).maxY - edge, most - gone)
+            if under > 0.5 {
+                let from = left(list)?.from ?? list.contentOffset.y
+                let to = within(list, list.contentOffset.y + under)
+                gone += to - list.contentOffset.y
+                slid = (from, to)
+                list.contentOffset.y = to
+            }
+            try? await Task.sleep(for: .milliseconds(16))
+        }
     }
 
     /// The slide, while the list stands no further than it went. A card that

@@ -4,17 +4,17 @@ import SwiftUI
 /// the adds, a count at its end. It is the one of them that holds people, so
 /// it stands beside them as the book they are kept in: a spine, the tabs of
 /// its index down the far edge, its pages under the cover, and on the cover
-/// how many are inside over the word. Under the hand the cover comes open.
+/// its name alone: how many are inside was a figure nobody needed. Under the
+/// hand the cover comes open.
 ///
 /// The plate's own grey with a lit top edge, as every card is; the pages and
 /// the spine a step darker. No face is on it: the book holds other people, and
 /// one face on its cover read as yours.
 struct HomeBook: ButtonStyle {
-    let count: Int
     let name: String
 
     func makeBody(configuration: Configuration) -> some View {
-        Face(count: count, name: name, open: configuration.isPressed)
+        Face(name: name, open: configuration.isPressed)
     }
 
     static let spine: CGFloat = 12
@@ -41,7 +41,6 @@ struct HomeBook: ButtonStyle {
     static let pressedLight = Color.adaptive(dark: "#ffffff14", light: "#ffffffcc")
 
     private struct Face: View {
-        let count: Int
         let name: String
         let open: Bool
         @Environment(\.accessibilityReduceMotion) private var still
@@ -104,16 +103,10 @@ struct HomeBook: ButtonStyle {
             .accessibilityHidden(true)
         }
 
-        /// How many are inside, over the word.
+        /// Its name, at the cover's foot.
         private var words: some View {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: "\(count)").dsText(.price40).foregroundStyle(DS.textPrimary)
-                    .monospacedDigit()
-                    .contentTransition(still ? .opacity : .numericText())
-                    .animation(DS.Motion.standard, value: count)
-                // A tile's word: at a row's size it did not fit the cover.
-                Text(verbatim: name).dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
-            }
+            // A tile's word: at a row's size it did not fit the cover.
+            Text(verbatim: name).dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.leading, HomeBook.spine + DS.Space.s2)

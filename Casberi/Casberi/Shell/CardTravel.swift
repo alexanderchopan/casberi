@@ -115,6 +115,12 @@ final class CardTravel {
             cover.backgroundColor = page
             stage.addSubview(cover)
         }
+        // The two pages' words are never read through each other: one goes,
+        // then the other comes, as they do round Buy's cards (`step`).
+        let ground = UIView(frame: stage.bounds)
+        ground.backgroundColor = page
+        stage.addSubview(ground)
+        UIView.animate(withDuration: 0.2, delay: 0.13, options: .curveEaseOut) { ground.alpha = 0 }
         let was = UIImageView(image: Self.without(from.cards, from.picture))
         stage.addSubview(was)
 
@@ -157,7 +163,7 @@ final class CardTravel {
             if turned == nil { UIView.animate(withDuration: 0.14, delay: 0.04) { slab.alpha = 0 } }
             UIView.animate(withDuration: Self.time, delay: 0, usingSpringWithDamping: 0.92, initialSpringVelocity: 0) { slab.frame = end }
         }
-        UIView.animate(withDuration: 0.2, animations: { was.alpha = 0 })
+        UIView.animate(withDuration: 0.14, delay: 0, options: .curveEaseOut) { was.alpha = 0 }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(Self.time))
             Self.fade(stage, over: 0.08)
@@ -461,6 +467,50 @@ final class CardTravel {
         }
     }
 
+    /// Swap turned round: what stood in From goes down to To's seat and what
+    /// stood in To comes up to From's, so you see which is which now. Asked
+    /// before the change, while both lines hold what they held; To is open
+    /// then, a search line and no chip, so it is taken as the line under
+    /// From. The lines themselves are out of sight until the two land
+    /// (`ChipTrade`).
+    func trade() {
+        guard on, let window = Self.window, let front = Self.front(of: window).view else { return }
+        func lines() -> [CGRect] {
+            chips.allObjects.filter { $0.window === window && $0.isDescendant(of: front) }
+                .map { $0.convert($0.bounds, to: window) }.filter { $0.height > 0 }.sorted { $0.minY < $1.minY }
+        }
+        guard let from = lines().first else { return }
+        let edge = from.minX
+        let wide = CGRect(x: edge, y: from.minY, width: window.bounds.width - edge * 2, height: from.height)
+        let under = wide.offsetBy(dx: 0, dy: from.height + MovePad.seam)
+        let flown = [wide, under].compactMap { seat -> UIView? in
+            guard let slab = window.resizableSnapshotView(from: seat, afterScreenUpdates: false, withCapInsets: .zero) else { return nil }
+            slab.frame = seat
+            slab.isUserInteractionEnabled = false
+            slab.accessibilityElementsHidden = true
+            return slab
+        }
+        guard flown.count == 2 else { return }
+        flown.forEach(window.addSubview)
+        // The one going down passes over the one coming up.
+        window.bringSubviewToFront(flown[0])
+        ChipTrade.shared.on = true
+        Task { @MainActor in
+            // The lines take their new answers in the next pass.
+            try? await Task.sleep(for: .milliseconds(32))
+            let now = lines()
+            let top = now.first?.minY ?? wide.minY, foot = now.dropFirst().first?.minY ?? under.minY
+            UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.9, initialSpringVelocity: 0) {
+                flown[0].frame.origin.y = foot
+                flown[1].frame.origin.y = top
+            }
+            try? await Task.sleep(for: .milliseconds(240))
+            ChipTrade.shared.on = false
+            UIView.animate(withDuration: 0.12, animations: { flown.forEach { $0.alpha = 0 } },
+                           completion: { _ in flown.forEach { $0.removeFromSuperview() } })
+        }
+    }
+
     // MARK: Where things stand
 
     fileprivate func stands(_ mark: Mark, as kind: Kind?) {
@@ -488,6 +538,12 @@ final class CardTravel {
         var name: String?
         var place = 0
     }
+}
+
+/// A verb's lines are out of sight while their pictures change seats.
+@MainActor @Observable final class ChipTrade {
+    static let shared = ChipTrade()
+    var on = false
 }
 
 /// Marks a card, or a line of a verb's page (`open` while its question is on).

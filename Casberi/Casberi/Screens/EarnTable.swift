@@ -41,8 +41,6 @@ struct EarnTable: View {
 
     /// A long place shows its biggest three; the rest are a tap away.
     @State private var whole: Set<String> = []
-    @State private var arrived = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .subheadline) private var earnsWide: CGFloat = 48
     @ScaledMetric(relativeTo: .subheadline) private var haveWide: CGFloat = 74
@@ -63,14 +61,13 @@ struct EarnTable: View {
                 .padding(.top, g == 0 ? 0 : DS.Space.s4)
                 VStack(spacing: 0) {
                     ForEach(Array(group.1.enumerated()), id: \.element.id) { n, line in
-                        card(line, n: n, of: group.1.count, turn: (g == 0 ? 0 : groups[0].1.count) + n)
+                        card(line, n: n, of: group.1.count)
                     }
                 }
                 // The first group shares Home's height, as Send's does.
                 .environment(\.homeStack, g == 0 ? HomeStack(cards: group.1.count, lines: HomeHeadShape.lines) : HomeStack())
             }
         }
-        .onAppear { arrived = true }
     }
 
     // MARK: - Rows
@@ -105,7 +102,7 @@ struct EarnTable: View {
         }
     }
 
-    @ViewBuilder private func card(_ line: Line, n: Int, of count: Int, turn: Int) -> some View {
+    @ViewBuilder private func card(_ line: Line, n: Int, of count: Int) -> some View {
         if let band = Self.band(line.place) {
             HomePlaceCard(band: band, open: false, last: n == count - 1, shades: n > 0) {
                 switch line {
@@ -117,11 +114,9 @@ struct EarnTable: View {
                     }
                 }
             } rows: { EmptyView() }
+            // There from the first frame: Home's cards turn into them
+            // (`CardTravel`), and ones still fading in were turned into blanks.
             .zIndex(Double(n))
-            // They arrive one after another, top down, and are all there in
-            // under half a second. With Reduce Motion they are simply there.
-            .opacity(arrived ? 1 : 0)
-            .animation(reduceMotion ? nil : DS.Motion.standard.delay(Double(min(turn, 8)) * 0.035), value: arrived)
         }
     }
 

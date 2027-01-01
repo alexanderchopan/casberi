@@ -20,12 +20,12 @@ Each entry is proposed until it is ruled on; built ones wait here until their bu
 
 | | Moment | Marks | Length | Reduce Motion | State |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A key opens its page the way Buy does: the cards that stay hold still, what leaves drops away, what is new comes up | Leaving Home for a move | 0.3 s | Fade | Recorded. Buy does this today (0.33 s). Send cross-fades with both pages' words on top of each other for about 0.15 s. Earn is empty for about 0.1 s, then its table appears in one step. To draw |
-| 2 | Needs you grows out of its row, as Home's other pages do | Where the page came from | 0.32 s | Cut | Recorded. The page arrives in one frame today, then settles for 0.3 s |
-| 3 | A card on Home opens in one move: it opens and the page makes room together | The card you opened | 0.3 s | Fade | Recorded. Two moves today: the card opens (0.23 s), a pause, then the page scrolls (0.32 s) |
+| 1 | A key opens its page in one go: Home's cards turn into the page's, and the two pages' words are never read through each other | Leaving Home for a move | 0.3 s | Fade | Built, recorded: Send 0.3 s, Earn 0.32 s with no empty page. Waits for its build |
+| 2 | Needs you grows out of its row, as Home's other pages do | Where the page came from | 0.25 s | Cut | Built, recorded. Waits for its build |
+| 3 | A card on Home opens in one move: it opens and the page makes room together | The card you opened | 0.25 s | Fade | Built, recorded. Waits for its build |
 | 4 | A token's page comes out of its card: the mark and figure travel from the row to the page's head | Which token the page is about | 0.4 s | Fade | Recorded. The page rises from the foot today (0.5 s) and its chart draws from the left; nothing ties it to the row. To draw |
 | 5 | Sound for card, key and paper, at the moments that already have a feel; follows the ringer switch | The same events the haptics mark | Under 0.35 s each | Unchanged | Sketched |
-| 6 | Swap: the two tokens change seats when you turn them round | Which is From and which is To | 0.3 s | Fade | To record and draw |
+| 6 | Swap: the two lines change seats when you turn them round | Which is From and which is To | 0.35 s | Fade | Built, recorded. The line coming up still says To for about 0.1 s before it settles. Waits for its build |
 | 7 | The receipt at the end of a send, printed once | The send finished | 0.5 s | Appears | To record on a real account (the demo stops at the hold) and draw |
 | 8 | A deposit goes into Earn: the row you paid into gives and its figures roll | Money starting to earn | 0.42 s | Figures fade | To record on a real account and draw |
 | 9 | Your first money: the first card comes up into an empty Home | The first balance | 0.5 s, once | Fade | To record and draw |

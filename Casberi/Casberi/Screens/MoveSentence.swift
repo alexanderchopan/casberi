@@ -3861,6 +3861,7 @@ struct MoveSentence: View, Equatable {
         let home = buyHome
         let back = (listedBy[from.chainId] ?? []).first { $0.token == was.token }
             ?? Tokens.Listed(token: was.token, name: was.token.symbol, onList: true)
+        CardTravel.shared.trade()
         withAnimation(DS.Motion.standard) {
             network = home
             networkPicked = true
