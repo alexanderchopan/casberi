@@ -47,8 +47,6 @@ grep -q 'HoldingMoves.note(' "$INGEST" \
   || { echo "✗ the holdings read no longer notes the day's moves"; exit 1; }
 grep -q 'holdingsDayMoves' "$TREEMAP" \
   || { echo "✗ the treemap no longer reads the day's moves"; exit 1; }
-grep -q 'environment(\\.holdingsDayMoves' "$ROOM" \
-  || { echo "✗ the Holdings box no longer hands the treemap its moves"; exit 1; }
 grep -q 'WalletRiskScale.shortFall' "$ROOM" \
   || { echo "✗ a borrow's Positions row no longer says what it can bear"; exit 1; }
 # A holding's alert menu left with Markets.

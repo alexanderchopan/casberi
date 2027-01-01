@@ -62,8 +62,6 @@ ALIASES = {
     # A wallet you follow is a page behind Following: the same
     # people glyph, never a meaning of its own.
     ("WalletSection", "followedWallet"): "accounts",
-    # Your own node's page wears the node's own glyph.
-    ("WalletSection", "nodes"): "node",
     # The Wallet's Needs you is Home's Needs you list as a page:
     # what waits on you, the bell it wore before.
     ("WalletSection", "needsYou"): "alerts",
@@ -245,7 +243,6 @@ enum ScopeTileGlyph {
     static let new         = "plus"
     static let accounts    = "person.2"
     static let alerts      = "bell"
-    static let node        = "server.rack"
 }
 
 // A comment quoting `case .home: return "house"` is not code.
@@ -259,8 +256,6 @@ extension WalletSection: DSTileScope {
         // real `ALIASES` table names (check C flags an alias with no case).
         case .followedWallet: return ScopeTileGlyph.accounts
         case .needsYou:  return ScopeTileGlyph.alerts
-        // The alias: Nodes wears the node's glyph.
-        case .nodes:     return ScopeTileGlyph.node
         }
     }
 }

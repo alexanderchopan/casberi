@@ -17,7 +17,7 @@ extension FeedScreen {
 
     /// Holdings' own pages stand in one reply bubble, so they share its place.
     static func walletDoorAnchor(_ section: WalletSection) -> String {
-        [.apps, .nfts].contains(section) ? "wallet.doors.holdings" : "wallet.door.\(section.rawValue)"
+        section == .nfts ? "wallet.doors.holdings" : "wallet.door.\(section.rawValue)"
     }
 
     /// A Wallet row's figure: Activity's money rung, tabular, one line.
@@ -268,17 +268,6 @@ extension FeedScreen {
             } else {
                 walletCard(WalletSection.recoveryKey.label, glyph: "") { RecoveryCheckRows() }
             }
-        case .nodes:
-            // The same foundation: how many networks read from your node in
-            // the head card, each network a row in one bubble.
-            Section {
-                OwnNodeFigure().walletOpeningRow()
-            }
-            walletCard(WalletSection.nodes.label, glyph: "") { OwnNodeRows() }
-            Section {
-                DSFootnote("Your own node sees your address, even over Tor.")
-                    .walletListRow()
-            }
         // **ONE PAGE FOR WHAT NEEDS YOU.** What waits on you leads, as the
         // bubbles Home says them in; then what is new to look at, the scans
         // and ratings, and what you have allowed. They were three pages
@@ -318,8 +307,6 @@ extension FeedScreen {
             // (`KnownRisks`), then the fakes behind Seen.
             walletKnownRisksSection(relied.filter { risk in !fresh.contains { $0.seenID == risk.seenID } })
             walletSeenThreatsSection(flaggedThreats.filter { thing in !fakes.contains { $0.id == thing.id } })
-        case .apps:
-            walletHolderAppsPage(all: all, nextEventID: nextEventID)
         case .nfts:
             if nftShelfWallet == nil {
                 walletNFTChooseEachSection
@@ -408,58 +395,6 @@ extension FeedScreen {
         .environment(\.dsThreadFill, SectionPanel.said)
     }
 
-    /// The Linked page: what you linked, each opening its setup (user,
-    /// 2026-12-19). No balances: Home's figure carries them.
-    @ViewBuilder
-    func walletHolderAppsPage(all: [Thing], nextEventID: UUID?) -> some View {
-        // **WHAT NEEDS YOU LEADS (owner, 2026-12-24, "All four"):** a link
-        // that broke opens the page and its row says the remedy; with none
-        // broken the page draws no head (no figure here, 2026-12-19).
-        let broken = Set(bridges.bridges.filter { $0.status == .attention }.map(\.name))
-        let linked = homeLinkedSources.filter { broken.contains($0.name) }
-            + homeLinkedSources.filter { !broken.contains($0.name) }
-        if let first = linked.first, broken.contains(first.name) {
-            let count = linked.filter { broken.contains($0.name) }.count
-            Section {
-                DSOpening { DSTypedHead(caption: String(localized: "Needs you"),
-                                        figure: count == 1 ? first.name : "\(count)",
-                                        ink: DS.attentionInk) }
-                    .walletOpeningRow()
-            }
-        }
-        // Where an account is linked (money only, 2026-12-19; the Apps door
-        // left Home): your reply, as Follow a wallet is. Add's Linked step
-        // since 2026-12-24. It leads the list, as Track a subscription does
-        // (2026-12-24): under twenty rows it was a scroll away.
-        // With no head over it, it stands where a head would.
-        let link = DSReplyActs(acts: [.init(String(localized: "Link an account")) { chrome.homeAdding = homeAdding(at: .link) }])
-        Section {
-            if linked.first.map({ broken.contains($0.name) }) == true { link.walletRepliesRow() } else { link.walletOpeningRow() }
-        }
-        if !linked.isEmpty {
-            // In a bubble, as every list that does not run by date is
-            // (owner, 2026-12-22, "do all the things you suggest"; the
-            // 12-19 page had brought back the bare list 12-15 ruled out).
-            walletCard(WalletSection.apps.label, glyph: WalletSection.apps.glyph) {
-                ForEach(linked, id: \.name) { app in
-                    Button {
-                        DSHaptic.selection()
-                        route.openSetup(forOffer: app.name)
-                    } label: {
-                        DSFeedRow(name: app.name,
-                                  line: broken.contains(app.name)
-                                      ? Text("Reconnect").foregroundStyle(DS.attentionInk) : nil) {
-                            BridgeIcon(name: app.name, size: DS.Face.row, circular: true)
-                        } trailing: { EmptyView() }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    .walletListRow()
-                }
-            }
-        }
-    }
-
     /// A venue row's mark: its own name's when one is bundled ("Apple
     /// Cash"), else the app that holds it — an account named as its bank
     /// names it ("Savings") wears its app's, never a blank square.
@@ -468,24 +403,6 @@ extension FeedScreen {
               let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) })
         else { return holder.label }
         return seat.mark
-    }
-
-    /// Linked's head (2026-12-07): "In 10 linked accounts", the figure, and
-    /// the institution holding the most, "$17,452 of it at Chase".
-    var walletLinkedFigure: some View {
-        // An app's page is its figure alone: its title names it and its
-        // rows are its accounts.
-        let one = selectedSeat != nil
-        let apps = one ? [] : homeApps
-        let total = one ? walletHolderGroups.apps.reduce(0) { $0 + $1.usd } : homeAppsUSD
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        return DSOpening { DSTypedHead(
-            caption: one ? nil : (apps.count == 1 ? String(localized: "In 1 linked account")
-                                                  : String(localized: "In \(apps.count) linked accounts")),
-            // No line under it: the rows say where the money is (user,
-            // 2026-12-09).
-            figure: mask ?? WalletValue.exactMoney(total.rounded())) }
-            .dsOpeningEdge()
     }
 
     /// A linked account's name says whose it is (2026-12-07): an app's
@@ -515,8 +432,6 @@ extension FeedScreen {
     func walletPageFigure(_ section: WalletSection, upcoming: [Thing]) -> some View {
         switch section {
         case .recoveryKey:
-            EmptyView()
-        case .nodes:
             EmptyView()
         // **YOUR BALANCE, REACHED**: the disc is what the
         // wallets hold, the delegates and modules the Delegations list holds

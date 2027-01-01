@@ -22,24 +22,16 @@ extension FeedScreen {
     /// A page with no box: its first row is its head, or its list.
     func walletHeadBoxless(_ section: WalletSection) -> Bool {
         switch section {
-        case .followedWallet, .recoveryKey, .needsYou, .nodes: true
-        case .apps: selectedSeat == nil
+        case .followedWallet, .recoveryKey, .needsYou: true
         // NFTs' list is the page: no box.
         case .nfts: walletNFTCount == nil
         default: false
         }
     }
 
-    /// Whether this page's head hugs what it holds. Linked's is type alone,
-    /// and so is an app's page opened from it (user, 2026-12-07: a map of
-    /// one tile "makes no sense for the individual pages").
+    /// Whether this page's head hugs what it holds.
     func walletHeadHugs(_ section: WalletSection) -> Bool {
-        Self.statementHugs(section) || (section == .apps && (selectedSeat == nil || linkedHeadIsType))
-    }
-
-    /// Linked has accounts to total: every app's, or the picked app's.
-    var linkedHeadIsType: Bool {
-        selectedSeat == nil ? !homeApps.isEmpty : !walletHolderGroups.apps.isEmpty
+        Self.statementHugs(section)
     }
 
     /// What changes the slip's height: whether the reading landed, which
@@ -117,7 +109,7 @@ extension FeedScreen {
         // say what waits, so it draws no box either.
         case .needsYou, .yourAccount:
             EmptyView()
-        case .recoveryKey, .nodes:
+        case .recoveryKey:
             walletPageFigure(section, upcoming: upcoming)
         // A wallet you follow draws its money in its first rows.
         case .followedWallet:
@@ -134,24 +126,6 @@ extension FeedScreen {
                     WalletNFTOpening(wallet: entry.address)
                 }
             }
-        // **LINKED IS WHERE YOU SET ACCOUNTS UP (user, 2026-12-19):** no
-        // figure and no map over the list; balances are Home's.
-        case .apps where selectedSeat == nil:
-            EmptyView()
-        // **THE EMPTY STATE IS IN THE SLOT.** A tile onto a page
-        // with nothing draws what would fill it, empty.
-        case _ where walletScopeIsEmpty(section):
-            WalletScopeEmptyFigure(section: section, reading: holdingsReads > 0)
-        // **LINKED'S HEAD IS TYPE (2026-12-07, user: "fix the linked page so
-        // it matches home", then "build both").** It kept Holdings' box, the
-        // whole public map and its total ("$35K"), over a list Home totals
-        // at $32,892. Now Home's Linked figure, dollar for dollar, how many
-        // accounts it is in, and where the most of it sits. No map: the
-        // list under it is the same accounts, biggest first.
-        case .apps where linkedHeadIsType:
-            walletLinkedFigure
-        case .apps:
-            holdingsBlockSection
         }
     }
 
@@ -499,24 +473,12 @@ extension FeedScreen {
     /// No wallet in scope holds anything priced.
     var walletNothingHeld: Bool { blockStream.els.isEmpty }
 
-    func walletScopeIsEmpty(_ section: WalletSection) -> Bool {
-        switch section {
-        // Activity and Home's doors state their own count, an empty one
-        // included.
-        case .home, .activity, .yourAccount, .needsYou, .recoveryKey, .nodes,
-             .followedWallet:
-            return false
-        case .apps, .nfts:
-            return walletNothingHeld
-        }
-    }
-
 
     /// **THE PAGES AN APP PICK CANNOT FILL.** Settings is an address's
     /// readings, which an app pick clears, so it is inert for every app. Home
     /// never is, and Needs you keeps the app's own asks.
     func walletInertSections(visible: [Thing], upcoming: [Thing]) -> Set<WalletSection> {
-        var out: Set<WalletSection> = [.yourAccount, .recoveryKey, .nodes]
+        var out: Set<WalletSection> = [.yourAccount, .recoveryKey]
         // **AN APP THAT READS ONLY BALANCES HAS NO ACTIVITY (ruled, item
         // 5):** Acorns lands its accounts, states not moves, so its Activity
         // dims rather than open on "0 transactions this month".
@@ -2547,127 +2509,6 @@ extension FeedScreen {
         }
     }
 
-
-    /// The wallet leads with holdings — real, from Alchemy (WalletIngest),
-    /// one treemap per watched address, same doc Home and the Wallet screen
-    /// render (ruling 2026-07-09: the old mock demo-only block never showed a
-    /// real user anything real).
-    @ViewBuilder
-    var holdingsBlockSection: some View {
-        if !blockStream.els.isEmpty {
-                            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                    // THE DRAWING LEADS (2026-08-22) — nothing above
-                    // the map at all. An earlier pass put the concentration sentence here
-                    // at `heading24` on Lending's and Approvals' anatomy, and
-                    // the same pass put a 22pt "What you hold" header directly
-                    // above this card: two display lines stacked, then the
-                    // map's own eyebrow saying the header's words again. The
-                    // header is the card's title and always was.
-                    GenRender(id: "root", els: blockStream.els)
-                        // Private money read after the map was drawn folds
-                        // into its tokens when it lands.
-                        .onChange(of: walletPrivateByToken) { _, _ in
-                            if let shown = portfolioShown { blockStream.paint(walletMapDoc(shown)) }
-                        }
-                        // The day's heat map: each tile's move.
-                        .environment(\.holdingsDayMoves, walletHoldingMoves)
-                        // SimpleFIN picked: its cash wears the bank's mark.
-                        .environment(\.holdingsPickIsBank, selectedSeat?.source == SimpleFINShape.source)
-                        // A tapped holdings cell opens its token's chart
-                        // (2026-07-14): the thing sheet when watched, the quick
-                        // sheet when it's just held; a routeless native-coin
-                        // cell keeps its old door — the Wallet screen (no dead
-                        // controls). The Feed sets its own handler —
-                        // HomeScreen's doesn't reach this surface.
-                        .environment(\.genProjectTap) { name in
-                            // **A TILE OPENS ITS TOKEN (user: "if you
-                            // tap the eth treemap eth opens but if you tap the
-                            // others they don't")**: every held token's tile
-                            // opens its sheet, as its row does.
-                            let symbol = TokenQuickRoute.from(sentinel: name)?.symbol
-                                ?? (name.hasPrefix("@wallet:") ? String(name.dropFirst("@wallet:".count)) : nil)
-                            // **A SECTION'S TILE OPENS WHAT ITS HEAD OPENS:**
-                            // an app's, Apps; Lent's, Lend; Private's,
-                            // Move to private. Never a token sheet for a section.
-                            if let symbol, WalletPortfolio.appCell(symbol) != nil {
-                                DSHaptic.selection()
-                                route.present(.apps)
-                            } else if symbol == WalletPortfolio.lentSymbol {
-                                walletOpenLend(.lend)
-                            } else if symbol == PrivateMoney.walletSymbol {
-                                walletOpenPrivate(.deposit)
-                            } else if let symbol,
-                               let position = portfolioUnhidden?.positions.first(where: { $0.symbol == symbol }) {
-                                walletOpenToken(position)
-                            } else if let route = TokenQuickRoute.from(sentinel: name) {
-                                    // The combined map merges wallets, so a
-                                    // cell tapped there carries the "held in"
-                                    // breakdown with it — the fact
-                                    // the per-wallet maps used to carry by
-                                    // never merging in the first place.
-                                    feedSheet = .token(route.withHolders(
-                                        portfolio?.holders(forSymbol: route.symbol ?? "") ?? []))
-                            } else if name.hasPrefix("@wallet") {
-                                route.pushBridge(.wallet)
-                            }
-                        }
-                    // The map says WHAT you hold; this one row says the two
-                    // things it is structurally unable to say, and opens the
-                    // rest. Three separate text objects until 2026-08-22 — see
-                    // **THE TAIL LINE IS GONE** (user ruling:
-                    // *"get rid of the words"*). It carried a concentration
-                    // sentence ("ETH 62% · 28% stables") and an "All 3 ›" door.
-                    //
-                    // Both were answers to a question the board alone could not
-                    // settle — WHICH tokens, in what share — and the token list
-                    // directly below the toggle now answers it properly, with
-                    // every holding, its amount and its own percentage. The
-                    // door in particular pointed at a tray showing less than
-                    // the list it would have covered.
-                }
-                // **THE MAP FILLS THE BOX, IT DOES NOT SPELL A HEIGHT**
-                // (2026-09-01, user: *"treemap is clipped in wallet"*).
-                //
-                // `GenTagMap` drew 160pt of cells under its own eyebrow,
-                // subline and 18pt top padding — ~250pt into a 210pt
-                // `DSRoomSlot`, which clips — so the bottom row of the
-                // treemap was sliced along its lower edge. The same class the
-                // chassis already records for the NFT quad, by a different
-                // route: there the box lost a reserved headline, here the
-                // drawing was taller than the box all along.
-                //
-                // The flag makes the cells absorb whatever the header leaves,
-                // so it fits at any Dynamic Type size and survives any later
-                // change to `visualSlot`.
-                .environment(\.genFillsRoomSlot, true)
-                // NO BOTTOM PADDING. The old `s3` closed the holdings CARD,
-                // and that card is deleted; inside a fixed box
-                // it is no longer air below the map but 14pt taken OFF it,
-                // which is 14pt the cells are then clipped by. Every other
-                // scope's figure fills the slot — the NFT quad derives its
-                // cell size from the whole of `visualSlot` — and this one
-                // does now too.
-                // **NO CARD** (user ruling: *"your treemap is in a
-                // card, we don't do cards"*). The room's drawings sit bare on
-                // the page — the sparkline does, the flow diagram does, and a
-                // surface under this one made it the only boxed figure left.
-                //
-                // **It IMPROVES the magnitude ramp rather than costing it**,
-                // which is the opposite of what I assumed: `DS.ink`'s dark floor
-                // is #131316 and the card was #111113 — two points apart, so the
-                // quietest cell was very nearly invisible ON the card. Against
-                // the #000 page it is nineteen points clear. The ramp is
-                // untouched, and the user's "Darker" pick from 2026-08-10
-                // stands.
-                // The SECTION's own arrival, not the cells' — GenTagMap
-                // already stages its cells once mounted; this is what
-                // stops the whole treemap from hard-popping in the moment
-                // the holdings read lands (2026-07-20, wallet streaming fix).
-                .modifier(rowEntrance(1))
-                // The card needs the page gutter the bare map didn't (it used
-                // to bleed to the screen edge and self-pad its cells).
-        }
-    }
 }
 
 

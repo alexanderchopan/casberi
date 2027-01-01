@@ -282,8 +282,8 @@ extension FeedScreen {
         switch one {
         case .linked:
             let linked = homeLinkedSources
-            HomeHoldingLine(name: WalletSection.apps.label, figure: "\(linked.count)", figureInk: DS.textSecondary,
-                            act: { homeOpen(.apps) }) { HomeMarkCluster(marks: linked.map(\.name)) }
+            HomeHoldingLine(name: String(localized: "Linked"), figure: "\(linked.count)", figureInk: DS.textSecondary,
+                            act: { homeOpenLinked() }) { HomeMarkCluster(marks: linked.map(\.name)) }
         case .contacts:
             HomeHoldingLine(name: HomeAddItem.contact.label, figure: "\(chat.peopleCount)", figureInk: DS.textSecondary,
                             act: { homeOpenKept(.contact) }) {

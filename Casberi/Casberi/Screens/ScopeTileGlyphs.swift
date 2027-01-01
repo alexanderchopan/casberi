@@ -76,9 +76,6 @@ enum ScopeTileGlyph {
     /// Markets' Alerts: the system's bell, the bell a note's
     /// reminder already wears for "tell me".
     static let alerts       = "bell"
-    /// Your own node (first Logos' Node scope) — the node
-    /// you run.
-    static let node         = "server.rack"
     /// The Notes room's tiles. Pin is the dial's own pin glyph —
     /// the same meaning, so the same symbol; New is the bare plus, a verb in
     /// the tile row and the one tile that never lights. (`square.and.pencil`,
@@ -182,11 +179,8 @@ extension WalletSection: DSTileScope {
         case .yourAccount:     return ScopeTileGlyph.yourAccount
         case .needsYou:        return ScopeTileGlyph.alerts
         case .followedWallet:  return ScopeTileGlyph.accounts
-        case .apps:            return ScopeTileGlyph.apps
         case .nfts:            return ScopeTileGlyph.nfts
         case .recoveryKey:     return ScopeTileGlyph.recoveryKey
-        // Your own node wears the node's own glyph.
-        case .nodes:           return ScopeTileGlyph.node
         }
     }
 }

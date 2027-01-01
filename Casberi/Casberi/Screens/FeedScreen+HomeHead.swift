@@ -30,10 +30,15 @@ extension FeedScreen {
     func homeOpen(_ section: WalletSection) {
         DSHaptic.selection()
         ActivitySeen.shared.leavingForPage()
-        // Linked is the one A–Z list of accounts (owner, 2026-12-19): yours
-        // marked, the rest a tap from linking.
-        if section == .apps { route.present(.apps); return }
         chrome.openWalletPage(section, fromActivity: nil, keepingScope: true)
+    }
+
+    /// Linked is the one A–Z list of accounts: yours marked, the rest a tap
+    /// from linking.
+    func homeOpenLinked() {
+        DSHaptic.selection()
+        ActivitySeen.shared.leavingForPage()
+        route.present(.apps)
     }
 
     /// Your own positions are at the foot of Earn's page: it opens there.

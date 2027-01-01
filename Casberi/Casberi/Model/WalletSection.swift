@@ -52,12 +52,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     // ── Your account's doors ─────────────────────────────────────────────────
     /// The monthly recovery check.
     case recoveryKey
-    /// Your own node per network.
-    case nodes
 
     // ── Holdings' doors ──────────────────────────────────────────────────────
-    /// The apps that made you a wallet.
-    case apps
     case nfts
 
 
@@ -75,9 +71,9 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// its tile).
     static let homeDoors: [WalletSection] = [.yourAccount, .needsYou]
     /// The pages Home's holdings card leads to: each goes back to Home.
-    static let holdingsDoors: [WalletSection] = [.apps, .nfts]
-    /// Your account's doors: the recovery key's check.
-    static let yourAccountDoors: [WalletSection] = [.recoveryKey, .nodes]
+    static let holdingsDoors: [WalletSection] = [.nfts]
+    /// Your account's door: the recovery key's check.
+    static let yourAccountDoors: [WalletSection] = [.recoveryKey]
 
     /// The page a page was opened from, where its title goes back: nil for a
     /// tile.
@@ -127,13 +123,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .needsYou:        return String(localized: "Needs you")
         // The title names the wallet itself (`FeedScreen+RoomTitle`).
         case .followedWallet:  return String(localized: "Account")
-        // "Linked", never "Accounts" (user, 2026-12-07): Home drew both
-        // while Settings was named Accounts. What a bank, an exchange or
-        // an app holds for you, linked to Casberi.
-        case .apps:            return String(localized: "Linked")
         case .nfts:            return String(localized: "NFTs")
         case .recoveryKey:     return String(localized: "Recovery key")
-        case .nodes:           return String(localized: "Nodes")
         }
     }
 
@@ -145,10 +136,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .yourAccount:     return String(localized: "Your account's keys and round-ups")
         case .needsYou:        return String(localized: "What waits on you, what to look at, and what you have allowed")
         case .followedWallet:  return String(localized: "A wallet you follow")
-        case .apps:            return String(localized: "What each account holds for you")
         case .nfts:            return String(localized: "Your collections")
         case .recoveryKey:     return String(localized: "Whether your recovery key still works")
-        case .nodes:           return String(localized: "Where your account reads each network")
         }
     }
 
@@ -168,10 +157,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .yourAccount:     return String(localized: "No account yet")
         case .needsYou:        return String(localized: "Nothing waiting")
         case .followedWallet:  return String(localized: "Nothing read yet")
-        case .apps:            return String(localized: "No accounts")
         case .nfts:            return String(localized: "No collections")
         case .recoveryKey:     return String(localized: "Not checked yet")
-        case .nodes:           return OwnNode.publicWord
         }
     }
 
@@ -192,14 +179,10 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Lookalike addresses, fake tokens, fake transfers.")
         case .followedWallet:
             return String(localized: "What it did since you looked, what it holds, and its moves.")
-        case .apps:
-            return String(localized: "Banks, exchanges and apps, largest first.")
         case .nfts:
             return String(localized: "The collections you chose to show.")
         case .recoveryKey:
             return String(localized: "Recovery key, checked monthly with Face ID. No fee.")
-        case .nodes:
-            return String(localized: "Public nodes over Tor, or your own node.")
         }
     }
 

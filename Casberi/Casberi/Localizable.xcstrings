@@ -76603,34 +76603,6 @@
         }
       }
     },
-    "Banks, exchanges and apps, largest first." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bancos, exchanges y apps, de mayor a menor."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "银行、交易所和应用，从大到小。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "銀行・取引所・アプリを大きい順に。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "은행, 거래소, 앱을 큰 순서로."
-          }
-        }
-      }
-    },
     "Banks, exchanges and apps: what each holds for you, largest first." : {
       "localizations" : {
         "es" : {
@@ -89346,34 +89318,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "收起运作方式"
-          }
-        }
-      }
-    },
-    "Closes its address" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cierra su dirección"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アドレスを閉じます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주소를 닫습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收起其地址"
           }
         }
       }
@@ -133791,34 +133735,6 @@
         }
       }
     },
-    "In 1 linked account" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En 1 cuenta vinculada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "連携済みの1口座"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "연결된 계정 1개"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在 1 个已关联账户中"
-          }
-        }
-      }
-    },
     "In 1 post this week" : {
       "localizations" : {
         "es" : {
@@ -159178,34 +159094,6 @@
         }
       }
     },
-    "No accounts" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sin cuentas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アカウントなし"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "계정 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "无账户"
-          }
-        }
-      }
-    },
     "No accounts yet" : {
       "localizations" : {
         "es" : {
@@ -183176,34 +183064,6 @@
         }
       }
     },
-    "Opens its address" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre su dirección"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アドレスを開きます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주소를 엽니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "展开其地址"
-          }
-        }
-      }
-    },
     "Opens its page" : {
       "localizations" : {
         "es" : {
@@ -197884,34 +197744,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "公共节点"
-          }
-        }
-      }
-    },
-    "Public nodes over Tor, or your own node." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nodos públicos por Tor o tu propio nodo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "经 Tor 的公共节点，或你自己的节点。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tor 経由の公開ノードか、自分のノード。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tor를 거치는 공개 노드 또는 내 노드."
           }
         }
       }
@@ -285460,34 +285292,6 @@
         }
       }
     },
-    "What each account holds for you" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lo que cada cuenta guarda para ti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "各アカウントが保管している資産"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "각 계정이 보관 중인 자산"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "各账户为你持有的资产"
-          }
-        }
-      }
-    },
     "What each address you watch holds" : {
       "localizations" : {
         "es" : {
@@ -289648,34 +289452,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你常消费的商家"
-          }
-        }
-      }
-    },
-    "Where your account reads each network" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dónde lee tu cuenta cada red"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アカウントが各ネットワークを読み取る場所"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "계정이 각 네트워크를 읽는 곳"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的账户从哪里读取每个网络"
           }
         }
       }
@@ -323218,34 +322994,6 @@
         }
       }
     },
-    "network reads from your node" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "red se lee de tu nodo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ネットワークが自分のノードから読み取り"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "개 네트워크가 내 노드에서 읽음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "个网络从你的节点读取"
-          }
-        }
-      }
-    },
     "network upgrade" : {
       "localizations" : {
         "es" : {
@@ -323326,34 +323074,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "个网络从 Casberi 的列表读取"
-          }
-        }
-      }
-    },
-    "networks read from your node" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "redes se leen de tu nodo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ネットワークが自分のノードから読み取り"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "개 네트워크가 내 노드에서 읽음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "个网络从你的节点读取"
           }
         }
       }

@@ -905,7 +905,7 @@ Make private and Bridge live inside those pages.
 - **What you hold is what Send and Swap offer (2026-12-15).** A token or a
   network that did not answer stands on its last reading; only an answer of
   zero takes one away. A check against Ethereum holds a read for 8 seconds at
-  most, then the node answers and the Nodes page says Not verified. An answer
+  most, then the node answers and Nodes, in Settings, says Not verified. An answer
   whose proof fails is refused, never read from the node unproven: an outage
   falls back, a lie does not (2026-12-23).
 - After Face ID the sheet closes; a capsule says the step under way and a toast
@@ -1415,7 +1415,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   (balance, nonce, code, storage, calls such as the Safe's owners) are proven
   against the beacon chain by Helios, a light client in the app, before they
   are used. The beacon host and the node asked for proofs are reached through
-  Tor unless they are your own (the Nodes page takes a beacon node). A public
+  Tor unless they are your own (Nodes, in Settings, takes a beacon node). A public
   node slow to prove is doubled by a second after 3 seconds, and the first
   checkpoint is used only where Sigma Prime or Attestant gives the same one
   (2026-12-15). Move keeps Helios synced while it is open on Ethereum. A read

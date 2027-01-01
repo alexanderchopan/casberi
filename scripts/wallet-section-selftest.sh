@@ -87,8 +87,8 @@ check(Set(WalletSection.order).union(homePages).union(doors) == Set(WalletSectio
       "Home, its pages and the doors list every case once")
 check(WalletSection.homeDoors == [.yourAccount, .needsYou],
       "Home's doors are Your account and Needs you: what waits, the risks and what you allowed are one page")
-check(WalletSection.holdingsDoors == [.apps, .nfts],
-      "what you hold leads to Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
+check(WalletSection.holdingsDoors == [.nfts],
+      "what you hold leads to NFTs alone: Linked is a list you set up, never a second page of balances")
 // **A DOOR WITH NO PAGE IS NO PAGE.** A line of the month, a row of Home,
 // Earn's table and a token's sheet each said their thing a second time as a
 // page. They are named apart, so nothing can draw one as a page again.
@@ -101,8 +101,10 @@ check(WalletDoor.allCases.filter(\.folds) == [.subscriptions, .places, .fees],
       "the month's lines that fold out are Subscriptions, Places and Fees")
 for d in WalletDoor.allCases { check(d.lands == (d.folds ? .activity : .home), "\(d.rawValue) lands on the month if it is a line of it, else Home") }
 check(WalletDoor.places.label == "Places", "the month's places are Places")
-check(WalletSection.yourAccountDoors == [.recoveryKey, .nodes],
-      "Settings is steps in the + thread; only the recovery check and Nodes have a page (2026-12-23)")
+check(WalletSection.yourAccountDoors == [.recoveryKey],
+      "Settings is steps in its thread, Nodes among them; only the recovery check has a page")
+check(WalletSection(rawValue: "apps") == nil && WalletSection(rawValue: "nodes") == nil,
+      "Linked or Nodes is a wallet page again: no door on the phone opened either")
 // A page goes back to the page it opened from.
 for s in WalletSection.order { check(s.parent == nil && s.isTile, "\(s.rawValue) is a tile with no parent") }
 for s in WalletSection.homeDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
@@ -478,8 +480,6 @@ guard FeedScreen.swift "WalletSection.present()" \
   "the strip is deriving its scopes from evidence again — five chips vanish on the wallet that most needs to learn what they are"
 deny  FeedScreen.swift "WalletSection.present(holdings:" \
   "present() is being handed evidence again — the removed gate"
-guard FeedScreen.swift "case .apps, .nfts:" \
-  "the holdings pages no longer share one empty gate — a page and its tile could disagree"
 guard FeedScreen.swift "var walletNothingHeld: Bool { blockStream.els.isEmpty }" \
   "holdings' empty gate no longer reads the treemap's own doc — figure and empty state drift, and the slot shows both or neither"
 # One page and one count for what needs you: the asks, the risks not yet seen
@@ -493,10 +493,6 @@ deny FeedScreen.swift "more need you" \
   "Home counts the asks behind its bubble again, a second number beside the row's"
 deny FeedScreen.swift "case [.]permissions|case [.]threats" \
   "Permissions or Risks is a page of its own again, beside Needs you"
-guard FeedScreen.swift "case _ where walletScopeIsEmpty(section):" \
-  "the slot no longer draws a scope's empty state — a chip onto an empty scope opens 258 blank points"
-guard FeedScreen.swift "WalletScopeEmptyFigure(section: section, reading: holdingsReads > 0)" \
-  "the empty state stopped reading the scope's own words, or says \"Nothing held\" while a holdings read is still on its way"
 guard FeedScreen.swift "defer { holdingsReads -= 1 }" \
   "a holdings read no longer ends its count on every path — the box would spin forever"
 guard WalletScopeEmptyFigure.swift "if reading {" \

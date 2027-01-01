@@ -276,7 +276,7 @@ struct HomeAddChat: View {
         }
         var lines = Self.opening(at, tapped: !adding.fromBubble)
             + [Line(words: adding.fromBubble && at == .contact ? String(localized: "Which contact?") : at.ask)]
-        if adding.fromBubble, at == .link { lines[0] = Line(words: WalletSection.apps.label, answers: .menu) }
+        if adding.fromBubble, at == .link { lines[0] = Line(words: String(localized: "Linked"), answers: .menu) }
         if at == .settings, let asks = adding.asks {
             lines.append(Line(words: asks.words, answers: .settings))
             if let question = asks.question { lines.append(Line(words: question)) }
