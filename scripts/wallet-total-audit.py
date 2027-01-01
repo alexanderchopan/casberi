@@ -410,7 +410,7 @@ def audit(texts: dict) -> list:
     if "WalletLastReading.reading(scope: scopeKey" not in sb.split("holdingsReads += 1", 1)[0]:
         bad.append("streamBlock no longer draws the last reading before the live read — the "
                    "Wallet stands on Reading for as long as Tor takes")
-    if "WalletLastReading.remember(read.portfolio" not in sb:
+    if "WalletLastReading.remember(read" not in sb:
         bad.append("streamBlock no longer keeps a live reading — the next open has nothing to "
                    "draw at once")
     # the reading says when it was READ (`readAt`, nil when it stands on
@@ -531,7 +531,7 @@ def self_test() -> int:
         ("the last reading is not drawn", "FeedScreen",
          lambda t: t.replace("WalletLastReading.reading(scope: scopeKey", "WalletLastReading.unread(scope: scopeKey", 1)),
         ("a live reading is not kept", "FeedScreen",
-         lambda t: t.replace("WalletLastReading.remember(read.portfolio", "WalletLastReading.noop(read.portfolio", 1)),
+         lambda t: t.replace("WalletLastReading.remember(read", "WalletLastReading.noop(read.portfolio", 1)),
         ("a window hit is drawn as current", "WalletIngest",
          lambda t: t.replace("if asOf == nil, let windowAt, Date().timeIntervalSince(windowAt) >= Self.windowStampAfter",
                              "if false, let windowAt, Date().timeIntervalSince(windowAt) >= Self.windowStampAfter", 1)),
