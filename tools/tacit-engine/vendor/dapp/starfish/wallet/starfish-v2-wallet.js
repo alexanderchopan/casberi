@@ -10,7 +10,7 @@ import {
   V2_ALPHA, V2_ASSETS, V2_CONTRACTS, V2_REGISTRY_SCHEME, VALUE_DECIMALS, V2_FORCE_DELAY_SECONDS, STABLE_PAY, stableZapOf, formatValue, formatUnits,
   v2Fetch, readV2Fee, readV2State, readV2PendingNotes, readV2Receipt, postV2Address, postV2Spend,
   postV2Forced,
-} from '/starfish/wallet/starfish-v2.js?cb=da91d9ff';
+} from '/starfish/wallet/starfish-v2.js?cb=4a94ffc5';
 import { addRow, commitRows, dropRow, markNotMade, markReturned, earnedFor, marksOf, newLeaves, poolsOf, readRows, renameRow, settleRows, totalsOf } from '/starfish/wallet/activity.js?cb=f3d1b44d';
 import { makeScanCache } from '/starfish/wallet/scan-cache.js?cb=bace8f03';
 import { Replay, decodePublished, replayFromEthereum } from '/starfish/wallet/exodus-local.js?cb=ed8913cd';
@@ -786,6 +786,18 @@ async function exodusCommitted(wallet, address, deployments, elsewhere) {
 // Waits until the chain's time has passed `target` (the commit's time and the contract's REVEAL_DELAY), then returns readings taken at a settled block that is itself
 // past it. The wallet builds the bind from the readings it is handed and refuses ones from before the delay ("not REVEAL_DELAY old yet"), so the readings taken right
 // after the commit (`first`) are not the ones to bind with: the page that waited an hour in its tab would otherwise fail at the last step and ask to start again.
+// The readings a bind is built from, checked with several endpoints for every deployment read: the chain is frozen, and the commitment is there from the
+// time the reading gave.
+async function exodusAgreed(calls, reads) {
+  const here = Number(cfg.chainId || globalThis.__tacitV2?.chainId || 1);
+  for (const [i, call] of calls.entries()) {
+    const r = reads[i];
+    if (Number(r.deployment.chainId) !== here) throw new Error('This page cannot check a commitment on that chain with more than one endpoint. Nothing was sent.');
+    const [committed, frozen] = await Promise.all([readWordQuorum(call.to, `${SEL.commits}${strip(call.data).slice(-64)}`), i === 0 ? readWordQuorum(call.to, SEL.frozen) : null]);
+    if (BigInt(`0x${committed}`) === 0n || BigInt(`0x${committed}`) !== BigInt(r.committed)) throw new Error('The Ethereum endpoints do not agree that your recovery commitment is on chain. Nothing was sent. Try again in a few minutes.');
+    if (i === 0 && BigInt(`0x${frozen}`) !== 1n) throw new Error('The Ethereum endpoints do not agree that the chain is frozen. Nothing was sent.');
+  }
+}
 async function exodusReadsPast(wallet, calls, minimumByChain, options, target, first) {
   const chainId = first[0].deployment.chainId;
   for (;;) {
@@ -824,6 +836,7 @@ async function exodus(wallet, payout, options = {}) {
   const committed = await exodusReads(wallet, calls, minimumByChain, options);
   const target = committed[0].committed + BigInt(EXODUS_REVEAL_DELAY);
   const reads = await exodusReadsPast(wallet, calls, minimumByChain, options, target, committed);
+  await exodusAgreed(calls, reads);
   options.onStage?.('binding', { reads });
   const bind = hex(wallet.exodusBindCall(to, elsewhere, exodusReadings(reads)));
   const binding = await sendExodusTx({ chainId: calls[0].chainId, to: calls[0].to, data: bind }, { label: 'Bind Starfish recovery' });
@@ -864,6 +877,7 @@ async function exodusStatus(wallet, payout = null) {
   let owner32 = null;
   if (r.now >= bindAt && reads.every((x) => x.committed > 0n && x.committed < x.now)) {
     try {
+      await exodusAgreed(calls, reads);
       const call = strip(wallet.exodusBindCall(to, elsewhere, exodusReadings(reads)));
       const hasher = `0x${strip(await readAt(core, `0x${EXODUS_SEL.hasher}`, 'latest', chainId)).slice(24, 64)}`;
       owner32 = strip(await readAt(hasher, `0x${EXODUS_SEL.ownerOf}${call.slice(8, 72)}${call.slice(72, 136)}`, 'latest', chainId)).slice(0, 64);
@@ -2239,7 +2253,7 @@ function mayHaveSent(e, kind) {
 }
 // What a deposit's failed send leaves behind. Its saved spend goes only when nothing left the wallet: the copy is what takes a sent deposit back.
 function sendFailed(e, short, id, asset, kind = '') {
-  if (mayHaveSent(e, kind)) throw said('Your wallet did not answer, so this page cannot tell whether the deposit was sent. Check your wallet\u2019s activity before you deposit again. If it was sent, it shows here once Ethereum has it.', { cause: e });
+  if (mayHaveSent(e, kind)) throw said('Your wallet did not answer, so this page cannot tell whether the deposit was sent. Check your wallet\u2019s activity before you deposit again. If it was sent, it shows here once Ethereum has it.', { cause: e, unsure: true });
   pendingDrop(short, id);
   throw said(sendFailureText(e, asset, kind), { dropped: true, droppedId: id, cause: e });
 }
@@ -2686,15 +2700,23 @@ async function resolveWeiName(name) {
     }
   }
   if (!short) throw new Error(`${name} has not added a Starfish address yet.`);
-  const got = await v2Fetch(`/address/${pathPart(short)}`);
+  const got = await wholeAddressAt(short, name);
   if (!got?.address || !shortAddressMatches(short, got.address)) throw new Error(`The Starfish address on ${name} could not be checked.`);
   return got.address;
+}
+// The whole address behind a short one, from the leader's address book. `who` is how the reader named the payee.
+async function wholeAddressAt(short, who) {
+  try { return await v2Fetch(`/address/${pathPart(short)}`); } catch (e) {
+    if (e?.status !== 404) throw e;
+    if (/no address with that hash/i.test(String(e.nodeReason || ''))) throw said(`Starfish does not have the full address for ${who} yet. Ask them to publish it again, or paste their whole tacit2: address. Nothing was sent.`);
+    throw said('Starfish is not answering right now. Try again in a minute. Nothing was sent.');
+  }
 }
 async function resolveRecipient(raw) {
   const s = String(raw || '').trim();
   if (WEI_NAME.test(s.toLowerCase())) return resolveWeiName(s.toLowerCase());
   if (/^tacit2:/i.test(s) && s.length <= 72) {
-    const got = await v2Fetch(`/address/${pathPart(s)}`);
+    const got = await wholeAddressAt(s, 'this short address');
     if (!got?.address || !shortAddressMatches(s, got.address)) throw new Error('That short Starfish address did not match the whole address returned by the node.');
     return got.address;
   }
@@ -2706,7 +2728,7 @@ async function resolveRecipient(raw) {
     const hash = (await readWordQuorum(c.registry, `${SEL.registryMeta}${addr(registrant)}${word(V2_REGISTRY_SCHEME)}`)).slice(-64);
     if (!hash || /^0+$/.test(hash)) throw new Error('That tacit1 address has not registered a Starfish address.');
     const short = `tacit2:${hash}`;
-    const got = await v2Fetch(`/address/${pathPart(short)}`);
+    const got = await wholeAddressAt(short, 'this recipient');
     if (!got?.address || !shortAddressMatches(short, got.address)) throw new Error('The registered Starfish address did not match its short address.');
     return got.address;
   }
@@ -2750,10 +2772,13 @@ async function send(wallet, asset, amount, recipient, options = {}) {
   const feeUnits = checkFee(terms, asset, fee, value, options);
   const typed = /^0x[0-9a-f]{40}$/i.test(raw);
   if (typed) { checkTypedAddress(raw); await assertPayable(raw); }
+  // paying your own private address moves nothing out: the confirmation says so (a name can point to it without looking like it)
+  const self = !typed && shortAddressMatches(wallet.shortAddress(), resolved || raw);
   await confirmSpend(options, {
     kind: 'send', asset: tokenName(asset), amount: String(value), fee: String(feeUnits),
     recipient: typed ? checksumAddress(raw) : raw.length > 80 ? `${raw.slice(0, 24)}…${raw.slice(-12)} (${raw.length} characters)` : raw,
     exit: typed,
+    ...(self ? { self: true } : {}),
     ...(named ? { name: named } : {}),
     // Quote only this exit. The address may also collect an earlier refund.
     ...(typed ? { exitProceeds: String(terms.paidOut(shares)) } : {}),
@@ -3102,7 +3127,9 @@ async function importIntents(wallet, text) {
     const escrow = await escrowFor(intent).catch(() => '');
     if (!escrow || (r.escrow && String(r.escrow).toLowerCase() !== escrow)) continue;
     if (rows.some((x) => String(x.escrow).toLowerCase() === escrow)) continue;
-    rows.push({ escrow, intent, createdAt: now(), status: 'saved', note: r.note ? String(r.note).slice(0, 80) : 'Restored from a backup', ...(swapMetaOk(wallet, r.swap, intent) ? { swap: r.swap } : {}) }); added++;
+    // (a swap along a live route is run by the relay, never by the router's own `execute`: the row is told apart by the contract its call is made to)
+    const live = !!V2_CONTRACTS.liveRoute && sameAddr(intent.calls?.[0]?.target || '', V2_CONTRACTS.liveRoute) ? { live: { token: String(intent.outTokens[0]).toLowerCase(), floor: String(intent.minOuts[0]), relay: String(intent.canceller).toLowerCase() } } : {};
+    rows.push({ escrow, intent, createdAt: now(), status: 'saved', note: r.note ? String(r.note).slice(0, 80) : 'Restored from a backup', ...live, ...(swapMetaOk(wallet, r.swap, intent) ? { swap: r.swap } : {}) }); added++;
   }
   if (added && !intentsWrite(short, rows)) throw new Error('This browser could not keep the restored swaps. Your file is unchanged: try again.');
   return added;
@@ -3477,7 +3504,7 @@ async function ethExitPlan(key, to, wei) {
   return { calls: [{ target: SWAP_ROUTER02, value: 0n, token: r.token, amount: dx, push: false, data: `0xac9650d8${bytesArrayArg([swap, unwrap])}` }], outTokens: [], minOuts: [], swap: { key, quoted, floor } };
 }
 /// The token an intent's exit pays its escrow: none for ETH (asset 1, a private swap out of ETH), wstETH for asset 4, else DAI (every other swap here leaves DAI).
-const intentToken = (intent) => (BigInt(intent.asset) === 1n ? null : BigInt(intent.asset) === 4n ? WSTETH_TOKEN : DAI_TOKEN);
+const intentToken = (intent) => (BigInt(intent.asset) === 1n ? null : BigInt(intent.asset) === 2n ? ANY_TAC : BigInt(intent.asset) === 4n ? WSTETH_TOKEN : DAI_TOKEN);
 /// Withdraws `amount` (value units) of DAI as `key` (usdc, usdt, usds, usde, bold, or eth for plain ETH), or of wstETH as ETH (`key` 'wsteth-eth'), to the Ethereum address `to`. The exit lands in
 /// the escrow; the swap runs when `executeIntent` is sent for it (by anyone, after the block lands). What the exit pays above the swap's input, and everything if the intent is never run, goes to
 /// `to` (`refund`) in the coin that was withdrawn.
@@ -3501,14 +3528,41 @@ async function exitToStable(wallet, amount, key, to, options = {}) {
 // wallet's own endpoints, so it does not rest on the relay's word; a token those pools do not price is refused.
 const ANY_SLIP_BPS = 300n;
 const ANY_FEES = Object.freeze([100n, 500n, 3000n, 10000n]);
-const ANY_TO_WETH = Object.freeze({ 1: [WETH_TOKEN], 3: [DAI_TOKEN, 100n, USDC_TOKEN, 500n, WETH_TOKEN], 4: [WSTETH_TOKEN, 100n, WETH_TOKEN] });
+const ANY_TO_WETH = Object.freeze({ 1: [WETH_TOKEN], 2: [WETH_TOKEN], 3: [DAI_TOKEN, 100n, USDC_TOKEN, 500n, WETH_TOKEN], 4: [WSTETH_TOKEN, 100n, WETH_TOKEN] });
+// TAC has no Uniswap v3 market: a price of it, either way against ETH, is read from the one TAC/ETH band of the Precision pool the app pins (two endpoints
+// agreeing), and the ETH side is priced on to or from the other coin on v3. The route the relay runs may be any that pays at least the floor.
+const ANY_TAC = '0xa1313eb9f3a445606d9583bcac3ebeb56a858279';
+const PRECISION_LENS = '0x000000bad3a2fa57ed74fa06000573ccddf6b7fb', PRECISION_TAC_POOL = '0x0155358241411db868ba714ae7c83a27087e3d6e';
+const QUOTE_BEST_SEL = '2adaa389', TOKEN_OF_SEL = 'bae667bc';
+const NO_ADDR = '0x' + '00'.repeat(20);
+async function tacPoolQuote(tokenIn, wei) {
+  // quoteBest(ETH, TAC, sender, tokenIn, amount, 0, scan): → (pool, amountOut, …)
+  const data = `0x${QUOTE_BEST_SEL}${addr(NO_ADDR)}${addr(ANY_TAC)}${addr(NO_ADDR)}${addr(tokenIn)}${word(wei)}${word(0)}${word(128)}`;
+  const out = (x) => (typeof x === 'string' && x.length >= 130 && sameAddr(`0x${strip(x).slice(24, 64)}`, PRECISION_TAC_POOL) ? BigInt(`0x${strip(x).slice(64, 128)}`) : 0n);
+  if (typeof cfg.readEach !== 'function') return out(await read(PRECISION_LENS, data).catch(() => null));
+  const all = (await cfg.readEach(PRECISION_LENS, data)).map(out).filter((x) => x > 0n).sort((x, y) => (x < y ? -1 : 1));
+  if (quorumNeeded() === 1) return all[0] ?? 0n;
+  for (let i = 0; i + 1 < all.length; i++) if ((all[i + 1] - all[i]) * 10_000n <= all[i] * SWAP_AGREE_BPS) return all[i];   // (the lower of the two: the floor errs low)
+  return 0n;
+}
 const ANY_LIVE_SEL = '0x03438dd0';   // swap(address)
 const sameAddr = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const anyRoute = () => { const a = String(configuredContracts().liveRoute || '').toLowerCase(); return /^0x[0-9a-f]{40}$/.test(a) && !/^0x0{40}$/.test(a) ? a : ''; };
 /// What `wei` of the withdrawn coin buys of `token` on Uniswap v3: the best of the routes through each fee tier. → bigint (the token's base units)
 async function anyOutQuote(asset, token, wei) {
+  if (Number(asset) !== 2 && sameAddr(token, ANY_TAC)) {
+    // buying TAC: the coin in ETH first (ETH is that already), then what the pool gives for it
+    const eth = Number(asset) === 1 ? BigInt(wei) : await anyOutQuote(asset, WETH_TOKEN, wei);
+    return eth > 0n ? tacPoolQuote(NO_ADDR, eth) : 0n;
+  }
+  if (Number(asset) === 2) {
+    const eth = await tacPoolQuote(ANY_TAC, wei);
+    if (eth <= 0n || sameAddr(token, WETH_TOKEN)) return eth;
+    wei = eth;
+  }
   const head = ANY_TO_WETH[Number(asset)], paths = [];
   for (const f of ANY_FEES) paths.push(uniPath(...head, f, token));
+  if (head.length > 1 && sameAddr(token, WETH_TOKEN)) paths.push(uniPath(...head));   // (the way to WETH itself: what a buy of TAC is first turned into)
   if (Number(asset) === 3) for (const f of [100n, 500n]) paths.push(uniPath(DAI_TOKEN, f, token), uniPath(DAI_TOKEN, 100n, USDC_TOKEN, f, token));
   const got = await Promise.allSettled(paths.map((path) => ethOutQuote({ path }, wei)));
   return got.reduce((best, r) => (r.status === 'fulfilled' && r.value > best ? r.value : best), 0n);
@@ -3524,7 +3578,7 @@ export async function anyOutCheck(asset, token, wei) {
 async function exitToAny(wallet, asset, amount, out, to, options = {}) {
   asset = Number(asset);
   const helper = anyRoute(), relay = String(options.keeper?.relay || '').toLowerCase(), bounty = BigInt(options.keeper?.bounty ?? 0), token = String(out?.token || '').toLowerCase();
-  const source = { 1: null, 3: DAI_TOKEN, 4: WSTETH_TOKEN }[asset];
+  const source = { 1: null, 2: ANY_TAC, 3: DAI_TOKEN, 4: WSTETH_TOKEN }[asset];
   if (!helper || source === undefined) throw new Error('That swap cannot be made here yet. Nothing was sent.');
   if (!/^0x[0-9a-f]{40}$/.test(token) || /^0x0{40}$/.test(token) || (source && sameAddr(token, source)) || sameAddr(token, helper)) throw new Error('That token cannot be received here. Nothing was sent.');
   if (!/^0x[0-9a-f]{40}$/.test(relay) || bounty <= 0n) throw new Error('The relay\'s terms for the swap could not be read. Nothing was sent.');
@@ -3536,6 +3590,8 @@ async function exitToAny(wallet, asset, amount, out, to, options = {}) {
   if (/^0x0{40}$/i.test(to) || sameAddr(to, helper)) throw new Error('Nothing sent to that address can be taken out. Nothing was sent.');
   checkTypedAddress(to);
   await assertPayable(to);
+  // (the chain may one day pay TAC as another token: the pool priced above is the old one's, so no swap is made of it then)
+  if (asset === 2 && !sameAddr(`0x${(await readWordQuorum(V2_CONTRACTS.chain, `${TOKEN_OF_SEL}${assetWord(2n)}`)).slice(24)}`, ANY_TAC)) throw new Error('TAC cannot be swapped to another token here any more. Nothing was sent.');
   const symbol = String(out.symbol || 'token').slice(0, 12), decimals = Number(out.decimals);
   const meta = { token, symbol, decimals, relay };
   return exitAndCall(wallet, asset, amount, {
