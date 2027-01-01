@@ -16,7 +16,7 @@ mark it Passed, Failed or Not tried.
 **Before we start**
 - [ ] The Tests build, installed over your Casberi. Your account and money stay.
 - [ ] Every row is filled with the least that goes through, read when the list opens (`Shell/PhoneTestLeast.swift`): $0.10 where the place allows it, else its minimum, or its fee and a dime. Fees follow Ethereum's gas, so the same row costs more in a dear week.
-- [ ] Starfish is the dear one. On 2027-01-01 it took $3.05 in and $3.07 out, for every move; the week this list was written it took $0.25. Its rows say what it takes now: if that is high, leave Starfish for another day.
+- [ ] Starfish is the dear one. On 2027-01-01 it took $3.05 in and $3.07 out, for every move; the week this list was written it took $0.25. Its rows close while that is over $1 and open again when it falls; taking back a link, and a stuck take-out, stay open.
 - [ ] Privacy Pools takes no less than 0.004 ETH or $10.10 of USDC, and a claim link holds at least $5. That money stays yours: take the link back.
 - [ ] Your co-signer's wallet to hand. Tests send to its address unless you paste another at the top of the list.
 - [ ] Read every fee on the slip. If one looks silly for the amount, skip that test.

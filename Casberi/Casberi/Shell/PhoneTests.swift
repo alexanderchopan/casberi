@@ -148,8 +148,23 @@ final class PhoneTests {
         ZkMoneyWire.savedTags(ContactBook.shared.all.map { ($0.id, $0.name) }, query: "").first.flatMap { ZkMoneyWire.tag($0.tag) }
     }
 
+    /// A Starfish row closes while one of its fees is over $1, since a link must
+    /// hold three of them; taking your own money back stays open.
+    static var tests: [Test] {
+        every.map { test in
+            guard test.section == "Starfish", !["sf-back", "sf-force"].contains(test.id) else { return test }
+            var held = test
+            held.missing = { starfishDear ?? test.missing() }
+            return held
+        }
+    }
+    private static var starfishDear: String? {
+        guard let f = least.starfishFees, max(f.in, f.out) > 1 else { return nil }
+        return "Skip today: Starfish takes $\(dai(max(f.in, f.out))) a move. Opens when that is under $1"
+    }
+
     /// Made on each reading, so the amounts follow `PhoneTestLeast`.
-    static var tests: [Test] { [
+    private static var every: [Test] { [
         Test(id: "send-base", section: "Your account", name: "Send 0.10 USDC on Base", missing: needsOther, open: toOther("0.1", "USDC@Base")),
         Test(id: "send-eth", section: "Your account", name: "Send 0.00007 ETH on Ethereum", missing: needsOther, open: toOther("0.00007", "ETH@Ethereum")),
         Test(id: "swap", section: "Your account", name: "Swap 0.00007 ETH to USDC", open: draft(["moveSwapDraft": "0.00007|ETH|USDC"], "swap")),
