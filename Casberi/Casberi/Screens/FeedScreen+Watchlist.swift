@@ -58,6 +58,10 @@ extension FeedScreen {
             }
         }
         #endif
+        // "You hold" is Holdings' own figure for the token, private places
+        // and what is lent included, so it reads as Home's row does. The
+        // contracts above only say which ids it can be watched under.
+        for (symbol, whole) in walletHeldSymbols where usd[symbol] != nil { usd[symbol] = max(usd[symbol] ?? 0, whole) }
         return usd.sorted { $0.value > $1.value }.map { symbol, dollars in
             let keys = Dictionary((contracts[symbol] ?? []).map { ($0.key, $0.usd) }, uniquingKeysWith: +)
                 .sorted { $0.value > $1.value }

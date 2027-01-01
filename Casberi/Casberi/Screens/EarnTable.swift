@@ -46,6 +46,10 @@ struct EarnTable: View {
     @ScaledMetric(relativeTo: .subheadline) private var haveWide: CGFloat = 74
     @ScaledMetric(relativeTo: .subheadline) private var earnedWide: CGFloat = 62
 
+    /// Three columns leave a name no room from here up ("US…", and Points
+    /// one letter): each row says its figures under its name instead.
+    private var stacked: Bool { typeSize >= .xLarge }
+
     static let privately: Set<String> = ["tacit", "pools"]
     var body: some View {
         let groups = [(String(localized: "Private"), shown(rows.filter { Self.privately.contains($0.place) })),
@@ -56,7 +60,7 @@ struct EarnTable: View {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     MoveGroupWord(group.0)
                     // The columns are named once, over the first group.
-                    if g == 0, !typeSize.isAccessibilitySize { heads }
+                    if g == 0, !stacked { heads }
                 }
                 .padding(.top, g == 0 ? 0 : DS.Space.s4)
                 VStack(spacing: 0) {
@@ -126,7 +130,7 @@ struct EarnTable: View {
                     (r.earned.map { mask ?? $0 }).map { String(localized: "Earned \($0)") }].compactMap { $0 }.joined(separator: ". ")
         let line = HStack(spacing: HomeHoldingLine<Color>.gap) {
             DSPlaceMark(mark: Self.mark(r.place)).frame(width: DS.Mark.row, height: DS.Mark.row)
-            if typeSize.isAccessibilitySize {
+            if stacked {
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     name(r)
                     // No room for columns at this size: each figure says its own word.

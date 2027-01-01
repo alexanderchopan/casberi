@@ -2447,6 +2447,7 @@ struct MoveSentence: View, Equatable {
                 try? await Task.sleep(for: .seconds(ChainVerify.keepWarmEvery))
             }
         }
+        .task { await readWhileWaiting() }
         .task {
             // What you hold opens the first list; Uniswap's lists, which only
             // For and a pasted contract need, follow.
@@ -11800,6 +11801,22 @@ struct MoveSentence: View, Equatable {
         try? await Task.sleep(for: .seconds(2))
         guard !Task.isCancelled, stage == nil, receipt == nil else { return }
         await readHoldings()
+    }
+
+    /// **MONEY THAT LANDS WHILE SEND STANDS OPEN.** The opening read and the
+    /// one under a warm reading are each made once, so money that landed
+    /// after them was not in From until the page was opened again: someone
+    /// waiting on a payment watched a list that never changed. While From is
+    /// still unpicked and nothing is held or under way, the chain is read
+    /// again every fifteen seconds, for two minutes. A picked token is left
+    /// alone: a send reads its own balance at the tap.
+    private func readWhileWaiting() async {
+        for _ in 0..<8 {
+            try? await Task.sleep(for: .seconds(15))
+            guard !Task.isCancelled else { return }
+            guard with == nil, stage == nil, receipt == nil, readWhole else { continue }
+            await readHoldings()
+        }
     }
 
     /// Once more after your own move has settled, for what Ethereum's
