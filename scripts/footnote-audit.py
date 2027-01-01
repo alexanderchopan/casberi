@@ -90,10 +90,6 @@ ALLOWANCE = {
     "ClaimLinkViews.swift": (3, "two screens, one exclusive pair; (b)"),
     # The Move page before an account stands on this phone: Create's line, or — when iCloud Keychain holds a recovery key —
     # Move it to this iPhone's. Exclusive states, never on screen together.
-    # Two pages off Home in one switch (2026-12-24, 815631fa3), never on
-    # screen together: Recovery key's check (Face ID signs a test message,
-    # no fee, (b)) and Nodes' (your own node sees your address, (c)).
-    "FeedScreen+WalletPages.swift": (2, "two pages, one each; (b), (c)"),
     # Who sees what (2026-12-09): what the ledger does not record (a).
     "NetworkReachScreen.swift": (1, "the ledger's ceiling; (a)"),
     # The watch form and the co-signer block: the second is the one place the
