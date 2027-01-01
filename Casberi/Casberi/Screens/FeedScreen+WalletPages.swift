@@ -273,7 +273,7 @@ extension FeedScreen {
             // Following is a word on the switch, its wallets
             // listed on Home when it is lit; with none followed, the verb.
             if onAll, following.isEmpty {
-                walletDoor(.following, name: String(localized: "Follow a wallet"),
+                walletDoor(.followedWallet, name: String(localized: "Follow a wallet"),
                            act: { homeAdd(.follow) })
             }
             // **EVERY APP NAMES ITS ACCOUNT (user: "you would
@@ -691,8 +691,6 @@ extension FeedScreen {
                 DSFootnote("Your own node sees your address, even over Tor.")
                     .walletListRow()
             }
-        case .following:
-            walletFollowingPage
         case .needsYou:
             walletNeedsYouPage(upcoming: upcoming, nextEventID: nextEventID)
         case .permissions:
@@ -933,9 +931,6 @@ extension FeedScreen {
         case .recoveryKey:
             EmptyView()
         case .nodes:
-            EmptyView()
-        // Following has no box: its head is its first row, type.
-        case .following:
             EmptyView()
         // **YOUR BALANCE, REACHED**: the disc is what the
         // wallets hold, the delegates and modules the Delegations list holds

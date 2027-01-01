@@ -203,9 +203,6 @@ extension FeedScreen {
                     // **HOME IS THE OVERVIEW.** Five doors,
                     // no list: the stream is Activity's, the readings
                     // Spending's, what the money is Holdings'.
-                    // Following lit: the wallets you follow lead
-                    // Home, each a tap to open, and Follow a wallet.
-                    if walletOnFollowing { walletFollowingPage }
                     walletSeatItemRows(all)
                     // Home is the balance and its doors. The
                     // three places' rows and On its way
@@ -213,7 +210,7 @@ extension FeedScreen {
                     walletHomeDoors(upcoming: upcoming)
                 case .activity:
                     walletActivitySections(all, nextEventID: nextEventID)
-                case .yourAccount, .following, .needsYou, .permissions, .threats,
+                case .yourAccount, .needsYou, .permissions, .threats,
                      .positions, .apps, .nfts, .recoveryKey, .nodes, .followedWallet:
                     walletPageSections(section, all: all, upcoming: upcoming,
                                        nextEventID: nextEventID)

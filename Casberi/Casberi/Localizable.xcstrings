@@ -159069,34 +159069,6 @@
         }
       }
     },
-    "Nothing followed" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nada seguido"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "フォロー中なし"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "팔로우 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "未关注任何内容"
-          }
-        }
-      }
-    },
     "Nothing followed on Logos yet" : {
       "localizations" : {
         "es" : {
@@ -160779,34 +160751,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "没有需要你处理或即将到期的事项。"
-          }
-        }
-      }
-    },
-    "Nothing new" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nada nuevo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新しい動きはありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새로운 내용 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "没有新动态"
           }
         }
       }
@@ -229074,34 +229018,6 @@
         }
       }
     },
-    "The accounts and apps you follow" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Las cuentas y apps que sigues"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "フォロー中のアカウントとアプリ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "팔로우 중인 계정과 앱"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你关注的账户和应用"
-          }
-        }
-      }
-    },
     "The accounts you follow, and the ones tied to them" : {
       "localizations" : {
         "es" : {
@@ -252356,34 +252272,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你关注的钱包"
-          }
-        }
-      }
-    },
-    "Wallets you watch and apps you connected." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Billeteras que sigues y apps que conectaste."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "フォロー中のウォレットと接続したアプリ。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "팔로우 중인 지갑과 연결한 앱."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你关注的钱包和已连接的应用。"
           }
         }
       }

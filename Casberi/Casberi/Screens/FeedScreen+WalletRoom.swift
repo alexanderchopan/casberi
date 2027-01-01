@@ -22,7 +22,7 @@ extension FeedScreen {
     /// A page with no box: its first row is its head, or its list.
     func walletHeadBoxless(_ section: WalletSection) -> Bool {
         switch section {
-        case .threats, .permissions, .following, .followedWallet, .recoveryKey, .needsYou, .nodes: true
+        case .threats, .permissions, .followedWallet, .recoveryKey, .needsYou, .nodes: true
         case .apps: selectedSeat == nil
         // NFTs' list is the page: no box, and where the switch shows it
         // alone, hugged below.
@@ -122,7 +122,7 @@ extension FeedScreen {
         // say what waits, so it draws no box either.
         case .permissions, .threats, .needsYou, .yourAccount:
             EmptyView()
-        case .following, .recoveryKey, .nodes:
+        case .recoveryKey, .nodes:
             walletPageFigure(section, upcoming: upcoming)
         // A wallet you follow draws its money in its first rows.
         case .followedWallet:
@@ -538,7 +538,7 @@ extension FeedScreen {
         switch section {
         // Activity and Home's doors state their own count, an empty one
         // included.
-        case .home, .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
+        case .home, .activity, .yourAccount, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
              .followedWallet:
             return false
         case .positions, .apps, .nfts:

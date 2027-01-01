@@ -250,8 +250,8 @@ detail small under it.
   leads with what you do with them as one bar of keys, the likeliest first,
   and Remove from Contacts is its last line. A door that names one person (the bubble that says they are in your contacts) opens that person's page over the whole list; it landed on the list cut to their one row, to be tapped again. No letter heads, and no wallet badge on every row. No email is shown or searched: no app here reads mail. Home's number is the page's own, everyone it lists. Wallets nobody has
   named stay a group of their own, each with Name.
-- **Follow a wallet is one page in two frames** (2026-12-21): Add and the
-  Following page. Who you deal with most, then your other names, one line
+- **Follow a wallet is one page in two frames** (2026-12-21): Add and
+  Home's Follow a wallet. Who you deal with most, then your other names, one line
   each with Contacts' own faces; a typed name finds your own people before it
   is looked up. The whole row follows. In Add that is your answer and the
   chat ends on it, a bubble that opens the wallet's page; from Following it stays open and each + turns to a tick.
@@ -1063,11 +1063,11 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   reading whatever its grade, with its code and its answers waiting on
   Walletbeat's review: this app's gaps shown first, in Walletbeat's words.
 - **Following:** wallets you watch. A wallet you follow is never your money.
-  The page leads with type: "Since Nov 30", how many moved ("2 new", or
-  "Nothing new"). The ones that moved stand under "New", with what moved,
-  the rest under "Quiet", a name and its figure alone (2026-12-09: the
-  limit and "Nothing new since" went); one kind alone keeps the page's
-  name. Follow a wallet ends the list (2026-12-07).
+  It is a row of Home that opens in place, never a page: the ones that
+  moved since you looked under "Since Nov 30", with what moved, the rest
+  under "Quiet", a name and its figure alone. A page listed the same
+  wallets a second time, and nothing in the app opened it. Each wallet
+  opens its own page from the row.
   **A wallet's own page is a second Home** (owner, 2026-12-19): since it is
   usually your own money kept elsewhere, it reads in Home's order. One card
   holds "Holds", the total, what that did since you looked ("$246 less since

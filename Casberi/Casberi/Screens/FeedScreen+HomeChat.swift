@@ -140,7 +140,7 @@ extension FeedScreen {
             let followed = FollowedNews.followed
             let held = followed.compactMap { wallet.valueSamples(forAddress: $0).last?.usd }
             // One wallet has no list to choose from: straight to its page.
-            HomeHoldingLine(name: WalletSection.following.label,
+            HomeHoldingLine(name: WalletDoor.following.label,
                             figure: held.isEmpty ? nil : mask ?? WalletValue.exactMoney(held.reduce(0, +)),
                             figureAs: .flaps, state: followed.count == 1 ? nil : open, act: { if followed.count == 1 { HomeChat.shared.leaving(row: .following); homeOpenFollowed(followed[0], from: row.id) } else { homeOpenRow(.following) } }) {
                 HomePairFace(addresses: followed)
@@ -437,7 +437,7 @@ extension FeedScreen {
         switch ask {
         case .earned: WalletDoor.earned.label
         case .roundUps: WalletDoor.roundUps.label
-        case .following: WalletSection.following.label
+        case .following: WalletDoor.following.label
         case .watchlist: WalletDoor.watchlist.label
         case .risks: WalletSection.threats.label
         case .added(let one): one.asked

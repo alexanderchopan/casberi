@@ -40,8 +40,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     // ── Home's doors ─────────────────────────────────────────────────────────
     /// The account the app made you, and its controls.
     case yourAccount
-    /// Every other account the Wallet reads, where you add, rename and remove.
-    case following
     /// Every ask, from every page.
     case needsYou
     /// Approvals and delegations: who can spend from you.
@@ -79,7 +77,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
 
     /// Home's doors, in the row's order (Markets left for
     /// its tile).
-    static let homeDoors: [WalletSection] = [.yourAccount, .following, .needsYou,
+    static let homeDoors: [WalletSection] = [.yourAccount, .needsYou,
                                              .permissions, .threats]
     /// The pages Home's holdings card leads to: each goes back to Home.
     static let holdingsDoors: [WalletSection] = [.apps, .positions, .nfts]
@@ -91,7 +89,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     var parent: WalletSection? {
         if Self.order.contains(self) { return nil }
         if Self.yourAccountDoors.contains(self) { return .yourAccount }
-        if self == .followedWallet { return .following }
         return .home
     }
 
@@ -132,7 +129,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // Accounts.** The page always held your accounts, Security, Saving
         // and the app; on Home it is a mark beside Public.
         case .yourAccount:     return String(localized: "Settings")
-        case .following:       return String(localized: "Following")
         case .needsYou:        return String(localized: "Needs you")
         case .permissions:     return String(localized: "Permissions")
         case .threats:         return String(localized: "Risks")
@@ -155,7 +151,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .home:            return String(localized: "The balance, and what needs you")
         case .activity:        return String(localized: "Every transaction, by day")
         case .yourAccount:     return String(localized: "Your account's keys and round-ups")
-        case .following:       return String(localized: "The accounts and apps you follow")
         case .needsYou:        return String(localized: "What is waiting on you")
         case .permissions:     return String(localized: "Who can spend from you")
         case .threats:         return String(localized: "Address poisoning, fake tokens and fake transfers")
@@ -182,7 +177,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .home:            return String(localized: "No balance yet")
         case .activity:        return String(localized: "Nothing yet")
         case .yourAccount:     return String(localized: "No account yet")
-        case .following:       return String(localized: "Nothing followed")
         case .needsYou:        return String(localized: "Nothing waiting")
         case .permissions:     return String(localized: "No permissions")
         case .threats:         return String(localized: "No risks")
@@ -206,8 +200,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Every send, receipt, swap and charge, by day.")
         case .yourAccount:
             return String(localized: "The account Casberi makes you, its keys and its round-ups.")
-        case .following:
-            return String(localized: "Wallets you watch and apps you connected.")
         case .needsYou:
             return String(localized: "Signatures, transfers, keys, renewals and bills due.")
         case .permissions:
@@ -260,6 +252,8 @@ enum WalletDoor: String, CaseIterable, Sendable {
     case roundUps
     /// The tokens you watch.
     case watchlist
+    /// The wallets you follow: each opens its own page from the row.
+    case following
     // ── Elsewhere ────────────────────────────────────────────────────────
     /// What your money earned: Earn's own page.
     case earned
@@ -280,6 +274,7 @@ enum WalletDoor: String, CaseIterable, Sendable {
         case .fees:            return String(localized: "Fees")
         case .roundUps:        return String(localized: "Round-ups")
         case .watchlist:       return String(localized: "Watchlist")
+        case .following:       return String(localized: "Following")
         case .earned:          return String(localized: "Earned")
         case .watchedToken:    return String(localized: "Token")
         }

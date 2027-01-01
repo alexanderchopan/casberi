@@ -736,6 +736,7 @@ final class ShellChrome {
         // Rows of Home, which open in place.
         case .roundUps: MainActor.assumeIsolated { HomeChat.shared.show(.roundUps) }
         case .watchlist: MainActor.assumeIsolated { HomeChat.shared.show(.watchlist) }
+        case .following: MainActor.assumeIsolated { HomeChat.shared.show(.following) }
         // What was earned stands on Earn's own page.
         case .earned: moveAsk = MoveMenu.Verb.earn.rawValue; moveTray = true
         // A sheet over Home, raised by the token's id.

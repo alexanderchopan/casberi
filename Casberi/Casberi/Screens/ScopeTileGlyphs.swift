@@ -185,7 +185,6 @@ extension WalletSection: DSTileScope {
         case .home:            return ScopeTileGlyph.home
         case .activity:        return ScopeTileGlyph.activity
         case .yourAccount:     return ScopeTileGlyph.yourAccount
-        case .following:       return ScopeTileGlyph.accounts
         case .needsYou:        return ScopeTileGlyph.alerts
         case .permissions:     return ScopeTileGlyph.permissions
         case .threats:         return ScopeTileGlyph.threats
@@ -208,6 +207,7 @@ extension WalletDoor {
         case .fees:            return ScopeTileGlyph.fees
         case .roundUps:        return ScopeTileGlyph.roundUps
         case .watchlist:       return ScopeTileGlyph.watchlist
+        case .following:       return ScopeTileGlyph.accounts
         case .earned:          return ScopeTileGlyph.earned
         case .watchedToken:    return ScopeTileGlyph.watchedToken
         }

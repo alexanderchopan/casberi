@@ -85,15 +85,15 @@ let doors = WalletSection.homeDoors + WalletSection.holdingsDoors
 check(Set(WalletSection.order).union(homePages).union(doors) == Set(WalletSection.allCases)
       && WalletSection.order.count + homePages.count + doors.count == WalletSection.allCases.count,
       "Home, its pages and the doors list every case once")
-check(WalletSection.homeDoors == [.yourAccount, .following, .needsYou, .permissions, .threats],
-      "Home's doors are Your account, Following, Needs you, Permissions, Threats")
+check(WalletSection.homeDoors == [.yourAccount, .needsYou, .permissions, .threats],
+      "Home's doors are Your account, Needs you, Permissions, Threats")
 check(WalletSection.holdingsDoors == [.apps, .positions, .nfts],
       "what you hold leads to Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
 // **A DOOR WITH NO PAGE IS NO PAGE.** A line of the month, a row of Home,
 // Earn's table and a token's sheet each said their thing a second time as a
 // page. They are named apart, so nothing can draw one as a page again.
-check(Set(WalletDoor.allCases) == [.subscriptions, .places, .fees, .roundUps, .watchlist, .earned, .watchedToken]
-      && WalletDoor.allCases.count == 7,
+check(Set(WalletDoor.allCases) == [.subscriptions, .places, .fees, .roundUps, .watchlist, .following, .earned, .watchedToken]
+      && WalletDoor.allCases.count == 8,
       "the doors with no page are the month's three lines, Home's two rows, Earned and a watched token")
 check(WalletDoor.allCases.allSatisfy { WalletSection(rawValue: $0.rawValue) == nil },
       "a door with no page is a page again")
@@ -108,7 +108,8 @@ for s in WalletSection.order { check(s.parent == nil && s.isTile, "\(s.rawValue)
 for s in WalletSection.homeDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
 for s in WalletSection.holdingsDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
 for s in WalletSection.yourAccountDoors { check(s.parent == .yourAccount, "\(s.rawValue) goes back to Your account") }
-check(WalletSection.following.label == "Following", "what you follow reads Following, never Accounts")
+check(WalletDoor.following.label == "Following", "what you follow reads Following, never Accounts")
+check(WalletSection.followedWallet.parent == .home, "a wallet you follow goes back to Home, where Following is a row")
 check(WalletDoor.subscriptions.label == "Subscriptions", "the month's line reads Subscriptions")
 
 check(WalletSection.order.first == .home, "home leads")
@@ -691,11 +692,10 @@ guard DSChip.swift "if ranges.count > 1" \
 # and the menu is the Accounts header's alone). The list
 # is Following, a door on Home: your own account apart (it is Your account's),
 # every other account a row with its Rename and Stop following.
-# Following is a word on the switch, not a door on Home: lit,
-# Home leads with the wallets you follow; on All a Following row would be the
-# switch's choice a second time.
-guard FeedScreen.swift "if walletOnFollowing { walletFollowingPage }" \
-  "Home under Following no longer lists the wallets you follow"
+# Following is a row of Home that opens in place, and each wallet has its own
+# page. A page listing them said the row a second time.
+deny FeedScreen.swift "walletFollowingPage" \
+  "Following is a page again, beside Home's row that lists the same wallets"
 # **ON ACCOUNT, NEVER ON HOME (user: "following sut becomes a row
 # under private account").** The Account page lists who you follow under its
 # private places; Home, where the switch stands, still has no Following door.
@@ -736,8 +736,8 @@ deny FeedScreen.swift "lineTone:" \
   "a door carries a line again (a door has no line; its state is the figure's ink)"
 # Each row says what the wallet did since you looked and opens
 # the wallet's own page (`followed-since-selftest.sh` holds the words).
-guard FeedScreen.swift "ForEach(ordered) { slot in walletFollowedRow(slot) }" \
-  "the Following page no longer lists the accounts you follow"
+grep -qF 'HomeChatMore(items: quiet) { slot in walletFollowedRow(slot) {' Casberi/Casberi/Screens/FeedScreen+HomeChat.swift \
+  || fail "drift: Home's Following row no longer lists the accounts you follow"
 guard FeedScreen.swift "chrome.openFollowedWallet(address)" \
   "a followed wallet's row no longer opens its page"
 # A follow landed on the Wallet's Home picked to the account, which the phone
