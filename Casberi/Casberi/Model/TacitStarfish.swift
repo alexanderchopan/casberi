@@ -1388,7 +1388,7 @@ final class TacitStarfish {
             do {
                 result = try await YourAccountChain.privateCalls(
                     calls,
-                    on: YourAccountOp.ethereum, reason: String(localized: "Add to Starfish"), stage: { _ in })
+                    on: YourAccountOp.ethereum, reason: String(localized: "Deposit in Starfish"), stage: { _ in })
             } catch let failure as YourAccountChain.Failure where failure.afterSending {
                 throw failure
             } catch {

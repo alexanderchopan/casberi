@@ -80,7 +80,7 @@ struct StarfishMoveSheet: View {
                 ])
             }
             if case .short(_, let needs) = starfish.moving {
-                Text("Add \(TacitStarfish.amountText(needs, "TAC")) to finish").dsText(.body20).foregroundStyle(DS.attentionInk)
+                Text("Deposit \(TacitStarfish.amountText(needs, "TAC")) to finish").dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if case .failed(let why) = starfish.moving {

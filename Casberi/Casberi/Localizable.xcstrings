@@ -59276,34 +59276,6 @@
         }
       }
     },
-    "Add %@ to finish" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade %@ para terminar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あと%@追加すると完了できます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 더 추가하면 완료할 수 있어요"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再添加 %@ 即可完成"
-          }
-        }
-      }
-    },
     "Add %lld" : {
       "localizations" : {
         "es" : {
@@ -60844,34 +60816,6 @@
         }
       }
     },
-    "Add to Starfish" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir a Starfish"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfishに追加"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish에 추가"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加到 Starfish"
-          }
-        }
-      }
-    },
     "Add to Wallet" : {
       "localizations" : {
         "es" : {
@@ -60980,34 +60924,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追加抵押或还款"
-          }
-        }
-      }
-    },
-    "Add to the Tide Pool" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir al Tide Pool"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tide Poolに追加"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tide Pool에 추가"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加到 Tide Pool"
           }
         }
       }
@@ -61680,34 +61596,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "正在添加 gas…"
-          }
-        }
-      }
-    },
-    "Adding it to the farm" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadiéndolo a la granja"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファームに追加中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "팜에 추가하는 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在加入农场"
           }
         }
       }
@@ -104061,6 +103949,34 @@
         }
       }
     },
+    "Deposit %@ to finish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deposita %@ para terminar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あと%@預け入れると完了できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 더 예치하면 완료할 수 있어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再存入 %@ 即可完成"
+          }
+        }
+      }
+    },
     "Deposit address" : {
       "localizations" : {
         "es" : {
@@ -104113,6 +104029,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "存款已到账"
+          }
+        }
+      }
+    },
+    "Deposit in Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depositar en Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishに預け入れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish에 예치"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存入 Starfish"
+          }
+        }
+      }
+    },
+    "Deposit in the Tide Pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depositar en el Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Poolに預け入れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool에 예치"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存入 Tide Pool"
           }
         }
       }
@@ -104287,6 +104259,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已存入 Olla"
+          }
+        }
+      }
+    },
+    "Depositing in the farm" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depositando en la granja"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファームに預け入れ中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팜에 예치하는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在存入农场"
           }
         }
       }
@@ -131269,34 +131269,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "按住以取回"
-          }
-        }
-      }
-    },
-    "Hold to take out" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantén pulsado para retirar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "長押しで引き出す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "길게 눌러 꺼내기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按住以取出"
           }
         }
       }
@@ -248453,62 +248425,6 @@
         }
       }
     },
-    "Take out" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "引き出す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "꺼내기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取出"
-          }
-        }
-      }
-    },
-    "Take out %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirar %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を引き出す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 꺼내기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取出 %@"
-          }
-        }
-      }
-    },
     "Taken back to your public account on %@" : {
       "localizations" : {
         "es" : {
@@ -248707,34 +248623,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "正在取回…"
-          }
-        }
-      }
-    },
-    "Taking out your tokens" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Retirando tus tokens"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "トークンを引き出し中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "토큰 인출 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正在取出你的代币"
           }
         }
       }
@@ -270966,34 +270854,6 @@
         }
       }
     },
-    "Took out your tokens" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tokens retirados"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "トークンを引き出しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "토큰 인출됨"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已取出你的代币"
-          }
-        }
-      }
-    },
     "Top up" : {
       "localizations" : {
         "es" : {
@@ -291796,6 +291656,34 @@
         }
       }
     },
+    "Withdrawing your tokens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirando tus tokens"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トークンを引き出し中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "토큰 인출 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在取出你的代币"
+          }
+        }
+      }
+    },
     "Withdrawing · from %@" : {
       "localizations" : {
         "es" : {
@@ -292078,6 +291966,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "从 Morpho 提取了 %@"
+          }
+        }
+      }
+    },
+    "Withdrew your tokens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tokens retirados"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トークンを引き出しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "토큰 인출됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取出你的代币"
           }
         }
       }

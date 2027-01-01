@@ -82,7 +82,7 @@ final class TacitFarmJoin {
         PrivateSendSteps.Plan(steps: [
             PrivateSendSteps.Step(key: .proving, running: String(localized: "Tacit is checking your share"), done: String(localized: "Tacit checked your share")),
             .signing,
-            PrivateSendSteps.Step(key: .sent, running: String(localized: "Adding it to the farm"), done: String(localized: "In the farm")),
+            PrivateSendSteps.Step(key: .sent, running: String(localized: "Depositing in the farm"), done: String(localized: "In the farm")),
         ])
     }
 

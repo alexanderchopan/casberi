@@ -60,7 +60,7 @@ struct StarfishTakeOutSheet: View {
     private var most: Double { held }
 
     var body: some View {
-        MoveReceiptDeck(title: isSend ? String(localized: "Send") : String(localized: "Take out"), inTray: true, backDisabled: busy,
+        MoveReceiptDeck(title: isSend ? String(localized: "Send") : String(localized: "Withdraw"), inTray: true, backDisabled: busy,
                         paper: open == nil && !amount.isEmpty,
                         stamp: starfish.takeOut != .sent ? nil : isSend ? String(localized: "Sent") : String(localized: "Withdrawn"), back: {
             withAnimation(DS.Motion.standard) {
@@ -422,7 +422,7 @@ struct StarfishTakeOutSheet: View {
         case .quoting:
             MoveFootWord(word: String(localized: "Reading the fee…"), ink: DS.textSecondary)
         case .quoted:
-            MoveHoldWord(word: isSend ? String(localized: "Hold to send") : String(localized: "Hold to take out"), enabled: true) {
+            MoveHoldWord(word: isSend ? String(localized: "Hold to send") : String(localized: "Hold to withdraw"), enabled: true) {
                 Task { await starfish.sendTakeOut(symbol: symbol) }
             }
         case .proving, .sending:
@@ -434,7 +434,7 @@ struct StarfishTakeOutSheet: View {
         case .failed where starfish.takeOutFits != nil:
             // Max took the fee's room: the most that goes with it, one tap.
             let fits = starfish.takeOutFits ?? 0
-            MoveFootWord(word: String(localized: "Take out \(TacitStarfish.amountText(fits, symbol))")) {
+            MoveFootWord(word: String(localized: "Withdraw \(TacitStarfish.amountText(fits, symbol))")) {
                 guard let coSigner else { return }
                 amount = TacitShieldSheet.maxText(fits)
                 Task {

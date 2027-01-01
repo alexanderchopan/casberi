@@ -702,8 +702,8 @@ Make private and Bridge live inside those pages.
   saying Starfish on its line, and To stands Starfish right after Tacit.
   **One row for a token on Tacit and Starfish:** a token held on Tacit's first chain and on
   Starfish is one row with one figure in Tacit's list; its page is any
-  token's page, its places listed as a public token's are, with Send, Add
-  and Take out at the foot. Moving between Tacit's two places stays on Move. A token in one
+  token's page, its places listed as a public token's are, with Send, Deposit
+  and Withdraw at the foot. Moving between Tacit's two places stays on Move. A token in one
   place alone keeps that place's row.
   **A card lists what you can move from it.** What the same key holds on
   Bitcoin (TAC, bitcoin, other Tacit tokens) is not
@@ -746,7 +746,7 @@ Make private and Bridge live inside those pages.
   kept in Contacts by name); proved here, no Face ID; Tacit's fee leaves on
   top. The proof goes on behind the sheet (2026-12-20): from the hold the
   sheet closes and the capsule says the rest, as Tacit's own send does; a
-  failure opens Take out again with its reason.
+  failure opens Withdraw again with its reason.
   **To any Ethereum address, as another token:** To also takes a pasted
   Ethereum address, an exit to them. Token then offers what ETH, DAI or
   wstETH can arrive as (USDC, USDT, DAI, wstETH, WBTC, LINK, UNI, AAVE):
@@ -818,7 +818,7 @@ Make private and Bridge live inside those pages.
   says so. A paid address is not given out again. Tacit's own site does not
   list these addresses (its boxes are numbered apart from Casberi's).
   **Combine** (2026-12-23): Starfish spends two amounts of a token at once,
-  so money that came in small goes out in parts. Where Take out says how much
+  so money that came in small goes out in parts. Where Withdraw says how much
   goes at once it also offers Combine it first, Tacit's own: the two largest
   become one, for one fee, and stay in Starfish.
   **Tacit's rewards** (2026-12-23): Tacit pays Starfish depositors in TAC. A

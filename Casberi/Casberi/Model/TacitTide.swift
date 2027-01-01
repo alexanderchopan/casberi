@@ -209,7 +209,7 @@ final class TacitTide {
             let result: YourAccountChain.Sent
             do {
                 result = try await YourAccountChain.privateCalls([(to: tx.to, data: tx.data, value: NSDecimalNumber(decimal: value).stringValue)],
-                                                                 on: YourAccountOp.ethereum, reason: String(localized: "Add to the Tide Pool"), stage: { _ in })
+                                                                 on: YourAccountOp.ethereum, reason: String(localized: "Deposit in the Tide Pool"), stage: { _ in })
             } catch let failure as YourAccountChain.Failure where failure.afterSending {
                 throw failure
             } catch {
