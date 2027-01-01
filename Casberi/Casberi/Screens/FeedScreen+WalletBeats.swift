@@ -7,7 +7,7 @@ import SwiftUI
 /// none, since the scans read what you use.
 extension FeedScreen {
 
-    var walletShowsBeatScans: Bool { selectedSeat == nil && !walletOnFollowing }
+    var walletShowsBeatScans: Bool { selectedSeat == nil }
 
     @ViewBuilder
     var walletBeatSection: some View {

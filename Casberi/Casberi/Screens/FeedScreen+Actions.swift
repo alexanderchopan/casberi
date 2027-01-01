@@ -346,7 +346,6 @@ extension FeedScreen {
         // pick that moves between two apps is caught as well.
         let seat = selectedSeat
         let scopeKey = chrome.walletScope
-        let only = walletFollowingOnly
         // All is your money: the wallets you follow are left out,
         // and the remembered reading is keyed on what was read.
         let excluding = walletExcluded
@@ -383,7 +382,7 @@ extension FeedScreen {
         Task { @MainActor in
             defer { holdingsReads -= 1 }
             defer { if !homeFirstRead { homeFirstRead = true } }
-            let reading = await WalletIngest.portfolioReading(scopeTo: scope, only: only, excluding: excluding)
+            let reading = await WalletIngest.portfolioReading(scopeTo: scope, only: nil, excluding: excluding)
             var read = reading.read
             #if DEBUG
             NSLog("[Casberi] walletHoldings| asked=%@ now=%@ total=%.0f", scope ?? "all", selectedWallet ?? "all", read?.portfolio.totalUSD ?? -1)

@@ -722,8 +722,10 @@ guard WalletWhose.swift "guard hasFollowing else { return nil }" \
   "a launch with nothing followed opens on Yours again, leaving out cash and exchanges"
 guard FeedScreen+WalletRoom.swift "if none { WalletWhoseSwitch.settleUnfollowed(chrome) }" \
   "unfollowing the last wallet strands the Wallet on Yours with no switch"
-guard FeedScreen.swift "scope: walletOnFollowing ? nil : chrome.walletScope" \
-  "the box draws nothing under Following — no account slot is Following"
+# Nothing draws a Yours, Following, All choice, and no scope stands for every
+# wallet you follow at once: Home is your money, Following is Home's row.
+deny FeedScreen.swift "walletOnFollowing" \
+  "a Following scope is read again, with nothing that can turn it on"
 # A door is a section's name with a figure: the glyph in the head
 # column, the name at the section rung, the figure at its peer rung, one pitch,
 # no line. Every page's doors come from this one row, so the rule is held here

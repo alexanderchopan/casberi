@@ -14,7 +14,6 @@ extension FeedScreen {
             !RoomAccounts.isSeat(slot.id) && NymisScan.isEVMAddress(slot.id)
         }
         if RoomAccounts.isSeat(chrome.walletScope) { return [] }
-        if walletOnFollowing { return evm.filter { !Self.isYourAccount($0.id) } }
         // The demo's own account is Yours but never watched, so
         // no slot names it: it stands on All, as Home's box does.
         if let one = selectedWallet, !YourAccountDemo.isDemo(one) {

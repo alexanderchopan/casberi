@@ -26,19 +26,12 @@ extension FeedScreen {
         nonmutating set { chrome.walletScope = newValue }
     }
 
-    /// Following lit as a group: every wallet you follow at once,
-    /// read as neither an address nor an app.
-    var walletOnFollowing: Bool { WalletWhose.isFollowing(chrome.walletScope) }
-
-    /// The wallets Following stands for, when it is lit; nil otherwise.
     /// The Wallet holds your own account and nothing else, and no read is
     /// on its way: the new person's Home.
     var walletOnlyYourEmptyAccount: Bool {
-        guard let own = YourAccountDemo.shownAddress, holdingsReads == 0, !walletOnFollowing else { return false }
+        guard let own = YourAccountDemo.shownAddress, holdingsReads == 0 else { return false }
         return WalletStore.shared.addresses.allSatisfy { WalletWatch.sameAddress($0.address, own) }
     }
-
-    var walletFollowingOnly: [String]? { walletOnFollowing ? WalletWhoseSwitch.followed : nil }
 
     /// **ALL IS YOUR MONEY:** with nothing picked, the wallets
     /// you follow are left out — your account's line, never theirs. Nil
@@ -143,7 +136,7 @@ extension FeedScreen {
     var walletBoxSamples: [WalletStore.ValueSample] {
         selectedSeat.map(seatValueSamples)
             ?? selectedWallet.map { wallet.valueSamples(forAddress: $0) }
-                ?? wallet.combinedValueSamples(only: walletFollowingOnly ?? walletOwnOnly)
+                ?? wallet.combinedValueSamples(only: walletOwnOnly)
     }
 
 }

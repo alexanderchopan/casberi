@@ -8,7 +8,7 @@ extension FeedScreen {
 
     /// Yours only: an app picked or Following shows none, as Ratings does.
     var knownRisks: [KnownRisks.Risk] {
-        guard selectedSeat == nil, !walletOnFollowing else { return [] }
+        guard selectedSeat == nil else { return [] }
         // Changes to the contracts holding your money lead, newest first:
         // they happened, the rest is standing (`ContractChangesWatch`).
         return ContractChangesWatch.shared.risks

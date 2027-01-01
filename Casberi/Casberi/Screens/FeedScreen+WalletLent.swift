@@ -19,7 +19,7 @@ extension FeedScreen {
     /// 5.1% on Aave"); the Public head's figure counts it (`standing`, a last
     /// reading included). nil when nothing here is yours to lend.
     var walletLentStanding: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)? {
-        guard AaveLend.on, selectedSeat == nil, !walletOnFollowing,
+        guard AaveLend.on, selectedSeat == nil,
               selectedWallet.map(YourAccountDemo.isYours) ?? true, let account = YourAccountDemo.shownAddress else { return nil }
         let lend = LendMove.holdings
         let rows = AaveLend.markets.filter { (Decimal(string: lend.lent[LendMove.key($0)] ?? "0") ?? 0) > 0 }

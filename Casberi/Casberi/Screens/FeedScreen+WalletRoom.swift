@@ -24,9 +24,8 @@ extension FeedScreen {
         switch section {
         case .threats, .permissions, .followedWallet, .recoveryKey, .needsYou, .nodes: true
         case .apps: selectedSeat == nil
-        // NFTs' list is the page: no box, and where the switch shows it
-        // alone, hugged below.
-        case .nfts: !WalletWhoseSwitch.shows(chrome) && walletNFTCount == nil
+        // NFTs' list is the page: no box.
+        case .nfts: walletNFTCount == nil
         default: false
         }
     }
@@ -138,7 +137,6 @@ extension FeedScreen {
                 if let entry = nftShelfEntry, walletNFTCount != nil {
                     WalletNFTOpening(wallet: entry.address)
                 }
-                if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
             }
         // **LINKED IS WHERE YOU SET ACCOUNTS UP (user, 2026-12-19):** no
         // figure and no map over the list; balances are Home's.
@@ -161,12 +159,7 @@ extension FeedScreen {
         case .positions where walletPositionCount > 0:
             walletPositionsFigure
         case .positions, .apps:
-            // The map takes what the switch leaves: its
-            // GeometryReader shrinks, the box keeps its size.
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                holdingsBlockSection
-                if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
-            }
+            holdingsBlockSection
         }
     }
 
@@ -223,7 +216,7 @@ extension FeedScreen {
                 accounts: walletAccountSlots,
                 // Following is no one account: the box stands in
                 // All's slot and reads Following's money.
-                scope: walletOnFollowing ? nil : chrome.walletScope,
+                scope: chrome.walletScope,
                 onPickAccount: { picked in
                     withAnimation(DS.Motion.standard) { chrome.walletScope = picked }
                 },

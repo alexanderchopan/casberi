@@ -18,7 +18,7 @@ extension FeedScreen {
     /// Whether the Aztec account's rows stand here: Yours and All only, as
     /// private money: the account is yours.
     var walletShowsAztec: Bool {
-        AztecAccountStore.shared.isShown && selectedSeat == nil && !walletOnFollowing
+        AztecAccountStore.shared.isShown && selectedSeat == nil
             && (selectedWallet.map(YourAccountDemo.isYours) ?? true)
     }
 

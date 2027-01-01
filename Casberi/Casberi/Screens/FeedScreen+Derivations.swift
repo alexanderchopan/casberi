@@ -274,10 +274,6 @@ extension FeedScreen {
         if let seat = selectedSeat { return { seat.owns($0.source) } }
         guard roomTakesWalletScope else { return { _ in true } }
         let wallet = self.wallet
-        // Following: any wallet you follow, never yours or an app.
-        if let only = walletFollowingOnly {
-            return { thing in only.contains { wallet.scopeMatches(thing.walletAddress, scope: $0) } }
-        }
         guard let scope = selectedWallet else { return { _ in true } }
         return { wallet.scopeMatches($0.walletAddress, scope: scope) }
     }

@@ -334,7 +334,7 @@ extension FeedScreen {
 
     /// The Wallet holds your account alone, made on this install.
     var homeNewHere: Bool {
-        guard let yours = YourAccountDemo.shownAddress, YourAccountFirstOpen.madeHere(yours), !walletOnFollowing else { return false }
+        guard let yours = YourAccountDemo.shownAddress, YourAccountFirstOpen.madeHere(yours) else { return false }
         return WalletStore.shared.addresses.allSatisfy { WalletWatch.sameAddress($0.address, yours) }
     }
 
@@ -457,8 +457,6 @@ extension FeedScreen {
                 // row and Transactions already offer Create account; a third
                 // under the figure was one too many.
                 homeZeroBalance(mask: mask)
-                // A scope with nothing read still offers the way back.
-                HStack { Spacer(minLength: 0); homeWhoseMenu }
             }
         }
     }
@@ -676,7 +674,7 @@ extension FeedScreen {
     /// one, which the publish dates (a live `.now` here would differ on every
     /// pass and republish on each).
     var homeWidgetFigures: WidgetWalletHome? {
-        guard walletReadsHere, walletOnAll, selectedWallet == nil, !walletOnFollowing,
+        guard walletReadsHere, walletOnAll, selectedWallet == nil,
               let shown = portfolioShown, shown.totalUSD > 0 else { return nil }
         // An old private reading dates the tile as it dates Home's stamp.
         let asOf = Self.homeStamp(public: shown.asOf, private: homePrivateStale?.readAt) ?? .distantFuture
@@ -767,40 +765,6 @@ extension FeedScreen {
 
     /// The card's height while it has no balance to draw.
     static let homeStartHeight: CGFloat = 200
-
-    /// The choice itself, on the card only while a scope has nothing to
-    /// draw, so that card is never a dead end.
-    @ViewBuilder
-    var homeWhoseMenu: some View {
-        let offered = WalletWhoseSwitch.offered
-        if offered.count > 1 {
-            let lit = WalletWhose.lit(scope: chrome.walletScope, yours: WalletWhoseSwitch.yours,
-                                      same: WalletWatch.sameAddress)
-            Menu {
-                ForEach(offered, id: \.self) { whose in
-                    Button {
-                        WalletWhoseSwitch.pick(whose, chrome)
-                    } label: {
-                        if whose == lit {
-                            Label(whose.label, systemImage: "checkmark")
-                        } else {
-                            Text(whose.label)
-                        }
-                    }
-                }
-            } label: {
-                HStack(spacing: DS.Space.s1) {
-                    Text(verbatim: lit.label).dsText(.body20)
-                    Image(systemName: "chevron.down").dsGlyph(.tick, weight: .bold).accessibilityHidden(true)
-                }
-                .foregroundStyle(DS.textSecondary)
-                // Drawn at the line's height, targeted at the floor.
-                .dsTapTarget()
-            }
-            .accessibilityLabel(Text("Whose money"))
-            .accessibilityValue(Text(verbatim: lit.label))
-        }
-    }
 
     // MARK: - Holdings
 

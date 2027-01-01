@@ -1,15 +1,10 @@
 import SwiftUI
 
-/// The Yours · Following · All switch, drawn at the foot
-/// of every Wallet tile's box but Markets', in the range strip's slim
-/// grammar: the lit word in primary ink, the others quiet.
-struct WalletWhoseSwitch: View {
-    @Environment(ShellChrome.self) private var chrome
-
-    /// Whether the switch draws — the box budgets its row on it: two words
-    /// or more to choose between.
-    static func shows(_ chrome: ShellChrome) -> Bool { offered.count > 1 }
-
+/// What is left of the Yours, Following, All choice: whose account is yours,
+/// which wallets you follow, and letting go of a scope an older build
+/// remembered. Nothing draws the choice: Home is your money, and the wallets
+/// you follow are Home's Following row.
+enum WalletWhoseSwitch {
     /// Your Casberi account, when the Wallet holds it: creating or recovering
     /// it watches it (`MoveScreen`), and Yours narrows to a watched account,
     /// so an unwatched one would be an empty box with nothing to say why.
@@ -22,11 +17,6 @@ struct WalletWhoseSwitch: View {
         return own
     }
 
-    /// **YOURS IS ALWAYS A WORD (user: "this still needs to show
-    /// Yours, Following, All").** With no account yet it is a door: the pick
-    /// opens Move, where one is made, and the Wallet stays where it stood.
-    static var noAccountYet: Bool { YourAccountDemo.shownAddress == nil }
-
     /// The wallets Following stands for: every watched address but yours.
     static var followed: [String] {
         let own = YourAccountDemo.shownAddress
@@ -34,38 +24,9 @@ struct WalletWhoseSwitch: View {
             .filter { a in own.map { !WalletWatch.sameAddress(a, $0) } ?? true }
     }
 
-    /// **NO SWITCH (retiring the earlier words).**
-    /// The Wallet is your money and nothing else; the wallets you follow
-    /// stand in Following, each on its own page. Nothing is offered, so no
-    /// surface draws the words.
-    static var offered: [WalletWhose] { [] }
-
-    var body: some View {
-        let offered = Self.offered
-        if offered.count > 1 {
-            let lit = WalletWhose.lit(scope: chrome.walletScope, yours: Self.yours, same: WalletWatch.sameAddress)
-            DSRangeChips(ranges: offered, range: lit, label: \.label) { picked in
-                Self.pick(picked, chrome)
-            }
-            .fixedSize(horizontal: true, vertical: false)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(Text("Whose money"))
-        }
-    }
-
-    /// One pick, from the switch or Home's one word.
-    @MainActor static func pick(_ picked: WalletWhose, _ chrome: ShellChrome) {
-        if picked == .yours, noAccountYet {
-            chrome.moveTray = true
-            return
-        }
-        DefaultsWrite.set(Data(picked.rawValue.utf8), forKey: WalletWhose.defaultsKey)
-        withAnimation(DS.Motion.standard) { chrome.walletScope = picked.scope(yours: yours) }
-    }
-
-    /// With nothing followed there is no switch, so a Yours or Following
-    /// pick would strand the Wallet narrowed with no way back.
-    /// An app's pick stays: its menu is its own way back.
+    /// Unfollowing the last wallet clears a scope left on one of them, so
+    /// Home is never narrowed to a wallet that is gone. An app's pick stays:
+    /// its menu is its own way back.
     @MainActor static func settleUnfollowed(_ chrome: ShellChrome) {
         guard let scope = chrome.walletScope, !RoomAccounts.isSeat(scope) else { return }
         chrome.walletScope = nil

@@ -110,7 +110,7 @@ grep -q 'FollowedNews.isFollowedRow(thing, followed: leftOut)' "$DERIV" \
     || fail "the Feed and Activity count a wallet you follow again (FeedScreen+Derivations)"
 grep -q 'var walletExcluded' "$TILES" || fail "All no longer leaves out the wallets you follow"
 grep -q 'if let excluding { groups = groups.filter' "$INGEST" || fail "the holdings read counts a wallet you follow on All"
-grep -q 'static var offered: \[WalletWhose\] { \[\] }' "$SWITCH" || fail "the Yours · Following · All switch is back"
+if grep -qE 'struct WalletWhoseSwitch: View|DSRangeChips|static var offered' "$SWITCH"; then fail "the Yours · Following · All switch is back"; fi
 grep -q 'func markSeen' "$NEWS" || fail "nothing marks a followed wallet looked at"
 
 # Tacit on Bitcoin: read only, in no total, gone once unfollowed. Each rule is

@@ -109,7 +109,7 @@ extension FeedScreen {
     /// Private money is yours alone: Yours and All, never a followed wallet
     /// or an app's pick.
     var walletShowsPrivatePlaces: Bool {
-        selectedSeat == nil && !walletOnFollowing && (selectedWallet.map(YourAccountDemo.isYours) ?? true)
+        selectedSeat == nil && (selectedWallet.map(YourAccountDemo.isYours) ?? true)
     }
 
     /// **WAITING AT A ONE-TIME ADDRESS (a tester, 2026-11-13,

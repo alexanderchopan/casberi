@@ -74,7 +74,7 @@ extension FeedScreen {
         }
         // One wallet, or every wallet you follow: each by every
         // spelling it is followed by.
-        if let addresses = selectedWallet.map({ [$0] }) ?? walletFollowingOnly {
+        if let addresses = selectedWallet.map({ [$0] }) {
             var forms: Set<String> = []
             for address in addresses {
                 forms.insert(address.lowercased())

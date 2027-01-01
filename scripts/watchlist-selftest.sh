@@ -38,12 +38,12 @@ fi
 callers="$(grep -rlE 'WatchlistPrices\.shared\.refreshIfStale' Casberi/Casberi | sort)"
 [[ "$callers" == "$SCREEN" ]] || { echo "✗ refreshIfStale is called outside the watchlist's screens:"; print -r -- "$callers"; exit 1; }
 # Home's Watchlist is one of its cards, and the cards are the
-# whole Wallet's: never drawn on Following, never on an app pick.
+# whole Wallet's: never drawn on an app pick.
 PAGES="Casberi/Casberi/Screens/FeedScreen+WalletPages.swift"
 grep -qF 'DSHomeCard(glyph: WalletDoor.watchlist.glyph, name: WalletDoor.watchlist.label,' "$PAGES" \
   || { echo "✗ Home no longer draws the Watchlist card"; exit 1; }
-grep -B3 'walletHomeCards(yours: yours' "$PAGES" | grep -qF 'if selectedSeat == nil, !walletOnFollowing {' \
-  || { echo "✗ Home's cards no longer stand down on Following and an app pick"; exit 1; }
+grep -B3 'walletHomeCards(yours: yours' "$PAGES" | grep -qF 'if selectedSeat == nil {' \
+  || { echo "✗ Home's cards no longer stand down on an app pick"; exit 1; }
 # A token watched by its contract charts too: when DeFiLlama has no window,
 # the coin CoinGecko lists it as (AZTEC on Ethereum drew an empty box).
 charts="$(awk '/static func charts\(ids:/,/^    }/' "$STORE")"

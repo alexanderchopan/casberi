@@ -230,14 +230,14 @@ extension FeedScreen {
         let counts = walletSecurityCounts
         let permissions = counts.delegations + counts.approvals + (walletShowsAztecGrants ? AztecGrantsStore.shared.grants.count : 0)
         // One account with nothing on Home (the quiet state).
-        let quiet = !onAll && !walletOnFollowing && !(yours != nil && yoursPicked)
+        let quiet = !onAll && !(yours != nil && yoursPicked)
             && needs == 0 && permissions == 0 && counts.flagged == 0
         // The walk's close re-reads the pending mark below.
         let walkClosed = chrome.walkClosed
         walletDoorsSection {
           // HOME IS SIX CARDS on the whole Wallet; an app or
           // Following picked keeps its doors, which are that pick's own.
-          if selectedSeat == nil, !walletOnFollowing {
+          if selectedSeat == nil {
             walletHomeCards(yours: yours, walkClosed: walkClosed, onAll: onAll,
                             yoursPicked: yoursPicked, flagged: counts.flagged)
           } else {
@@ -711,7 +711,7 @@ extension FeedScreen {
             walletBeatSection
             // Empty rows only while the whole page is empty: with a
             // permission under it the page has rows.
-            let allowed = selectedSeat == nil && !walletOnFollowing
+            let allowed = selectedSeat == nil
                 && (counts(\.delegations) + counts(\.approvals) > 0 || walletShowsAztecGrants)
             if walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed && !walletShowsBeatScans
                 && relied.isEmpty { walletSkeletonRowsSection }
@@ -721,7 +721,7 @@ extension FeedScreen {
             // allowed, then what was found ("privacy first then the
             // permissions stuff then the threat stuff"). An app or
             // Following picked keeps Permissions as its own door.
-            if selectedSeat == nil, !walletOnFollowing { walletPermissionRows(standsEmpty: false) }
+            if selectedSeat == nil { walletPermissionRows(standsEmpty: false) }
             // What you have seen stays at the foot: what your money relies on
             // (`KnownRisks`), then the fakes behind Seen.
             walletKnownRisksSection(relied.filter { risk in !fresh.contains { $0.seenID == risk.seenID } })

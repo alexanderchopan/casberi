@@ -390,7 +390,7 @@ extension FeedScreen {
     private var rowWalk: WalkScope {
         WalkScope.feed(source: source, tag: filter.tag,
                        narrowed: Pinboard.isPinnedRoom(source)
-                           || (roomTakesWalletScope && (selectedWallet != nil || walletOnFollowing)))
+                           || (roomTakesWalletScope && selectedWallet != nil))
     }
 }
 

@@ -260078,34 +260078,6 @@
         }
       }
     },
-    "Whose money" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "De quién es el dinero"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "誰のお金か"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "누구의 돈"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "谁的钱"
-          }
-        }
-      }
-    },
     "Why this matters — %lld words" : {
       "localizations" : {
         "es" : {

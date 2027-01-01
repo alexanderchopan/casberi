@@ -22,7 +22,7 @@ struct WalletMonthRead {
 
 extension FeedScreen {
     /// The page is your whole month, not one account's list.
-    var walletMonthOn: Bool { walletOnAll && !walletOnFollowing }
+    var walletMonthOn: Bool { walletOnAll }
 
     /// The month on the page: this one, or a bar you tapped.
     var walletMonthStart: Date { SpendingReading.shared.month ?? HomeChat.thisMonth() }
