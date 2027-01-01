@@ -681,8 +681,8 @@ final class LendMove {
         case (.olla, _) where claims: String(localized: "Claim \(figure) from Olla")
         case (.olla, .lend): String(localized: "Deposit \(figure) on Olla")
         case (.olla, .takeBack): String(localized: "Withdraw \(figure) from Olla")
-        case (.aave, .lend): String(localized: "Lend \(figure) on Aave")
-        case (.aave, .takeBack): String(localized: "Take back \(figure) from Aave")
+        case (.aave, .lend): String(localized: "Deposit \(figure) on Aave")
+        case (.aave, .takeBack): String(localized: "Withdraw \(figure) from Aave")
         }
         // The rows in the foot, as every Move sentence has.
         let steps = PrivateSendSteps.shared

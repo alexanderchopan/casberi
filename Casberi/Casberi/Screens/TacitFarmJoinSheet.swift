@@ -157,7 +157,7 @@ struct TacitFarmJoinSheet: View {
             out.append(.init(name: String(localized: "Price"), value: String(localized: "Not checked"), lead: .none))
         }
         out.append(.init(name: String(localized: "Your share"), value: String(localized: "Private in Tacit"), lead: .symbol("lock.fill")))
-        out.append(.init(name: String(localized: "Take back"), value: String(localized: "Any time"), lead: .none))
+        out.append(.init(name: String(localized: "Withdraw"), value: String(localized: "Any time"), lead: .none))
         return out
     }
 

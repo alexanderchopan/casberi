@@ -378,8 +378,9 @@ enum WalletWatch {
         // Pools, perps, stakes and orders are read for your own account when
         // nothing is picked, as the balance is: a followed wallet's are on
         // its page. Loans are read for every wallet, since one you follow
-        // still warns you on Home. Signatures waiting and what can spend
-        // cover every address too: a Safe you sign for is one you follow.
+        // still warns you on Home. Signatures waiting cover every address
+        // too. What can spend and who can act are listed for your own account
+        // and the Safes you sign for: a followed wallet's are on its page.
         let mine = WalletLiveScope.own(resolved, own: own) { owner[$0.lowercased()] }
         async let defi = WalletDeFi.positions(addresses: resolved)
         async let morphoBook = MorphoDeFi.book(addresses: resolved)
@@ -392,12 +393,15 @@ enum WalletWatch {
         async let aztecBook = AztecStaking.book(addresses: mine)
         async let zfiBook = ZFiOrders.book(addresses: mine)
         async let safe = SafeBridge.pendingCounts(addresses: resolved)
-        async let delegs = WalletSafety.currentDelegations(addresses: resolved)
+        let others = resolved.filter { hex in !mine.contains { $0.lowercased() == hex.lowercased() } }
+        let acts = others.isEmpty ? resolved
+            : WalletLiveScope.acts(resolved, mine: mine, signed: await SafeBridge.signed(among: others, by: mine))
+        async let delegs = WalletSafety.currentDelegations(addresses: acts)
         // Joins the same concurrent fan-out rather than running after it: it
         // shares `WalletSafety`'s delegation read and `SafeBridge`'s cached
         // module snapshot, so sequencing it would add latency and no safety.
-        async let actingRead = WalletActingParties.read(addresses: resolved)
-        async let approvalsRead = WalletApprovals.activeApprovals(hexAddresses: resolved, context: context)
+        async let actingRead = WalletActingParties.read(addresses: acts)
+        async let approvalsRead = WalletApprovals.activeApprovals(hexAddresses: acts, context: context)
 
         let positions = await defi
         let morpho = await morphoBook ?? MorphoDeFi.Book()
@@ -533,7 +537,7 @@ enum WalletWatch {
         let exposure: WalletApprovalExposure
         let acting: [WalletActingParties.Account]
     }
-    static let keptPermissionsKey = "wallet.permissionsReading.v1"
+    static let keptPermissionsKey = "wallet.permissionsReading.v2"
     @MainActor private static var keptMemo: [String: KeptPermissions]?
 
     @MainActor

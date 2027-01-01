@@ -419,7 +419,7 @@ struct AddressesSection: View {
     /// likeliest last.
     private func resolverActs(_ hit: Resolved) -> [DSReplyActs.Act] {
         var out: [DSReplyActs.Act] = [
-            .init(String(localized: "Add to Addresses"), id: "add") { add(hit) },
+            .init(String(localized: "Add to Contacts"), id: "add") { add(hit) },
         ]
         if WalletHere.isOn, let address = hit.address {
             out.append(.init(String(localized: "Follow \(hit.name)"), id: "follow") { follow(hit, address: address) })
@@ -444,7 +444,7 @@ struct AddressesSection: View {
             chrome.flash(String(localized: "Following"), detail: hit.name, tone: .success)
         case .limitReached:
             if hit.isNamed { AddressBook.shared.setName(hit.name, for: address, kind: .wallet) }
-            chrome.flash(String(localized: "Saved to Addresses"), detail: String(localized: "\(hit.name). You already follow \(WalletStore.watchLimit)"))
+            chrome.flash(String(localized: "Saved to Contacts"), detail: String(localized: "\(hit.name). You already follow \(WalletStore.watchLimit)"))
         case .alreadyWatching, .invalid:
             chrome.flash(String(localized: "Already following"), detail: hit.name)
         }
@@ -473,7 +473,7 @@ struct AddressesSection: View {
         } else if let own = hit.identities.first {
             ContactBook.shared.save(own, name: hit.name)
         }
-        chrome.flash(String(localized: "Saved to Addresses"), detail: hit.name, tone: .success)
+        chrome.flash(String(localized: "Saved to Contacts"), detail: hit.name, tone: .success)
         resolved = nil
         Task { await refresh() }
     }

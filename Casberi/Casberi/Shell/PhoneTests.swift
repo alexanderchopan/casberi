@@ -237,9 +237,9 @@ final class PhoneTests {
              missing: { AddressBook.shared.aztecAccounts.isEmpty ? "Save an Aztec address first" : nil },
              open: { shared.fill = Fill(amount: "0.05", token: "USDC", to: AddressBook.shared.aztecAccounts.first?.address); $0.moveAztec = .send }),
 
-        Test(id: "lend", section: "Earn", name: "Lend 0.10 USDC on Base", place: "Aave",
+        Test(id: "lend", section: "Earn", name: "Deposit 0.10 USDC on Base", place: "Aave",
              open: { shared.ask(["moveLendAmount": "0.1"]); LendMove.opening = (YourAccountOp.base.chainId, "USDC"); $0.moveLend = .lend }),
-        Test(id: "lend-back", section: "Earn", name: "Take back 0.05 USDC", place: "Aave",
+        Test(id: "lend-back", section: "Earn", name: "Withdraw 0.05 USDC", place: "Aave",
              open: { shared.ask(["moveLendAmount": "0.05"]); LendMove.opening = (YourAccountOp.base.chainId, "USDC"); $0.moveLend = .takeBack }),
 
         Test(id: "olla", section: "Earn", name: "Stake 200 AZTEC", place: "Olla",

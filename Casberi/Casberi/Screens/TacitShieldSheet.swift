@@ -305,7 +305,7 @@ struct TacitShieldSheet: View {
             .init(name: String(localized: "Last \(rate.days) days"), value: String(localized: "\(pct) a year"), lead: .symbol("chart.line.uptrend.xyaxis")),
             // How it comes back, as Aave's and Olla's say:
             // back to public lands in a few minutes (`TacitOutSheet`).
-            .init(name: String(localized: "Take back"), value: String(localized: "Any time, in minutes"), lead: .none),
+            .init(name: String(localized: "Withdraw"), value: String(localized: "Any time, in minutes"), lead: .none),
         ]
         if let q = shield.quote, let arrives = TacitEngineWire.tac(q.arrives) {
             let year = NSDecimalNumber(decimal: arrives).doubleValue * rate.apy

@@ -3748,12 +3748,11 @@ struct MoveSentence: View, Equatable {
     private var lendWord: String {
         let done = if case .done = lendMove.stage { true } else { false }
         return switch (lendMove.mode, done) {
-        // **EARN SAYS EARN (the user: "you have 'lend' on the
-        // screen but it is now Earn").**
-        case (.lend, false): String(localized: "Earn with")
-        case (.lend, true): String(localized: "Earning with")
-        case (.takeBack, false): String(localized: "Take back")
-        case (.takeBack, true): String(localized: "Took back")
+        // Deposit and Withdraw, the page's two keys' own words.
+        case (.lend, false): String(localized: "Deposit")
+        case (.lend, true): String(localized: "Deposited")
+        case (.takeBack, false): String(localized: "Withdraw")
+        case (.takeBack, true): String(localized: "Withdrew")
         }
     }
 

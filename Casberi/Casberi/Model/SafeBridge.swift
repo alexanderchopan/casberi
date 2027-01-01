@@ -1115,6 +1115,28 @@ enum SafeBridge {
     /// guard, fallback handler or code drifted since last seen, plus
     /// the executed transactions on its history's first page. Rides
     /// `WalletIngest.refresh` inside its running guard, like the other arms.
+    /// Which of `addresses` are Safes that one of `signers`, or a key of this
+    /// phone's, signs for now: read from each Safe's own owners, not the
+    /// index of where an address was once named. A Safe whose owners cannot
+    /// be read is kept, since a Safe you follow is most often one you sign
+    /// for and dropping it would hide what can move it.
+    @MainActor
+    static func signed(among addresses: [String], by signers: [String]) async -> [String] {
+        let keys = Set((signers + phoneOwners()).map { $0.lowercased() })
+        guard !addresses.isEmpty, !keys.isEmpty else { return [] }
+        var out: [String] = []
+        for address in addresses {
+            for chain in chains where isChainActive(chain) {
+                guard let safe = await isSafe(chain: chain, address: address), safe else { continue }
+                if let detail = await safeDetail(chain: chain, address: address),
+                   keys.isDisjoint(with: detail.config.owners.map { $0.lowercased() }) { continue }
+                out.append(address)
+                break
+            }
+        }
+        return out
+    }
+
     @MainActor
     static func sync(context: ModelContext, addresses: [String], existing: Set<String>) async -> Int {
         let phone = phoneOwners()

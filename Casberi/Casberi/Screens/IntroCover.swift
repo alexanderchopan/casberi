@@ -276,7 +276,7 @@ struct IntroCover: View {
               title: String(localized: "\("USDC") for \("ETH")"),
               figure: "38.38", under: String(localized: "In Railgun, privately"), stamp: String(localized: "Swapped")),
          Move(word: String(localized: "earn"), marks: [.asset("USDC")], title: String(localized: "\("USDC") on \("Aave")"),
-              figure: "5.1%", under: String(localized: "Take it back any time"), stamp: String(localized: "Earning")),
+              figure: "5.1%", under: String(localized: "Withdraw, any time"), stamp: String(localized: "Earning")),
          Move(word: String(localized: "round up"), marks: [.app("Privacy Pools")], title: String(localized: "Round-ups"),
               figure: "$4.20", under: String(localized: "Your change, set aside"), stamp: String(localized: "Saved"))]
     }

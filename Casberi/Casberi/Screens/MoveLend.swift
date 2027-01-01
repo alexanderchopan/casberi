@@ -152,14 +152,13 @@ struct MoveLendSentence<Head: View>: View {
         } else {
             let done = doneHash != nil
             let glue: String = switch (move.mode, done) {
-            // **EARN SAYS EARN (the user: "you have 'lend' on the
-            // screen but it is now Earn").**
-            case (.lend, false): String(localized: "Earn with")
-            case (.lend, true): String(localized: "Earning with")
-            case (.takeBack, false): String(localized: "Take back")
-            case (.takeBack, true): String(localized: "Took back")
+            // Deposit and Withdraw, the page's two keys' own words.
+            case (.lend, false): String(localized: "Deposit")
+            case (.lend, true): String(localized: "Deposited")
+            case (.takeBack, false): String(localized: "Withdraw")
+            case (.takeBack, true): String(localized: "Withdrew")
             }
-            // "Lend" and "Take back" are Move's verb word (`head`),
+            // "Deposit" and "Withdraw" are Move's verb word (`head`),
             // which opens the verbs; done, the past tense stands in its place.
             if !done { head() }
             MoveClause(glue: done ? glue : nil) {
@@ -174,7 +173,7 @@ struct MoveLendSentence<Head: View>: View {
                 .accessibilityLabel(Text("Amount, \(move.figure)"))
                 .accessibilityHint(Text("Picks how much"))
             }
-            // One "on": "Earn with 100 USDC on Base." Aave is a
+            // One "on": "Deposit 100 USDC on Base." Aave is a
             // fact, "Through".
             MoveClause(glue: String(localized: "on")) {
                 Button { toggle(.network) } label: {
@@ -612,7 +611,7 @@ struct MoveLendSentence<Head: View>: View {
             if let units = move.units, let year = move.yearly(units, in: m), year >= 0.01 {
                 out.append(.init(name: String(localized: "A year at that rate"), value: "≈ " + LendMove.usd(year), lead: .none))
             }
-            out.append(.init(name: String(localized: "Take back"),
+            out.append(.init(name: String(localized: "Withdraw"),
                              value: m.place == .olla ? String(localized: "in about a day") : String(localized: "any time, at once"),
                              lead: .none))
         }

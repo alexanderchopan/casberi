@@ -1088,7 +1088,10 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   and stakes are listed on its own page under Positions, not with yours. But
   what it warns of still reaches you: a loan near its line on a wallet you
   follow stands on Needs you and notifies, and a tap opens that wallet.
-  Signatures waiting and what can spend cover every address too.
+  Signatures waiting cover every address too. What can spend and who can
+  act are listed on Needs you for your own account and the Safes you sign
+  for, where revoking is yours to do; a followed wallet's are read when you
+  open that wallet.
   It is a row of Home that opens in place, never a page: the ones that
   moved since you looked under "Since Nov 30", with what moved, the rest
   under "Quiet", a name and its figure alone. A page listed the same

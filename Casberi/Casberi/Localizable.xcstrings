@@ -10302,34 +10302,6 @@
         }
       }
     },
-    "%@ is one of your own wallets — it's on the Addresses screen." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ es una de tus carteras — está en la pantalla Direcciones."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ はあなた自身のウォレットです。「アドレス」画面にあります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@은(는) 내 지갑입니다 — 주소 화면에 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 是你自己的钱包 — 它在“地址”页面上。"
-          }
-        }
-      }
-    },
     "%@ is out 🎉" : {
       "localizations" : {
         "es" : {
@@ -60844,30 +60816,30 @@
         }
       }
     },
-    "Add to Addresses" : {
+    "Add to Contacts" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Añadir a Direcciones"
+            "state" : "translated",
+            "value" : "Añadir a Contactos"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アドレスに追加"
+            "state" : "translated",
+            "value" : "連絡先に追加"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "주소에 추가"
+            "state" : "translated",
+            "value" : "연락처에 추가"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "添加到地址"
+            "state" : "translated",
+            "value" : "添加到联系人"
           }
         }
       }
@@ -61876,62 +61848,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "주소와 서명 복사됨"
-          }
-        }
-      }
-    },
-    "Address book" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Libreta de direcciones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アドレス帳"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "주소록"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "地址簿"
-          }
-        }
-      }
-    },
-    "Address book · %lld" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Libreta de direcciones · %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アドレス帳 · %lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "주소록 · %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "地址簿 · %lld"
           }
         }
       }
@@ -104089,6 +104005,34 @@
         }
       }
     },
+    "Deposit %@ on Aave" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depositar %@ en Aave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aaveに%@を預け入れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aave에 %@ 예치"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Aave 存入 %@"
+          }
+        }
+      }
+    },
     "Deposit %@ on Olla" : {
       "localizations" : {
         "es" : {
@@ -108885,34 +108829,6 @@
         }
       }
     },
-    "Earn with" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gana con"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "運用先"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "수익 내기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "赚取收益："
-          }
-        }
-      }
-    },
     "Earned" : {
       "localizations" : {
         "es" : {
@@ -109217,34 +109133,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "按今日利率赚取中"
-          }
-        }
-      }
-    },
-    "Earning with" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ganando con"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "運用中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "수익 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正在赚取收益："
           }
         }
       }
@@ -122179,40 +122067,6 @@
         }
       }
     },
-    "Following %lld addresses already — saved %@ to Addresses instead." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Following %1$lld addresses already — saved %2$@ to Addresses instead."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ya sigues %lld direcciones; %@ se guardó en Direcciones."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "すでに%lld件のアドレスをフォロー中のため、%@はアドレスに保存しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이미 %lld개 주소를 팔로우 중이라 %@은(는) 주소에 저장했습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已关注 %lld 个地址，已将 %@ 保存到地址。"
-          }
-        }
-      }
-    },
     "Following %lld already" : {
       "localizations" : {
         "es" : {
@@ -125363,34 +125217,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "来自你的钱包"
-          }
-        }
-      }
-    },
-    "Full Address book" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Libreta de direcciones completa"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アドレス帳全体"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "전체 주소록"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "完整地址簿"
           }
         }
       }
@@ -143077,34 +142903,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "出借"
-          }
-        }
-      }
-    },
-    "Lend %@ on Aave" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Prestar %@ en Aave"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aave で %@ を貸し出す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aave에서 %@ 빌려주기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在 Aave 上出借 %@"
           }
         }
       }
@@ -211437,34 +211235,6 @@
         }
       }
     },
-    "Remove from Addresses" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quitar de Direcciones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アドレスから削除"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "주소에서 제거"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "从地址中移除"
-          }
-        }
-      }
-    },
     "Remove from Contacts" : {
       "localizations" : {
         "es" : {
@@ -220218,34 +219988,6 @@
         }
       }
     },
-    "Saved %@ to Addresses." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ guardado en Direcciones."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@をアドレスに保存しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@을(를) 주소에 저장했습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已将 %@ 保存到地址。"
-          }
-        }
-      }
-    },
     "Saved Messages" : {
       "localizations" : {
         "es" : {
@@ -220302,34 +220044,6 @@
         }
       }
     },
-    "Saved to Addresses" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado en Direcciones"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已存入地址簿"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アドレスに保存しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주소에 저장됨"
-          }
-        }
-      }
-    },
     "Saved to Casberi" : {
       "localizations" : {
         "es" : {
@@ -220354,6 +220068,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已保存到 Casberi"
+          }
+        }
+      }
+    },
+    "Saved to Contacts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado en Contactos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連絡先に保存しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연락처에 저장됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存入联系人"
           }
         }
       }
@@ -248655,62 +248397,6 @@
         }
       }
     },
-    "Take back" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Retirar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "引き出す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "회수"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "取回"
-          }
-        }
-      }
-    },
-    "Take back %@ from Aave" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Retirar %@ de Aave"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aave から %@ を引き出す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aave에서 %@ 회수"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "从 Aave 取回 %@"
-          }
-        }
-      }
-    },
     "Take back %@?" : {
       "localizations" : {
         "es" : {
@@ -248763,34 +248449,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "取回"
-          }
-        }
-      }
-    },
-    "Take it back any time" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Recupéralo cuando quieras"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "いつでも引き出せます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "언제든 되찾을 수 있습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "随时可以取回"
           }
         }
       }
@@ -271308,34 +270966,6 @@
         }
       }
     },
-    "Took back" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Retirado"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "引き出し済み"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "회수됨"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已取回"
-          }
-        }
-      }
-    },
     "Took out your tokens" : {
       "localizations" : {
         "es" : {
@@ -291966,6 +291596,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "取出 %@"
+          }
+        }
+      }
+    },
+    "Withdraw %@ from Aave" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirar %@ de Aave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aaveから%@を引き出す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aave에서 %@ 인출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Aave 取出 %@"
           }
         }
       }

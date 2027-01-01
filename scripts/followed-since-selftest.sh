@@ -88,6 +88,8 @@ check(WalletLiveScope.own(read, own: nil) { spelled[$0.lowercased()] } == read, 
 check(WalletLiveScope.own(read, own: ["me.eth"]) { spelled[$0.lowercased()] } == ["0xAA"], "your own account, found by the name it was added under")
 check(WalletLiveScope.own(read, own: ["0xbb"]) { _ in nil } == ["0xBB"], "your own account, found by its address")
 check(WalletLiveScope.own(read, own: []) { spelled[$0.lowercased()] }.isEmpty, "no account of your own: nothing of a followed wallet is read as yours")
+check(WalletLiveScope.acts(read, mine: ["0xAA"], signed: []) == ["0xAA"], "what can spend is listed for your own account, not a wallet you follow")
+check(WalletLiveScope.acts(read, mine: ["0xAA"], signed: ["0xbb"]) == ["0xAA", "0xBB"], "and for a Safe you sign for")
 
 if failures > 0 { print("\(failures) failed"); exit(1) }
 SWIFT
@@ -125,6 +127,21 @@ open(sys.argv[2], "w").write(s.replace(a, "guard let own, own.isEmpty else { ret
 PY
 swiftc -O -o "$work/l" "$SRC" "$WORDS" "$MARK" "$SEAM" "$work/live.swift" "$work/main.swift" 2>"$work/lerr" || { cat "$work/lerr"; fail "the positions scope mutation did not compile"; }
 if "$work/l" >/dev/null 2>&1; then fail "a followed wallet's positions read as yours, and the harness did not see it"; fi
+
+python3 - "$LIVE" "$work/live2.swift" <<'PY'
+import sys
+s = open(sys.argv[1]).read()
+a = "return resolved.filter { keep.contains($0.lowercased()) }"
+assert s.count(a) == 1, "mutation anchor not found once"
+open(sys.argv[2], "w").write(s.replace(a, "return resolved"))
+PY
+swiftc -O -o "$work/l2" "$SRC" "$WORDS" "$MARK" "$SEAM" "$work/live2.swift" "$work/main.swift" 2>"$work/lerr" || { cat "$work/lerr"; fail "the permissions scope mutation did not compile"; }
+if "$work/l2" >/dev/null 2>&1; then fail "a followed wallet's permissions listed as yours, and the harness did not see it"; fi
+W=Casberi/Casberi/Model/WalletWarnings.swift
+grep -q 'WalletSafety.currentDelegations(addresses: acts)' "$W" && grep -q 'WalletActingParties.read(addresses: acts)' "$W" \
+    && grep -q 'activeApprovals(hexAddresses: acts, context: context)' "$W" \
+    && grep -q 'SafeBridge.pendingCounts(addresses: resolved)' "$W" \
+    || fail "what can spend is read for every followed wallet again, or signatures waiting no longer are"
 
 # The rule the screens keep: All is your money, no switch.
 grep -q 'FollowedNews.isFollowedRow(thing, followed: leftOut)' "$DERIV" \

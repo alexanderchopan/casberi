@@ -449,7 +449,7 @@ enum MoveFactLead: Equatable {
              String(localized: "Network fee"), String(localized: "zk.money keeps"): "dollarsign"
         case String(localized: "Earned"), String(localized: "Earns"): "chart.line.uptrend.xyaxis"
         case String(localized: "Casberi tells you when"): "bell.fill"
-        case String(localized: "Take back"): "arrow.uturn.backward"
+        case String(localized: "Withdraw"): "arrow.uturn.backward"
         // Where a buy lands is an account, as From is (2026-12-05 walk).
         case String(localized: "From"), String(localized: "Arrives in"): "wallet.bifold"
         case String(localized: "To"): "person"
