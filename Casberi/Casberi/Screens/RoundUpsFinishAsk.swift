@@ -23,7 +23,7 @@ struct RoundUpsFinishAsk: View {
                 } leading: {
                     ZStack {
                         Color.clear.frame(width: DS.Face.row, height: DS.Face.row)
-                        Image(systemName: WalletSection.roundUps.glyph)
+                        Image(systemName: WalletDoor.roundUps.glyph)
                             .dsGlyph(.body, weight: .semibold)
                             .foregroundStyle(DS.attention)
                             .accessibilityHidden(true)

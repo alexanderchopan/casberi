@@ -27,7 +27,7 @@ extension FeedScreen {
             } else if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
                 if !reading.read {
                     // Reading draws as Holdings' does.
-                    WalletScopeEmptyFigure(section: page ?? .places, reading: true)
+                    WalletScopeEmptyFigure(section: page ?? .activity, reading: true)
                 } else if !reading.fed, wallet.addresses.isEmpty {
                     // **NOTHING COULD FEED IT YET (user: "a 'start
                     // here' kinda thing"):** Library's box, its three
@@ -40,7 +40,7 @@ extension FeedScreen {
                     }
                 } else {
                     // Fed, and nothing spent this window: the state, said.
-                    WalletScopeEmptyFigure(section: page ?? .places)
+                    WalletScopeEmptyFigure(section: page ?? .activity)
                 }
             } else {
                 WalletSpendingFigure(reading: reading.page, window: reading.window) { picked in

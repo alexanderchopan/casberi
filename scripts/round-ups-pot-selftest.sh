@@ -213,7 +213,7 @@ grep -qF 'return [.roundUpsWithdraw] + (RoundUpsMoveNow.offered ? [.roundUpsPriv
 # Its line in a card opens its row in Home's month, never a page of its own.
 grep -qF 'return Button { walletOpenRoundUps() } label: {' "$H" && grep -qF 'opens: { walletOpenRoundUps() })' Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift \
   && ! grep -qF 'walletOpenHolding(walletRoundUpsHolding' "$H" Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift \
-  && grep -qF 'HomeChat.shared.show(.roundUps)' "$H" && grep -qF 'if roundUps { MainActor.assumeIsolated { HomeChat.shared.show(.roundUps) } }' Casberi/Casberi/Shell/ShellChrome.swift \
+  && grep -qF 'HomeChat.shared.show(.roundUps)' "$H" && grep -qF 'case .roundUps: MainActor.assumeIsolated { HomeChat.shared.show(.roundUps) }' Casberi/Casberi/Shell/ShellChrome.swift \
   && ! grep -qF 'walletRoundUpsFrom' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift Casberi/Casberi/Screens/FeedScreen+Statement.swift \
   || { echo "✗ Round-ups is drawn in two places again: its line in a card must open Home's row"; exit 1; }
 grep -qF 'if pot { return roundUps }' "$L" && grep -qF 'case .takeBack where pot: AaveLend.takeBack(units, all: all && lent[Self.key(m)] == "0", in: m, account: account)' "$L" \
@@ -239,6 +239,6 @@ grep -qF 'Across.checked(calls, leg: leg, account: account,' "$O" || { echo "✗
 [ "$(grep -cF 'RoundUpsFirstMove.shared.began(' "$RUN")" = 2 ] || { echo "✗ a first move that left is not followed"; exit 1; }
 grep -qF 'spending: roundUps ? [' "Casberi/Casberi/Model/PrivateOnEthereum.swift" || { echo "✗ the first deposit spends the USDC its fee needs"; exit 1; }
 # Round-ups stands on Home in a month with nothing spent: its row asks only that it is on.
-grep -qF 'var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []' "Casberi/Casberi/Screens/FeedScreen+HomeHead.swift" \
+grep -qF 'if RoundUps.setting.on { out.insert(.roundUps) }' "Casberi/Casberi/Screens/FeedScreen+HomeHead.swift" \
   || { echo "✗ a month with nothing spent hides Round-ups"; exit 1; }
 echo "✓ Round-ups: set aside as you go, held to the chain, moved at \$10"

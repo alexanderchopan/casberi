@@ -321,7 +321,9 @@ extension FeedScreen {
                                answer: { homeTrack(s) },
                                decline: (String(localized: "Not a subscription"),
                                          { SubscriptionAsks.shared.decline(s.id) })) {
-                    homeOpen(.subscriptions)
+                    DSHaptic.selection()
+                    ActivitySeen.shared.leavingForPage()
+                    chrome.openWalletDoor(.subscriptions)
                 }
             }
     }

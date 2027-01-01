@@ -48,10 +48,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     case permissions
     /// Address poisoning, fake tokens, fake transfers.
     case threats
-    /// The tokens you watch, open on Home and all of them here.
-    case watchlist
-    /// One watched token: its price, its chart, what you hold of it.
-    case watchedToken
     /// One wallet you follow, on its own page: what it did since
     /// you looked, what it holds, its activity. Read through the Wallet's
     /// pick (`walletScope` is its address); never your money.
@@ -70,15 +66,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     case apps
     case nfts
 
-    // ── Spending's doors ─────────────────────────────────────────────────────
-    /// What renews, and what it costs.
-    case subscriptions
-    case places
-    case fees
-    /// What your account's round-ups bought, never in the total.
-    case roundUps
-    /// What your money earned, by month and place, never in the total.
-    case earned
 
     var id: String { rawValue }
 
@@ -96,8 +83,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
                                              .permissions, .threats]
     /// The pages Home's holdings card leads to: each goes back to Home.
     static let holdingsDoors: [WalletSection] = [.apps, .positions, .nfts]
-    /// Spending's doors (Round-ups).
-    static let spendingDoors: [WalletSection] = [.subscriptions, .places, .fees, .roundUps, .earned]
     /// Your account's doors: the recovery key's check.
     static let yourAccountDoors: [WalletSection] = [.recoveryKey, .nodes]
 
@@ -105,9 +90,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// tile.
     var parent: WalletSection? {
         if Self.order.contains(self) { return nil }
-        // Rounded up and Earned are rows on Home; the rest are the month's lines.
-        if self == .roundUps || self == .earned { return .home }
-        if Self.spendingDoors.contains(self) { return .activity }
         if Self.yourAccountDoors.contains(self) { return .yourAccount }
         if self == .followedWallet { return .following }
         return .home
@@ -154,9 +136,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .needsYou:        return String(localized: "Needs you")
         case .permissions:     return String(localized: "Permissions")
         case .threats:         return String(localized: "Risks")
-        case .watchlist:       return String(localized: "Watchlist")
-        // The title names the token itself (`FeedScreen+RoomTitle`).
-        case .watchedToken:    return String(localized: "Token")
         // The title names the wallet itself (`FeedScreen+RoomTitle`).
         case .followedWallet:  return String(localized: "Account")
         case .positions:       return String(localized: "Positions")
@@ -165,25 +144,9 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // an app holds for you, linked to Casberi.
         case .apps:            return String(localized: "Linked")
         case .nfts:            return String(localized: "NFTs")
-        case .subscriptions:   return String(localized: "Subscriptions")
-        // "Places" did not say whether a subscription counted (user,
-        // 2026-11-14): this is the spend that is not one. "Everything
-        // else" is past the 13 characters a label gets, and its page's
-        // title would cut off.
-        case .places:          return String(localized: "Places")
-        case .fees:            return String(localized: "Fees")
-        case .roundUps:        return String(localized: "Round-ups")
-        case .earned:          return String(localized: "Earned")
         case .recoveryKey:     return String(localized: "Recovery key")
         case .nodes:           return String(localized: "Nodes")
         }
-    }
-
-    /// Statement's places: "Places", beside Subscriptions or alone (the
-    /// canvas, 2026-12-07, retiring #609's "The rest"). The door, its
-    /// page's title and its card read this one name.
-    static func placesLabel(alone: Bool) -> String {
-        WalletSection.places.label
     }
 
     /// What a scope holds, for the accessibility label and the tooltip.
@@ -196,17 +159,10 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .needsYou:        return String(localized: "What is waiting on you")
         case .permissions:     return String(localized: "Who can spend from you")
         case .threats:         return String(localized: "Address poisoning, fake tokens and fake transfers")
-        case .watchlist:       return String(localized: "The tokens you watch")
-        case .watchedToken:    return String(localized: "A token you watch")
         case .followedWallet:  return String(localized: "A wallet you follow")
         case .positions:       return String(localized: "Money lent, pooled, staked or held as a perp")
         case .apps:            return String(localized: "What each account holds for you")
         case .nfts:            return String(localized: "Your collections")
-        case .subscriptions:   return String(localized: "What renews, and what it costs you")
-        case .places:          return String(localized: "Where your money went")
-        case .fees:            return String(localized: "What your sends paid the network")
-        case .roundUps:        return String(localized: "What your round-ups bought")
-        case .earned:          return String(localized: "What your money earned, by month")
         case .recoveryKey:     return String(localized: "Whether your recovery key still works")
         case .nodes:           return String(localized: "Where your account reads each network")
         }
@@ -230,17 +186,10 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .needsYou:        return String(localized: "Nothing waiting")
         case .permissions:     return String(localized: "No permissions")
         case .threats:         return String(localized: "No risks")
-        case .watchlist:       return String(localized: "Nothing watched")
-        case .watchedToken:    return String(localized: "No price yet")
         case .followedWallet:  return String(localized: "Nothing read yet")
         case .positions:       return String(localized: "No positions")
         case .apps:            return String(localized: "No accounts")
         case .nfts:            return String(localized: "No collections")
-        case .subscriptions:   return String(localized: "No subscriptions yet")
-        case .places:          return String(localized: "Nothing else")
-        case .fees:            return String(localized: "No fees")
-        case .roundUps:        return String(localized: "No round-ups")
-        case .earned:          return String(localized: "Nothing earned yet")
         case .recoveryKey:     return String(localized: "Not checked yet")
         case .nodes:           return OwnNode.publicWord
         }
@@ -265,10 +214,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "A delegate or a token approval that can spend from you.")
         case .threats:
             return String(localized: "Lookalike addresses, fake tokens, fake transfers.")
-        case .watchlist:
-            return String(localized: "Tokens you keep an eye on, priced, with the day's change.")
-        case .watchedToken:
-            return String(localized: "Its price, the day's change and its chart.")
         case .followedWallet:
             return String(localized: "What it did since you looked, what it holds, and its moves.")
         case .positions:
@@ -277,16 +222,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Banks, exchanges and apps, largest first.")
         case .nfts:
             return String(localized: "The collections you chose to show.")
-        case .subscriptions:
-            return String(localized: "Repeating bills on cards and accounts, plus yours.")
-        case .places:
-            return String(localized: "Every place you paid this window, largest first.")
-        case .fees:
-            return String(localized: "Gas on every transaction your wallets sent, by network.")
-        case .roundUps:
-            return String(localized: "Your round-ups and what they bought, outside the total.")
-        case .earned:
-            return String(localized: "Interest, rewards and fees, by month and by place.")
         case .recoveryKey:
             return String(localized: "Recovery key, checked monthly with Face ID. No fee.")
         case .nodes:
@@ -307,4 +242,46 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// Whether the strip is worth drawing at all: one scope is a label, not a
     /// control.
     static func shows(present: [WalletSection]) -> Bool { present.count > 1 }
+}
+
+/// **A DOOR WITH NO PAGE BEHIND IT.** A link, an ask or a launch flag may
+/// name any of these, and each lands where the thing itself stands: a line
+/// of the month that folds out, a row of Home, Earn's page, a sheet. A page
+/// for each said the same thing a second time, a tap further away. They are
+/// kept apart from `WalletSection` so nothing can draw one as a page.
+enum WalletDoor: String, CaseIterable, Sendable {
+    // ── The month's lines ────────────────────────────────────────────────
+    /// What renews, and what it costs.
+    case subscriptions
+    case places
+    case fees
+    // ── Home's rows ──────────────────────────────────────────────────────
+    /// What your account's round-ups bought, never in the total.
+    case roundUps
+    /// The tokens you watch.
+    case watchlist
+    // ── Elsewhere ────────────────────────────────────────────────────────
+    /// What your money earned: Earn's own page.
+    case earned
+    /// One watched token: its sheet, over Home.
+    case watchedToken
+
+    /// A line of the month's card, which folds out in place.
+    var folds: Bool { self == .places || self == .subscriptions || self == .fees }
+
+    /// The page it lands on.
+    var lands: WalletSection { folds ? .activity : .home }
+
+    var label: String {
+        switch self {
+        case .subscriptions:   return String(localized: "Subscriptions")
+        // The spend that is not a subscription.
+        case .places:          return String(localized: "Places")
+        case .fees:            return String(localized: "Fees")
+        case .roundUps:        return String(localized: "Round-ups")
+        case .watchlist:       return String(localized: "Watchlist")
+        case .earned:          return String(localized: "Earned")
+        case .watchedToken:    return String(localized: "Token")
+        }
+    }
 }

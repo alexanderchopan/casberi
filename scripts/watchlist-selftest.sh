@@ -40,7 +40,7 @@ callers="$(grep -rlE 'WatchlistPrices\.shared\.refreshIfStale' Casberi/Casberi |
 # Home's Watchlist is one of its cards, and the cards are the
 # whole Wallet's: never drawn on Following, never on an app pick.
 PAGES="Casberi/Casberi/Screens/FeedScreen+WalletPages.swift"
-grep -qF 'DSHomeCard(glyph: WalletSection.watchlist.glyph, name: WalletSection.watchlist.label,' "$PAGES" \
+grep -qF 'DSHomeCard(glyph: WalletDoor.watchlist.glyph, name: WalletDoor.watchlist.label,' "$PAGES" \
   || { echo "✗ Home no longer draws the Watchlist card"; exit 1; }
 grep -B3 'walletHomeCards(yours: yours' "$PAGES" | grep -qF 'if selectedSeat == nil, !walletOnFollowing {' \
   || { echo "✗ Home's cards no longer stand down on Following and an app pick"; exit 1; }

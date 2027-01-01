@@ -63411,34 +63411,6 @@
         }
       }
     },
-    "A token you watch" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Un token que sigues"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウォッチ中のトークン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지켜보는 토큰"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你关注的代币"
-          }
-        }
-      }
-    },
     "A transaction somebody else paid for. Opens it." : {
       "localizations" : {
         "es" : {
@@ -111508,34 +111480,6 @@
         }
       }
     },
-    "Every place you paid this window, largest first." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cada lugar donde pagaste en este periodo, del mayor al menor."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "この期間に支払ったすべての場所、金額の多い順。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이 기간에 결제한 모든 곳, 큰 금액순."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "此期间你付款的每个地方，金额从高到低。"
-          }
-        }
-      }
-    },
     "Every rating here is Walletbeat's own judgment, in their words. Casberi reads their public review and never scores a wallet itself." : {
       "localizations" : {
         "es" : {
@@ -123437,34 +123381,6 @@
         }
       }
     },
-    "Gas on every transaction your wallets sent, by network." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gas de cada transacción que enviaron tus billeteras, por red."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウォレットが送ったすべての取引のガス代、ネットワーク別。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지갑이 보낸 모든 거래의 가스비, 네트워크별."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的钱包发送的每笔交易的 Gas 费，按网络。"
-          }
-        }
-      }
-    },
     "Gas paid by others, against gas you paid" : {
       "localizations" : {
         "es" : {
@@ -133421,34 +133337,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "截至 %2$@，其门户持有 %1$@ DAI。"
-          }
-        }
-      }
-    },
-    "Its price, the day's change and its chart." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Su precio, el cambio del día y su gráfico."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "価格、当日の変動、チャート。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "가격, 오늘의 변동, 차트."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "价格、当日涨跌和走势图。"
           }
         }
       }
@@ -151665,34 +151553,6 @@
         }
       }
     },
-    "No fees" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sin comisiones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "手数料なし"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "수수료 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "无费用"
-          }
-        }
-      }
-    },
     "No gas of your own since you started following — %@ was sponsored for you." : {
       "localizations" : {
         "es" : {
@@ -153663,34 +153523,6 @@
         }
       }
     },
-    "No round-ups" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sin redondeos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数積立はありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "没有零钱凑整"
-          }
-        }
-      }
-    },
     "No scope" : {
       "localizations" : {
         "es" : {
@@ -154023,34 +153855,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "没有订阅"
-          }
-        }
-      }
-    },
-    "No subscriptions yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aún no hay suscripciones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "サブスクリプションはまだありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "아직 구독이 없습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "还没有订阅"
           }
         }
       }
@@ -159237,34 +159041,6 @@
         }
       }
     },
-    "Nothing else" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nada más"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ほかにはありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "그 밖에는 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "没有其他内容"
-          }
-        }
-      }
-    },
     "Nothing flagged" : {
       "localizations" : {
         "es" : {
@@ -163507,34 +163283,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "没有发送任何内容。"
-          }
-        }
-      }
-    },
-    "Nothing watched" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nada en seguimiento"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウォッチ中のものはありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지켜보는 항목 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "没有关注的内容"
           }
         }
       }
@@ -233830,34 +233578,6 @@
         }
       }
     },
-    "The tokens you watch" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Los tokens que sigues"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "監視中のトークン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지켜보는 토큰"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你关注的代币"
-          }
-        }
-      }
-    },
     "The tokens you watch, and today's move." : {
       "localizations" : {
         "es" : {
@@ -243126,34 +242846,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "代币更新于 %@"
-          }
-        }
-      }
-    },
-    "Tokens you keep an eye on, priced, with the day's change." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Los tokens que sigues, con su precio y el cambio del día."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウォッチ中のトークンの価格と当日の変動。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지켜보는 토큰의 가격과 오늘의 변동."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你关注的代币，附价格和当日涨跌。"
           }
         }
       }
@@ -257108,34 +256800,6 @@
         }
       }
     },
-    "What renews, and what it costs you" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lo que se renueva y lo que te cuesta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "更新されるものとその費用"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "갱신되는 항목과 그 비용"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "会续订的项目，以及它花你多少钱"
-          }
-        }
-      }
-    },
     "What renews, free or paid" : {
       "localizations" : {
         "es" : {
@@ -258594,62 +258258,6 @@
         }
       }
     },
-    "What your round-ups bought" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lo que compraron tus redondeos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数積立で買ったもの"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기로 산 것"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的零钱凑整买了什么"
-          }
-        }
-      }
-    },
-    "What your sends paid the network" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lo que tus envíos pagaron a la red"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "送金でネットワークに支払った額"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "송금으로 네트워크에 낸 비용"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的发送支付给网络的费用"
-          }
-        }
-      }
-    },
     "What your transactions ran" : {
       "localizations" : {
         "es" : {
@@ -259812,34 +259420,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的账户从哪里读取每个网络"
-          }
-        }
-      }
-    },
-    "Where your money went" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "A dónde fue tu dinero"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "お金の使い道"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "돈을 쓴 곳"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的钱花在哪里"
           }
         }
       }
@@ -333781,34 +333361,6 @@
         }
       }
     },
-    "Repeating bills on cards and accounts, plus yours." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recibos recurrentes en tarjetas y cuentas, más los tuyos."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卡和账户上的周期账单，以及你添加的。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カードと口座の定期請求と、自分で追加した分。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "카드와 계좌의 반복 청구와 직접 추가한 것."
-          }
-        }
-      }
-    },
     "Signatures, transfers, keys, renewals and bills due." : {
       "localizations" : {
         "es" : {
@@ -333833,34 +333385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "서명, 전송, 키, 갱신, 만기 청구."
-          }
-        }
-      }
-    },
-    "Your round-ups and what they bought, outside the total." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus redondeos y lo que compraron, fuera del total."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的零钱取整及其购得内容，不计入总额。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "おつり投資とその購入分（合計外）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잔돈 모으기와 그 구매분(합계 제외)."
           }
         }
       }
@@ -339169,34 +338693,6 @@
         }
       }
     },
-    "Interest, rewards and fees, by month and by place." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intereses, recompensas y comisiones, por mes y por lugar."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "利息、報酬、手数料を月別と場所別に表示します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이자, 보상, 수수료를 월별과 장소별로 보여줍니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "利息、奖励和手续费，按月和按位置显示。"
-          }
-        }
-      }
-    },
     "Puts the answer away" : {
       "localizations" : {
         "es" : {
@@ -339541,34 +339037,6 @@
         }
       }
     },
-    "Nothing earned yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no has ganado nada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ獲得はありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 수익이 없습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂无收益"
-          }
-        }
-      }
-    },
     "You follow no wallets" : {
       "localizations" : {
         "es" : {
@@ -339593,34 +339061,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你还没有关注钱包"
-          }
-        }
-      }
-    },
-    "What your money earned, by month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que ganó tu dinero, por mes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お金が獲得した分、月別"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "돈이 번 수익, 월별"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的资金收益，按月"
           }
         }
       }

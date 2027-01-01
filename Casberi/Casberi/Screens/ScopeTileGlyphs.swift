@@ -189,20 +189,27 @@ extension WalletSection: DSTileScope {
         case .needsYou:        return ScopeTileGlyph.alerts
         case .permissions:     return ScopeTileGlyph.permissions
         case .threats:         return ScopeTileGlyph.threats
-        case .watchlist:       return ScopeTileGlyph.watchlist
-        case .watchedToken:    return ScopeTileGlyph.watchedToken
         case .followedWallet:  return ScopeTileGlyph.accounts
         case .positions:       return ScopeTileGlyph.positions
         case .apps:            return ScopeTileGlyph.apps
         case .nfts:            return ScopeTileGlyph.nfts
+        case .recoveryKey:     return ScopeTileGlyph.recoveryKey
+        // Your own node wears the node's own glyph.
+        case .nodes:           return ScopeTileGlyph.node
+        }
+    }
+}
+
+extension WalletDoor {
+    var glyph: String {
+        switch self {
         case .subscriptions:   return ScopeTileGlyph.subscriptions
         case .places:          return ScopeTileGlyph.places
         case .fees:            return ScopeTileGlyph.fees
         case .roundUps:        return ScopeTileGlyph.roundUps
+        case .watchlist:       return ScopeTileGlyph.watchlist
         case .earned:          return ScopeTileGlyph.earned
-        case .recoveryKey:     return ScopeTileGlyph.recoveryKey
-        // Your own node wears the node's own glyph.
-        case .nodes:           return ScopeTileGlyph.node
+        case .watchedToken:    return ScopeTileGlyph.watchedToken
         }
     }
 }

@@ -60,7 +60,7 @@ extension FeedScreen {
                     }
                     VStack(spacing: 0) {
                         if spent {
-                            walletMonthLine(WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
+                            walletMonthLine(WalletDoor.places.label,
                                             mask ?? Self.statementMoney(page.rest), page.places.isEmpty ? nil : .places)
                             if open == .places, !page.places.isEmpty {
                                 PlaceWords(places: page.places, total: page.rest, mask: mask) { feedSheet = .spendingPlace($0) }
@@ -69,14 +69,14 @@ extension FeedScreen {
                             }
                         }
                         if spent || tracked {
-                            walletMonthLine(WalletSection.subscriptions.label, mask ?? Self.statementMoney(page.recurring), .subscriptions)
+                            walletMonthLine(WalletDoor.subscriptions.label, mask ?? Self.statementMoney(page.recurring), .subscriptions)
                             if open == .subscriptions {
                                 walletMonthSubscriptions.padding(.bottom, DS.Space.s3).transition(.opacity)
                             }
                         }
                         if spent {
                             if page.feesTotal > 0 || !page.fees.isEmpty {
-                                walletMonthLine(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal),
+                                walletMonthLine(WalletDoor.fees.label, mask ?? Self.statementMoney(page.feesTotal),
                                                 page.fees.isEmpty ? nil : .fees)
                                 if open == .fees, !page.fees.isEmpty {
                                     walletMonthFees(page, mask: mask).padding(.bottom, DS.Space.s3).transition(.opacity)
@@ -119,7 +119,7 @@ extension FeedScreen {
         #endif
     }
 
-    private func walletMonthLine(_ name: String, _ figure: String, _ opens: WalletSection?) -> some View {
+    private func walletMonthLine(_ name: String, _ figure: String, _ opens: WalletDoor?) -> some View {
         // What a line is made of comes out under it. A page for each said
         // the month's own list a second time, a tap away from the month.
         AccountLine(label: name, value: figure, ink: DS.textPrimary,

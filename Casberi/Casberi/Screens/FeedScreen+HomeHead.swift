@@ -192,7 +192,7 @@ extension FeedScreen {
             chrome.watchedTokenID = id
         case .plans:
             chrome.openWallet()
-            chrome.landWallet(on: .subscriptions)
+            chrome.landWallet(at: .subscriptions)
         case .contact(let name): route.push(.contacts(name))
         case .note(let id):
             var ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.id == id })
@@ -820,25 +820,20 @@ extension FeedScreen {
 
     // MARK: - Activity, the head's third group
 
-    /// The places that stand now, the month's line among them.
-    var homeWidgets: [WalletSection] {
-        var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []
-        out.append(.activity)
-        if Earned.shared.usd() >= Earned.homeFloor { out.append(.earned) }
-        // **RISKS IS ALWAYS HERE**, a widget since the doors
-        // left the balance (2026-12-17).
-        if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }
-        if !FollowedNews.followed.isEmpty { out.append(.following) }
-        // Watchlist only once a token is watched, and the rest the same: a
-        // bubble never stands empty to nudge.
-        if !homeApps.isEmpty || !homeLinkedSources.isEmpty { out.append(.apps) }
-        if !SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty { out.append(.subscriptions) }
-        if !Watchlist.shared.tokens.isEmpty { out.append(.watchlist) }
+    /// Home's rows that stand now: none is here empty, to nudge.
+    var homeRowsStanding: Set<HomeChat.Row> {
+        var out: Set<HomeChat.Row> = [.month]
+        if RoundUps.setting.on { out.insert(.roundUps) }
+        if Earned.shared.usd() >= Earned.homeFloor { out.insert(.earned) }
+        // Risks is always here once there is an account to read.
+        if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.insert(.risks) }
+        if !FollowedNews.followed.isEmpty { out.insert(.following) }
+        // Watchlist only once a token is watched.
+        if !Watchlist.shared.tokens.isEmpty { out.insert(.watchlist) }
         #if DEBUG
-        // `-homeWidgetsSample "roundUps,spending,watchlist"`: these alone.
+        // `-homeWidgetsSample "roundUps,month,watchlist"`: these alone.
         if let spec = UserDefaults.standard.string(forKey: "homeWidgetsSample") {
-            let sample = Set(spec.split(separator: ",").compactMap { WalletSection(rawValue: String($0)) })
-            return out.filter { sample.contains($0) }
+            out.formIntersection(Set(spec.split(separator: ",").compactMap { HomeChat.Row(rawValue: String($0)) }))
         }
         #endif
         return out

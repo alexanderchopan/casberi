@@ -727,26 +727,35 @@ final class ShellChrome {
 
     /// Open a Wallet page from a door outside the Wallet's own (a search
     /// hit, Move, a link, a hook): a new trail, whatever room is on screen.
-    func landWallet(on section: WalletSection) {
-        // Round-ups has no page: every door that names it (its line in a
-        // card, a link, a launch flag) lands on Home with its row open.
-        let roundUps = section == .roundUps
-        if roundUps { MainActor.assumeIsolated { HomeChat.shared.show(.roundUps) } }
-        // Earned has none either: what was earned stands on Earn's own page.
-        let earned = section == .earned
-        if earned { moveAsk = MoveMenu.Verb.earn.rawValue; moveTray = true }
-        // Places, Subscriptions and Fees have none: each is a line of the
-        // month that folds out, so their doors land on the month, line open.
-        let folds = MonthRows.folds(section)
-        MainActor.assumeIsolated { MonthRows.shared.show(folds ? section : nil) }
+    func landWallet(on section: WalletSection) { land(section, line: nil) }
+
+    /// A door with no page of its own (its line in a card, a link, an ask,
+    /// a launch flag): it lands where the thing stands, already open.
+    func landWallet(at door: WalletDoor) {
+        switch door {
+        // Rows of Home, which open in place.
+        case .roundUps: MainActor.assumeIsolated { HomeChat.shared.show(.roundUps) }
+        case .watchlist: MainActor.assumeIsolated { HomeChat.shared.show(.watchlist) }
+        // What was earned stands on Earn's own page.
+        case .earned: moveAsk = MoveMenu.Verb.earn.rawValue; moveTray = true
+        // A sheet over Home, raised by the token's id.
+        case .watchedToken: break
         // The month's card stands on every account together, never on one pick.
-        if folds { walletScope = nil }
-        // The watchlist has none: it is a row of Home, which opens to the
-        // chart and every token. Its page was that row a second time.
-        let watchlist = section == .watchlist
-        if watchlist { MainActor.assumeIsolated { HomeChat.shared.show(.watchlist) } }
-        // A watched token is a sheet over Home.
-        let section = roundUps || earned || watchlist || section == .watchedToken ? WalletSection.home : folds ? .activity : section
+        case .places, .subscriptions, .fees: walletScope = nil
+        }
+        land(door.lands, line: door)
+    }
+
+    /// The same door from Home itself, as Home's own rows open a page.
+    func openWalletDoor(_ door: WalletDoor) {
+        guard WalletHere.isOn else { return }
+        landWallet(at: door)
+        walletTrailRoot = .activity(anchor: nil)
+        sourceRequest = CategoryFold.walletRoom
+    }
+
+    private func land(_ section: WalletSection, line: WalletDoor?) {
+        MainActor.assumeIsolated { MonthRows.shared.show(line) }
         MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
         walletTraceOff = true
         walletSection = section
@@ -1237,7 +1246,7 @@ final class ShellChrome {
             switch target {
             case .plan:
                 walletScope = nil
-                landWallet(on: .subscriptions)
+                landWallet(at: .subscriptions)
                 sourceRequest = CategoryFold.walletRoom
             }
         }

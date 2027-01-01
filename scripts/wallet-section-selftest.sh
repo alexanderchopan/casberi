@@ -73,16 +73,14 @@ for gone in ["holdings", "security", "comingUp", "risk", "watch", "cards", "acco
 }
 check(WalletSection.order.count == 1, "the wallet draws no tile row: one place is a label, not a control")
 check(WalletSection.activity.label == "Transactions", "the money's stream reads Transactions, the word its door on Home says (2026-12-07)")
-// **EVERY OTHER CASE IS A PAGE BEHIND A DOOR.** Home's five,
-// Holdings' four and Spending's four; together with the tiles they are
-// every case, each once, so a new scope cannot be silently unlisted. The
-// watchlist is Home's door trailing the day's mover, drawn apart from the
-// row, and a watched token is its page.
+// **EVERY OTHER CASE IS A PAGE BEHIND A DOOR.** Home's five, what you
+// hold's three and Settings' two; together with the tiles they are every
+// case, each once, so a new page cannot be silently unlisted.
 // A wallet you follow is a page behind Following.
-let watchlistPages: [WalletSection] = [.watchlist, .watchedToken, .followedWallet]
+let watchlistPages: [WalletSection] = [.followedWallet]
 // No app has a page of its own: Tacit's went to Holdings, Move and Receive.
 let appPages: [WalletSection] = []
-let doors = WalletSection.homeDoors + WalletSection.holdingsDoors + WalletSection.spendingDoors
+let doors = WalletSection.homeDoors + WalletSection.holdingsDoors
     + WalletSection.yourAccountDoors + watchlistPages + appPages
 check(Set(WalletSection.order).union(homePages).union(doors) == Set(WalletSection.allCases)
       && WalletSection.order.count + homePages.count + doors.count == WalletSection.allCases.count,
@@ -91,33 +89,34 @@ check(WalletSection.homeDoors == [.yourAccount, .following, .needsYou, .permissi
       "Home's doors are Your account, Following, Needs you, Permissions, Threats")
 check(WalletSection.holdingsDoors == [.apps, .positions, .nfts],
       "what you hold leads to Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
-check(WalletSection.spendingDoors == [.subscriptions, .places, .fees, .roundUps, .earned],
-      "Spending's doors are Subscriptions, Places, Fees, Round-ups, Earned")
-// The month names them Places, beside Subscriptions or alone (the
-// canvas, 2026-12-07, retiring #609's "The rest").
-check(WalletSection.placesLabel(alone: false) == "Places"
-      && WalletSection.placesLabel(alone: true) == "Places",
-      "the month's places are Places, beside Subscriptions or alone")
+// **A DOOR WITH NO PAGE IS NO PAGE.** A line of the month, a row of Home,
+// Earn's table and a token's sheet each said their thing a second time as a
+// page. They are named apart, so nothing can draw one as a page again.
+check(Set(WalletDoor.allCases) == [.subscriptions, .places, .fees, .roundUps, .watchlist, .earned, .watchedToken]
+      && WalletDoor.allCases.count == 7,
+      "the doors with no page are the month's three lines, Home's two rows, Earned and a watched token")
+check(WalletDoor.allCases.allSatisfy { WalletSection(rawValue: $0.rawValue) == nil },
+      "a door with no page is a page again")
+check(WalletDoor.allCases.filter(\.folds) == [.subscriptions, .places, .fees],
+      "the month's lines that fold out are Subscriptions, Places and Fees")
+for d in WalletDoor.allCases { check(d.lands == (d.folds ? .activity : .home), "\(d.rawValue) lands on the month if it is a line of it, else Home") }
+check(WalletDoor.places.label == "Places", "the month's places are Places")
 check(WalletSection.yourAccountDoors == [.recoveryKey, .nodes],
       "Settings is steps in the + thread; only the recovery check and Nodes have a page (2026-12-23)")
 // A page goes back to the page it opened from.
 for s in WalletSection.order { check(s.parent == nil && s.isTile, "\(s.rawValue) is a tile with no parent") }
 for s in WalletSection.homeDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
 for s in WalletSection.holdingsDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
-for s in [WalletSection.subscriptions, .places, .fees] { check(s.parent == .activity, "\(s.rawValue) goes back to the month") }
-for s in [WalletSection.roundUps, .earned] { check(s.parent == .home, "\(s.rawValue) is a row on Home, so it goes back there") }
 for s in WalletSection.yourAccountDoors { check(s.parent == .yourAccount, "\(s.rawValue) goes back to Your account") }
-check(WalletSection.watchlist.parent == .home, "the watchlist goes back to Home")
-check(WalletSection.watchedToken.parent == .home, "a watched token goes back to Home, where the watchlist is a row")
 check(WalletSection.following.label == "Following", "what you follow reads Following, never Accounts")
-check(WalletSection.subscriptions.label == "Subscriptions", "the page reads Subscriptions — Day's tile says it too")
+check(WalletDoor.subscriptions.label == "Subscriptions", "the month's line reads Subscriptions")
 
 check(WalletSection.order.first == .home, "home leads")
 
 check(WalletSection.home.isAlwaysPresent, "home is always present")
 check(!WalletSection.home.isConditional, "home is not conditional")
 check(!WalletSection.home.isConditional, "home is not conditional")
-for s in [WalletSection.subscriptions, .activity, .places, .permissions, .threats] {
+for s in [WalletSection.activity, .positions, .permissions, .threats] {
     check(s.isConditional, "\(s.rawValue) is conditional")
 }
 
@@ -150,14 +149,14 @@ for s in WalletSection.order {
 
 // RESOLVE falls back to Home, never to "the first present scope".
 check(WalletSection.resolve(nil, present: all) == .home, "nothing remembered resolves to home")
-check(WalletSection.resolve(.places, present: WalletSection.pages(tiles: all)) == .places, "a page resolves to itself")
-check(WalletSection.resolve(.places, present: [.home, .activity]) == .home,
+check(WalletSection.resolve(.positions, present: WalletSection.pages(tiles: all)) == .positions, "a page resolves to itself")
+check(WalletSection.resolve(.positions, present: [.home, .activity]) == .home,
       "an absent scope resolves to home")
-check(WalletSection.resolve(.activity, present: [.activity, .places]) == .activity,
+check(WalletSection.resolve(.activity, present: [.activity, .positions]) == .activity,
       "a present scope resolves to itself even without home")
 // The pair that tells "falls back to home" from "falls back to the first
 // present scope" — without it, both implementations pass every case above.
-check(WalletSection.resolve(.places, present: [.activity, .home]) == .home,
+check(WalletSection.resolve(.positions, present: [.activity, .home]) == .home,
       "an absent scope resolves to home, not to the first present scope")
 // A page has no tile, but its door opens it: a door that resolves against
 // the tiles alone draws Home under its title.
@@ -178,7 +177,7 @@ for s in WalletSection.allCases {
     check(!s.summary.isEmpty, "\(s.rawValue) carries an accessibility summary")
     check(s.summary != s.label, "\(s.rawValue)'s summary says more than its label")
 }
-check(WalletSection.places.id == "places", "id is the raw value")
+check(WalletSection.positions.id == "positions", "id is the raw value")
 
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   \(WalletSection.allCases.count) scopes, order, presence, resolve, shows, labels")
@@ -217,13 +216,17 @@ mutate() {
 mutate "the tile row comes back: Activity is a tile again beside Home" \
   's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .activity]/'
 mutate "the four tiles come back" \
-  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .needsYou, .activity, .places]/'
+  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .needsYou, .activity, .positions]/'
 mutate "home no longer leads" \
   's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.activity]/'
 mutate "resolve falls back to the first present scope instead of home" \
   's/guard let wanted, present\.contains\(wanted\) else \{ return \.home \}/guard let wanted, present.contains(wanted) else { return present.first ?? .home }/'
 mutate "the retired Security tile comes back as a scope" \
-  's/    case places\n/    case places\n    case security\n/'
+  's/    case nfts\n/    case nfts\n    case security\n/'
+mutate "a door with no page gets one more name nobody listed" \
+  's/    case places\n/    case places\n    case spending\n/'
+mutate "a line of the month lands on Home, its list shut" \
+  's/var lands: WalletSection \{ folds \? \.activity : \.home \}/var lands: WalletSection { .home }/'
 mutate "shows() lets a single scope draw a control" \
   's/present\.count > 1/present.count > 0/'
 # "Every tile gated again" is retired with the tile row: with Home
@@ -507,7 +510,7 @@ guard FeedScreen.swift "walletComingUpDays(upcoming)" \
   "Needs you no longer lists what's ahead"
 # The month's lines are groups' sums through Hide balances, never one purchase.
 # Round-ups is Home's own line, never part of what you spent.
-guard FeedScreen.swift 'walletMonthLine(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal)' \
+guard FeedScreen.swift 'walletMonthLine(WalletDoor.fees.label, mask ?? Self.statementMoney(page.feesTotal)' \
   "the month's Fees line no longer leads with its sum, through Hide balances"
 # One month, one figure: the page reads the whole month whatever window a page
 # under it picked, and Home's row and the bars add up the same reading.
@@ -518,7 +521,7 @@ guard FeedScreen.swift "let month = reading.roundUpsMonth" \
 guard FeedScreen.swift ': mask ?? (month < 0.005 ? "$0" : AppleWalletRoom.money(month, "USD")),' \
   "Home's Round-ups line no longer goes through Hide balances"
 # What your money earned is Home's own row, and the month never says it too.
-deny FeedScreen.swift 'walletMonthLine(WalletSection.earned.label' \
+deny FeedScreen.swift 'walletMonthLine(WalletDoor.earned.label' \
   "December says what you earned again — Home's list has a row for it"
 deny FeedScreen.swift "SpendingReading.shared.latest" \
   "a Spending door is one purchase again — the same row and figure as Activity's"
@@ -642,7 +645,7 @@ deny DSSectionSwitcher.swift "WalletSection" \
 # until it is named WITH its reason, which is the part that gets skipped).
 # The door, its page's title and its card take the one name (#609): a door
 # named Places must not open a page titled The rest.
-grep -q 'walletMonthLine(WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
+grep -q 'walletMonthLine(WalletDoor.places.label,' \
   Casberi/Casberi/Screens/FeedScreen+Month.swift \
   || fail "drift: the month's places line no longer takes its name from what stands beside it (#609)"
 # Places has no page: its names come out under its line, each opening its

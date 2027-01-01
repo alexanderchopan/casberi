@@ -469,13 +469,13 @@ extension FeedScreen {
             .onChange(of: chrome.walletSection) { _, section in
                 if section == nil || section == .home { SpendingReading.shared.show(month: nil) }
             }
-            DSHomeCard(glyph: WalletSection.watchlist.glyph, name: WalletSection.watchlist.label,
+            DSHomeCard(glyph: WalletDoor.watchlist.glyph, name: WalletDoor.watchlist.label,
                        figure: tokens.isEmpty ? nil
                            : mover.map { "\($0.symbol) \($0.change.words)" } ?? "\(tokens.count)",
                        figureTone: mover.map { $0.change.tone == .up ? DS.confirmInk : DS.destructiveInk }
                            ?? DS.textSecondary,
                        height: cardHeight) {
-                if tokens.isEmpty { homeAdd(.watch) } else { chrome.landWallet(on: .watchlist) }
+                if tokens.isEmpty { homeAdd(.watch) } else { chrome.landWallet(at: .watchlist) }
             }
         }
         // HOME FITS ONE SCREEN (user, 2026-11-14: "i wish the home tiles

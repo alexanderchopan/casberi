@@ -101,16 +101,11 @@ extension FeedScreen {
 
     /// The rows that stand now: none is here empty, to nudge.
     private func homeListRows(adding: Bool) -> [HomeChat.Row] {
-        let places = homeWidgets
+        let standing = homeRowsStanding
         return HomeChat.Row.allCases.filter { row in
-            switch row {
-            case .month: places.contains(.activity) && !adding
-            case .roundUps: places.contains(.roundUps) && !adding
-            case .earned: places.contains(.earned)
-            case .following: places.contains(.following)
-            case .watchlist: places.contains(.watchlist)
-            case .risks: places.contains(.threats) && !adding
-            }
+            guard standing.contains(row) else { return false }
+            // While something is being added the list keeps to what can be added to.
+            return !adding || !(row == .month || row == .roundUps || row == .risks)
         }
     }
 
@@ -133,7 +128,7 @@ extension FeedScreen {
                             state: open, act: { homeOpenRow(.roundUps) }) { AssetMark(name: "USDC", size: DS.Mark.row) }
         case .earned:
             let places = Earned.shared.places()
-            HomeHoldingLine(name: WalletSection.earned.label, figure: mask ?? AppleWalletRoom.money(Earned.shared.usd(), "USD"),
+            HomeHoldingLine(name: WalletDoor.earned.label, figure: mask ?? AppleWalletRoom.money(Earned.shared.usd(), "USD"),
                             figureAs: .heavy, state: nil, act: {
                                 // What it earned and where it earns are one page: Earn's table.
                                 MoveGrow.shared.open(.earn, chrome, start: nil)
@@ -156,7 +151,7 @@ extension FeedScreen {
             let mover = WatchlistRules.biggestMover(tokens, quotes: WatchlistPrices.shared.quotes)
             // Quiet: Home stands on this figure every day, and red every day
             // would say something needs you.
-            HomeHoldingLine(name: WalletSection.watchlist.label,
+            HomeHoldingLine(name: WalletDoor.watchlist.label,
                             // Which token, once there is more than one to mean.
                             figure: mover.map { tokens.count > 1 ? "\($0.symbol) \($0.change.words)" : $0.change.words },
                             figureInk: DS.textSecondary, figureAs: .flaps,
@@ -440,10 +435,10 @@ extension FeedScreen {
 
     private static func homeChatAsked(_ ask: HomeChat.Ask) -> String {
         switch ask {
-        case .earned: WalletSection.earned.label
-        case .roundUps: WalletSection.roundUps.label
+        case .earned: WalletDoor.earned.label
+        case .roundUps: WalletDoor.roundUps.label
         case .following: WalletSection.following.label
-        case .watchlist: WalletSection.watchlist.label
+        case .watchlist: WalletDoor.watchlist.label
         case .risks: WalletSection.threats.label
         case .added(let one): one.asked
         }
@@ -453,7 +448,7 @@ extension FeedScreen {
         switch ask {
         // Earned opens Earn and is never answered in place.
         case .earned:
-            return Text(verbatim: WalletSection.earned.label)
+            return Text(verbatim: WalletDoor.earned.label)
         case .roundUps:
             let sum = mask ?? AppleWalletRoom.money(SpendingReading.shared.roundUpsMonth, "USD")
             return Text("You rounded up \(HomeThread.figure(sum)) in \(Self.homeChatMonth(.now))")

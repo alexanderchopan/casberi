@@ -35,18 +35,11 @@ extension FeedScreen {
     /// and so is an app's page opened from it (user, 2026-12-07: a map of
     /// one tile "makes no sense for the individual pages").
     func walletHeadHugs(_ section: WalletSection) -> Bool {
-        // Places' and Fees' heads are type too (2026-12-07): the fixed box
-        // left most of itself black under three lines.
         Self.statementHugs(section) || (section == .apps && (selectedSeat == nil || linkedHeadIsType))
-            || section == .places || section == .fees || section == .subscriptions
-            // Round-ups' heap is as tall as its coins (2026-12-07).
-            || section == .roundUps || section == .earned
-            // A page's opening bubble sets its own height (2026-12-15).
-            // Empty or still reading, the box keeps its size: the drawing of
-            // what would fill it takes the height it is offered.
-            || section == .watchedToken
+            // A page's opening bubble sets its own height. Empty or still
+            // reading, the box keeps its size: the drawing of what would
+            // fill it takes the height it is offered.
             || (section == .positions && walletPositionCount > 0)
-            || (section == .watchlist && !walletScopeIsEmpty(.watchlist))
     }
 
     /// Linked has accounts to total: every app's, or the picked app's.
@@ -131,15 +124,8 @@ extension FeedScreen {
             EmptyView()
         case .following, .recoveryKey, .nodes:
             walletPageFigure(section, upcoming: upcoming)
-        // A row of Home and a sheet: neither is a page.
-        case .watchlist, .watchedToken:
-            EmptyView()
         // A wallet you follow draws its money in its first rows.
         case .followedWallet:
-            EmptyView()
-        // No page of their own: each is a line of the month, a row of Home
-        // or Earn's table, and its doors land there.
-        case .places, .fees, .subscriptions, .roundUps, .earned:
             EmptyView()
         // **NFTS DRAW NO MAP OF YOUR TOKENS (user, 2026-12-03:
         // "when i click nfts i am taken to a treemap of my tokens").** The
@@ -550,12 +536,10 @@ extension FeedScreen {
 
     func walletScopeIsEmpty(_ section: WalletSection) -> Bool {
         switch section {
-        // Subscriptions and Spending are decided by their own reading, in
-        // their figure; Activity and Home's doors state their own count,
-        // an empty one included.
-        case .home, .subscriptions, .places, .fees, .roundUps, .earned,
-             .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
-             .watchlist, .watchedToken, .followedWallet:
+        // Activity and Home's doors state their own count, an empty one
+        // included.
+        case .home, .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
+             .followedWallet:
             return false
         case .positions, .apps, .nfts:
             return walletNothingHeld
@@ -563,28 +547,11 @@ extension FeedScreen {
     }
 
 
-    /// **THE SCOPES AN APP PICK CANNOT FILL.** Security is
-    /// an address's reading, and an app pick clears it, so it is inert
-    /// for every app. Subscriptions are inert only when this app has
-    /// none: a card pays a subscription.
-    /// Home never is. On All, nothing is inert: an empty
-    /// scope there explains itself.
+    /// **THE PAGES AN APP PICK CANNOT FILL.** Risks, Permissions and
+    /// Settings are an address's readings, which an app pick clears, so they
+    /// are inert for every app. Home never is.
     func walletInertSections(visible: [Thing], upcoming: [Thing]) -> Set<WalletSection> {
-        // Spending reads the picked app's own rows (amending
-        // the earlier scope rule): a card's charges stand there, so it stays lit for an app
-        // that spends, and dims for one that does not. Fees and Round-ups
-        // are a wallet's: a card pays no gas.
-        // Permissions, Threats and Your account are an address's readings,
-        // which an app pick clears, as Security was.
-        // Markets is what YOU watch, no account's, so it stays lit.
-        var out: Set<WalletSection> = [.fees, .roundUps, .earned,
-                                       .permissions, .threats, .yourAccount, .recoveryKey, .nodes]
-        if case .app(let sources) = walletSpendingScope, sources.isEmpty {
-            out.insert(.places)
-        }
-        if SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty {
-            out.insert(.subscriptions)
-        }
+        var out: Set<WalletSection> = [.permissions, .threats, .yourAccount, .recoveryKey, .nodes]
         // **AN APP THAT READS ONLY BALANCES HAS NO ACTIVITY (ruled, item
         // 5):** Acorns lands its accounts, states not moves, so its Activity
         // dims rather than open on "0 transactions this month".

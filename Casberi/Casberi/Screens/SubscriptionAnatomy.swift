@@ -159,7 +159,7 @@ enum SubscriptionWords {
     static let wayOutGlyph = "arrow.up.right"
     /// The glyph of a door into a connected app's feed.
     static let appGlyph = "arrow.right"
-    /// The Subscriptions tiles' glyph (`WalletSection.subscriptions`), for a
+    /// The Subscriptions tiles' glyph (`WalletDoor.subscriptions`), for a
     /// door to a paid plan.
     static let planGlyph = "arrow.triangle.2.circlepath"
 }

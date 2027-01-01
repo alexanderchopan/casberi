@@ -698,7 +698,7 @@ struct HomeAddChat: View {
             return {
                 close {
                     chrome.openWallet()
-                    chrome.landWallet(on: .subscriptions)
+                    chrome.landWallet(at: .subscriptions)
                 }
             }
         case .contact(let name): return { close { route.push(.contacts(name)) } }

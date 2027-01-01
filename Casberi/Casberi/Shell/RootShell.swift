@@ -177,8 +177,12 @@ struct RootShell: View {
                         chrome.landWallet(on: s)
                     }
                 }
+                // A name with no page: Home or the month, the thing open.
+                if let door = WalletDoor(rawValue: raw) {
+                    if PhoneHome.isOn, room == CategoryFold.walletRoom { chrome.openWalletDoor(door) } else { chrome.landWallet(at: door) }
+                }
                 // `-watchedToken <id>`: which token `watchedToken` shows.
-                if raw == WalletSection.watchedToken.rawValue {
+                if raw == WalletDoor.watchedToken.rawValue {
                     chrome.watchedTokenID = UserDefaults.standard.string(forKey: "watchedToken")
                     NSLog("[Casberi] watchedToken: %@", chrome.watchedTokenID ?? "none")
                 }

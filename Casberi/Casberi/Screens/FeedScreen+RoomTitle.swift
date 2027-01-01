@@ -340,21 +340,13 @@ extension FeedScreen {
         // The Wallet's tile, now a page: "Wallet · Holdings".
         if source == CategoryFold.walletRoom, pinnedWalletSection == nil,
            let section = chrome.walletSection, section != .home {
-            // A token's page is named by the token.
-            if section == .watchedToken, let token = Watchlist.shared.token(chrome.watchedTokenID) {
-                return token.symbol
-            }
             // A wallet you follow is named by its own name.
             if section == .followedWallet, let address = selectedWallet {
                 return walletFollowingSlots.first { WalletWatch.sameAddress($0.id, address) }?.name
                     ?? WalletStore.shortAddress(address)
             }
-            // The page is named as its door was (`WalletSection.placesLabel`).
             // Your transactions are the month's, and it is named for it.
             if section == .activity, walletMonthOn { return SpendingReading.shared.monthName }
-            if section == .places {
-                return WalletSection.placesLabel(alone: SpendingReading.shared.page.subscriptions.isEmpty)
-            }
             return section.label
         }
         return nil

@@ -214,13 +214,9 @@ extension FeedScreen {
                 case .activity:
                     walletActivitySections(all, nextEventID: nextEventID)
                 case .yourAccount, .following, .needsYou, .permissions, .threats,
-                     .positions, .apps, .nfts, .places, .fees, .roundUps, .earned, .recoveryKey, .nodes,
-                     .watchlist, .watchedToken, .followedWallet:
+                     .positions, .apps, .nfts, .recoveryKey, .nodes, .followedWallet:
                     walletPageSections(section, all: all, upcoming: upcoming,
                                        nextEventID: nextEventID)
-                // A line of the month, which is where its doors land.
-                case .subscriptions:
-                    EmptyView()
                 }
             })
         default:
