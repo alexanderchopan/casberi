@@ -36,6 +36,13 @@ extension FeedScreen {
         chrome.openWalletPage(section, fromActivity: nil, keepingScope: true)
     }
 
+    /// Your own positions are at the foot of Earn's page: it opens there.
+    func homeOpenPositions() {
+        DSHaptic.selection()
+        chrome.earnToPositions = true
+        MoveGrow.shared.open(.earn, chrome, start: nil)
+    }
+
     /// A wallet you follow, from Home: its page, out of `row` where that is not
     /// its own, and back to Home.
     func homeOpenFollowed(_ address: String, from row: String? = nil) {

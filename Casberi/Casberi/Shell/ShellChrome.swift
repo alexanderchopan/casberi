@@ -873,6 +873,13 @@ final class ShellChrome {
     /// drift apart.
     var walletSections: [WalletSection] = []
 
+    /// Your own account's last live reading, for Earn's foot: the positions
+    /// it holds that Earn's table does not list.
+    var ownPositions = WalletLiveState()
+    /// Earn opens on its Positions plate, once: the door in All and the loan
+    /// ask on Home both lead there.
+    var earnToPositions = false
+
     /// Which of the Notes room's tiles is standing — Text,
     /// Folders or Voice; never New or Search, which are verbs. Here rather than
     /// in `FeedScreen.@State` because the screen is destroyed on every room

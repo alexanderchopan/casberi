@@ -746,7 +746,7 @@ struct MoveLendSentence<Head: View>: View {
         }, header: AnyView(EmptyView()), bleed: Self.cardOut, lift: MoveReceipt.gap, lines: {
             EmptyView()
         }, content: {
-            ScrollViewReader { _ in
+            ScrollViewReader { proxy in
                 MoveDeckScroll {
                     VStack(spacing: HomeThread.gap) {
                         moneyCard
@@ -761,8 +761,25 @@ struct MoveLendSentence<Head: View>: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, DS.Space.s4)
                         }
+                        // What your own account holds that the table does
+                        // not list (a loan, a perp, a pool), last.
+                        EarnPositions(live: chrome.ownPositions)
+                            .padding(.horizontal, HomePlaceBand.inset)
+                            .id(Self.positionsPlate)
                     }
                     .padding(.top, Self.cardTop)
+                }
+                // Opened from Positions in All, or the loan ask: the plate
+                // comes into view once the page has settled.
+                .task {
+                    #if DEBUG
+                    // `-earnToPositions YES`: as the door in All opens it.
+                    if UserDefaults.standard.bool(forKey: "earnToPositions") { chrome.earnToPositions = true }
+                    #endif
+                    guard chrome.earnToPositions else { return }
+                    chrome.earnToPositions = false
+                    try? await Task.sleep(for: .milliseconds(450))
+                    withAnimation(DS.Motion.standard) { proxy.scrollTo(Self.positionsPlate, anchor: .bottom) }
                 }
             }
         }, word: { EmptyView() })
@@ -782,6 +799,8 @@ struct MoveLendSentence<Head: View>: View {
         if mode == nil { move.wanted = nil }
         DSHaptic.selection()
     }
+
+    private static var positionsPlate: String { "earnPositions" }
 
     /// Past the page's own edge, to where Home's money stands.
     private static var cardOut: CGFloat { DSRoomChassis.leadInset - HomeSlipPaper.margin }

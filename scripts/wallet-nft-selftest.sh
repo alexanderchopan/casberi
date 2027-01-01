@@ -225,7 +225,7 @@ if not re.search(r'case \.nfts:\n\s*VStack[^\n]*\n\s*if let entry = nftShelfEntr
 if not re.search(r'func walletHeadBoxless\(.*?case \.nfts: walletNFTCount == nil\n', src, re.S):
     sys.exit("  ✗ the NFTs page reserves an empty box over its list again")
 PY
-grep -q 'static let holdingsDoors: \[WalletSection\] = \[.apps, .positions, .nfts\]' \
+grep -q 'static let holdingsDoors: \[WalletSection\] = \[.apps, .nfts\]' \
   Casberi/Casberi/Model/WalletSection.swift \
   || fail "NFTs is not one of Holdings' doors — it would be a tile again"
 ok "the NFT rows stand behind Holdings' NFTs door, in Holdings' box"

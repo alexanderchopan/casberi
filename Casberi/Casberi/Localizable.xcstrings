@@ -5102,34 +5102,6 @@
         }
       }
     },
-    "%@ borrowed" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ prestados"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@を借入"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 대출"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已借 %@"
-          }
-        }
-      }
-    },
     "%@ bought" : {
       "localizations" : {
         "es" : {
@@ -134923,35 +134895,6 @@
         }
       }
     },
-    "In positions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En posiciones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ポジションの合計"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "포지션 합계"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "持仓中"
-          }
-        }
-      }
-    },
     "In progress" : {
       "localizations" : {
         "es" : {
@@ -150667,34 +150610,6 @@
         }
       }
     },
-    "Money lent, pooled, staked or held as a perp." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dinero prestado, en fondos, en staking o en perpetuos."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "貸出、プール、ステーキング、パーペチュアルの資金。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "대출, 풀, 스테이킹 또는 무기한 선물 자금."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "借出、入池、质押或持有永续合约的资金。"
-          }
-        }
-      }
-    },
     "Money out" : {
       "localizations" : {
         "es" : {
@@ -162293,34 +162208,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "没有资金池交易它"
-          }
-        }
-      }
-    },
-    "No positions" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sin posiciones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ポジションなし"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "포지션 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "无持仓"
           }
         }
       }

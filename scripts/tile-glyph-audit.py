@@ -27,7 +27,7 @@ SIX CHECKS, static, no build:
   D. One symbol, one meaning, across `ScopeTileGlyph`'s table and the dock's
      category glyphs (`CategoryFold.glyphs`).
   E. The symbols the user reserved keep their one owner (the Wallet's card,
-     Positions' columns, Review's shield, Risk's shield, Permissions' key).
+     Review's shield, Risk's shield, Permissions' key).
   F. `ScopeTileGlyph.all` reads the dock's All glyph rather than retyping it,
      and every `ScopeTileGlyph` constant is worn somewhere outside its own
      declaration: a constant nothing reads is a meaning with no tile, the
@@ -72,7 +72,7 @@ ALIASES = {
 # Symbols the user named as one meaning's own (2026-09-18; the Wallet's
 # moved from the credit card to the dollar sign, and the dollar
 # sign to Move, when the Wallet took its tab's wallet).
-RESERVED = [("building.columns", "positions"), ("dollarsign", "move"),
+RESERVED = [("dollarsign", "move"),
             ("checkmark.shield", "review"),
             ("shield", "risk"), ("key", "permissions")]
 
@@ -257,7 +257,6 @@ extension WalletSection: DSTileScope {
         case .watch:     return ScopeTileGlyph.watch
         // The two Wallet restructure aliases, so the clean fixture holds the cases the
         // real `ALIASES` table names (check C flags an alias with no case).
-        case .following: return ScopeTileGlyph.accounts
         case .followedWallet: return ScopeTileGlyph.accounts
         case .needsYou:  return ScopeTileGlyph.alerts
         // The alias: Nodes wears the node's glyph.

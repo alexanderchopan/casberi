@@ -145,7 +145,10 @@ extension FeedScreen {
         out += things.filter { !isAhead($0) }.map { homeWalletAsk($0).from(.walletRow) }
         if walletBorrowAtRisk, let loan = walletNearestLoan {
             out.append(HomeAsk(id: "loan", lead: .app(loan.name), title: String(localized: "Your loan \(loan.fall)"),
-                               line: String(localized: "\(loan.name) · add to it or repay")) { homeOpen(.positions) })
+                               line: String(localized: "\(loan.name) · add to it or repay")) {
+                // The loan is on the wallet that holds it: one you follow, or Earn's foot.
+                if let owner = walletLive.followedLoanOwner { homeOpenFollowed(owner) } else { homeOpenPositions() }
+            })
         }
         // What the Wallet asks that is no thing of yours (a signature, a
         // deposit refused, a card): its own page lists them.

@@ -17,7 +17,7 @@ extension FeedScreen {
 
     /// Holdings' own pages stand in one reply bubble, so they share its place.
     static func walletDoorAnchor(_ section: WalletSection) -> String {
-        [.apps, .positions, .nfts].contains(section) ? "wallet.doors.holdings" : "wallet.door.\(section.rawValue)"
+        [.apps, .nfts].contains(section) ? "wallet.doors.holdings" : "wallet.door.\(section.rawValue)"
     }
 
     /// A Wallet row's figure: Activity's money rung, tabular, one line.
@@ -318,9 +318,6 @@ extension FeedScreen {
             // (`KnownRisks`), then the fakes behind Seen.
             walletKnownRisksSection(relied.filter { risk in !fresh.contains { $0.seenID == risk.seenID } })
             walletSeenThreatsSection(flaggedThreats.filter { thing in !fakes.contains { $0.id == thing.id } })
-        case .positions:
-            if walletPositionCount == 0 { walletSkeletonRowsSection }
-            walletPositionsSections
         case .apps:
             walletHolderAppsPage(all: all, nextEventID: nextEventID)
         case .nfts:

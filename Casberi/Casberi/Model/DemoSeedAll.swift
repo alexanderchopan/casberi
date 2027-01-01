@@ -2610,6 +2610,8 @@ enum DemoSeedAll {
         ("0x7f3e9b2c5a184d6e0f9b3c7a2d5e8f1b4c6a9d20", "Savings"),
         ("0x4c8d1a7e3b9f2650c8d4a1e7b3f9526048d1a7e3", "Hardware"),
     ]
+    /// The followed wallet the demo's loans and pools belong to.
+    static var demoBorrower: String { demoWallets[2].address }
 
     /// Which watched wallet a given transfer belongs to. Most stay on the
     /// everyday wallet — the shelf should read as one wallet you live in and

@@ -56,8 +56,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     case nodes
 
     // ── Holdings' doors ──────────────────────────────────────────────────────
-    /// Lending, perps, liquidity, stakes and orders.
-    case positions
     /// The apps that made you a wallet.
     case apps
     case nfts
@@ -77,7 +75,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// its tile).
     static let homeDoors: [WalletSection] = [.yourAccount, .needsYou]
     /// The pages Home's holdings card leads to: each goes back to Home.
-    static let holdingsDoors: [WalletSection] = [.apps, .positions, .nfts]
+    static let holdingsDoors: [WalletSection] = [.apps, .nfts]
     /// Your account's doors: the recovery key's check.
     static let yourAccountDoors: [WalletSection] = [.recoveryKey, .nodes]
 
@@ -129,7 +127,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .needsYou:        return String(localized: "Needs you")
         // The title names the wallet itself (`FeedScreen+RoomTitle`).
         case .followedWallet:  return String(localized: "Account")
-        case .positions:       return String(localized: "Positions")
         // "Linked", never "Accounts" (user, 2026-12-07): Home drew both
         // while Settings was named Accounts. What a bank, an exchange or
         // an app holds for you, linked to Casberi.
@@ -148,7 +145,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .yourAccount:     return String(localized: "Your account's keys and round-ups")
         case .needsYou:        return String(localized: "What waits on you, what to look at, and what you have allowed")
         case .followedWallet:  return String(localized: "A wallet you follow")
-        case .positions:       return String(localized: "Money lent, pooled, staked or held as a perp")
         case .apps:            return String(localized: "What each account holds for you")
         case .nfts:            return String(localized: "Your collections")
         case .recoveryKey:     return String(localized: "Whether your recovery key still works")
@@ -172,7 +168,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .yourAccount:     return String(localized: "No account yet")
         case .needsYou:        return String(localized: "Nothing waiting")
         case .followedWallet:  return String(localized: "Nothing read yet")
-        case .positions:       return String(localized: "No positions")
         case .apps:            return String(localized: "No accounts")
         case .nfts:            return String(localized: "No collections")
         case .recoveryKey:     return String(localized: "Not checked yet")
@@ -197,8 +192,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Lookalike addresses, fake tokens, fake transfers.")
         case .followedWallet:
             return String(localized: "What it did since you looked, what it holds, and its moves.")
-        case .positions:
-            return String(localized: "Money lent, pooled, staked or held as a perp.")
         case .apps:
             return String(localized: "Banks, exchanges and apps, largest first.")
         case .nfts:

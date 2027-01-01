@@ -165,6 +165,13 @@ struct WalletWarning: Identifiable, Equatable {
 /// it before the split.
 struct WalletLiveState: Equatable {
     var positions: [WalletDeFi.Position] = []
+    /// Which of the addresses read are your own account's, lowercased. Loans
+    /// are read for every wallet, so one you follow still warns; only your
+    /// own are listed as yours. Nil while every address read is yours.
+    var ownHex: Set<String>? = nil
+    /// The wallet you follow that holds the loan nearest its line, in the
+    /// spelling you follow it by. Nil when that loan is your own account's.
+    var followedLoanOwner: String? = nil
     /// The Morpho book (2026-07-21) — market positions + vault deposits,
     /// read beside Aave's in the same parallel pass.
     var morpho: MorphoDeFi.Book = MorphoDeFi.Book()
@@ -229,6 +236,8 @@ struct WalletLiveState: Equatable {
     static func == (a: WalletLiveState, b: WalletLiveState) -> Bool {
         a.asOf == b.asOf
             && a.warnings == b.warnings
+            && a.ownHex == b.ownHex
+            && a.followedLoanOwner == b.followedLoanOwner
             && a.flagged.map(\.id) == b.flagged.map(\.id)
             && a.activeApprovals.map(\.id) == b.activeApprovals.map(\.id)
             && a.exposure == b.exposure
@@ -289,16 +298,22 @@ enum WalletWatch {
             // three spenders. Roll them up the way the live path does, over
             // the demo's own books and the approval rows the seed lands.
             var s = WalletDemoState.state
-            // The demo's loans and pools are your account's: a wallet you
-            // follow there holds none.
-            // `-followedPositionsSample YES` keeps them, to draw that page's plate.
-            if let scope, let mine = YourAccountDemo.shownAddress, !sameAddress(scope, mine),
-               !UserDefaults.standard.bool(forKey: "followedPositionsSample") {
+            // The demo's loans and pools are the Hardware wallet's, which it
+            // follows: its own account borrowed nothing. With nothing picked
+            // the loans are still read, so Home warns of them and opens that
+            // wallet; the rest is on its page.
+            // `-ownPositionsSample YES` gives them all to your account, to
+            // draw the Positions plate at Earn's foot.
+            let theirs = scope.map { sameAddress($0, DemoSeedAll.demoBorrower) } ?? false
+            let sample = UserDefaults.standard.bool(forKey: "ownPositionsSample")
+            if !theirs, !(scope == nil && sample) {
                 let none = WalletLiveState()
-                s.positions = none.positions; s.morpho = none.morpho; s.uniswap = none.uniswap
+                if scope != nil { s.positions = none.positions; s.morpho = none.morpho }
+                s.uniswap = none.uniswap
                 s.hyperliquid = none.hyperliquid; s.aerodrome = none.aerodrome; s.worldApp = none.worldApp
                 s.etherfiCash = none.etherfiCash; s.etherfiUnstake = none.etherfiUnstake
                 s.aztecStaking = none.aztecStaking; s.zfiOrders = none.zfiOrders
+                if scope == nil { s.ownHex = []; s.followedLoanOwner = DemoSeedAll.demoBorrower }
             }
             let walletRows = ((try? context.fetch(FetchDescriptor<Thing>(
                 predicate: #Predicate { $0.source == "Wallet" }))) ?? []).live
@@ -360,14 +375,14 @@ enum WalletWatch {
             return lastReading(scopeTo: scope, context: context) ?? withFlags(WalletLiveState(), scopeTo: scope, context: context)
         }
 
-        // What is lent, borrowed or staked is read for your own account when
-        // nothing is picked, as the balance is: a loan on a wallet you follow
-        // is that wallet's, and its page reads it. Signatures waiting and
-        // what can spend still cover every address, since a Safe you sign
-        // for is one you follow.
+        // Pools, perps, stakes and orders are read for your own account when
+        // nothing is picked, as the balance is: a followed wallet's are on
+        // its page. Loans are read for every wallet, since one you follow
+        // still warns you on Home. Signatures waiting and what can spend
+        // cover every address too: a Safe you sign for is one you follow.
         let mine = WalletLiveScope.own(resolved, own: own) { owner[$0.lowercased()] }
-        async let defi = WalletDeFi.positions(addresses: mine)
-        async let morphoBook = MorphoDeFi.book(addresses: mine)
+        async let defi = WalletDeFi.positions(addresses: resolved)
+        async let morphoBook = MorphoDeFi.book(addresses: resolved)
         async let uniswapBook = UniswapLiquidity.book(addresses: mine)
         async let hyperBook = HyperliquidDeFi.book(addresses: mine)
         async let aeroBook = AerodromeDeFi.book(addresses: mine)
@@ -419,7 +434,8 @@ enum WalletWatch {
         // Priced from the checks just read — no second pass over the chain
         // (2026-08-03).
         let exposure = await WalletApprovalExposure.from(checked: dedupedChecked)
-        let state = WalletLiveState(
+        let ownHex: Set<String>? = own == nil ? nil : Set(mine.map { $0.lowercased() })
+        var state = WalletLiveState(
             positions: positions,
             morpho: morpho,
             uniswap: uniswap,
@@ -441,6 +457,8 @@ enum WalletWatch {
             activeApprovals: dedupedApprovals,
             exposure: exposure,
             acting: await actingRead)
+        state.ownHex = ownHex
+        if let ownHex, let hex = state.nearestLoanHex, !ownHex.contains(hex) { state.followedLoanOwner = owner[hex] ?? hex }
         remember(state, scopeTo: scope)
         return state
     }

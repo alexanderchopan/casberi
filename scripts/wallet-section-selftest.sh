@@ -87,7 +87,7 @@ check(Set(WalletSection.order).union(homePages).union(doors) == Set(WalletSectio
       "Home, its pages and the doors list every case once")
 check(WalletSection.homeDoors == [.yourAccount, .needsYou],
       "Home's doors are Your account and Needs you: what waits, the risks and what you allowed are one page")
-check(WalletSection.holdingsDoors == [.apps, .positions, .nfts],
+check(WalletSection.holdingsDoors == [.apps, .nfts],
       "what you hold leads to Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
 // **A DOOR WITH NO PAGE IS NO PAGE.** A line of the month, a row of Home,
 // Earn's table and a token's sheet each said their thing a second time as a
@@ -117,7 +117,7 @@ check(WalletSection.order.first == .home, "home leads")
 check(WalletSection.home.isAlwaysPresent, "home is always present")
 check(!WalletSection.home.isConditional, "home is not conditional")
 check(!WalletSection.home.isConditional, "home is not conditional")
-for s in [WalletSection.activity, .positions, .needsYou] {
+for s in [WalletSection.activity, .needsYou] {
     check(s.isConditional, "\(s.rawValue) is conditional")
 }
 
@@ -150,14 +150,14 @@ for s in WalletSection.order {
 
 // RESOLVE falls back to Home, never to "the first present scope".
 check(WalletSection.resolve(nil, present: all) == .home, "nothing remembered resolves to home")
-check(WalletSection.resolve(.positions, present: WalletSection.pages(tiles: all)) == .positions, "a page resolves to itself")
-check(WalletSection.resolve(.positions, present: [.home, .activity]) == .home,
+check(WalletSection.resolve(.nfts, present: WalletSection.pages(tiles: all)) == .nfts, "a page resolves to itself")
+check(WalletSection.resolve(.nfts, present: [.home, .activity]) == .home,
       "an absent scope resolves to home")
-check(WalletSection.resolve(.activity, present: [.activity, .positions]) == .activity,
+check(WalletSection.resolve(.activity, present: [.activity, .nfts]) == .activity,
       "a present scope resolves to itself even without home")
 // The pair that tells "falls back to home" from "falls back to the first
 // present scope" — without it, both implementations pass every case above.
-check(WalletSection.resolve(.positions, present: [.activity, .home]) == .home,
+check(WalletSection.resolve(.nfts, present: [.activity, .home]) == .home,
       "an absent scope resolves to home, not to the first present scope")
 // A page has no tile, but its door opens it: a door that resolves against
 // the tiles alone draws Home under its title.
@@ -178,7 +178,7 @@ for s in WalletSection.allCases {
     check(!s.summary.isEmpty, "\(s.rawValue) carries an accessibility summary")
     check(s.summary != s.label, "\(s.rawValue)'s summary says more than its label")
 }
-check(WalletSection.positions.id == "positions", "id is the raw value")
+check(WalletSection.nfts.id == "nfts", "id is the raw value")
 
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   \(WalletSection.allCases.count) scopes, order, presence, resolve, shows, labels")
@@ -217,7 +217,7 @@ mutate() {
 mutate "the tile row comes back: Activity is a tile again beside Home" \
   's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .activity]/'
 mutate "the four tiles come back" \
-  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .needsYou, .activity, .positions]/'
+  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .needsYou, .activity, .nfts]/'
 mutate "home no longer leads" \
   's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.activity]/'
 mutate "resolve falls back to the first present scope instead of home" \
@@ -478,7 +478,7 @@ guard FeedScreen.swift "WalletSection.present()" \
   "the strip is deriving its scopes from evidence again — five chips vanish on the wallet that most needs to learn what they are"
 deny  FeedScreen.swift "WalletSection.present(holdings:" \
   "present() is being handed evidence again — the removed gate"
-guard FeedScreen.swift "case .positions, .apps, .nfts:" \
+guard FeedScreen.swift "case .apps, .nfts:" \
   "the holdings pages no longer share one empty gate — a page and its tile could disagree"
 guard FeedScreen.swift "var walletNothingHeld: Bool { blockStream.els.isEmpty }" \
   "holdings' empty gate no longer reads the treemap's own doc — figure and empty state drift, and the slot shows both or neither"
@@ -617,7 +617,7 @@ ok = ok and "assets.prefix(shown)" in cards and "HomePlaceCard(" not in rest
 door = body("homeAllDoor")
 ok = ok and "homeMoreLine(" in door and "\"Less\"" in door and " more\")" in body("homeMoreLine")
 ok = ok and "homeMoreLine(" not in rows and "\"Less\"" not in rows and "HomePlaceCard(band: HomePlaceBand.rest, open: fold.more, last: true, group: true)" in cards and "homeAllDoor(" not in cards
-order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "\"Hidden\"")]
+order = [extras.find(k) for k in ("String(localized: \"Positions\")", "WalletSection.nfts.label", "\"Hidden\"")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")
 # A Linked account's line is the one door out: its app's transactions (2026-12-19).

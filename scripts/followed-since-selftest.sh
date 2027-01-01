@@ -138,8 +138,15 @@ grep -q 'func markSeen' "$NEWS" || fail "nothing marks a followed wallet looked 
 grep -q 'liveState(scopeTo: scope, own: own, context: modelContext)' Casberi/Casberi/Screens/FeedScreen+Actions.swift \
     && grep -q 'let own = walletOwnOnly' Casberi/Casberi/Screens/FeedScreen+Actions.swift \
     || fail "Home reads positions for every address again, a followed wallet's included"
-[[ "$(grep -c 'addresses: mine)' Casberi/Casberi/Model/WalletWarnings.swift)" == 10 ]] \
-    || fail "a positions book reads every address again, not your own"
+[[ "$(grep -c 'addresses: mine)' Casberi/Casberi/Model/WalletWarnings.swift)" == 8 ]] \
+    || fail "a pools, perps, stakes or orders book reads every address again, not your own"
+# Loans are read for every wallet, so one you follow still warns on Home, and
+# the warning opens the wallet that holds the loan.
+grep -q 'async let defi = WalletDeFi.positions(addresses: resolved)' Casberi/Casberi/Model/WalletWarnings.swift \
+    && grep -q 'async let morphoBook = MorphoDeFi.book(addresses: resolved)' Casberi/Casberi/Model/WalletWarnings.swift \
+    || fail "a followed wallet's loan is no longer read, so it no longer warns on Home"
+grep -q 'if let owner = walletLive.followedLoanOwner { homeOpenFollowed(owner) } else { homeOpenPositions() }' Casberi/Casberi/Screens/FeedScreen+HomeNeeds.swift \
+    || fail "a followed wallet's loan warning no longer opens that wallet"
 grep -q 'if walletPositionCount > 0 { walletFollowedPositions }' Casberi/Casberi/Screens/FeedScreen+Followed.swift \
     || fail "a followed wallet's page no longer says what it lent or borrowed, which Home leaves out"
 

@@ -241,7 +241,7 @@ extension FeedScreen {
     private var walletFollowedPositions: some View {
         Section {
             VStack(alignment: .leading, spacing: 0) {
-                Text(WalletSection.positions.label)
+                Text("Positions")
                     .dsText(.label15).foregroundStyle(DS.textSecondary)
                     .padding(.bottom, DS.Space.s1)
                     .accessibilityAddTraits(.isHeader)

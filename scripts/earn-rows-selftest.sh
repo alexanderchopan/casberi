@@ -26,7 +26,7 @@ use "$PAGE" 'restHead.opacity(asking == nil ? 1 : 0)' "Earn's two keys no longer
 use "$PAGE" 'askedHead(.takeBack).hidden()' "Earn's head is no longer as tall as its question, so the rows shift when a key goes down"
 use "$PAGE" 'private static var cardTop: CGFloat { -(DS.Space.s1 * 6) }' "Earn's top moved: measure its first row against Home's first card before changing it"
 gone "$PAGE" 'earningHead' "Earn's figure is back over the table, pushing its rows off Home's cards"
-gone "$PAGE" 'proxy.scrollTo' "pressing a key on Earn scrolls the page again"
+gone "$PAGE" 'proxy.scrollTo(Self.earnTop' "pressing a key on Earn scrolls the page again"
 use "$TABLE" 'g == 0 ? HomeStack(cards: group.1.count, lines: HomeHeadShape.lines) : HomeStack()' "Earn's first group no longer shares Home's height, as Send's does"
 use "$TABLE" 'EarnRows.fold(held: here.map(\.held), whole: whole.contains(place))' "the table folds its rows by another rule"
 use "$TABLE" 'if let act = r.act, !r.dim {' "a dimmed row still takes a tap"

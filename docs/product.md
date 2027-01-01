@@ -585,7 +585,11 @@ Make private and Bridge live inside those pages.
   place. There is no figure over it: the You have column says what each row
   holds and Home's Earned says what it made, and a figure pushed the rows
   off the place Home's cards stand. So the first row is on Home's first
-  card, at rest and with a key down. Then
+  card, at rest and with a key down. At its foot, under Positions, is what
+  your own account holds that the table does not list: a loan, a perp, a
+  pool, AZTEC staked, an order. There is no Positions page: what your
+  account holds is here, and a followed wallet's is on its page. Positions
+  in All, and a loan of your own on Needs you, open Earn there. Then
   a row for every pool that can earn, under Private and Public: the place's
   mark, the token or pair, and three figures in the same columns on every
   row, Earns, You have and Earned. A place is its mark and not its name,
@@ -1074,11 +1078,13 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   reading, and stands under its place there. Casberi leads its own Walletbeat
   reading whatever its grade, with its code and its answers waiting on
   Walletbeat's review: this app's gaps shown first, in Walletbeat's words.
-- **Following:** wallets you watch. A wallet you follow is never your money.
-  Nor are its loans, pools and stakes yours: Home and Needs you read positions
-  for your own account alone, as the balance does, and a followed wallet's page
-  lists its own under Positions. Signatures waiting and what can spend still
-  cover every address, because a Safe you sign for is one you follow.
+- **Following:** wallets you watch. The app cannot know whose a followed
+  wallet is (it is often your own: a hardware wallet, a Safe), and it does
+  not ask. So its money is not added to your balance, and its loans, pools
+  and stakes are listed on its own page under Positions, not with yours. But
+  what it warns of still reaches you: a loan near its line on a wallet you
+  follow stands on Needs you and notifies, and a tap opens that wallet.
+  Signatures waiting and what can spend cover every address too.
   It is a row of Home that opens in place, never a page: the ones that
   moved since you looked under "Since Nov 30", with what moved, the rest
   under "Quiet", a name and its figure alone. A page listed the same

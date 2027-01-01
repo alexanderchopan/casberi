@@ -33,9 +33,6 @@ enum ScopeTileGlyph {
     static let watchlist   = "star"
     /// One watched token's page: its price line.
     static let watchedToken = "chart.xyaxis.line"
-    /// Money lent, pooled, staked or held as a perp — the columns the user
-    /// reserved for Positions (2026-09-18), a door on Holdings.
-    static let positions   = "building.columns"
     static let nfts        = "photo.on.rectangle.angled"
     /// Spending's Places door.
     static let places      = "mappin.and.ellipse"
@@ -185,7 +182,6 @@ extension WalletSection: DSTileScope {
         case .yourAccount:     return ScopeTileGlyph.yourAccount
         case .needsYou:        return ScopeTileGlyph.alerts
         case .followedWallet:  return ScopeTileGlyph.accounts
-        case .positions:       return ScopeTileGlyph.positions
         case .apps:            return ScopeTileGlyph.apps
         case .nfts:            return ScopeTileGlyph.nfts
         case .recoveryKey:     return ScopeTileGlyph.recoveryKey

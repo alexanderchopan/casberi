@@ -35,10 +35,6 @@ extension FeedScreen {
     /// one tile "makes no sense for the individual pages").
     func walletHeadHugs(_ section: WalletSection) -> Bool {
         Self.statementHugs(section) || (section == .apps && (selectedSeat == nil || linkedHeadIsType))
-            // A page's opening bubble sets its own height. Empty or still
-            // reading, the box keeps its size: the drawing of what would
-            // fill it takes the height it is offered.
-            || (section == .positions && walletPositionCount > 0)
     }
 
     /// Linked has accounts to total: every app's, or the picked app's.
@@ -154,11 +150,7 @@ extension FeedScreen {
         // list under it is the same accounts, biggest first.
         case .apps where linkedHeadIsType:
             walletLinkedFigure
-        // **POSITIONS OPENS ON ITS OWN MONEY (owner, 2026-12-15).** It kept
-        // Holdings' map: "$35K" of Chase and Coinbase over two loans.
-        case .positions where walletPositionCount > 0:
-            walletPositionsFigure
-        case .positions, .apps:
+        case .apps:
             holdingsBlockSection
         }
     }
@@ -449,27 +441,7 @@ extension FeedScreen {
 
     /// "Tell me below …" — the health line a borrow notifies under, one
     /// setting for every lending position (`DeFiRisk.alertLine`).
-    @ViewBuilder
-    var walletAlertLineMenu: some View {
-        let line = DeFiRisk.alertLine
-        Section(String(localized: "Tell me when health falls below")) {
-            ForEach(DeFiRisk.alertChoices, id: \.self) { choice in
-                Button {
-                    UserDefaults.standard.set(choice, forKey: DeFiRisk.alertLineKey)
-                    DSHaptic.success()
-                    chrome.flash(String(localized: "Alert set"),
-                                 detail: String(localized: "When a borrow falls below \(choice.formatted(.number.precision(.fractionLength(1...2))))"),
-                                 tone: .success)
-                } label: {
-                    if choice == line {
-                        Label(choice.formatted(.number.precision(.fractionLength(1...2))), systemImage: "checkmark")
-                    } else {
-                        Text(choice.formatted(.number.precision(.fractionLength(1...2))))
-                    }
-                }
-            }
-        }
-    }
+    var walletAlertLineMenu: some View { LoanAlertMenu() }
 
     // **THE SCOPE TOGGLE'S OWN SECTION IS GONE** — it is the lower
     // deck of `walletScopeRailSection`'s slab now. Two notes from it survive
@@ -534,7 +506,7 @@ extension FeedScreen {
         case .home, .activity, .yourAccount, .needsYou, .recoveryKey, .nodes,
              .followedWallet:
             return false
-        case .positions, .apps, .nfts:
+        case .apps, .nfts:
             return walletNothingHeld
         }
     }
@@ -1010,36 +982,9 @@ extension FeedScreen {
         .map(FeedRow.single)
     }
 
-    /// **POSITIONS, UNDER THE TOKENS IN HOLDINGS.** Positions was
-    /// its own tile; it is Holdings' second group now, under one header (the
-    /// world's word, user: "call it positions"): lending first, closest to
-    /// liquidation first, each borrow saying how far it can fall — the
-    /// sentence the Risk tile carried — then perps, which state their own
-    /// distance, then liquidity, then AZTEC staked on Aztec, then
-    /// orders held on zFi's boards. Nothing renders without a position.
-    @ViewBuilder
-    var walletPositionsSections: some View {
-        let lending = hasLendingCard
-        let perps = !walletLive.hyperliquid.positions.isEmpty
-        let liquidity = !walletLive.uniswap.isEmpty
-        let staking = !walletLive.aztecStaking.isEmpty
-        let orders = !walletLive.zfiOrders.isEmpty
-        if lending || perps || liquidity || staking || orders {
-            walletCard(String(localized: "Positions"), glyph: "building.columns") {
-                // **ONE COLUMN, ONE RHYTHM (user: the gaps).** The
-                // five kinds were five list rows, each padding its own foot,
-                // so the air between two kinds was three times the air
-                // between two rows. They stand in one stack now, every row
-                // the same distance from the next.
-                walletPositionRows
-                .modifier(rowEntrance(2))
-                .walletStackRow()
-            }
-        }
-    }
-
-    /// Every position's rows in one stack: the Positions page's, and a
-    /// followed wallet's page under its own caption.
+    /// Every position's rows in one stack, for a followed wallet's page:
+    /// loans first, closest to liquidation first, then perps, pools, AZTEC
+    /// staked and orders on zFi's boards.
     @ViewBuilder
     var walletPositionRows: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -1053,32 +998,6 @@ extension FeedScreen {
             if !walletLive.aztecStaking.isEmpty { WalletAztecStakingCard(book: walletLive.aztecStaking) }
             if !walletLive.zfiOrders.isEmpty { WalletZFiOrdersCard(book: walletLive.zfiOrders) }
         }
-    }
-
-    /// Positions' opening: what you put in, then what you borrowed against
-    /// it. **Never one net worth** (`WalletComposition`): whether a
-    /// debt subtracts is yours to say, so both stand. What no price covers
-    /// (AZTEC staked) is its row's alone; with nothing priced, the count.
-    var walletPositionsFigure: some View {
-        let all = WalletComposition.from(aave: walletLive.positions, morpho: walletLive.morpho,
-                                         uniswap: walletLive.uniswap,
-                                         hyperliquid: HyperliquidDeFi.Book(
-                                            perpAccountValue: walletLive.hyperliquid.perpAccountValue),
-                                         aerodrome: AerodromeDeFi.Book())
-        let count = walletPositionCount
-        return DSOpening {
-            if all.hasDeposited {
-                DSTypedHead(caption: String(localized: "In positions"),
-                            figure: WalletValue.exactMoney(all.deposited),
-                            line: all.hasOwed
-                                ? String(localized: "\(WalletValue.exactMoney(all.owed)) borrowed") : nil)
-            } else if all.hasOwed {
-                DSTypedHead(caption: String(localized: "Borrowed"), figure: WalletValue.exactMoney(all.owed))
-            } else {
-                DSTypedHead(caption: String(localized: "Positions"), figure: count.formatted())
-            }
-        }
-        .dsOpeningEdge()
     }
 
     /// Each borrowing protocol's closest position, in words a row can carry
@@ -1102,24 +1021,7 @@ extension FeedScreen {
             .contains { $0 < WalletLendingCard.riskMargin }
     }
 
-    private var walletLendingWorst: [String: WalletRiskScale.Entry] {
-        let entries = WalletRiskScaleSource.entries(aave: walletLive.positions,
-                                                    morpho: walletLive.morpho,
-                                                    hyperliquid: walletLive.hyperliquid)
-        var worst: [String: WalletRiskScale.Entry] = [:]
-        for entry in entries {
-            let parts = entry.id.split(separator: ":", omittingEmptySubsequences: false)
-            let name: String
-            switch parts.first {
-            case "aave" where parts.count > 1: name = String(parts[1])
-            case "morpho": name = "Morpho"
-            default: continue
-            }
-            if let held = worst[name], held.headroom <= entry.headroom { continue }
-            worst[name] = entry
-        }
-        return worst
-    }
+    private var walletLendingWorst: [String: WalletRiskScale.Entry] { walletLive.lendingWorst }
 
 
     /// What's still ahead in this room — the in-scope things carrying a future

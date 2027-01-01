@@ -694,14 +694,16 @@ extension FeedScreen {
     /// A warning keeps its amber. Each only where there is one.
     private func homeHoldingExtras(mask: String?) -> [HomeHoldingExtra] {
         var out: [HomeHoldingExtra] = []
-        let positions = walletPositionCount
+        let positions = walletLive.elsewhereCount
         if positions > 0 {
-            let nearest = walletNearestFall
+            // A followed wallet's loan warns on Needs you, and opens its page.
+            let mine = walletLive.followedLoanOwner == nil
+            let nearest = mine ? walletNearestFall : nil
             // The warning stands by the name, or under it: in the figure's
             // place it never gave way and cut the name to "Positi…".
-            out.append(.init(name: WalletSection.positions.label, fact: nearest, figure: positions.formatted(),
-                             ink: walletBorrowAtRisk ? DS.attentionInk : DS.textSecondary,
-                             warns: walletBorrowAtRisk) { homeOpen(.positions) })
+            out.append(.init(name: String(localized: "Positions"), fact: nearest, figure: positions.formatted(),
+                             ink: mine && walletBorrowAtRisk ? DS.attentionInk : DS.textSecondary,
+                             warns: mine && walletBorrowAtRisk) { homeOpenPositions() })
         }
         if selectedSeat == nil, nftShelfEntry != nil {
             out.append(.init(name: WalletSection.nfts.label, figure: walletNFTCount) { homeOpen(.nfts) })

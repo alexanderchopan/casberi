@@ -288,6 +288,7 @@ extension FeedScreen {
             var quick = WalletWatch.quickState(scopeTo: scope, context: modelContext)
             quick.dropJustRevoked()
             if quick != walletLive { walletLive = quick }
+            if scope == nil, chrome.ownPositions != quick { chrome.ownPositions = quick }
             walletLiveFor = slot
         }
         Task { @MainActor in
@@ -303,6 +304,7 @@ extension FeedScreen {
             // animation carries the LAYOUT (rows sliding to make room);
             // each tile's own RowEntrance carries its reveal.
             withAnimation(DS.Motion.standard) { walletLive = state }
+            if scope == nil, chrome.ownPositions != state { chrome.ownPositions = state }
         }
         // Whether this wallet has anything to PICK.
         //
