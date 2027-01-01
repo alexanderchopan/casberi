@@ -269,7 +269,10 @@ extension FeedScreen {
                                      stopWatching: { stopWatching(token) })
                 } else {
                     WatchedTokenSheet(token: token, move: move, stop: { stopWatching(token) },
-                                      open: { feedSheet = .thing($0, walk: .none) })
+                                      open: { feedSheet = .thing($0, walk: .none) },
+                                      held: (walletTokenHoldings(token.symbol.uppercased()) ?? walletTokenHoldings(token.symbol) ?? [])
+                                          .filter(\.privately),
+                                      act: { walletDo($0) })
                 }
             }
         case .walletHolding(let holding):

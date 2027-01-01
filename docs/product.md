@@ -1107,7 +1107,9 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   don't shows its name, its chart and Swap for it as its key. Stop watching
   is a row at the foot of both, never a key: keys are what you do with the
   money, and as a key it stood on one sheet and was missing from a token
-  you both hold and watch. Two pictures of one token read as two tokens.
+  you both hold and watch. One held only in private places says what is
+  there, and its keys are those places' own. Two pictures of one token
+  read as two tokens.
   A token on All says its day's move only at five percent or more, in
   whole percents ("+13%"): a tenth is noise beside the money. It stands
   at the trailing edge, before the money: after the name it began wherever

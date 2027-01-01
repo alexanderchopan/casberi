@@ -207,4 +207,9 @@ grep -qF 'stopWatching: { stop(); dismiss() },' Casberi/Casberi/Screens/WatchedT
   && ! grep -qF '.init(word: String(localized: "Stop watching"))' Casberi/Casberi/Screens/WatchedTokenSheet.swift \
   && [ "$(grep -cF 'stopWatching:' Casberi/Casberi/Screens/FeedScreen+Sheets.swift)" = 2 ] \
   || { echo "✗ Stop watching is a key again, or a held token you watch has no way to stop"; exit 1; }
+# A watched token held only in private places says what is there: the public read lists none of it.
+grep -qF '.filter(\.privately),' Casberi/Casberi/Screens/FeedScreen+Sheets.swift \
+  && grep -qF 'return BalancePrivacy.shared.withheld ? BalancePrivacy.mask : WalletValue.exactMoney(heldUSD)' Casberi/Casberi/Screens/WatchedTokenSheet.swift \
+  && grep -qF 'return HomePick.pages(held)' Casberi/Casberi/Screens/WatchedTokenSheet.swift \
+  || { echo "✗ a watched token held only in a private place opens as if you hold none"; exit 1; }
 "$TMP/run"
