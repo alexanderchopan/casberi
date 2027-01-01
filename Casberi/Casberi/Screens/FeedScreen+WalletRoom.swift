@@ -25,6 +25,9 @@ extension FeedScreen {
         case .followedWallet, .recoveryKey, .needsYou: true
         // NFTs' list is the page: no box.
         case .nfts: walletNFTCount == nil
+        // A linked account's page draws nothing in the box: it stood empty
+        // over the rows, most of a screen of nothing.
+        case .home: selectedSeat != nil
         default: false
         }
     }
@@ -922,7 +925,26 @@ extension FeedScreen {
                     BridgeIcon(name: seat.mark, size: DS.Mark.row)
                 }
             }
+            // An account read for its balances alone (an exchange) lands no
+            // row and keeps no holdings of its own kind: its page stood empty
+            // under its name. Its tokens, biggest first.
+            ForEach(walletSeatTokens(seat, things), id: \.symbol) { token in
+                walletPreviewRow(token.symbol, figure: mask ?? WalletValue.exactMoney(token.usd),
+                                 act: { openAppPage(seat.name) }) {
+                    AssetMark(name: token.symbol, size: DS.Mark.row)
+                }
+            }
         }
+    }
+
+    /// What the picked account holds by token, where nothing else says it.
+    /// The account's slice of the last read, whichever scope that was for.
+    func walletSeatTokens(_ seat: RoomAccounts.Seat, _ things: [Thing]) -> [(symbol: String, usd: Double)] {
+        guard walletSeatItems(things).isEmpty else { return [] }
+        let held = (portfolio.map { Self.slice($0, for: seat) }?.positions ?? []).filter { $0.usd > 0 }
+        return Dictionary(grouping: held) { $0.symbol.uppercased() }
+            .map { (symbol: $0.value[0].symbol, usd: $0.value.reduce(0) { $0 + $1.usd }) }
+            .sorted { $0.usd > $1.usd }
     }
 
     /// The Plasma One card's balance as its last read left it.
