@@ -18,7 +18,7 @@ A sweep that catches regressions between working sessions. Drive everything with
    - The Safe page: `-openSafe YES -safeKeysSample YES`. One key: add `-safeCard key.enclave`.
    - Apps: `-deeplink casberi://apps`. Its field: `-openTray YES`, then add `-traySearch "<words>"` for typed results.
    - Home's holdings, with no `-openRoom`: `-holdingsLens all|private|public`, and `-holdingsOpen YES` for the open list.
-   - Wallet pages: `-openRoom Wallet -openSection home|activity|earned|roundUps|threats`. Wait about 15s, because the page lands about 5s after the room.
+   - Wallet pages: `-openRoom Wallet -openSection home|activity|needsYou`. Wait about 15s, because the page lands about 5s after the room. A name with no page of its own opens in place, on Home or in the month: `-openSection subscriptions|places|fees|roundUps|watchlist|following|earned`.
    - Move: `-openRoom "you:move"` for its page. `-openMove YES` alone lands on Home, whose keys are Move; it goes beside a draft or sample hook. Add `-movePreview create|recover|keys|ready` (with `-openRoom "you:move"`), or `-moveSendDraft` / `-moveSwapDraft` for a filled sentence.
    - Contacts: `-openAddresses YES`. Who sees what: `-openReach YES`, adding `-seedReceipts YES` for an undeclared host.
    - Thing sheet: `-deeplink casberi://thing/latest`. Person card: `-deeplink "casberi://person/<Bluesky|X>/<handle>"`.
