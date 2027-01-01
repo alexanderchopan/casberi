@@ -438,10 +438,16 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         let routed = purpose == nil
             ? network.logsUrl.map { PrivacyEngineWire.routed(url, body: text, rpcUrl: network.rpcUrl, logsUrl: $0) } ?? url
             : url
+        // A small read leaves a dead circuit in 20 s, as Railgun's does: the
+        // page can't abort a request it handed over, so the SDK's own timeout
+        // never ended one and a stalled circuit held a proof for minutes.
+        let wait = RailgunTrouble.wait(methods: PrivacyEngineWire.rpcMethods(text))
         Task { @MainActor in
-            let answer = await IngestSupport.$torIsolation.withValue(isolation) {
-                await Self.send(request, to: routed, fallback: url, relayerUrl: network.relayerUrl,
-                                standby: Self.standby(for: url, body: text, network: network), service: service)
+            let answer = await IngestSupport.$torWait.withValue(wait) {
+                await IngestSupport.$torIsolation.withValue(isolation) {
+                    await Self.send(request, to: routed, fallback: url, relayerUrl: network.relayerUrl,
+                                    standby: Self.standby(for: url, body: text, network: network), service: service)
+                }
             }
             guard let (data, http) = answer else {
                 replyHandler(nil, "no answer from \(url.host ?? "?")")

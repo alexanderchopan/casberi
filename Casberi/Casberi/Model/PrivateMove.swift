@@ -75,6 +75,9 @@ final class PrivateMove {
         return MoveFailure.words(lost ? String(localized: "Privacy Pools did not answer") : said, moved: .maybe)
     }
 
+    /// Face ID has answered for this move in, so its signature asks nothing.
+    private var faceIDPassed = false
+
     /// Whether the relayer has this run's proof, or may have.
     private var handedOver = false
 
@@ -327,9 +330,27 @@ final class PrivateMove {
     /// before the hold and the proof is already made when it comes.
     private(set) var crossingFee: String?
     private(set) var crossingFailure: String?
-    @ObservationIgnored private var crossing: (key: String, at: Date, task: Task<PrivateOnEthereum.Ride, Error>)?
+    /// The crossing `crossingFee` was read for.
+    private var crossingRead: String?
+    /// `at` is when it was made; nil while it still is. Counted from its start,
+    /// a proof over two minutes long was thrown away and made again at the hold.
+    @ObservationIgnored private var crossing: (key: String, at: Date?, task: Task<PrivateOnEthereum.Ride, Error>)?
     /// A quote older than this is asked again.
     private static let crossingLife: TimeInterval = 120
+    /// A check this long says so and offers Try again. The proof is left
+    /// going: an answer that comes later is taken, and Try again waits on it.
+    private static let crossingWait: TimeInterval = 180
+
+    /// What Across keeps of this amount is not known yet, so it can't be
+    /// held to send: nobody approves a cost they have not seen.
+    var crossingUnread: Bool { crossingKey.map { $0 != crossingRead } ?? false }
+
+    /// The crossing for `key`, still being made or made lately.
+    private func standing(_ key: String) -> Task<PrivateOnEthereum.Ride, Error>? {
+        guard let c = crossing, c.key == key,
+              c.at.map({ Date().timeIntervalSince($0) < Self.crossingLife }) ?? true else { return nil }
+        return c.task
+    }
 
     /// The amount a crossing is for; nil on Ethereum, or with none to carry.
     var crossingKey: String? {
@@ -341,16 +362,20 @@ final class PrivateMove {
         guard let key = crossingKey, let origin, let account = PrivateOnEthereum.owner,
               let value = PrivateMoney.baseUnits(amount, decimals: decimals),
               let least = isDollar ? dollars[symbol]?.minimum : minimum else { throw PrivateOnEthereum.Failure.noPool }
-        if let c = crossing, c.key == key, Date().timeIntervalSince(c.at) < Self.crossingLife { return try await c.task.value }
+        if let task = standing(key) { return try await task.value }
         crossing?.task.cancel()
         let asset: YourAccountAcross.Asset = isDollar ? .dollar : .eth
         let task = Task { @MainActor in
             try await PrivateBridge.ride(leaving: value, asset, least: least, from: origin, account: account)
         }
-        crossing = (key, .now, task)
-        do { return try await task.value } catch {
+        crossing = (key, nil, task)
+        do {
+            let ride = try await task.value
+            if crossing?.task == task { crossing?.at = Date() }
+            return ride
+        } catch {
             // A failed one is never handed out again.
-            if crossing?.key == key { crossing = nil }
+            if crossing?.task == task { crossing = nil }
             throw error
         }
     }
@@ -360,14 +385,23 @@ final class PrivateMove {
         crossingFailure = nil
         guard stage == .ready, let key = crossingKey, !DemoMode.isActive else {
             if DemoMode.isActive, origin != nil { crossingFee = isDollar ? "470000" : "320000000000000" } else { crossingFee = nil }
+            crossingRead = crossingFee == nil ? nil : crossingKey
             return
         }
-        if crossing?.key != key { crossingFee = nil }
+        if standing(key) == nil { crossingFee = nil; crossingRead = nil }
+        let late = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.crossingWait))
+            guard !Task.isCancelled, let self, self.crossingKey == key, self.crossingUnread else { return }
+            self.crossingFailure = String(localized: "This is taking too long. Nothing was sent.")
+        }
+        defer { late.cancel() }
         do {
             let ride = try await crossingRide()
             guard crossingKey == key, let s = ride.spends.flatMap({ Decimal(string: $0) }),
                   let a = ride.arrives.flatMap({ Decimal(string: $0) }) else { return }
             crossingFee = PrivateMoney.plain(s - a)
+            crossingRead = key
+            crossingFailure = nil
         } catch {
             guard crossingKey == key, !(error is CancellationError) else { return }
             crossingFailure = failureWords(error, network: network)
@@ -381,6 +415,7 @@ final class PrivateMove {
         let ride = try await crossingRide()
         // Used once: another move is another deposit.
         crossing = nil
+        crossingRead = nil
         guard let spends = ride.spends, let to = ride.calls.last?.to else { throw PrivateOnEthereum.Failure.noPool }
         let token = isDollar ? YourAccountOp.dollar(on: net) : YourAccountOp.eth
         let followed = YourAccountChain.Followed()
@@ -1227,12 +1262,35 @@ final class PrivateMove {
                                                        .init(key: .sent, running: String(localized: "Sending on \(sourceName)"),
                                                              done: String(localized: "Sent on \(sourceName)"))]), quiet: true)
                 ran = clock
+                // **FACE ID AT THE HOLD, AS EARN AND PUBLIC SEND ASK IT.** It
+                // came after the proof, so the sheet stood on "Preparing…" for
+                // all of it. Passed, nothing after asks anyone and the sheet
+                // steps aside; the signature takes what it passed. Answered
+                // before the proof starts, so turned down ends it at once.
+                let unlock = YourAccountKey.unlockAhead(reason: String(localized: "Move to private"))
+                defer {
+                    unlock?.context.invalidate()
+                    faceIDPassed = false
+                }
+                if let unlock {
+                    stage = .opening
+                    guard await unlock.passed() else {
+                        let words = String(localized: "Not sent")
+                        Self.failedIn = Resume(origin: origin, symbol: symbol, amount: amount)
+                        steps.fail(words, from: .privacyPools, started: clock, complete: true)
+                        stage = .failed(words)
+                        return
+                    }
+                    faceIDPassed = true
+                    stage = .preparing
+                }
                 let report: @Sendable (YourAccountChain.Stage) async -> Void = { [weak self] s in
                     await MainActor.run {
                         switch s {
                         case .preparing: self?.stage = .preparing
                         case .signing, .cosigning:
-                            self?.stage = .opening
+                            // Passed at the hold, Face ID is not asked for again.
+                            if self?.faceIDPassed != true { self?.stage = .opening }
                             steps.mark(.signing, from: .privacyPools)
                         case .sending, .landing:
                             self?.stage = .sending
@@ -1248,13 +1306,17 @@ final class PrivateMove {
                 if let origin {
                     proving()
                     let figure = PrivateMoney.figure(value, decimals: decimals, symbol: went)
-                    let hash = try await runCrossing(from: origin, title: PrivateMoney.activityTitle(figure: figure, to: nil), stage: report)
+                    let hash = try await YourAccountKey.$ahead.withValue(unlock) {
+                        try await runCrossing(from: origin, title: PrivateMoney.activityTitle(figure: figure, to: nil), stage: report)
+                    }
                     steps.finish(from: .privacyPools, started: clock)
                     HomeMoneyAsk.shared.wentPrivate(went)
                     stage = .done(hash ?? "")
                     return
                 }
-                let made = try await PrivateOnEthereum.deposit(token: token, budget: value, context: nil, stage: report, proving: proving)
+                let made = try await YourAccountKey.$ahead.withValue(unlock) {
+                    try await PrivateOnEthereum.deposit(token: token, budget: value, context: nil, stage: report, proving: proving)
+                }
                 steps.finish(from: .privacyPools, started: clock)
                 HomeMoneyAsk.shared.wentPrivate(went)
                 // Kept whether or not Ethereum named its transaction (finding 2):

@@ -98,6 +98,12 @@ def chain(lines, i):
     return "\n".join(ctx)
 
 
+def kept_once(text: str) -> bool:
+    """`ink == DS.attentionInk` holds only while one pair is one colour."""
+    body = text.split("static func adaptive(", 1)[-1].split("\n    }\n", 1)[0]
+    return "kept[dark + light] { return made }" in body and "kept[dark + light] = made" in body
+
+
 def audit(root: Path):
     findings = []
     for rel in SOURCE_DIRS:
@@ -114,6 +120,8 @@ def audit(root: Path):
                             findings.append((path.relative_to(root), i + 1, m.group(1)))
     return findings
 
+
+ADAPTIVE = "Casberi/Casberi/Design/Color+Hex.swift"
 
 SELF_TEST = """
 struct Card: View {
@@ -194,17 +202,26 @@ def self_test() -> int:
             failures.append("the comment trap is dead: an unstripped comment was not read")
         strip_comments = kept
 
+    # MUTATION 9: a colour made anew on each call fires.
+    real = (ROOT / ADAPTIVE).read_text(encoding="utf-8")
+    if not kept_once(real) or kept_once(real.replace("kept[dark + light] = made", "")):
+        failures.append("Color.adaptive that keeps nothing was not reported")
+
     if failures:
         for x in failures:
             print(f"self-test FAILED: {x}", file=sys.stderr)
         return 1
-    print("status ink audit self-test: ok (8 mutations)")
+    print("status ink audit self-test: ok (9 mutations)")
     return 0
 
 
 def main() -> int:
     if "--self-test" in sys.argv[1:]:
         return self_test()
+    if not kept_once((ROOT / ADAPTIVE).read_text(encoding="utf-8")):
+        print("Color.adaptive makes a new colour on each call: `ink == DS.attentionInk` is never true,")
+        print("and a foot that asks it shows a grey hold in place of its reason")
+        return 1
     findings = audit(ROOT)
     if not findings:
         print("status ink audit: ok")
