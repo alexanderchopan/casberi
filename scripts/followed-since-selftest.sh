@@ -148,5 +148,8 @@ grep -qF 'Self.isMove(thing, safePending: pending, now: now)' "$APP/Model/Follow
   || fail "Home's Following row counts moves by a rule of its own again: it said 29 over a page that said 26"
 # The token sheet carries no Make private link: Send is a button on it.
 if grep -qE 'asks:|HomePrivateVerb' "$APP/Screens/TokenPage.swift" "$APP/Screens/WalletTokenSheet.swift"; then fail "the token sheet offers Make private again, beside its Send button"; fi
+# No standing door is called Make private: each opened Send under a second
+# name. The one left is said when public money arrives.
+if grep -rqE 'HomePickPrivate|HomePrivateVerb|anyPrivateDraft' "$APP/Screens"; then fail "a standing Make private door is back (Home's keys or a token's long press)"; fi
 
 print "✓ followed-since self-test passed"

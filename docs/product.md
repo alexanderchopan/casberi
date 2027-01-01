@@ -373,8 +373,7 @@ and private cards fill the same space on every page. **Open a card** and the
 keys take its colour and start there: a token on All, a private place, a
 network of Safe's. Earn still asks where, since a place is never picked for
 you: with a token open it is Earn's own table with that token in From, each
-row saying what it earns there and the rest dimmed, and Make private comes
-under the keys with the token answered. **Press and
+row saying what it earns there and the rest dimmed. **Press and
 hold** is a menu of the same verbs on every row, in every view. The cards never show Copy at rest,
 because what you have is what you came for. Receive is about being paid and
 nothing else stands on it: Make private's row under the keys went, since it
@@ -397,9 +396,11 @@ Make private and Bridge live inside those pages.
   tell the places apart. So the places are one table (Hides, Ready, Cost,
   Earns), and it stands in Send's To whenever a public token is in From:
   whoever taps Send can compare them without knowing another page exists.
-  Make private's doors (under Home's keys with a public token open, a
-  token's long press, and a reply under Home's balance when public money
-  arrives) open that same Send, the token in From and To open
+  Nothing standing on a screen is called Make private: a pink line under
+  Home's keys and a row in a token's long press both opened Send under a
+  second name, so they are gone. The one door left is said at the moment
+  it matters, a reply under Home's balance when public money arrives; it
+  opens that same Send, the token in From and To open
   on the table, so the first time shows that making money private is a
   send. A page of its own hid that. A door that names no token opens
   Send's From. What a token needs first is said under To, with its way on
@@ -442,7 +443,7 @@ Make private and Bridge live inside those pages.
   is said there and nowhere is it called hidden. The page stays up for all of
   this instead of stepping aside after Face ID; put away by hand, the move
   goes on behind it. ETH into Tacit is a public send and keeps Send's own end.
-  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap, as keys; "Make private" stands pink under those keys, as it stands under Home's, and Earn is a key beside them where a place pays on the token; a token with no public part has neither. The long press keeps it in its menu.
+  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap, as keys; Earn is a key beside them where a place pays on the token; a token with no public part has neither.
   **Make private is Send, so it is built from Send (2026-12-17):** your
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, and Send's Privacy Pools row says "Earns

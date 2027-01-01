@@ -173,7 +173,6 @@ extension FeedScreen {
         HomeMoveKeys().homePlaceCards()
             // One bar: Receive's own light had it follow the others late.
             .geometryGroup()
-        HomePickPrivate()
         }
         }
         .padding(.horizontal, DS.Space.s4)

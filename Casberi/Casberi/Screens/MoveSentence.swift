@@ -1039,16 +1039,6 @@ struct MoveSentence: View, Equatable {
               withID: nil, buy: nil, buyOn: nil, to: "", at: Date())
     }
 
-    /// Make private from wherever the token is: Ethereum where some of it is
-    /// there, else where most of it is. nil where no private place takes it.
-    static func anyPrivateDraft(symbol: String, parts: [WalletPortfolio.Part], account: String?) -> Draft? {
-        if let straight = privateDraft(symbol: symbol, parts: parts, account: account) { return straight }
-        guard takesPrivately(symbol.uppercased()),
-              var d = holdingDraft(.send, symbol: symbol, parts: parts, account: account) else { return nil }
-        d.privateOnly = true
-        return d
-    }
-
     /// **ROUTE WHAT ARRIVED (Home's ask).** Make private's thread with the
     /// token answered where it arrived, asking how much each place gets.
     static func routeDraft(_ a: MoneyArrival) -> Draft {

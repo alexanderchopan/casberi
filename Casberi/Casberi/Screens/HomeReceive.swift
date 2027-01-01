@@ -464,23 +464,6 @@ struct HomeMoveKeys: View {
     }
 }
 
-/// Make private's words under Home's keys.
-struct HomePrivateVerb: View {
-    var word = MakePrivateChat.title
-    let act: () -> Void
-
-    var body: some View {
-        Button(action: act) {
-            Text(verbatim: word)
-                .dsText(.body20).fontWeight(.semibold)
-                .foregroundStyle(DS.moveInk)
-                .frame(minHeight: DS.Hit.min)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-    }
-}
-
 /// An opened card is seen whole: Home slides up as far as its foot, and back
 /// when the card shuts.
 struct HomeReceiveFollows: ViewModifier {

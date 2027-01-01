@@ -192,37 +192,4 @@ import SwiftUI
         default: return nil
         }
     }
-
-    /// Make private, with the token answered.
-    var privateDraft: MoveSentence.Draft? {
-        token.flatMap { t in t.spend.flatMap { MoveSentence.anyPrivateDraft(symbol: t.symbol, parts: $0.parts, account: $0.account) } }
-    }
-}
-
-/// **MAKE IT PRIVATE,** under the keys while a token is picked that a private
-/// place takes. Where it could earn is the Earn key's own answer, which takes
-/// the card as every key does. Not at rest, where it would be one more act
-/// on a screen that is your money. Its own view, so a
-/// pick never redraws Home.
-struct HomePickPrivate: View {
-    @Environment(ShellChrome.self) private var chrome
-
-    var body: some View {
-        let hides = HomePick.shared.privateDraft != nil
-        if hides {
-            HStack(spacing: DS.Space.s6) {
-                if hides {
-                    HomePrivateVerb {
-                        guard let draft = HomePick.shared.privateDraft else { return }
-                        MoveGrow.shared.open(.send, chrome, draft: draft)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            // Under the cards' marks, as Receive's is.
-            .padding(.leading, HomeThread.lead)
-            .homePlaceCards()
-            .transition(.opacity)
-        }
-    }
 }
