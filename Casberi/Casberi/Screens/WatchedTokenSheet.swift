@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// A token you watch and don't hold, on the held token's page: the same mark
-/// and name, the same chart, and under the name the two things you can do
-/// about it. No figure, because none of it is yours yet. One you hold opens
-/// its own sheet, which says the same and what you have.
+/// and name, the same chart, the swap that would get you some as its key,
+/// and Stop watching at its foot. No figure, because none of it is yours
+/// yet. One you hold opens its own sheet, which says the same and what you
+/// have.
 struct WatchedTokenSheet: View {
     let token: WatchedToken
     /// Runs once this sheet has gone: one sheet at a time.
@@ -27,7 +28,7 @@ struct WatchedTokenSheet: View {
                 dismiss()
             }
         }
-        return [swap, .init(word: String(localized: "Stop watching")) { stop(); dismiss() }].compactMap { $0 }
+        return [swap].compactMap { $0 }
     }
 
     var body: some View {
@@ -39,6 +40,7 @@ struct WatchedTokenSheet: View {
                   coin: contract ? nil : token.id,
                   accounts: [],
                   verbs: verbs,
+                  stopWatching: { stop(); dismiss() },
                   open: open) { EmptyView() }
             .task(id: token.id) {
                 draft = await MoveSentence.watchedDraft(id: token.id, symbol: token.symbol)

@@ -202,4 +202,9 @@ SWIFT
 
 swiftc -O -o "$TMP/run" "$RULES" "$TMP/main.swift" 2>&1 | grep -v "^$" || true
 [[ -x "$TMP/run" ]] || { echo "✗ watchlist-selftest: compile failed"; exit 1; }
+# Stop watching is the page's foot on every watched token's sheet, held or not.
+grep -qF 'stopWatching: { stop(); dismiss() },' Casberi/Casberi/Screens/WatchedTokenSheet.swift \
+  && ! grep -qF '.init(word: String(localized: "Stop watching"))' Casberi/Casberi/Screens/WatchedTokenSheet.swift \
+  && [ "$(grep -cF 'stopWatching:' Casberi/Casberi/Screens/FeedScreen+Sheets.swift)" = 2 ] \
+  || { echo "✗ Stop watching is a key again, or a held token you watch has no way to stop"; exit 1; }
 "$TMP/run"

@@ -40,6 +40,10 @@ struct TokenPage<Places: View>: View {
     /// a token you don't hold has no figure either, so a bare name would be
     /// a dead end. A held token draws nothing there.
     var unpriced: AnyView? = nil
+    /// A token you watch: the way to stop, at the page's foot. It is no
+    /// key, since the keys are what you can do with the money, and a key
+    /// for it stood on one token's sheet and was missing from the next.
+    var stopWatching: (() -> Void)? = nil
     let open: (Thing) -> Void
     @ViewBuilder let places: () -> Places
 
@@ -102,6 +106,17 @@ struct TokenPage<Places: View>: View {
                     chart.padding(.top, DS.Space.s6)
                         .environment(\.priceOpens, true)
                     places()
+                    if let stopWatching {
+                        Button(action: stopWatching) {
+                            Text("Stop watching")
+                                .dsText(.body20).fontWeight(.semibold)
+                                .foregroundStyle(DS.textPrimary)
+                                .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(RowPress())
+                        .padding(.top, DS.Space.s4)
+                    }
                 }
                 .padding(.horizontal, DSRoomChassis.leadInset)
                 MoneyHistoryRows(title: String(localized: "Activity"), rows: moves, onOpen: open)

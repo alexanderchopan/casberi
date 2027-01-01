@@ -21,6 +21,8 @@ struct WalletTokenSheet: View {
     /// (those are Holdings' Accounts line). ETH's page said $7,417, its row
     /// $3,266. Nil elsewhere: the position as read.
     var holdings: [HoldingsAssets.Entry]? = nil
+    /// Stops watching it, where it is on your watchlist too.
+    var stopWatching: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     /// Send or Swap was tapped: Move rises as this sheet leaves, never on a
     /// timer. Raised while the sheet was still closing, Move mounted twice,
@@ -165,6 +167,7 @@ struct WalletTokenSheet: View {
                           earn.map { d in .init(word: MoveMenu.Verb.earn.label, glyph: MoveMenu.Verb.earn.glyph) { ask(d) } }]
                       .compactMap { $0 },
                   asks: [hide.map { d in .init(word: MakePrivateChat.title) { ask(d) } }].compactMap { $0 },
+                  stopWatching: stopWatching.map { stop in { stop(); dismiss() } },
                   open: open) {
             // In one place, the line above says it.
             if lone == nil {

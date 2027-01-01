@@ -250,7 +250,9 @@ extension FeedScreen {
                     chrome.moveDraft = draft
                     chrome.moveTray = true
                 }, open: { feedSheet = .thing($0, walk: .none) },
-                   holdings: walletTokenHoldings(symbol))
+                   holdings: walletTokenHoldings(symbol),
+                   stopWatching: Watchlist.shared.tokens.first { $0.symbol.caseInsensitiveCompare(symbol) == .orderedSame }
+                       .map { token in { stopWatching(token) } })
             }
         case .watchedToken(let id):
             if let token = Watchlist.shared.token(id) {
@@ -263,7 +265,8 @@ extension FeedScreen {
                 if let position = portfolioUnhidden?.positions.first(where: {
                     $0.symbol.caseInsensitiveCompare(token.symbol) == .orderedSame }) {
                     WalletTokenSheet(position: position, move: move, open: { feedSheet = .thing($0, walk: .none) },
-                                     holdings: walletTokenHoldings(position.symbol))
+                                     holdings: walletTokenHoldings(position.symbol),
+                                     stopWatching: { stopWatching(token) })
                 } else {
                     WatchedTokenSheet(token: token, move: move, stop: { stopWatching(token) },
                                       open: { feedSheet = .thing($0, walk: .none) })
