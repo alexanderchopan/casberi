@@ -343,23 +343,26 @@ extension FeedScreen {
     }
 
     /// Its app's transactions, which go back to Home; never its setup.
-    func homeOpenLinked(_ holder: WalletPortfolio.Holder) {
+    /// `row`: Linked's own row, where there is one account and no list to open.
+    func homeOpenLinked(_ holder: WalletPortfolio.Holder, from row: HomeChat.Row? = nil) {
         homeOpenLinked(RoomAccounts.seats(for: CategoryFold.walletRoom).first { $0.holds(holder.address) },
-                       row: holder.address) { chrome.openApp(holder.label) }
+                       row: holder.address, from: row) { chrome.openApp(holder.label) }
     }
 
     /// The same for an app that holds nothing it can tell; its own page where
     /// it has no transactions.
-    func homeOpenLinked(app: String) {
+    func homeOpenLinked(app: String, from row: HomeChat.Row? = nil) {
         homeOpenLinked(RoomAccounts.seats(for: CategoryFold.walletRoom).first { $0.name == app && $0.source != nil && $0.picks },
-                       row: app) { openAppPage(app) }
+                       row: app, from: row) { openAppPage(app) }
     }
 
-    private func homeOpenLinked(_ seat: RoomAccounts.Seat?, row: String, without: () -> Void) {
+    private func homeOpenLinked(_ seat: RoomAccounts.Seat?, row: String, from: HomeChat.Row?, without: () -> Void) {
         DSHaptic.selection()
         ActivitySeen.shared.leavingForPage()
         guard let seat else { return without() }
-        PageGrow.shared.open(row, chrome) {
+        // Back stands on the row again, with Linked as open as it was.
+        if let from { HomeChat.shared.leaving(row: from) } else { HomeChat.shared.leaving(.linked) }
+        PageGrow.shared.open(from?.id ?? row, chrome) {
             chrome.walletScope = RoomAccounts.scopeID(seat)
             chrome.openWalletPage(.activity, fromActivity: nil, keepingScope: true)
         }

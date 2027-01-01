@@ -165,9 +165,8 @@ extension FeedScreen {
                             figureInk: homeApps.isEmpty ? DS.textSecondary : DS.textPrimary,
                             figureAs: .flaps, state: count == 1 ? nil : open, act: {
                                 guard count == 1 else { homeOpenRow(.linked); return }
-                                HomeChat.shared.leaving(row: .linked)
-                                if let only = holders.first { homeOpenLinked(only) }
-                                else if let only = quiet.first { homeOpenLinked(app: only) }
+                                if let only = holders.first { homeOpenLinked(only, from: row) }
+                                else if let only = quiet.first { homeOpenLinked(app: only, from: row) }
                             }) {
                 HomeMarkCluster(marks: marks)
             }

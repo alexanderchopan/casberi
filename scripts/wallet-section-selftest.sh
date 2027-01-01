@@ -627,6 +627,10 @@ chat = open(d + "/FeedScreen+HomeChat.swift").read()
 head = open(d + "/FeedScreen+HomeHead.swift").read()
 ok = ok and "homeLinked" not in cards and "homeLinked" not in rows and "homeAppsUSD" not in body("homeMoreLine")
 ok = ok and "ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }" in chat and "case .linked: homeLinkedModule(mask: mask)" in chat
+# Back from its page stands on the row again: the place is noted before the
+# page opens, or Home comes back at its top.
+out = re.search(r"private func homeOpenLinked\(.*?\n    }\n", src, flags=re.S)
+ok = ok and out is not None and -1 < out.group(0).find("HomeChat.shared.leaving(.linked)") < out.group(0).find("PageGrow.shared.open(")
 ok = ok and "let sum = sides.publicUSD + sides.privateUSD\n" in head and "wallet.offerBalance([.all: pub + priv, .privately: priv, .publicly: pub])" in head
 ok = ok and "if !homeApps.isEmpty || !homeLinkedSources.isEmpty { out.insert(.linked) }" in head and "case linked, contacts" not in chat and "homeLandedThreads()" in head
 ok = ok and "max(0, shown.totalUSD - homeAppsUSD)" in head and "HomeHoldingLine(name: String(localized: \"Linked\")," in chat
