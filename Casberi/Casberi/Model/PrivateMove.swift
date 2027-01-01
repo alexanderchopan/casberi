@@ -75,6 +75,9 @@ final class PrivateMove {
         return MoveFailure.words(lost ? String(localized: "Privacy Pools did not answer") : said, moved: .maybe)
     }
 
+    /// Face ID has answered for this move in, so its signature asks nothing.
+    private var faceIDPassed = false
+
     /// Whether the relayer has this run's proof, or may have.
     private var handedOver = false
 
@@ -1227,12 +1230,35 @@ final class PrivateMove {
                                                        .init(key: .sent, running: String(localized: "Sending on \(sourceName)"),
                                                              done: String(localized: "Sent on \(sourceName)"))]), quiet: true)
                 ran = clock
+                // **FACE ID AT THE HOLD, AS EARN AND PUBLIC SEND ASK IT.** It
+                // came after the proof, so the sheet stood on "Preparing…" for
+                // all of it. Passed, nothing after asks anyone and the sheet
+                // steps aside; the signature takes what it passed. Answered
+                // before the proof starts, so turned down ends it at once.
+                let unlock = YourAccountKey.unlockAhead(reason: String(localized: "Move to private"))
+                defer {
+                    unlock?.context.invalidate()
+                    faceIDPassed = false
+                }
+                if let unlock {
+                    stage = .opening
+                    guard await unlock.passed() else {
+                        let words = String(localized: "Not sent")
+                        Self.failedIn = Resume(origin: origin, symbol: symbol, amount: amount)
+                        steps.fail(words, from: .privacyPools, started: clock, complete: true)
+                        stage = .failed(words)
+                        return
+                    }
+                    faceIDPassed = true
+                    stage = .preparing
+                }
                 let report: @Sendable (YourAccountChain.Stage) async -> Void = { [weak self] s in
                     await MainActor.run {
                         switch s {
                         case .preparing: self?.stage = .preparing
                         case .signing, .cosigning:
-                            self?.stage = .opening
+                            // Passed at the hold, Face ID is not asked for again.
+                            if self?.faceIDPassed != true { self?.stage = .opening }
                             steps.mark(.signing, from: .privacyPools)
                         case .sending, .landing:
                             self?.stage = .sending
@@ -1248,13 +1274,17 @@ final class PrivateMove {
                 if let origin {
                     proving()
                     let figure = PrivateMoney.figure(value, decimals: decimals, symbol: went)
-                    let hash = try await runCrossing(from: origin, title: PrivateMoney.activityTitle(figure: figure, to: nil), stage: report)
+                    let hash = try await YourAccountKey.$ahead.withValue(unlock) {
+                        try await runCrossing(from: origin, title: PrivateMoney.activityTitle(figure: figure, to: nil), stage: report)
+                    }
                     steps.finish(from: .privacyPools, started: clock)
                     HomeMoneyAsk.shared.wentPrivate(went)
                     stage = .done(hash ?? "")
                     return
                 }
-                let made = try await PrivateOnEthereum.deposit(token: token, budget: value, context: nil, stage: report, proving: proving)
+                let made = try await YourAccountKey.$ahead.withValue(unlock) {
+                    try await PrivateOnEthereum.deposit(token: token, budget: value, context: nil, stage: report, proving: proving)
+                }
                 steps.finish(from: .privacyPools, started: clock)
                 HomeMoneyAsk.shared.wentPrivate(went)
                 // Kept whether or not Ethereum named its transaction (finding 2):

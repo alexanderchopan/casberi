@@ -120,7 +120,9 @@ struct MovePrivateSentence<Head: View>: View {
         .onChange(of: move.stage) { was, now in
             // Making money private stays to its end, which is worth seeing;
             // put away by hand it goes on behind, as below.
-            if inTray, moment == nil, was == .opening, now == (move.mode == .send ? .preparing : .sending), stepAside() {
+            // A move in may be proving by the time this is drawn.
+            let past: [PrivateMove.Stage] = move.mode == .send ? [.preparing] : [.preparing, .proving, .sending]
+            if inTray, moment == nil, was == .opening, past.contains(now), stepAside() {
                 chrome.moveTray = false
             }
         }

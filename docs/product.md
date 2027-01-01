@@ -924,7 +924,8 @@ Make private and Bridge live inside those pages.
   whose proof fails is refused, never read from the node unproven: an outage
   falls back, a lie does not (2026-12-23).
 - After Face ID the sheet closes; a capsule says the step under way and a toast
-  the end. A failure reopens the page. On Home the capsule alone says a move
+  the end. Send into Privacy Pools asks Face ID at the hold, before the proof:
+  asked after it, the sheet stood on "Preparing…" for minutes. A failure reopens the page. On Home the capsule alone says a move
   running behind its sheet, and when the move ends it goes down into the
   month's row, which takes the new figure (a deposit's goes into the Earn key,
   since it spends nothing, and its row in Earn gives and rolls when you next
