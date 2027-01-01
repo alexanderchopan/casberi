@@ -31,7 +31,9 @@ KEY="Casberi/Casberi/Model/YourAccountKey.swift"
 MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
 LEND="Casberi/Casberi/Model/LendMove.swift"
 SENDRUN="Casberi/Casberi/Model/MoveRun.swift"
-for f in "$PURE" "$KEY" "$MOVE" "$LEND" "$SENDRUN"; do
+POOLS="Casberi/Casberi/Model/PrivateMove.swift"
+POOLSUI="Casberi/Casberi/Screens/MovePrivate.swift"
+for f in "$PURE" "$KEY" "$MOVE" "$LEND" "$SENDRUN" "$POOLS" "$POOLSUI"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -69,7 +71,7 @@ exit(failures == 0 ? 0 : 1)
 SWIFT
 
 wiring() {
-  local key="$1" move="$2" lend="$3" sendrun="$4"
+  local key="$1" move="$2" lend="$3" sendrun="$4" pools="$5" poolsui="$6"
   strip() { grep -v '^[[:space:]]*//' "$1"; }
   local SIGN; SIGN=$(strip "$key" | awk '/private static func sign\(_ digest: \[UInt8\], item:/,/^    }/')
   print -r -- "$SIGN" | grep -q 'if let given = try await ahead?.take() {' \
@@ -128,6 +130,23 @@ wiring() {
     || { echo "  ✗ a Face ID turned down on Earn leaves the reads running"; return 1; }
   print -r -- "$RUN" | grep -A4 'guard await unlock.passed() else { work.cancel(); return }' | grep -q 'goAway()' \
     || { echo "  ✗ Earn keeps its sheet up through Preparing after Face ID passed"; return 1; }
+  # A move into Privacy Pools: asked and answered before its proof, carried
+  # to the signature, the sheet gone while it proves.
+  local IN; IN=$(strip "$pools" | awk '/    private func runEthereum\(\) async \{/,/^    }$/')
+  print -r -- "$IN" | grep -q 'let unlock = YourAccountKey.unlockAhead(reason: String(localized: "Move to private"))' \
+    || { echo "  ✗ a move into Privacy Pools no longer asks Face ID at the hold"; return 1; }
+  local g c d
+  g=$(print -r -- "$IN" | grep -n 'guard await unlock.passed() else {' | head -1 | cut -d: -f1)
+  c=$(print -r -- "$IN" | grep -n 'try await runCrossing(' | head -1 | cut -d: -f1)
+  d=$(print -r -- "$IN" | grep -n 'try await PrivateOnEthereum.deposit(' | head -1 | cut -d: -f1)
+  [[ -n "$g" && -n "$c" && -n "$d" ]] && (( g < c && g < d )) \
+    || { echo "  ✗ a move into Privacy Pools proves before Face ID answers"; return 1; }
+  print -r -- "$IN" | grep -B1 'try await runCrossing(' | grep -q '$ahead.withValue(unlock) {' \
+    || { echo "  ✗ a crossing into Privacy Pools does not carry the Face ID it asked"; return 1; }
+  print -r -- "$IN" | grep -B1 'try await PrivateOnEthereum.deposit(' | grep -q '$ahead.withValue(unlock) {' \
+    || { echo "  ✗ a deposit into Privacy Pools does not carry the Face ID it asked"; return 1; }
+  strip "$poolsui" | grep -c '? \[.preparing\] : \[.preparing, .proving, .sending\]' > /dev/null \
+    || { echo "  ✗ a move into Privacy Pools keeps its sheet up while it proves"; return 1; }
   return 0
 }
 
@@ -137,7 +156,7 @@ swiftc -Onone -o "$TMP/run" "$PURE" "$TMP/main.swift" > "$TMP/build.log" 2>&1 \
 "$TMP/run" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
 
 echo "the wiring"
-wiring "$KEY" "$MOVE" "$LEND" "$SENDRUN" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
+wiring "$KEY" "$MOVE" "$LEND" "$SENDRUN" "$POOLS" "$POOLSUI" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
 echo "  ✓ asked at the tap, carried to the signature, refused ends it, the foot honest"
 
 echo
@@ -145,7 +164,7 @@ echo "mutations — each must be caught"
 mutate() {
   local name="$1" file="$2" from="$3" to="$4"
   rm -rf "$WORK"; mkdir -p "$WORK"
-  cp "$PURE" "$WORK/FaceIDAhead.swift"; cp "$KEY" "$WORK/key.swift"; cp "$MOVE" "$WORK/move.swift"; cp "$LEND" "$WORK/lend.swift"; cp "$SENDRUN" "$WORK/sendrun.swift"
+  cp "$PURE" "$WORK/FaceIDAhead.swift"; cp "$KEY" "$WORK/key.swift"; cp "$MOVE" "$WORK/move.swift"; cp "$LEND" "$WORK/lend.swift"; cp "$SENDRUN" "$WORK/sendrun.swift"; cp "$POOLS" "$WORK/pools.swift"; cp "$POOLSUI" "$WORK/poolsui.swift"
   local target
   case "$file" in
     "$PURE") target="$WORK/FaceIDAhead.swift" ;;
@@ -153,6 +172,8 @@ mutate() {
     "$MOVE") target="$WORK/move.swift" ;;
     "$LEND") target="$WORK/lend.swift" ;;
     "$SENDRUN") target="$WORK/sendrun.swift" ;;
+    "$POOLS") target="$WORK/pools.swift" ;;
+    "$POOLSUI") target="$WORK/poolsui.swift" ;;
   esac
   if ! MUT_FROM="$from" MUT_TO="$to" python3 - "$target" <<'PY'
 import os, sys
@@ -170,7 +191,7 @@ PY
       echo "  ✗ $name — the harness still passed, so nothing was testing this"; exit 1
     fi
   else
-    if wiring "$WORK/key.swift" "$WORK/move.swift" "$WORK/lend.swift" "$WORK/sendrun.swift" > /dev/null 2>&1; then
+    if wiring "$WORK/key.swift" "$WORK/move.swift" "$WORK/lend.swift" "$WORK/sendrun.swift" "$WORK/pools.swift" "$WORK/poolsui.swift" > /dev/null 2>&1; then
       echo "  ✗ $name — the wiring check still passed, so nothing was testing this"; exit 1
     fi
   fi
@@ -214,6 +235,16 @@ mutate "a Face ID turned down on Earn leaves the reads running" "$LEND" \
 mutate "Earn waits on its sheet after Face ID passed" "$LEND" \
   '                DSHaptic.tap()
                 goAway()' '                DSHaptic.tap()'
+mutate "a move into Privacy Pools asks Face ID after its proof" "$POOLS" \
+  'let unlock = YourAccountKey.unlockAhead(reason: String(localized: "Move to private"))' 'let unlock: FaceIDAhead<LAContext>? = nil'
+mutate "a move into Privacy Pools proves before Face ID answers" "$POOLS" \
+  'guard await unlock.passed() else {' 'guard true else {'
+mutate "a crossing into Privacy Pools does not carry it" "$POOLS" \
+  'let hash = try await YourAccountKey.$ahead.withValue(unlock) {' 'let hash = try await YourAccountKey.$ahead.withValue(nil) {'
+mutate "a deposit into Privacy Pools does not carry it" "$POOLS" \
+  'let made = try await YourAccountKey.$ahead.withValue(unlock) {' 'let made = try await YourAccountKey.$ahead.withValue(nil) {'
+mutate "a move into Privacy Pools waits on its sheet while it proves" "$POOLSUI" \
+  '[.preparing, .proving, .sending]' '[.sending]'
 
 echo
 echo "✓ faceid-ahead self-test passed"

@@ -484,7 +484,8 @@ Make private and Bridge live inside those pages.
   **From Base or Robinhood in one go (2026-12-23):** ETH, or the network's
   dollar, goes into Privacy Pools with one signature where it is. Across fills
   the deposit on Ethereum; its fee (about $0.50 when measured) comes out of the
-  amount and is shown before the hold. Closing the app changes nothing: it
+  amount and is shown before the hold: until it is, the foot says "Checking…"
+  and there is nothing to hold, so nobody approves a cost not shown. Closing the app changes nothing: it
   lands whole, or Across returns it to the network it left and Activity says
   so. An account Privacy Pools does not know yet makes its first move from
   Ethereum, and the other places take it there too, a reply away. This is
@@ -924,7 +925,8 @@ Make private and Bridge live inside those pages.
   whose proof fails is refused, never read from the node unproven: an outage
   falls back, a lie does not (2026-12-23).
 - After Face ID the sheet closes; a capsule says the step under way and a toast
-  the end. A failure reopens the page. On Home the capsule alone says a move
+  the end. Send into Privacy Pools asks Face ID at the hold, before the proof:
+  asked after it, the sheet stood on "Preparing…" for minutes. A failure reopens the page. On Home the capsule alone says a move
   running behind its sheet, and when the move ends it goes down into the
   month's row, which takes the new figure (a deposit's goes into the Earn key,
   since it spends nothing, and its row in Earn gives and rolls when you next
@@ -1414,6 +1416,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - Nothing moving in or out of Aztec is lost when Casberi closes mid-move
   (2026-12-15): what a claim needs is kept before the money is sent, and a
   move whose receipt was never read is found again on Ethereum.
+- A move into Aztec that Shield refuses from this iPhone (its day's limit
+  used, or its key tied to another Aztec account) goes on through your
+  co-signer when Shield scores it, as a move out does. With none, it says why.
 - Send from Aztec waits for gas that is on its way ("Ready in a few
   minutes"), and adding gas is never shown as a sent payment (2026-12-15).
 - A payment out of Aztec to an Ethereum address is claimed unlinked
