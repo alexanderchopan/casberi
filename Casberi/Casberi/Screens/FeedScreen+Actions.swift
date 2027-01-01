@@ -275,6 +275,7 @@ extension FeedScreen {
         }
         let scope = selectedWallet
         let own = walletOwnOnly
+        needsYouBoardFill()
         let pending = Set(SafeBridge.pendingSnapshot().map(\.ref))
         if pending != walletSafePending { walletSafePending = pending }
         // **PERMISSIONS AND THREATS AT ONCE (2026-11-06, user: "threats and

@@ -171,6 +171,7 @@ extension FeedScreen {
         .onChange(of: ["\(standing.reduce(0) { $0 + $1.stands })"] + waiting.map(\.id.uuidString), initial: true) { _, now in
             NeedsYouBoard.shared.asks = Int(now.first ?? "") ?? 0
             NeedsYouBoard.shared.apps = waiting
+            NeedsYouBoard.shared.filled = true
         }
     }
 
@@ -864,8 +865,9 @@ extension FeedScreen {
     func homeBalanceUSD(_ shown: WalletPortfolio) -> Double {
         let sides = homeSides
         let sum = sides.publicUSD + sides.privateUSD
-        // With neither side drawn, the tokens alone: an app's money is Linked's.
-        return sum >= 1 ? sum : shown.tokensOnly(appsApart: walletOnAll).totalUSD
+        // With neither side drawn, the portfolio less what apps hold: that
+        // money is Linked's, and everything else you have still counts.
+        return sum >= 1 ? sum : max(0, shown.totalUSD - homeAppsUSD)
     }
 
     /// What apps hold for you, on All only (an app's pick or a followed

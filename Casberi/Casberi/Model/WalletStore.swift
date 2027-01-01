@@ -801,12 +801,8 @@ final class WalletStore {
         // accounts until they left the balance, so it is summed from the two
         // sides: the line has no step on the day they left.
         if side == .all {
-            let pub = valueSamples(forAddress: Self.sideKey(.publicly))
-            return valueSamples(forAddress: Self.sideKey(.privately)).compactMap { p in
-                guard let q = pub.min(by: { abs($0.at.timeIntervalSince(p.at)) < abs($1.at.timeIntervalSince(p.at)) }),
-                      abs(q.at.timeIntervalSince(p.at)) < 300 else { return nil }
-                return ValueSample(at: p.at, usd: p.usd + q.usd)
-            }
+            return Self.summed(public: balanceSamples(.publicly, wallets: wallets),
+                               private: valueSamples(forAddress: Self.sideKey(.privately)))
         }
         let kept = valueSamples(forAddress: Self.sideKey(side))
         guard side == .publicly else { return kept }
@@ -816,6 +812,19 @@ final class WalletStore {
         guard let end = line.last?.usd, let now = offeredSides[side] ?? kept.last?.usd, now > 0,
               abs(end - now) / now < 0.05 else { return kept }
         return line
+    }
+
+    /// Public's line with what was private at each of its moments added:
+    /// the last private figure read at or before it, none before the first.
+    /// Public's whole history stands, so All is never shorter than Public.
+    /// One pass over the two, each in the order it was recorded.
+    static func summed(public pub: [ValueSample], private priv: [ValueSample]) -> [ValueSample] {
+        var i = 0
+        var held = 0.0
+        return pub.map { p in
+            while i < priv.count, priv[i].at <= p.at { held = priv[i].usd; i += 1 }
+            return ValueSample(at: p.at, usd: p.usd + held)
+        }
     }
 
     /// Home's last figures, held in memory only: on the demo the defaults are

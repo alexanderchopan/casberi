@@ -349,7 +349,7 @@ grep -q 'delegations: WalletPermissions.actingHolders(holders).count' "$FEED_BAR
 
 # The acting-parties read must stay IN the live state, not on the card: a chain
 # read hung off a row's `.task` fires on every scroll that remounts it.
-grep -q 'async let actingRead = WalletActingParties.read(addresses: acts)' "$STATE" \
+grep -q 'async let actingRead = WalletActingParties.read(addresses: await actsRead.value)' "$STATE" \
   || fail "the acting-parties read left WalletWatch.liveState"
 grep -q 'acting: await actingRead' "$STATE" \
   || fail "the acting-parties read is no longer published into WalletLiveState"

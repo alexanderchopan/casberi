@@ -393,15 +393,20 @@ enum WalletWatch {
         async let aztecBook = AztecStaking.book(addresses: mine)
         async let zfiBook = ZFiOrders.book(addresses: mine)
         async let safe = SafeBridge.pendingCounts(addresses: resolved)
+        // With no account of your own there is nothing to narrow to: the
+        // wallets you follow are all there is, so theirs are listed. The Safe
+        // lookup runs beside the other reads, never ahead of them.
         let others = resolved.filter { hex in !mine.contains { $0.lowercased() == hex.lowercased() } }
-        let acts = others.isEmpty ? resolved
-            : WalletLiveScope.acts(resolved, mine: mine, signed: await SafeBridge.signed(among: others, by: mine))
-        async let delegs = WalletSafety.currentDelegations(addresses: acts)
+        let actsRead = Task { @MainActor () -> [String] in
+            if others.isEmpty || mine.isEmpty { return resolved }
+            return WalletLiveScope.acts(resolved, mine: mine, signed: await SafeBridge.signed(among: others, by: mine))
+        }
+        async let delegs = WalletSafety.currentDelegations(addresses: await actsRead.value)
         // Joins the same concurrent fan-out rather than running after it: it
         // shares `WalletSafety`'s delegation read and `SafeBridge`'s cached
         // module snapshot, so sequencing it would add latency and no safety.
-        async let actingRead = WalletActingParties.read(addresses: acts)
-        async let approvalsRead = WalletApprovals.activeApprovals(hexAddresses: acts, context: context)
+        async let actingRead = WalletActingParties.read(addresses: await actsRead.value)
+        async let approvalsRead = WalletApprovals.activeApprovals(hexAddresses: await actsRead.value, context: context)
 
         let positions = await defi
         let morpho = await morphoBook ?? MorphoDeFi.Book()

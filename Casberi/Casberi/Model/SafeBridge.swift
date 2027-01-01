@@ -1121,12 +1121,17 @@ enum SafeBridge {
     /// be read is kept, since a Safe you follow is most often one you sign
     /// for and dropping it would hide what can move it.
     @MainActor
-    static func signed(among addresses: [String], by signers: [String]) async -> [String] {
+    static func signed(among addresses: [String], by signers: [String],
+                       budget: Duration = .seconds(6)) async -> [String] {
         let keys = Set((signers + phoneOwners()).map { $0.lowercased() })
         guard !addresses.isEmpty, !keys.isEmpty else { return [] }
+        // A slow host does not hold the page: what was not reached in time
+        // is left for the next read, which finds the answers kept.
+        let deadline = ContinuousClock.now.advanced(by: budget)
         var out: [String] = []
         for address in addresses {
             for chain in chains where isChainActive(chain) {
+                guard ContinuousClock.now < deadline else { return out }
                 guard let safe = await isSafe(chain: chain, address: address), safe else { continue }
                 if let detail = await safeDetail(chain: chain, address: address),
                    keys.isDisjoint(with: detail.config.owners.map { $0.lowercased() }) { continue }

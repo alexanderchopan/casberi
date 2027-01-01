@@ -140,7 +140,8 @@ extension FeedScreen {
             // What your banks, exchanges and apps hold, apart from the balance.
             let holders = homeLinkedHolders
             let marks = holders.map(Self.venueMark)
-            HomeHoldingLine(name: Set(marks).count == 1 ? holders.first?.label ?? String(localized: "Linked") : String(localized: "Linked"),
+            // One account says its own name; several are Linked, whoever holds them.
+            HomeHoldingLine(name: holders.count == 1 ? holders[0].label : String(localized: "Linked"),
                             figure: mask ?? WalletValue.exactMoney(homeAppsUSD),
                             figureAs: .flaps, state: holders.count == 1 ? nil : open, act: {
                                 if holders.count == 1, let only = holders.first { HomeChat.shared.leaving(row: .linked); homeOpenLinked(only) }

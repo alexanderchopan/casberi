@@ -138,8 +138,9 @@ PY
 swiftc -O -o "$work/l2" "$SRC" "$WORDS" "$MARK" "$SEAM" "$work/live2.swift" "$work/main.swift" 2>"$work/lerr" || { cat "$work/lerr"; fail "the permissions scope mutation did not compile"; }
 if "$work/l2" >/dev/null 2>&1; then fail "a followed wallet's permissions listed as yours, and the harness did not see it"; fi
 W=Casberi/Casberi/Model/WalletWarnings.swift
-grep -q 'WalletSafety.currentDelegations(addresses: acts)' "$W" && grep -q 'WalletActingParties.read(addresses: acts)' "$W" \
-    && grep -q 'activeApprovals(hexAddresses: acts, context: context)' "$W" \
+grep -q 'WalletSafety.currentDelegations(addresses: await actsRead.value)' "$W" && grep -q 'WalletActingParties.read(addresses: await actsRead.value)' "$W" \
+    && grep -q 'activeApprovals(hexAddresses: await actsRead.value, context: context)' "$W" \
+    && grep -q 'if others.isEmpty || mine.isEmpty { return resolved }' "$W" \
     && grep -q 'SafeBridge.pendingCounts(addresses: resolved)' "$W" \
     || fail "what can spend is read for every followed wallet again, or signatures waiting no longer are"
 

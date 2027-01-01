@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// **WHAT NEEDS YOU IS SAID TO YOU, AND YOU ANSWER (owner, 2026-12-21, over the
 /// card of 2026-12-16).** The ask is a bubble under the keys, the
@@ -51,6 +52,9 @@ final class NeedsYouBoard {
     var asks = 0
     /// The things of your apps that ask.
     var apps: [Thing] = []
+    /// Home has said them. Until it has (a launch straight onto the page),
+    /// the page's own read fills `apps`.
+    var filled = false
 }
 
 extension FeedScreen {
@@ -369,6 +373,20 @@ extension FeedScreen {
         return (homeStandingAsks(visible).filter { $0.from == .other }
                 + NeedsYouBoard.shared.apps.filter(\.isLive).map(homeAppAsk))
             .filter { seen.insert($0.id).inserted }
+    }
+
+    /// What your apps ask, read for the page when Home has not drawn yet: a
+    /// quick action lands here before Home's list ever stood. Called as the
+    /// wallet loads, never from a body.
+    func needsYouBoardFill() {
+        let board = NeedsYouBoard.shared
+        guard !board.filled, !homeFeedless else { return }
+        let since = Date.now.addingTimeInterval(-WorkAsk.window)
+        var ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.capturedAt >= since },
+                                         sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+        ask.fetchLimit = 600
+        let waiting = activityNeedThings((try? modelContext.fetch(ask)) ?? []).filter(\.isLive)
+        if waiting.map(\.id) != board.apps.map(\.id) { board.apps = waiting }
     }
 
     @ViewBuilder
