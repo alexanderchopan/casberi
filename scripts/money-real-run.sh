@@ -165,6 +165,8 @@ worth() {
   a=$(read_ base:eth:me) && b=$(read_ eth:eth:me) && c=$(read_ base:$USDC:me) && d=$(read_ eth:$USDC1:me) && e=$(read_ base:$AUSDC:me) || return
   python3 -c 'import sys; p,a,b,c,d,e=map(float,sys.argv[1:]); print(round((a+b)/1e18*p+(c+d+e)/1e6,2))' $PRICE $a $b $c $d $e
 }
+# Asked again while a network is slow to answer.
+worth_() { local v; for i in {1..10}; do v=$(worth); [[ -n $v ]] && { echo "$v"; return; }; sleep 3; done; }
 say_need() {   # <network>:<token>:<amount>
   python3 - "$1" "$USDC" "$USDC1" "$AUSDC" <<'P'
 import sys
@@ -237,10 +239,10 @@ if [[ -z $PRETEND ]]; then
   PRICE=$(curl -fsS -m 20 https://coins.llama.fi/prices/current/coingecko:ethereum | python3 -c 'import json,sys; print(json.load(sys.stdin)["coins"]["coingecko:ethereum"]["price"])')
   [[ -n $PRICE ]] || { echo "✗ ETH's price was not read, so the run could not be held to its most: nothing tried"; exit 1; }
 fi
-START=$(worth); [[ -n $START ]] || { echo "✗ what the account holds was not read: nothing tried"; exit 1; }
+START=$(worth_); [[ -n $START ]] || { echo "✗ what the account holds was not read: nothing tried"; exit 1; }
 typeset -A COUNT; fail=0
 for id in $TODO; do
-  have=""; for i in {1..5}; do have=$(worth); [[ -n $have ]] && break; sleep 3; done
+  have=$(worth_)
   [[ -n $have ]] || { echo "✗ stopped: what the account holds was not read"; fail=1; break; }
   past $START $have $MOST && { echo "– stopped before $id: \$$MOST has left the public balance, the most one run may move"; break; }
   r=("${(@s:|:)$(row $id)}"); check=${r[2]} way=${r[3]} least=${r[4]} wait=${r[5]} need=${r[6]} to=$OTHER
