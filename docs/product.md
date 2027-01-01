@@ -1070,6 +1070,10 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   reading whatever its grade, with its code and its answers waiting on
   Walletbeat's review: this app's gaps shown first, in Walletbeat's words.
 - **Following:** wallets you watch. A wallet you follow is never your money.
+  Nor are its loans, pools and stakes yours: Home and Needs you read positions
+  for your own account alone, as the balance does, and a followed wallet's page
+  lists its own under Positions. Signatures waiting and what can spend still
+  cover every address, because a Safe you sign for is one you follow.
   It is a row of Home that opens in place, never a page: the ones that
   moved since you looked under "Since Nov 30", with what moved, the rest
   under "Quiet", a name and its figure alone. A page listed the same

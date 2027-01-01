@@ -127,6 +127,8 @@ extension FeedScreen {
                 }
             }
             walletFollowedActs(address)
+            // What this wallet lent, borrowed or staked: its own, so it is said here.
+            if walletPositionCount > 0 { walletFollowedPositions }
             walletFollowedTransactions(moves)
         }
     }
@@ -233,6 +235,20 @@ extension FeedScreen {
             })
         }
         return Section { DSVerbKeys(keys: acts).walletRepliesRow() }
+    }
+
+    /// What the wallet lent, borrowed or staked, on the page's own plate.
+    private var walletFollowedPositions: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(WalletSection.positions.label)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary)
+                    .padding(.bottom, DS.Space.s1)
+                    .accessibilityAddTraits(.isHeader)
+                walletPositionRows
+            }
+            .walletFollowedCard(top: DSRoomChassis.leadGap)
+        }
     }
 
     /// Its three newest moves, then the door to all of them.

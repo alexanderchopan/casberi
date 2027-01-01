@@ -259,7 +259,7 @@ enum WalletWatch {
     /// `scope` narrows to one watched address (the feed's wallet switcher);
     /// nil reads them all.
     @MainActor
-    static func liveState(scopeTo scope: String? = nil,
+    static func liveState(scopeTo scope: String? = nil, own: [String]? = nil,
                           context: ModelContext) async -> WalletLiveState {
         // `-seedVizDemo YES` (ProbeHooks, DEBUG-only trigger) OR the furnished
         // demo being active (2026-08-11, a follow-up — RELEASE-reachable,
@@ -289,6 +289,17 @@ enum WalletWatch {
             // three spenders. Roll them up the way the live path does, over
             // the demo's own books and the approval rows the seed lands.
             var s = WalletDemoState.state
+            // The demo's loans and pools are your account's: a wallet you
+            // follow there holds none.
+            // `-followedPositionsSample YES` keeps them, to draw that page's plate.
+            if let scope, let mine = YourAccountDemo.shownAddress, !sameAddress(scope, mine),
+               !UserDefaults.standard.bool(forKey: "followedPositionsSample") {
+                let none = WalletLiveState()
+                s.positions = none.positions; s.morpho = none.morpho; s.uniswap = none.uniswap
+                s.hyperliquid = none.hyperliquid; s.aerodrome = none.aerodrome; s.worldApp = none.worldApp
+                s.etherfiCash = none.etherfiCash; s.etherfiUnstake = none.etherfiUnstake
+                s.aztecStaking = none.aztecStaking; s.zfiOrders = none.zfiOrders
+            }
             let walletRows = ((try? context.fetch(FetchDescriptor<Thing>(
                 predicate: #Predicate { $0.source == "Wallet" }))) ?? []).live
             let approvals = walletRows
@@ -349,16 +360,22 @@ enum WalletWatch {
             return lastReading(scopeTo: scope, context: context) ?? withFlags(WalletLiveState(), scopeTo: scope, context: context)
         }
 
-        async let defi = WalletDeFi.positions(addresses: resolved)
-        async let morphoBook = MorphoDeFi.book(addresses: resolved)
-        async let uniswapBook = UniswapLiquidity.book(addresses: resolved)
-        async let hyperBook = HyperliquidDeFi.book(addresses: resolved)
-        async let aeroBook = AerodromeDeFi.book(addresses: resolved)
-        async let worldAppBook = WorldAppDeFi.book(addresses: resolved)
-        async let cashBook = EtherFiCash.book(addresses: resolved)
-        async let unstakeBook = EtherFiUnstake.book(addresses: resolved)
-        async let aztecBook = AztecStaking.book(addresses: resolved)
-        async let zfiBook = ZFiOrders.book(addresses: resolved)
+        // What is lent, borrowed or staked is read for your own account when
+        // nothing is picked, as the balance is: a loan on a wallet you follow
+        // is that wallet's, and its page reads it. Signatures waiting and
+        // what can spend still cover every address, since a Safe you sign
+        // for is one you follow.
+        let mine = WalletLiveScope.own(resolved, own: own) { owner[$0.lowercased()] }
+        async let defi = WalletDeFi.positions(addresses: mine)
+        async let morphoBook = MorphoDeFi.book(addresses: mine)
+        async let uniswapBook = UniswapLiquidity.book(addresses: mine)
+        async let hyperBook = HyperliquidDeFi.book(addresses: mine)
+        async let aeroBook = AerodromeDeFi.book(addresses: mine)
+        async let worldAppBook = WorldAppDeFi.book(addresses: mine)
+        async let cashBook = EtherFiCash.book(addresses: mine)
+        async let unstakeBook = EtherFiUnstake.book(addresses: mine)
+        async let aztecBook = AztecStaking.book(addresses: mine)
+        async let zfiBook = ZFiOrders.book(addresses: mine)
         async let safe = SafeBridge.pendingCounts(addresses: resolved)
         async let delegs = WalletSafety.currentDelegations(addresses: resolved)
         // Joins the same concurrent fan-out rather than running after it: it

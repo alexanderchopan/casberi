@@ -274,6 +274,7 @@ extension FeedScreen {
             return
         }
         let scope = selectedWallet
+        let own = walletOwnOnly
         let pending = Set(SafeBridge.pendingSnapshot().map(\.ref))
         if pending != walletSafePending { walletSafePending = pending }
         // **PERMISSIONS AND THREATS AT ONCE (2026-11-06, user: "threats and
@@ -290,7 +291,7 @@ extension FeedScreen {
             walletLiveFor = slot
         }
         Task { @MainActor in
-            var state = await WalletWatch.liveState(scopeTo: scope, context: modelContext)
+            var state = await WalletWatch.liveState(scopeTo: scope, own: own, context: modelContext)
             state.dropJustRevoked()
             // The scope may have moved while the reads were in flight — a late
             // answer for a wallet we've since left must not paint.

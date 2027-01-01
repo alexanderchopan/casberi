@@ -50,7 +50,7 @@ grep -q 'await ZFiOrders.syncEvents(context: context, addresses: evmAddresses, e
   Casberi/Casberi/Model/WalletIngest.swift || { echo "✗ the Wallet sweep no longer lands zFi's waiting escrow"; exit 1; }
 grep -q 'WalletApprovals.rpcRead(network: network' "$APP" \
   || { echo "✗ ZFiOrders no longer reads through the Wallet's mainnet pool"; exit 1; }
-grep -q 'async let zfiBook = ZFiOrders.book(addresses: resolved)' Casberi/Casberi/Model/WalletWarnings.swift \
+grep -q 'async let zfiBook = ZFiOrders.book(addresses: mine)' Casberi/Casberi/Model/WalletWarnings.swift \
   || { echo "✗ the Wallet's live read no longer asks for zFi orders"; exit 1; }
 grep -q 'WalletZFiOrdersCard(book: walletLive.zfiOrders)' Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift \
   || { echo "✗ Positions no longer draws zFi orders"; exit 1; }

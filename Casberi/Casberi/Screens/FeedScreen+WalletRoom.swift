@@ -1031,20 +1031,27 @@ extension FeedScreen {
                 // so the air between two kinds was three times the air
                 // between two rows. They stand in one stack now, every row
                 // the same distance from the next.
-                VStack(alignment: .leading, spacing: 0) {
-                    if lending {
-                        WalletLendingCard(aave: walletLive.positions, morpho: walletLive.morpho,
-                                          falls: walletLendingFalls,
-                                          lineMenu: { AnyView(walletAlertLineMenu) })
-                    }
-                    if perps { WalletPerpsCard(book: walletLive.hyperliquid) }
-                    if liquidity { WalletLiquidityCard(book: walletLive.uniswap) }
-                    if staking { WalletAztecStakingCard(book: walletLive.aztecStaking) }
-                    if orders { WalletZFiOrdersCard(book: walletLive.zfiOrders) }
-                }
+                walletPositionRows
                 .modifier(rowEntrance(2))
                 .walletStackRow()
             }
+        }
+    }
+
+    /// Every position's rows in one stack: the Positions page's, and a
+    /// followed wallet's page under its own caption.
+    @ViewBuilder
+    var walletPositionRows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if hasLendingCard {
+                WalletLendingCard(aave: walletLive.positions, morpho: walletLive.morpho,
+                                  falls: walletLendingFalls,
+                                  lineMenu: { AnyView(walletAlertLineMenu) })
+            }
+            if !walletLive.hyperliquid.positions.isEmpty { WalletPerpsCard(book: walletLive.hyperliquid) }
+            if !walletLive.uniswap.isEmpty { WalletLiquidityCard(book: walletLive.uniswap) }
+            if !walletLive.aztecStaking.isEmpty { WalletAztecStakingCard(book: walletLive.aztecStaking) }
+            if !walletLive.zfiOrders.isEmpty { WalletZFiOrdersCard(book: walletLive.zfiOrders) }
         }
     }
 

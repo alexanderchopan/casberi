@@ -241,6 +241,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-makePrivateSample aztec|pools|railgun|starfish|tacit[:fail|:long|:refused]` — with `-openMove YES`, Make private's receipt, its hold and what follows on made-up money, nothing sent (NSLogs `makePrivateSample|`); `:fail` stops it part way, `:long` is an amount wider than the receipt, `:refused` is turned down, a number (`pools:60`) is the amount in place of 120
 - `-homeStampSample <hours>[|reading]` — Home's balance read that long ago, so "as of 4h ago" stands on its line over the balance
 - `-homeBackupAsk YES` — Home says your account isn't backed up, in a demo that is, so the ask, its reply and Not now can be seen
+- `-followedPositionsSample YES` — on the demo, a wallet you follow keeps the demo's loans and pools, so its page draws its Positions plate (`WalletWatch.liveState`)
 - `-earnedSample none|small|new` — on the demo, Earned with nothing, four cents, or a phone that began counting this month
 - `-homeAtRest YES` — Home with nothing waiting and nothing under way, to see that it is one screen
 - `-homeOneAsk YES` — Home's Needs you with one thing waiting, as most people have it

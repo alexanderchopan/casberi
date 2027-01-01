@@ -20,6 +20,7 @@ WORDS="Casberi/Casberi/Model/WalletRowWords.swift"
 MARK="Casberi/Casberi/Model/WalletActionMark.swift"
 SEAM="Casberi/Casberi/Model/TitleSeam.swift"
 NEWS="Casberi/Casberi/Model/FollowedNews.swift"
+LIVE="Casberi/Casberi/Model/WalletLiveScope.swift"
 DERIV="Casberi/Casberi/Screens/FeedScreen+Derivations.swift"
 TILES="Casberi/Casberi/Screens/FeedScreen+WalletTiles.swift"
 SWITCH="Casberi/Casberi/Screens/WalletWhoseSwitch.swift"
@@ -79,10 +80,19 @@ check(FollowedSince.change(s, since: t0.addingTimeInterval(30)) == -10, "the new
 check(FollowedSince.change(s, since: t0.addingTimeInterval(-30)) == nil, "no sample before the look: no change")
 check(FollowedSince.change(s, since: t0.addingTimeInterval(200)) == nil, "nothing after the look: no change")
 
+// A loan on a wallet you follow is not yours: with nothing picked, positions
+// are read for your own account alone.
+let spelled = ["0xaa": "me.eth", "0xbb": "0xBB"]
+let read = ["0xAA", "0xBB"]
+check(WalletLiveScope.own(read, own: nil) { spelled[$0.lowercased()] } == read, "nothing left out: every address is read")
+check(WalletLiveScope.own(read, own: ["me.eth"]) { spelled[$0.lowercased()] } == ["0xAA"], "your own account, found by the name it was added under")
+check(WalletLiveScope.own(read, own: ["0xbb"]) { _ in nil } == ["0xBB"], "your own account, found by its address")
+check(WalletLiveScope.own(read, own: []) { spelled[$0.lowercased()] }.isEmpty, "no account of your own: nothing of a followed wallet is read as yours")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 SWIFT
 
-swiftc -O -o "$work/t" "$SRC" "$WORDS" "$MARK" "$SEAM" "$work/main.swift" 2>"$work/err" || { cat "$work/err"; fail "followed-since did not compile"; }
+swiftc -O -o "$work/t" "$SRC" "$WORDS" "$MARK" "$SEAM" "$LIVE" "$work/main.swift" 2>"$work/err" || { cat "$work/err"; fail "followed-since did not compile"; }
 "$work/t" || fail "followed-since cases failed"
 
 # A harness that cannot fail certifies nothing: each mutation breaks one rule
@@ -96,7 +106,7 @@ s = open(src).read()
 assert s.count(a) == 1, f"mutation anchor not found once: {a!r}"
 open(out, "w").write(s.replace(a, b))
 PY
-    swiftc -O -o "$work/m" "$work/mut.swift" "$WORDS" "$MARK" "$SEAM" "$work/main.swift" 2>"$work/merr" || { cat "$work/merr"; fail "mutation '$what' did not compile"; }
+    swiftc -O -o "$work/m" "$work/mut.swift" "$WORDS" "$MARK" "$SEAM" "$LIVE" "$work/main.swift" 2>"$work/merr" || { cat "$work/merr"; fail "mutation '$what' did not compile"; }
     if "$work/m" >/dev/null 2>&1; then fail "mutation '$what' passed — the harness catches nothing there"; fi
 }
 mutate "the amount stays in the phrase" 'words.remove(at: 1)' '_ = words'
@@ -105,6 +115,17 @@ mutate "one thing done three times said as a count" 'Set(said).count == 1' 'said
 mutate "repeated moves left out of the count" '\(said.count) moves' '\(Set(said).count) moves'
 mutate "the change read off the first sample" 'last(where: { $0.at <= date })' 'first(where: { $0.at <= date })'
 
+# The same for the positions read: broken in a copy, the cases must fail.
+python3 - "$LIVE" "$work/live.swift" <<'PY'
+import sys
+s = open(sys.argv[1]).read()
+a = "guard let own else { return resolved }"
+assert s.count(a) == 1, "mutation anchor not found once"
+open(sys.argv[2], "w").write(s.replace(a, "guard let own, own.isEmpty else { return resolved }"))
+PY
+swiftc -O -o "$work/l" "$SRC" "$WORDS" "$MARK" "$SEAM" "$work/live.swift" "$work/main.swift" 2>"$work/lerr" || { cat "$work/lerr"; fail "the positions scope mutation did not compile"; }
+if "$work/l" >/dev/null 2>&1; then fail "a followed wallet's positions read as yours, and the harness did not see it"; fi
+
 # The rule the screens keep: All is your money, no switch.
 grep -q 'FollowedNews.isFollowedRow(thing, followed: leftOut)' "$DERIV" \
     || fail "the Feed and Activity count a wallet you follow again (FeedScreen+Derivations)"
@@ -112,6 +133,15 @@ grep -q 'var walletExcluded' "$TILES" || fail "All no longer leaves out the wall
 grep -q 'if let excluding { groups = groups.filter' "$INGEST" || fail "the holdings read counts a wallet you follow on All"
 if grep -qE 'struct WalletWhoseSwitch: View|DSRangeChips|static var offered' "$SWITCH"; then fail "the Yours · Following · All switch is back"; fi
 grep -q 'func markSeen' "$NEWS" || fail "nothing marks a followed wallet looked at"
+# Home asks for your own account's positions, every book reads that list, and
+# a followed wallet's page says its own.
+grep -q 'liveState(scopeTo: scope, own: own, context: modelContext)' Casberi/Casberi/Screens/FeedScreen+Actions.swift \
+    && grep -q 'let own = walletOwnOnly' Casberi/Casberi/Screens/FeedScreen+Actions.swift \
+    || fail "Home reads positions for every address again, a followed wallet's included"
+[[ "$(grep -c 'addresses: mine)' Casberi/Casberi/Model/WalletWarnings.swift)" == 10 ]] \
+    || fail "a positions book reads every address again, not your own"
+grep -q 'if walletPositionCount > 0 { walletFollowedPositions }' Casberi/Casberi/Screens/FeedScreen+Followed.swift \
+    || fail "a followed wallet's page no longer says what it lent or borrowed, which Home leaves out"
 
 # Tacit on Bitcoin: read only, in no total, gone once unfollowed. Each rule is
 # one line of code, and each is broken in a copy to show the check sees it.
