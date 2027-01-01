@@ -19732,30 +19732,30 @@
         }
       }
     },
-    "%@ wasn't approved. Take it back from Holdings." : {
+    "%@ wasn't approved. Take it back from Home." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ no se aprobó. Recupéralo desde Posiciones."
+            "state" : "translated",
+            "value" : "%@ no fue aprobado. Recupéralo desde Inicio."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ は承認されませんでした。保有資産から取り戻してください。"
+            "state" : "translated",
+            "value" : "%@は承認されませんでした。ホームから取り戻せます。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@이(가) 승인되지 않았습니다. 보유 자산에서 되찾으세요."
+            "state" : "translated",
+            "value" : "%@이(가) 승인되지 않았습니다. 홈에서 되찾으세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 未获批准。请在持仓中取回。"
+            "state" : "translated",
+            "value" : "%@ 未获批准。请在首页取回。"
           }
         }
       }

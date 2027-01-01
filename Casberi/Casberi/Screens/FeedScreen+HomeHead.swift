@@ -1075,12 +1075,11 @@ extension FeedScreen {
             // ends on Watch a token or Change Round-ups, or its row opens its
             // own step. It is here until the first one.
             case .contact: HomeChat.shared.people.isEmpty
-            // Always: a card for what you linked has nowhere to add one more,
-            // and following is the same act for money at an address.
-            case .link, .follow: true
+            // Always: a list of what you linked, follow or watch has nowhere
+            // of its own to add one more.
+            case .link, .follow, .watch: true
             case .subscription: SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty
             case .settings: false
-            case .watch: Watchlist.shared.tokens.isEmpty
             case .savings: account && !(RoundUps.setting.on && !homeZero)
             // While you have none; then Tacit takes its place.
             case .coSigner: account && YourAccountFacts.coSigners.isEmpty

@@ -317,7 +317,7 @@ final class RailgunHoldings {
             guard let h = held.first(where: { $0.id == s.contract.lowercased() }) else { continue }
             let figure = Self.figure(s.amount, decimals: h.decimals) + " " + h.symbol
             Task { await Notifications.outcome(.moveReturned, id: "railgun:refused:\(s.id)", place: "Railgun",
-                                               body: String(localized: "\(figure) wasn't approved. Take it back from Holdings."),
+                                               body: String(localized: "\(figure) wasn't approved. Take it back from Home."),
                                                mark: "Railgun") }
         }
     }

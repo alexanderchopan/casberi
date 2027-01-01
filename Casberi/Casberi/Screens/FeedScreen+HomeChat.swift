@@ -215,7 +215,7 @@ extension FeedScreen {
     }
 
     /// What you keep, and the way to more of it.
-    enum HomeKept: Hashable { case linked, contacts, notes, settings, add, link, follow }
+    enum HomeKept: Hashable { case linked, contacts, notes, settings, add, link, follow, watch }
 
     private var homeKept: [HomeKept] {
         var out: [HomeKept] = []
@@ -224,10 +224,11 @@ extension FeedScreen {
         if HomeChat.shared.peopleCount > 0 { out.append(.contacts) }
         if HomeChat.shared.notes > 0 { out.append(.notes) }
         out.append(.settings)
-        // Linking and following never leave the choices: both show money you
-        // keep elsewhere. Once they are all that is left, each is its own row,
-        // since "something" would promise a list.
-        if homeAddable.allSatisfy({ $0 == .link || $0 == .follow }) { out += [.link, .follow] }
+        // Linking, following and watching never leave the choices: each adds
+        // to a list Home keeps. Once they are all that is left, each is its
+        // own row, since "something" would promise a list. The lists
+        // themselves only show what you have.
+        if homeAddable.allSatisfy({ $0 == .link || $0 == .follow || $0 == .watch }) { out += [.link, .follow, .watch] }
         else { out.append(.add) }
         return out
     }
@@ -311,6 +312,8 @@ extension FeedScreen {
             homeAddRow(String(localized: "Link an account"), id: "link", homeAdding(at: .link))
         case .follow:
             homeAddRow(String(localized: "Follow a wallet"), id: "follow", homeAdding(at: .follow))
+        case .watch:
+            homeAddRow(String(localized: "Watch a token"), id: "watch", homeAdding(at: .watch))
         }
     }
 
@@ -365,8 +368,7 @@ extension FeedScreen {
         case .roundUps:
             walletRoundUpsVerbs.map { verb in HomeReply(id: verb.word, name: verb.word) { walletDo(verb) } }
                 + [HomeReply(id: "change", name: String(localized: "Change")) { chrome.homeAdding = homeAdding(at: .savings) }]
-        case .watchlist:
-            [HomeReply(id: "watch", name: String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }]
+        // A list shows what you have; adding to one is a row below Settings.
         default: []
         }
     }

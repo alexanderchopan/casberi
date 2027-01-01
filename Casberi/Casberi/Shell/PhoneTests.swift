@@ -209,7 +209,7 @@ final class PhoneTests {
              open: filled(Fill(amount: "0.0042", token: "ETH")) { $0.movePrivately = .deposit }),
         Test(id: "pools-usdc", section: "Privacy Pools", name: "Move 10.20 USDC in", note: "The pool takes no less. Skip it if ETH went in", place: "Privacy Pools",
              open: filled(Fill(amount: "10.2", token: "USDC")) { $0.movePrivately = .deposit }),
-        Test(id: "pools-link", section: "Privacy Pools", name: "Send 0.0035 ETH with a claim link", note: "About $5: a link holds no less. Take it back from Holdings and it is yours again", place: "Privacy Pools",
+        Test(id: "pools-link", section: "Privacy Pools", name: "Send 0.0035 ETH with a claim link", note: "About $5: a link holds no less. Take it back from Home and it is yours again", place: "Privacy Pools",
              open: filled(Fill(amount: "0.0035", token: "ETH", link: true)) { $0.movePrivately = .send }),
         Test(id: "pools-send", section: "Privacy Pools", name: "Send 0.0004 ETH out", note: "The relayer's fee comes out of it, so not a dime", place: "Privacy Pools", missing: needsOther,
              open: { shared.fill = Fill(amount: "0.0004", token: "ETH", to: shared.other); $0.movePrivately = .send }),

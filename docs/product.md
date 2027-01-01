@@ -195,9 +195,9 @@ One scroll and the only root.
   of a calendar, the month's name its title; what you keep an eye on (Following, Watchlist, Needs you) is a
   board its figures are posted on, a digit to a flap; and what you keep is
   your contacts' book beside a plate of rows (Settings and Add something,
-  which becomes Link an account and Follow a wallet once those are all there
-  is left to add: both show money you keep elsewhere, so they stand as a
-  pair). As three plain plates they read as any app's lists. What needs you is a
+  which becomes Link an account, Follow a wallet and Watch a token once
+  those are all there is left to add: each adds to a list Home keeps, and
+  those lists only show what you have, with no add of their own). As three plain plates they read as any app's lists. What needs you is a
   bubble over it, the only one there, so a Home with no bubble needs nothing.
   Notes stands with what you keep only while you still have notes written
   before Casberi stopped taking them.

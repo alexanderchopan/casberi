@@ -476,7 +476,7 @@ final class PrivateMoneyStore {
                                                body: String(localized: "\(figure) is private and ready to send"), mark: "Privacy Pools") }
         case .rejected:
             Task { await Notifications.outcome(.moveReturned, id: "pools:rejected:\(note.commitment)", place: "Privacy Pools",
-                                               body: String(localized: "\(figure) wasn't approved. Take it back from Holdings."), mark: "Privacy Pools") }
+                                               body: String(localized: "\(figure) wasn't approved. Take it back from Home."), mark: "Privacy Pools") }
         default:
             break
         }
