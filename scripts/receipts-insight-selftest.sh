@@ -29,9 +29,8 @@ cd "$(dirname "$0")/.."
 
 MODEL="Casberi/Casberi/Model/NetworkReceiptsInsight.swift"
 SCREEN="Casberi/Casberi/Screens/AccountDetailSheet.swift"
-GRID="Casberi/Casberi/Design/UnitTreemap.swift"
 PROBES="Casberi/Casberi/Shell/ProbeHooks.swift"
-for f in "$MODEL" "$SCREEN" "$GRID" "$PROBES"; do
+for f in "$MODEL" "$SCREEN" "$PROBES"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -41,12 +40,8 @@ done
 # services, or tiles more cells than the model ever caps at.
 # The reach screen drew this map until 2026-12-09 (Who sees what groups by
 # exposure); the Settings door's line is its one reader now.
-# maxCells is spelled in both files on purpose (the model is Foundation-only and
-# cannot read the view's constant). That is exactly why it can drift.
 grep -q 'static let maxCells = 6' "$MODEL" \
   || { echo "✗ the model's cell cap moved"; exit 1; }
-grep -q 'static var maxCells: Int { 6 }' "$GRID" \
-  || { echo "✗ UnitTreemap's cell cap moved out of step with the model's — cells past the frame table would silently vanish"; exit 1; }
 grep -q 'reachCell|' "$PROBES" \
   || { echo "✗ -receiptsProbe no longer dumps the composed cells; an empty or mis-grouped card would have no headless diagnosis"; exit 1; }
 

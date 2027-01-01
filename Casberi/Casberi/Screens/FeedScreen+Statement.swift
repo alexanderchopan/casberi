@@ -54,7 +54,7 @@ extension FeedScreen {
             ? " · " + String(localized: "\(Self.spendingFeeEach(network.usd / Double(network.count))) a send") : ""
         // A share short of all never reads "100%" beside another's "1%".
         let percent = mask == nil
-            ? " · " + (share < 1 && share >= 0.995 ? "99%" : HoldingsTreemapLayout.percent(share)) : ""
+            ? " · " + (share < 1 && share >= 0.995 ? "99%" : "\(max(1, Int((share * 100).rounded())))%") : ""
         // Each network wears its mark, and the bar stands in the words'
         // column under it (mockup A, 2026-12-07).
         // `DSFeedRow` since 2026-12-15: its money is the size every list's is.

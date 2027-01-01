@@ -846,7 +846,7 @@ extension FeedScreen {
     /// (Privy) then its accounts (Acorns, Splits), each by the figure the read
     /// gave, or none. One tile per row; the map never sums them (two
     /// reads may name the same money).
-    func walletSeatHeld(_ things: [Thing]) -> [HoldingsTreemap.Holding] {
+    func walletSeatHeld(_ things: [Thing]) -> [WalletSeatHolding] {
         let store = PrivyHomeStore.shared
         let rows = Self.things(walletAppRows(things)) + Self.things(walletAccountRows(things))
         // A tile's id is its name, and the map is keyed by id: one row per
@@ -854,7 +854,7 @@ extension FeedScreen {
         // takes a number ("Mint 2"), so neither tile hides the other.
         var refs = Set<String>()
         var names: [String: Int] = [:]
-        var out: [HoldingsTreemap.Holding] = []
+        var out: [WalletSeatHolding] = []
         for thing in rows where thing.isLive {
             let ref = thing.sourceRef ?? ""
             guard refs.insert(ref.isEmpty ? thing.id.uuidString : ref).inserted else { continue }
@@ -862,7 +862,7 @@ extension FeedScreen {
             let seen = (names[name] ?? 0) + 1
             names[name] = seen
             let usd = thing.priceValue ?? store.usd(ref) ?? 0
-            out.append(HoldingsTreemap.Holding(id: seen == 1 ? name : "\(name) \(seen)", usd: usd, route: nil,
+            out.append(WalletSeatHolding(id: seen == 1 ? name : "\(name) \(seen)", usd: usd, route: nil,
                                                display: usd > 0 ? nil : thing.content.isEmpty ? nil : thing.content))
         }
         return out
@@ -874,7 +874,7 @@ extension FeedScreen {
     /// Wallet's number (a card's wallet, a Cash safe) or in no total by rule
     /// (`wallet-total-audit.py`). Privacy Pools' private money
     /// is Holdings' Private section's, never a pick's.
-    func walletSeatOwnHeld(_ things: [Thing]) -> [HoldingsTreemap.Holding] {
+    func walletSeatOwnHeld(_ things: [Thing]) -> [WalletSeatHolding] {
         walletSeatItems(things).map {
             .init(id: $0.name, usd: $0.usd, route: nil, display: $0.usd > 0 ? nil : $0.figure)
         }
@@ -2744,4 +2744,12 @@ struct WalletSteadyBook {
     var rows: [String: WalletSteady] = [:]
     var heads: [String: WalletRowFold.Fold] = [:]
     var children: Set<String> = []
+}
+
+/// What a linked account holds, by name and dollars.
+struct WalletSeatHolding: Equatable {
+    let id: String
+    let usd: Double
+    let route: String?
+    var display: String? = nil
 }

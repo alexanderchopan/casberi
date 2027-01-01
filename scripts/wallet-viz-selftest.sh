@@ -104,9 +104,6 @@ INGEST_CODE=$(sed 's://.*::' "$INGEST")
 grep -q 'root = TagMap(\\(q("")), \\(q(line))' <<< "$INGEST_CODE" \
   || { echo "✗ the combined holdings map grew a title again, or lost the line"; \
        echo "  the crown reads its number from."; exit 1; }
-GEN_CODE=$(sed 's://.*::' Casberi/Casberi/GenUI/GenRenderer.swift)
-grep -qF '!(fillsRoomSlot && Self.roomReading(el.str(1)) != nil)' <<< "$GEN_CODE" \
-  || { echo "✗ the holdings map draws its line under the crown that states it"; exit 1; }
 # …and the SCOPED map keeps its label, which is a wallet's NAME and therefore
 # not a duplicate of anything. Asserted so the cut above can't be over-applied.
 grep -q 'TagMap(\\(q(g.label))' <<< "$INGEST_CODE" \

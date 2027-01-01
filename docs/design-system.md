@@ -170,7 +170,6 @@ Widgets keep their own `widget*` rungs. A tile is a piece of Home: its ground is
 | What you can do | `DSReplyActs`: one act is large, several about one thing stand in one line (`line: true`); a page's own pages `DSReplyDoors`. A page you go to for a thing you keep (a token, a contact, an account you link, a wallet you follow, an address, Round-ups) carries its verbs as `DSVerbKeys`: bars of equal keys under the head, on the page's edges, as Home's keys stand under the balance. Replies are for a sheet that reports one event, answered once. What Home offers under its keys in the pink of Move (Make private) is offered the same way on a token's page, never as one more key |
 | The card a list stands in | `SectionPanelGroup` in a `List`, `dsListCard()` outside one |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |
-| Marks by size; holdings by value | `DSCirclePack`; `HoldingsTreemap` |
 | A price or a balance over time | `TokenChartView`, `HomeBalanceLine`: one white line, the lit edge of a grey slab standing on a base (`slab`) |
 | Several lines on one scale | `WatchlistCompareChart`: wires lying on the card, each casting a black shade; one line alone is a slab |
 | The iPad | `PadPhoneColumn`; sheets `padSheet()` |

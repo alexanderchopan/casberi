@@ -21,10 +21,9 @@ MOVES="Casberi/Casberi/Model/HoldingMoves.swift"
 RISK="Casberi/Casberi/Model/WalletRiskScale.swift"
 SHEET="Casberi/Casberi/Screens/WalletFollowSheet.swift"
 ROOM="Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift"
-TREEMAP="Casberi/Casberi/Design/HoldingsTreemap.swift"
 ZERION="Casberi/Casberi/Model/ZerionAPI.swift"
 INGEST="Casberi/Casberi/Model/WalletIngest.swift"
-for f in "$SUGGEST" "$MOVES" "$RISK" "$SHEET" "$ROOM" "$TREEMAP" "$ZERION" "$INGEST"; do
+for f in "$SUGGEST" "$MOVES" "$RISK" "$SHEET" "$ROOM" "$ZERION" "$INGEST"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -45,8 +44,6 @@ grep -q 'percent_1d' "$ZERION" \
   || { echo "✗ Zerion's day change is no longer read"; exit 1; }
 grep -q 'HoldingMoves.note(' "$INGEST" \
   || { echo "✗ the holdings read no longer notes the day's moves"; exit 1; }
-grep -q 'holdingsDayMoves' "$TREEMAP" \
-  || { echo "✗ the treemap no longer reads the day's moves"; exit 1; }
 grep -q 'WalletRiskScale.shortFall' "$ROOM" \
   || { echo "✗ a borrow's Positions row no longer says what it can bear"; exit 1; }
 # A holding's alert menu left with Markets.

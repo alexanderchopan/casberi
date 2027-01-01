@@ -3164,7 +3164,7 @@ enum WalletIngest {
         // by its true share of the whole — the top five alone would call a
         // 60% holding 97%.
         let rest = sorted.dropFirst(5).reduce(0) { $0 + $1.value }
-        let other = rest > 0 ? ["\(HoldingsTreemapLayout.otherID) \(treemapWeight(rest))\(exactMarker(rest))"] : []
+        let other = rest > 0 ? ["@other \(treemapWeight(rest))\(exactMarker(rest))"] : []
         return sorted.prefix(5)
             .map { sym, usd in
                 // A last reading keeps no routes, so a native coin

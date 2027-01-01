@@ -304,9 +304,6 @@ use "Casberi/Casberi/Model/WalletIngest.swift" 'if let lentAsOf { portfolio.asOf
 use "Casberi/Casberi/Model/WalletPortfolio.swift" '|| holderID == privateHolderID || holderID == lentHolderID' "Lent is drawn as a wallet or an app"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'portfolio.sectionCells(appsApart: appsApart).joined(separator: ", ")' "the Holdings box is cut by token, not as the list is"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt:' "All's box keeps an app's money in its tokens' tiles"
-use "Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift" 'if let symbol, WalletPortfolio.appCell(symbol) != nil {' "an app's tile opens a token sheet, or nothing"
-use "Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift" '} else if symbol == WalletPortfolio.lentSymbol {' "Lent's tile opens a token sheet named Lent"
-use "Casberi/Casberi/Design/HoldingsTreemap.swift" 'if tile.id == PrivateMoney.walletSymbol {' "the box's Private block lost its eye"
 # Needs you and Take it back: the rows stand on Needs you's page
 # and in its count, the act is a word in a push row behind a dialog, the
 # ragequit is proved, checked against the chain BEFORE it is signed, and pays
