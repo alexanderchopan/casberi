@@ -9,6 +9,11 @@ import SwiftUI
 /// a wallet you follow, an address, Round-ups. A sheet that reports one
 /// event (a transaction, a reading, an ask) is still answered with replies
 /// (`DSReplyActs`): those are answers, said once.
+///
+/// **ONE KEY ALONE IS NOT A BAR.** A bar is equal keys side by side; one key
+/// stretched to the page's edges was a slab, while every other lone button
+/// (an ask's answer, a sheet's one reply) hugs its word on your side. So one
+/// key alone is drawn as that reply is.
 struct DSVerbKeys: View {
     struct Key: Identifiable {
         let id: String
@@ -33,6 +38,14 @@ struct DSVerbKeys: View {
     }
 
     var body: some View {
+        if keys.count == 1, let only = keys.first {
+            DSReplyActs(acts: [.init(only.word, id: only.id, waits: only.waits, act: only.act)], largest: 1)
+        } else {
+            bars
+        }
+    }
+
+    private var bars: some View {
         VStack(spacing: DS.Space.s2) {
             ForEach(Self.bars(keys.count, across: across), id: \.lowerBound) { bar in
                 let row = Array(keys[bar])
