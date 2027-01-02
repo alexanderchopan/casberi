@@ -24,8 +24,9 @@ enum TestCoSigner {
     /// spends what is in there reads it first, which takes minutes over Tor; one
     /// that puts money in opens the account by itself, as its page does.
     static func ready(for id: String) async {
-        wanted = ["tide-", "tacit-", "sf-"].contains { id.hasPrefix($0) }
-        guard !MoneyRehearsal.isOn, let address else { return }
+        // A rehearsal fills the sample co-signer's accounts, so it stays that one.
+        wanted = !MoneyRehearsal.isOn && ["tide-", "tacit-", "sf-"].contains { id.hasPrefix($0) }
+        guard let address else { return }
         let began = Date()
         func say(_ what: String) { NSLog("forkRun| co-signer | %@ after %ds", what, Int(Date().timeIntervalSince(began))) }
         if id == "tacit-join" { await TacitAccount.shared.readFarms(); say("\(TacitAccount.shared.farms?.pools.count ?? 0) farms") }

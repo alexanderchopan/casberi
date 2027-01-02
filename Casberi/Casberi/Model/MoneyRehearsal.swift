@@ -89,7 +89,11 @@ final class MoneyRehearsal {
 
     private func next() -> String { count += 1; last = "0x" + String(format: "%064x", 0x5a00 + count); posted[last] = .now; return last }
     private func hex(_ v: Double, _ decimals: Int) -> String {
-        var raw = Decimal(v) * pow(Decimal(10), decimals), whole = Decimal(), digits = ""
+        hex(Decimal(v) * pow(Decimal(10), decimals))
+    }
+    /// Exact: a figure the page checks to the wei can't pass through a Double.
+    private func hex(_ units: Decimal) -> String {
+        var raw = units, whole = Decimal(), digits = ""
         NSDecimalRound(&whole, &raw, 0, .down)
         while whole > 0 {
             var part = whole / 16, q = Decimal()
@@ -231,10 +235,9 @@ final class MoneyRehearsal {
             asset = 1; owner = p["owner"] as? String ?? ""; slot = p["slot"] as? Int ?? 4
             wei = Decimal(string: p["wei"] as? String ?? "0") ?? 0
             let eth = NSDecimalNumber(decimal: wei / pow(Decimal(10), 18)).doubleValue
-            return ["units": "0x1", "worth": w(eth * 0.96), "wei": w(eth)]
+            return ["units": "0x1", "worth": w(eth * 0.96), "wei": hex(wei)]
         case .tideJoinGo:
-            let eth = NSDecimalNumber(decimal: wei / pow(Decimal(10), 18)).doubleValue
-            return ["to": TacitTide.pool(slot)?.zap ?? "", "data": "0x" + String(repeating: "ab", count: 40), "value": w(eth), "id": next(), "reclaim": reclaim]
+            return ["to": TacitTide.pool(slot)?.zap ?? "", "data": "0x" + String(repeating: "ab", count: 40), "value": hex(wei), "id": next(), "reclaim": reclaim]
         case .tideJoinSent, .tideCancel, .tideInboxCancel: return [:]
         case .tideLeaveStart:
             slot = p["slot"] as? Int ?? 4; handed = 0
