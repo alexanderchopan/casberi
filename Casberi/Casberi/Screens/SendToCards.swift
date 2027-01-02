@@ -16,7 +16,10 @@ enum SendToFace: Hashable {
 
 struct SendToMark: View {
     let face: SendToFace
-    let side: CGFloat
+    /// Its part of a list face's size: whole in a row, less where several
+    /// share one mark's room on a card.
+    var share: CGFloat = 1
+    private var side: CGFloat { DS.Face.list * share }
 
     var body: some View {
         Group {
@@ -82,7 +85,7 @@ struct MoveChoiceCards: View {
                     choice.act()
                 } content: {
                     HStack(spacing: DS.Space.s3) {
-                        DSMarkCluster(marks: choice.faces) { SendToMark(face: $0, side: $1) }
+                        DSMarkCluster(marks: choice.faces) { SendToMark(face: $0, share: $1 / DS.Face.list) }
                         Text(verbatim: choice.name)
                             .dsText(.heading24)
                             .foregroundStyle(DS.textPrimary)
@@ -140,7 +143,7 @@ struct SendToList: View {
             ForEach(rows) { row in
                 Button(action: row.act) {
                     HStack(spacing: DS.Space.s3) {
-                        SendToMark(face: row.face, side: DS.Face.list)
+                        SendToMark(face: row.face)
                         // At the largest type the ending goes under the name.
                         let line = typeSize.isAccessibilitySize
                             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: DS.Space.s2))
