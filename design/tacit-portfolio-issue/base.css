@@ -1,0 +1,23 @@
+@font-face{font-family:IS;src:url(/fonts/instrument-serif-400-latin.woff2)}
+@font-face{font-family:IS;font-style:italic;src:url(/fonts/instrument-serif-400i-latin.woff2)}
+@font-face{font-family:SG;font-weight:400 600;src:url(/fonts/schibsted-grotesk-latin.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(/fonts/ibm-plex-mono-400-latin.woff2)}
+@font-face{font-family:PM;font-weight:500;src:url(/fonts/ibm-plex-mono-500-latin.woff2)}
+:root{--bg:#131417;--card:#1A1B1F;--ink:#E4E4E1;--mute:#9A9BA1;--hair:rgba(228,228,225,.09);--hair2:rgba(228,228,225,.22);--orange:#f7931a;--sea:#9bd0b0}
+*{box-sizing:border-box;margin:0}body{width:1440px;background:var(--bg);color:var(--ink);font:16px/1.4 SG;position:relative;overflow:hidden}
+.side{position:absolute;left:0;top:0;bottom:0;width:248px;padding:26px 14px}
+.brand{display:flex;gap:12px;align-items:center;font:italic 36px/1 IS;padding:0 12px 34px}.brand img{width:32px;height:32px}
+.side a{display:flex;align-items:center;height:42px;padding:0 48px;color:var(--mute);position:relative}.side a.on{color:var(--ink)}.side a.on:before{content:"";position:absolute;left:1px;top:13px;height:16px;width:2px;background:var(--orange)}
+.main{position:absolute;left:280px;right:32px;top:38px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+h1{font:400 68px/1 IS;letter-spacing:-.01em}h2{font:400 32px/1.1 IS}
+.who{display:flex;gap:10px;align-items:center;border:1px solid var(--hair2);border-radius:14px;height:48px;padding:0 18px;font-size:15px}.who i{width:8px;height:8px;border-radius:50%;background:var(--sea)}
+.mono{font-family:PM;color:var(--mute);font-size:.94em}
+.priv{pointer-events:auto}.card{background:var(--card);box-shadow:inset 0 0 0 1px var(--hair);border-radius:20px;padding:26px 28px;position:relative;overflow:hidden}
+.lab,.sub{color:var(--mute);font-size:15px}
+.big{font:400 76px/1.1 PM;letter-spacing:-.06em}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:12px;border:1px solid var(--hair2);font-weight:500;font-size:15px;white-space:nowrap}
+.key{background:var(--ink);color:#131417;border:0;height:52px;padding:0 24px;border-radius:14px;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:30px;border:1px solid var(--hair);border-radius:15px;padding:0 12px;color:var(--mute);font-size:14px}.chip i{width:8px;height:8px;border-radius:50%}
+img.t{width:38px;height:38px;border-radius:50%}
+body.locked .open,body:not(.locked) .lock{display:none!important}
