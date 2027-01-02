@@ -291,11 +291,12 @@ enum PrivatePlaces {
     }
 
     /// "2%", "3.8%", "0%". Starfish and Tacit earn by what others pay and
-    /// publish no rate: until one is measured it "Varies". Nil unread.
+    /// publish no rate: until one is measured it "Varies", as Privacy Pools'
+    /// does while no token is asked, since each has its own. Nil unread.
     static func rate(_ place: Place, symbol: String, read: Read) -> String? {
         if let r = figure(nil, place, symbol: symbol, read: read) {
             return (r * 100).formatted(.number.precision(.fractionLength(0...1))) + "%"
         }
-        return place == .starfish || place == .tacit ? String(localized: "Varies") : nil
+        return place == .starfish || place == .tacit || (place == .pools && symbol.isEmpty) ? String(localized: "Varies") : nil
     }
 }

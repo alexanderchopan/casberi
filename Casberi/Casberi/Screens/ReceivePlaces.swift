@@ -428,8 +428,7 @@ struct ReceivePlaces: View {
                 let given = byID ? nil : lines.first { $0.place == head }
                 let address = byID ? id : given?.address
                 ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
-                            line: head.map { $0 == .starfish ? ReceiveWords.from(.starfish) : ReceiveWords.line($0) }
-                                ?? ReceiveWords.line(door == nil ? .tacit : .tacitDeposit),
+                            line: ReceiveWords.line(head ?? (door == nil ? .tacit : .tacitDeposit)),
                             tail: address.map { AddressTail.short($0) },
                             front: shared, first: first, covered: covered, position: position,
                             arrival: arrived("tacit"), address: DemoMode.isActive ? nil : address,

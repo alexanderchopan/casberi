@@ -111,6 +111,8 @@ check(P.rate(.starfish, symbol: "USDC", read: read) == "Varies" && P.rate(.starf
 check(P.cost(.pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0), usd: 20, crosses: true) == nil, "a crossing takes a fee, so it is never free")
 check(P.rate(.pools, symbol: "USDC", read: read) == "2%" && P.rate(.aztec, symbol: "USDC", read: read) == "0%", "the rates, short")
 check(P.rate(.pools, symbol: "USDC", read: none) == nil, "an unread rate is a dash")
+check(P.Place.allCases.allSatisfy { P.rate($0, symbol: "", read: none) != nil } && P.rate(.pools, symbol: "", read: none) == "Varies", "with no token asked, Earns is never blank")
+check(P.cost(.aztec, symbol: "", read: none, usd: nil) == "0.5%" && P.cost(.railgun, symbol: "", read: none, usd: nil) == "0.25%", "with no token asked, Cost is the place's share")
 
 // Nothing ranks.
 for place in P.Place.allCases {

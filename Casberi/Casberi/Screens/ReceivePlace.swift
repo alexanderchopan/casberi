@@ -521,7 +521,7 @@ struct ReceiveTacitPlace: View {
                     copied: copiedPlace == Self.identityPlace, says: Text("Copy your Tacit ID")) { copyID(identity.id) }
             }
             ForEach(others) { item in
-                way(from: ReceiveWords.line(item.place), takes: ReceiveWords.takes(item.place), tail: item.address,
+                way(from: ReceiveWords.way(item.place), takes: ReceiveWords.takes(item.place), tail: item.address,
                     copied: copiedPlace == item.id,
                     says: Text("Copy the Tacit address for \(ReceiveWords.name(item.place))")) { copy(item) }
             }

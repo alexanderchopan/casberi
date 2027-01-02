@@ -145,9 +145,15 @@ enum ReceiveWords {
             // head's longer line was cut short beside Copy (2026-12-24).
             String(localized: "From any wallet or exchange")
         case .tacit, .tacitETH: String(localized: "From Tacit only")
-        case .starfish: ReceiveAsk.Door.starfish.takes.words
+        case .starfish: from(.starfish)
         case .public: String(localized: "From any wallet or exchange")
         }
+    }
+
+    /// The same for one more address inside an open card, where what it takes
+    /// and Copy share the line: four tokens leave no room for "only".
+    static func way(_ place: Place) -> String {
+        place == .starfish ? String(localized: "From Starfish") : line(place)
     }
 
     /// Who can pay a card for what Receive was asked, said on the lit card.

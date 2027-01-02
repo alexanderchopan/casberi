@@ -2041,11 +2041,7 @@ struct MoveSentence: View, Equatable {
                         // Starfish's fee today, with no key asked for.
                         if chatOpen.tacit { await TacitStarfish.shared.readTerms() }
                     }
-                    .task {
-                        chatRatesReading = true
-                        await PrivateMoneyStore.shared.readYield(including: .ethereum)
-                        chatRatesReading = false
-                    }
+                    .task { await readChatRates() }
             }
             if tacitOpen, privateMode == nil {
                 TacitShieldSheet(leave: { withAnimation(DS.Motion.standard) { tacitOpen = false; tacitFromEarn = false } },
@@ -4224,6 +4220,19 @@ struct MoveSentence: View, Equatable {
                                   tacitRate: tacit.reading.flatMap { tacit.earnRate($0) },
                                   starfishRate: demo ? ["ETH": 0.021, "TAC": 0.064, "DAI": 0.038][onStarfish] : TacitStarfish.shared.rate(onStarfish),
                                   starfishFeeShare: share)
+    }
+
+    /// The same with no token asked: only what holds for every token.
+    /// Privacy Pools' fee is said where its pools agree on it.
+    private var chatReadUnasked: PrivatePlaces.Read {
+        let fees = Set(PrivatePlaces.poolsTokens.map { chatRead($0).poolsVettingBps })
+        return PrivatePlaces.Read(poolsVettingBps: fees.count == 1 ? fees.first ?? nil : nil)
+    }
+
+    private func readChatRates() async {
+        chatRatesReading = true
+        await PrivateMoneyStore.shared.readYield(including: .ethereum)
+        chatRatesReading = false
     }
 
     /// To Swap from the thread: off Ethereum, the same token on Ethereum
@@ -7901,11 +7910,7 @@ struct MoveSentence: View, Equatable {
                     .padding(.horizontal, -MovePlaceCards.out)
                     .padding(.top, atRest ? 0 : DS.Space.s3)
                     .containerValue(\.bubbleLoose, true)
-                    .task {
-                        chatRatesReading = true
-                        await PrivateMoneyStore.shared.readYield(including: .ethereum)
-                        chatRatesReading = false
-                    }
+                    .task { await readChatRates() }
                     .task { if chatOpen.tacit { await TacitStarfish.shared.readTerms() } }
             }
             // From Make private's door, what the token needs first.
@@ -7921,18 +7926,22 @@ struct MoveSentence: View, Equatable {
                 // places were name-and-balance cards here and the table
                 // once a token was picked: one list in two dresses, and
                 // nobody could say why it changed. It is the table either
-                // way, with what you have and how soon; Cost and Earns are
-                // a token's, so they come with one.
+                // way, all four columns: two of them gone read as a table
+                // cut off. With no token Cost is the place's share, and a
+                // rate that is a token's own says it varies. A token on a
+                // network these places are not on crosses first, for a fee
+                // not known here, so its Cost is a dash.
                 let acts = Dictionary(cards.map { ($0.place.id, $0.place.act) }, uniquingKeysWith: { a, _ in a })
                 let mine = PrivatePlaces.Place.allCases.filter { acts[$0.rawValue] != nil }
                 if !mine.isEmpty {
-                    PrivatePlaceTable(places: mine, symbol: picked ?? "", read: chatRead(picked), held: chatHeldFigures, empty: chatEmptyPlaces,
-                                      brief: true, deals: false) { acts[$0.rawValue]??() }
+                    PrivatePlaceTable(places: mine, symbol: picked ?? "", rides: picked != nil, read: picked == nil ? chatReadUnasked : chatRead(picked),
+                                      held: chatHeldFigures, empty: chatEmptyPlaces, ratesReading: chatRatesReading, deals: false) { acts[$0.rawValue]??() }
                         .padding(.horizontal, -MovePlaceCards.out)
                         // First on the page they stand where From's do; under
                         // what a search found, clear of it.
                         .padding(.top, atRest ? 0 : DS.Space.s3)
                         .containerValue(\.bubbleLoose, true)
+                        .task { await readChatRates() }
                 }
                 if !safe.isEmpty {
                     MovePlaceCards(places: safe)

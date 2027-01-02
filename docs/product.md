@@ -407,9 +407,10 @@ Make private and Bridge live inside those pages.
 - **Make private is Send with its To open, never a verb.**
   People who want "my USDC, private" do not think of Send, and could not
   tell the places apart. So the places are one table (You have, Ready, Cost,
-  Earns), named Make private, and it stands in Send's To always. With no
-  token in From it says You have and Ready alone, and fills in Cost and
-  Earns once a public token is there:
+  Earns), named Make private, and it stands in Send's To always. All
+  four columns stand before a token is in From, since two alone read as a
+  table cut off: Cost is then each place's share, and a rate that differs by
+  token says "Varies":
   whoever taps Send can compare them without knowing another page exists.
   Nothing standing on a screen is called Make private: a pink line under
   Home's keys and a row in a token's long press both opened Send under a
