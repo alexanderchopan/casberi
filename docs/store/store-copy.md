@@ -57,7 +57,7 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (5.0.17, build 1282)
+### iOS What's New (5.0.17, build 1283)
 
 Simpler pages
 • Receive is two cards, Private and Public. Pick a token and a network, and the card copies or shares the right address.
