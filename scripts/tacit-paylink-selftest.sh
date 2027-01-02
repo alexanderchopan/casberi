@@ -94,8 +94,8 @@ mutate "any card read as a TAC request" 's/f\["card"\]\?\.lowercased\(\) == "sen
 # Wiring: the one address rule lives here; Receive shares through it; the pass runs it.
 grep -q 'static func isTacitAddress(_ text: String) -> Bool { TacitPayLink.isTacitAddress(text) }' Casberi/Casberi/Model/TacitOut.swift \
   || fail "drift: TacitOut keeps its own address rule again"
-grep -q 'TacitPayLink.link(to: whole' Casberi/Casberi/Screens/ReceivePlace.swift \
-  || fail "drift: Receive's Request no longer makes its link here"
+grep -q 'return TacitPayLink.link(to: address, tac:' Casberi/Casberi/Screens/ReceiveCards.swift \
+  || fail "drift: Receive's Share no longer makes Tacit's link here"
 
 # **TACIT PAYS ANY ADDRESS, AND NEVER SHOWS WHO SENT IT (2026-12-14).** Each is
 # silent on screen: your account claiming for a stranger puts the two on one

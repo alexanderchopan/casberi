@@ -12,6 +12,8 @@ struct TacitTideJoinSheet: View {
     @State private var inDollars = false
     @State private var dollars = ""
     @State private var keys = true
+    /// Whose ETH: yours, or another wallet's.
+    @State private var choosing = false
     /// A tick, where getting in gives up enough to ask.
     @State private var ticked = false
     @State private var held: Double?
@@ -33,14 +35,16 @@ struct TacitTideJoinSheet: View {
     private var asks: Bool { worth != nil && costPercent >= 5 }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: busy, paper: !keys && !amount.isEmpty,
+        MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: busy, paper: !keys && !choosing && !amount.isEmpty,
                         stamp: tide.join == .sent ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) { leave() }
         }, lines: {
             MoveReceiptSteps(steps: steps, disabled: busy)
         }, content: {
             Group {
-                if keys, !busy {
+                if choosing, !busy {
+                    MoveDeckScroll { MoveTokenGrid(places: [payers]) }.padding(.horizontal, MovePad.inset)
+                } else if keys, !busy {
                     MoveDeckKeys {
                         MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
                             let text = TacitShieldSheet.maxText(most * Double(p) / 100)
@@ -58,6 +62,7 @@ struct TacitTideJoinSheet: View {
             }
         }, word: { foot })
         .animation(DS.Motion.standard, value: keys)
+        .animation(DS.Motion.standard, value: choosing)
         .onAppear { chrome.moveTall = true }
         .onChange(of: amount) { ticked = false; tide.dropQuotes() }
         .onDisappear { tide.end() }
@@ -88,9 +93,12 @@ struct TacitTideJoinSheet: View {
     private var steps: [MoveDeckStep] {
         [
             MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: "\(name) · Tide Pool", mark: MoveRowMark(token: name)) { leave() },
-            MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true, value: "ETH · Ethereum",
-                         mark: MoveRowMark(token: "ETH", network: MoveSentence.networkMark(chainId: 1)), fixed: true) {},
-            MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: keys, answered: !amount.isEmpty,
+            MoveDeckStep(id: "token", word: String(localized: "Token"), on: choosing, answered: true, value: "ETH · Ethereum",
+                         mark: MoveRowMark(token: "ETH", network: MoveSentence.networkMark(chainId: 1))) {
+                DSHaptic.selection()
+                withAnimation(DS.Motion.standard) { choosing.toggle() }
+            },
+            MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: keys && !choosing, answered: !amount.isEmpty,
                          value: inDollars ? (dollars.isEmpty ? "" : "$\(dollars)") : (amount.isEmpty ? "" : "\(amount) ETH"),
                          accessory: price == nil ? nil : AnyView(MoveUnitFlip(symbol: "ETH", dollars: inDollars, tokens: amount, price: price) { on in
                              withAnimation(DS.Motion.standard) {
@@ -102,9 +110,26 @@ struct TacitTideJoinSheet: View {
                              ?? (String(localized: "Reading your balance…"), DS.textSecondary),
                          warn: tooMuch, slip: .tokens(amount, "ETH", price: price)) {
                 DSHaptic.selection()
-                withAnimation(DS.Motion.standard) { keys.toggle() }
+                withAnimation(DS.Motion.standard) { keys = choosing || !keys; choosing = false }
             },
         ]
+    }
+
+    /// Your ETH, or what another wallet sends to an address the pool gives.
+    private var payers: MoveTokenPlace {
+        MoveTokenPlace(id: "tide", choices: [
+            MoveTokenChoice(id: "tide|own", symbol: "ETH", network: "Ethereum", line: String(localized: "From your account"), picked: true) {
+                DSHaptic.selection()
+                withAnimation(DS.Motion.standard) { choosing = false }
+            },
+            MoveTokenChoice(id: "tide|elsewhere", symbol: "ETH", network: "Ethereum", line: String(localized: "From another wallet"), picked: false) {
+                DSHaptic.selection()
+                withAnimation(DS.Motion.standard) {
+                    chrome.moveStarfishReceive = name
+                    chrome.moveTideIn = nil
+                }
+            },
+        ])
     }
 
     @ViewBuilder private var receipt: some View {

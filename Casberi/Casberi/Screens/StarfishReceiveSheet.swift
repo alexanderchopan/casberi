@@ -100,14 +100,8 @@ struct StarfishReceiveSheet: View {
 
     // MARK: - The receipt
 
-    /// Under this the relay and Starfish would take all of it (the engine
-    /// calls less than the first figure nothing at all).
-    private var least: Double {
-        if pool != nil { return receive.poolLeast ?? 0.005 }
-        let floors: [String: Double] = ["ETH": 0.002, "TAC": 2, "DAI": 3, "wstETH": 0.002]
-        let floor = floors[symbol] ?? 0
-        return max(floor, (starfish.terms?.fee[symbol] ?? 0) * 1.7) * 1.1
-    }
+    /// The least worth sending to this address.
+    private var least: Double { pool != nil ? receive.poolLeast ?? 0.005 : StarfishReceive.least(symbol) }
 
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {

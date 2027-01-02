@@ -77,6 +77,14 @@ final class StarfishReceive {
 
     nonisolated static func rowID(_ symbol: String, _ n: Int, _ coSigner: String) -> String { "paid:\(symbol):\(n):\(coSigner.lowercased())" }
 
+    /// The least worth sending to `symbol`'s address: under it the relay and
+    /// Starfish would take all of it (the engine calls less than the first
+    /// figure nothing at all).
+    static func least(_ symbol: String) -> Double {
+        let floors: [String: Double] = ["ETH": 0.002, "TAC": 2, "DAI": 3, "wstETH": 0.002]
+        return max(floors[symbol] ?? 0, (TacitStarfish.shared.terms?.fee[symbol] ?? 0) * 1.7) * 1.1
+    }
+
     /// What an amount paid in for `symbol` is said in.
     nonisolated static func unit(_ symbol: String) -> String { TacitTide.pool(named: symbol) == nil ? symbol : "ETH" }
 
@@ -240,6 +248,12 @@ final class StarfishReceive {
     /// What a swap brought, or sent back, to an address of its own.
     func swapped(_ symbol: String, _ n: Int, _ address: String, _ coSigner: String, held: Double) {
         keep(symbol, n, address, coSigner, rewards: false, ready: held)
+    }
+
+    /// One nothing has reached, given out again: watched as if made now, or a
+    /// payment to it would be looked for seldom, and after half a year never.
+    func givenAgain(_ m: TacitStarfish.Move) {
+        keep(m.symbol, m.n ?? 0, m.box ?? "", m.coSigner ?? "", rewards: m.rewards)
     }
 
     /// Kept before it is shown, so one that is given out is always watched.

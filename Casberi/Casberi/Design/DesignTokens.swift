@@ -1111,6 +1111,9 @@ enum DS {
         /// chip, a veil lifting, a row's mark crossing over, a thing leaving
         /// ahead of the next, a level following a live reading.
         static let swap = Animation.easeOut(duration: 0.2)
+        /// A card opening, or dealt: it has weight, so slower than a row, and
+        /// with no bounce, since it stops at its own full height.
+        static let deal = Animation.smooth(duration: 0.42)
         /// A card turned over in the hand (Receive): quicker than a disc's
         /// `turn`, since it answers a key.
         static let cardTurnDuration: Double = 0.42

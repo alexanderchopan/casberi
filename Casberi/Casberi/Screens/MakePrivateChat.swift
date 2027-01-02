@@ -121,7 +121,7 @@ struct MakePrivateChat: View {
             }
             .padding(.horizontal, MovePlaceCards.out) }
         }, word: { routeWord })
-        .animation(reduceMotion ? nil : ReceiveDeck.open, value: chosen)
+        .animation(reduceMotion ? nil : DS.Motion.deal, value: chosen)
     }
 
     /// The question's room over the card, so the card stands where Home's
@@ -289,7 +289,7 @@ struct MakePrivateChat: View {
     private var arrives: AnyTransition {
         guard !reduceMotion else { return .opacity }
         return .asymmetric(
-            insertion: .opacity.combined(with: .offset(y: 8)).animation(ReceiveDeck.open.delay(Self.leaves)),
+            insertion: .opacity.combined(with: .offset(y: 8)).animation(DS.Motion.deal.delay(Self.leaves)),
             removal: .opacity.animation(DS.Motion.handOver))
     }
 }

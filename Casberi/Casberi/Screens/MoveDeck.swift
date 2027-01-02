@@ -1445,13 +1445,9 @@ struct MoveDeckFoot<Word: View>: View {
         HStack(alignment: .center, spacing: DS.Space.s2) {
             if let back {
                 Button {
-                    // On Receive's page an open picker's list shuts first, as
-                    // on Home; Home's own list is Home's back to shut.
-                    if HomeReceive.shared.picking != nil, !HomeReceive.shared.on {
-                        withAnimation(DS.Motion.standard) { HomeReceive.shared.picking = nil }
-                    } else {
-                        back()
-                    }
+                    // On Receive's page what is open on it shuts first, as on
+                    // Home; what is open on Home's is Home's back to shut.
+                    if HomeReceive.shared.on || !withAnimation(DS.Motion.glide, { HomeReceive.shared.shut() }) { back() }
                     DSHaptic.selection()
                 } label: {
                     FootDisc(glyph: FootDisc.back, ink: backDisabled ? DS.textTertiary : DS.textPrimary)

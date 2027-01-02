@@ -1,49 +1,30 @@
 import Foundation
 
-/// **RECEIVE, EVERY PLACE ON ONE PAGE IN ONE SHAPE (user: "i'm
-/// not sure why we need those little eyes for more information … all the
-/// information should be on the main page", retiring the ⓘ).** Every
-/// place answers the same questions, in the same order, as labelled lines
-/// under its name, so the places compare down the page:
+/// **WHAT RECEIVE'S TWO CARDS SAY.** At rest, a name and nothing else: every
+/// line that stood under a place (who pays it, what it takes, on what, how
+/// soon, the least, its gas) took an expert to read, and was read before
+/// anyone had said what they are paid in. So a card speaks when there is
+/// something to say, in two short lines:
 ///
-/// - **From:** who can pay it, the first line of every open card. It stood
-///   by the card's name, under some names and beside others by its length,
-///   which pushed a name to its card's edge and read as a jumble; a head is
-///   its name and its Copy, open or shut. Nothing on a card is cut short, so
-///   Safe's networks follow "any wallet" on this line.
-/// - **Takes:** the tokens it accepts, every one named, with its network
-///   where that differs (Privacy Pools): a token sent on a network that does
-///   not take it is never moved in, so the two are never said apart.
-/// - **On:** the networks, where every token is taken on each.
-/// - **Ready:** how long until the money is yours to use.
-/// - **At least:** its minimum, where it has one (Privacy Pools).
-/// - **Gas:** once USDC or USDG is the token asked for, that it must bring
-///   ETH with it (Privacy Pools).
+/// - **Copied:** where to send, the least, and what it must bring with it.
+/// - **Money came in:** what arrived, and the one thing it needs.
+/// - **Nothing private fits what was asked:** what would.
 ///
-/// **BEING PAID, AND NOTHING ELSE.** The cards said what each place keeps
-/// private on the way out and what it earns: true, and about what happens
-/// after the money is in, which Make private compares and Send says as it
-/// goes. Under an address they were the lines that took an expert to read,
-/// and every card read differently for them.
+/// Share says the same as a sentence to whoever pays, with the address whole
+/// on a line of its own, so it can be copied out of the message.
+///
+/// Every line is written from the address's own door (`ReceiveAsk.given`),
+/// so an address is never given for something its words deny.
 ///
 /// Live figures (Privacy Pools' minimums, its rates and fee) are read by
 /// `PrivateMoneyStore.readYield`; unread, a line says what it can without a
 /// number, never a guessed one. The demo reads nothing and shows the figures
 /// measured 2026-11-22.
 ///
-/// Railgun says no Ready (2026-12-24): its hour is the screening of money
-/// moved in from a public account (the engine's `ShieldPending`), and this
-/// address takes only another Railgun balance's payment, never timed.
-///
-/// UNMEASURED, said here so it is not mistaken for measured: Aztec's "about 20 seconds" is a send's own time on mainnet (24 s, measured
-/// 2026-11-10), arrival also waits on your phone's next sync;
-/// Privacy Pools' "15 minutes to a few hours" is the user's range.
+/// UNMEASURED, said here so it is not mistaken for measured: Privacy Pools'
+/// "a few hours" is the user's range (15 minutes to a few hours); Railgun's
+/// "an hour" is its screening of money moved in.
 enum ReceiveWords {
-    enum Place: String, Identifiable {
-        case `public`, pools, railgun, aztec, tacit, tacitETH, tacitDeposit, starfish
-        var id: String { rawValue }
-    }
-
     /// Privacy Pools' live figures, as words.
     struct Pools {
         /// "$11", or nil unread.
@@ -54,9 +35,12 @@ enum ReceiveWords {
         var ethRate: Double?
         /// "20", or nil unread.
         var feePercent: String?
+        /// The two minimums as numbers, for an amount typed to check against.
+        var dollars: Double?
+        var eth: Double?
 
         static let demo = Pools(dollarsAtLeast: "$11", ethAtLeast: "0.005 ETH",
-                                usdcRate: 0.0203, ethRate: 0.012, feePercent: "20")
+                                usdcRate: 0.0203, ethRate: 0.012, feePercent: "20", dollars: 11, eth: 0.005)
 
         /// Privacy Pools' figures as Receive says them, read off the store;
         /// the demo's are fixed.
@@ -67,10 +51,12 @@ enum ReceiveWords {
                 dollarsAtLeast: dollars(minimumUnits: store.minimumUnits(symbol: "USDC")),
                 ethAtLeast: eth(minimumWei: store.minimumUnits(symbol: "ETH")),
                 usdcRate: store.yieldRate(symbol: "USDC"), ethRate: store.yieldRate(symbol: "ETH"),
-                feePercent: store.yieldFeePercent(symbol: "USDC"))
+                feePercent: store.yieldFeePercent(symbol: "USDC"),
+                dollars: dollarsNumber(minimumUnits: store.minimumUnits(symbol: "USDC")),
+                eth: ethNumber(minimumWei: store.minimumUnits(symbol: "ETH")))
         }
 
-        /// "$11 or 0.005 ETH", At least's value.
+        /// "$11 or 0.005 ETH", both at once.
         var leastWords: String? {
             switch (dollarsAtLeast, ethAtLeast) {
             case let (d?, e?): String(localized: "\(d) or \(e)")
@@ -80,249 +66,332 @@ enum ReceiveWords {
             }
         }
 
-        /// The minimum of the token asked: ETH's own, a dollar's for every
-        /// other, both while none is asked.
-        func leastWords(for asked: String?) -> String? {
-            guard let asked else { return leastWords }
-            return asked.uppercased() == "ETH" ? ethAtLeast : dollarsAtLeast
-        }
-
         /// The pool's smallest deposit, rounded up, with room for the move's
         /// fees: whole dollars for USDC (10.07 → $11), and a thousandth of an
         /// ETH over its rounded-up minimum (0.004 → 0.005 ETH), which is the
         /// gas reserve the move holds back at today's price.
         static func dollars(minimumUnits: String?) -> String? {
+            dollarsNumber(minimumUnits: minimumUnits).map { "$" + String(Int($0)) }
+        }
+        static func dollarsNumber(minimumUnits: String?) -> Double? {
             guard let u = minimumUnits.flatMap(Double.init), u > 0 else { return nil }
-            return "$" + String(Int((u / 1_000_000).rounded(.up)))
+            return (u / 1_000_000).rounded(.up)
         }
         static func eth(minimumWei: String?) -> String? {
+            ethNumber(minimumWei: minimumWei).map { $0.formatted(.number.precision(.fractionLength(3))) + " ETH" }
+        }
+        static func ethNumber(minimumWei: String?) -> Double? {
             guard let w = minimumWei.flatMap(Double.init), w > 0 else { return nil }
-            let thousandths = (w / 1e15).rounded(.up) + 1
-            return (thousandths / 1000).formatted(.number.precision(.fractionLength(3))) + " ETH"
+            return ((w / 1e15).rounded(.up) + 1) / 1000
         }
     }
 
-    // MARK: - The lines
-
-    /// One labelled line under a place's name; `quiet` draws its value grey
-    /// (nothing earned, a fact that is an absence).
-    struct Fact: Hashable {
-        let label: String
-        let value: String
-        var quiet = false
+    /// What is true of the addresses just now, read by the page and handed
+    /// down, so what is said can be checked with no store.
+    struct Terms {
+        var pools = Pools()
+        /// The least worth moving into Railgun, in dollars.
+        var railgunLeast: Double?
+        /// Your private ETH pays a one-time address's gas on Ethereum, where
+        /// alone the app can: then only the other networks need ETH sent.
+        var gasCovered = false
+        /// The least worth finishing at Tacit's own address for a token.
+        var tacitLeast: [String: Double] = [:]
     }
 
-    static func name(_ place: Place) -> String {
-        switch place {
-        case .public: String(localized: "Your public account")
-        case .pools: "Privacy Pools"
-        case .railgun: "Railgun"
-        case .aztec: "Aztec"
-        // Tacit's three addresses (from its deleted page), each
-        // named by what it takes and who pays it (user: "we
-        // cannot do A that is not clear", of folding them to two).
-        // Under one "Tacit" head on Receive since 2026-12-07, so the place's
-        // name is the head's.
-        case .tacit: String(localized: "TAC · from Tacit")
-        case .tacitETH: String(localized: "ETH · from Tacit")
-        case .tacitDeposit: String(localized: "ETH · from any wallet")
-        case .starfish: String(localized: "Starfish · from Starfish")
+    // MARK: - Names
+
+    static func name(_ id: String) -> String {
+        switch id {
+        case "aztec": "Aztec"
+        case "pools": "Privacy Pools"
+        case "railgun", "railgunOpen": "Railgun"
+        case "tacit": "Tacit"
+        case "tacitID": "Tacit ID"
+        default: String(localized: "Public")
         }
     }
 
-    /// **WHAT A CARD SAYS UNDER ITS NAME (owner, 2026-12-15).** Who can pay
-    /// it, on every card (owner, 2026-12-24, "Standardize them"): the line
-    /// that stops a payment sent to the wrong place. Tacit's is its copied
-    /// address's own.
-    static func line(_ place: Place, tacitNetwork: String? = nil) -> String {
-        switch place {
-        case .aztec: String(localized: "From Aztec only")
-        case .railgun: String(localized: "From Railgun only")
-        case .pools: String(localized: "From any wallet or exchange")
-        case .tacitDeposit:
-            // Each network has its own address, so it is named.
-            // Its rows name the token and the network; the
-            // head's longer line was cut short beside Copy (2026-12-24).
-            String(localized: "From any wallet or exchange")
-        case .tacit, .tacitETH: String(localized: "From Tacit only")
-        case .starfish: from(.starfish)
-        case .public: String(localized: "From any wallet or exchange")
-        }
+    /// Its name as one address: Starfish's stands in the Tacit ID's place for
+    /// the tokens the ID does not take.
+    static func name(_ id: String, _ door: ReceiveAsk.Door?) -> String {
+        door?.from == .starfish ? payer(.starfish) : name(id)
     }
 
-    /// The same for one more address inside an open card, where what it takes
-    /// and Copy share the line: four tokens leave no room for "only".
-    static func way(_ place: Place) -> String {
-        place == .starfish ? String(localized: "From Starfish") : line(place)
+    /// "Ethereum, Base or Robinhood".
+    static func or(_ words: [String]) -> String {
+        guard words.count > 1, let last = words.last else { return words.first ?? "" }
+        return String(localized: "\(words.dropLast().joined(separator: ", ")) or \(last)")
     }
 
-    /// Who can pay a card for what Receive was asked, said on the lit card.
-    static func from(_ who: ReceiveAsk.From) -> String {
-        switch who {
-        // An exchange is where most payments come from, and "wallet" left
-        // people asking whether one counts.
-        case .anyWallet: String(localized: "From any wallet or exchange")
-        case .aztec: String(localized: "From Aztec only")
-        case .railgun: String(localized: "From Railgun only")
-        case .tacit: String(localized: "From Tacit only")
-        case .starfish: String(localized: "From Starfish only")
-        }
-    }
-
-    /// Who can pay, as the value of an open card's From line.
-    static func who(_ from: ReceiveAsk.From) -> String {
+    /// The place whose accounts alone pay this address.
+    static func payer(_ from: ReceiveAsk.From) -> String {
         switch from {
-        case .anyWallet: String(localized: "Any wallet or exchange")
-        case .aztec: String(localized: "Aztec only")
-        case .railgun: String(localized: "Railgun only")
-        case .tacit: String(localized: "Tacit only")
-        case .starfish: String(localized: "Starfish only")
+        case .aztec: "Aztec"
+        case .railgun: "Railgun"
+        case .starfish: "Starfish"
+        case .tacit, .anyWallet: "Tacit"
         }
     }
 
-    /// An open card's first line: who can pay it.
-    /// **ANY WALLET NAMES ITS NETWORKS.** "Any wallet" alone read as any
-    /// chain, and money sent on another one is lost: the two are one line.
-    static func paidBy(_ from: ReceiveAsk.From, on networks: String = "") -> Fact {
-        Fact(label: String(localized: "From"), value: from == .anyWallet && !networks.isEmpty
-            ? String(localized: "Any wallet or exchange on \(networks)") : who(from))
+    /// Who can pay an address, where a place gives two.
+    static func payers(_ door: ReceiveAsk.Door?) -> String {
+        guard let door, !door.anyWallet else { return String(localized: "Any wallet") }
+        return String(localized: "\(payer(door.from)) wallets")
     }
 
-    /// How soon money paid here is yours to use, in a word, for a lit card
-    /// once a token and a network are asked. Its Ready line says it in full.
-    /// Nil where it was never timed: no word, never a guess.
-    static func soon(_ place: Place) -> String? {
-        switch place {
-        case .public, .aztec: return String(localized: "Seconds")
-        case .pools: return String(localized: "Hours")
-        case .tacitDeposit: return String(localized: "Minutes")
-        case .railgun, .tacit, .tacitETH, .starfish: return nil
+    /// What an address takes, named: four tokens or more are a list, fewer
+    /// read as a choice.
+    private static func named(_ takes: ReceiveAsk.Takes) -> String {
+        switch takes {
+        case .any, .ethereum: takes.words
+        case .tokens(let list): list.count < 4 ? or(list) : list.joined(separator: ", ")
         }
     }
 
-    /// What was asked, to send with the address: "USDC on Base".
-    static func asked(_ ask: ReceiveAsk) -> String? {
-        // Railgun and Tacit are who pays, not where: "USDC from Railgun".
-        if let network = ask.network, [ReceiveAsk.Door.railgunAccount, ReceiveAsk.Door.tacitAccount].contains(network) {
-            return ask.token.map { String(localized: "\($0) from \(network)") } ?? String(localized: "From \(network)")
-        }
-        switch (ask.token, ask.network) {
-        case (let token?, let network?): return String(localized: "\(token) on \(network)")
-        case (let token?, nil): return token
-        case (nil, let network?): return String(localized: "On \(network)")
-        case (nil, nil): return nil
-        }
-    }
+    // MARK: - The least, and the gas
 
-    /// What Share sends: what was asked and the least it takes, then the
-    /// address. "USDC on Base, at least $11: 0x…".
-    static func shared(_ address: String, asked: String?, least: String?) -> String {
-        guard let asked else { return address }
-        return (least.map { String(localized: "\(asked), at least \($0)") } ?? asked) + ": \(address)"
-    }
+    private static let dollars = ["USDC", "USDG", "USDT", "DAI"]
 
-    /// What a card that does not answer would take, said at the head of it
-    /// once it is opened.
-    static func lacks(_ lack: ReceiveAsk.Lack, asked: String? = nil) -> String {
-        switch lack {
-        case .token(let takes):
-            // A list too long for the head's one line is never cut to a
-            // count ("and 4 more" names nothing): the head says what was
-            // asked is not taken, and the card's Takes lines name every one.
-            if takes.count > 4, let asked { return String(localized: "Does not take \(asked)") }
-            return String(localized: "Takes \(takes.joined(separator: ", "))")
-        case .network(let token?, let on):
-            return String(localized: "\(token) on \(on.joined(separator: ", ")) only")
-        case .payer(let who): return from(who)
-        case .network(nil, let on):
-            return String(localized: "Only on \(on.joined(separator: ", "))")
+    /// The least a place takes of what was asked, as words, and as a number
+    /// where an amount typed in that token can be held against it. Nil where
+    /// there is none, or it is not read.
+    static func least(_ id: String, _ door: ReceiveAsk.Door, token: String?, _ terms: Terms) -> (words: String, number: Double?)? {
+        guard door.anyWallet else { return nil }
+        switch id {
+        case "pools":
+            guard let token = token?.uppercased() else { return terms.pools.leastWords.map { ($0, terms.pools.dollars) } }
+            if token == "ETH" { return terms.pools.ethAtLeast.map { ($0, terms.pools.eth) } }
+            return terms.pools.dollarsAtLeast.map { ($0, terms.pools.dollars) }
+        case "railgunOpen":
+            guard let floor = terms.railgunLeast else { return nil }
+            let least = floor.rounded(.up) + 1
+            // No token asked, an amount is dollars.
+            return ("$" + String(Int(least)), token.map { dollars.contains($0.uppercased()) } ?? true ? least : nil)
+        case "tacit":
+            guard let token, door.single, let least = terms.tacitLeast[token] else { return nil }
+            return (least.formatted(.number.precision(.significantDigits(1...2)).rounded(rule: .up)) + " " + token, least)
+        default: return nil
         }
     }
 
-    /// Your Tacit ID's lines: one ID is paid TAC on Tacit's own chain and ETH
-    /// in its pool, each named with where, as Privacy Pools' are.
-    static var tacitID: [Fact] {
-        let takes = String(localized: "Takes (accepts)", defaultValue: "Takes")
-        return [Fact(label: takes, value: String(localized: "\("TAC") on \(ReceiveAsk.Door.tacitChain)")),
-                Fact(label: "", value: String(localized: "\("ETH") on \("Ethereum, Robinhood")"))]
+    /// Where a token sent to a one-time address must bring ETH with it to be
+    /// moved in. ETH pays its own. None asked, only where every token the
+    /// address takes must.
+    static func needsETH(_ id: String, _ door: ReceiveAsk.Door, token: String?, _ terms: Terms) -> [String] {
+        var asked = [token].compactMap { $0 }
+        if token == nil, case .tokens(let list) = door.takes { asked = list }
+        guard ["pools", "railgunOpen"].contains(id), !asked.isEmpty, !asked.contains(where: { $0.uppercased() == "ETH" }) else { return [] }
+        return door.on.filter { $0 != ReceiveAsk.Door.ethereum || !terms.gasCovered }
     }
 
-    /// What one of Tacit's other addresses takes, for its line in the card.
-    static func takes(_ place: Place) -> String {
-        switch place {
-        case .tacit: ReceiveAsk.Door.tacit.takes.words
-        case .tacitETH: ReceiveAsk.Door.tacitETH.takes.words
-        case .tacitDeposit: ReceiveAsk.Door.tacitDeposit.takes.words
-        case .starfish: ReceiveAsk.Door.starfish.takes.words
-        case .public: ReceiveAsk.Door.public.takes.words
-        case .railgun: ReceiveAsk.Door.railgun.takes.words
-        case .aztec: ReceiveAsk.Door.aztec.takes.words
-        case .pools: ""
+    // MARK: - The two lines
+
+    /// What a copied address says: where to send and the least, and what it
+    /// must bring; for one an ordinary wallet cannot pay, which wallets can,
+    /// then what they can send. In that order: "Ethereum tokens" over "Only
+    /// from Railgun wallets" read as two rules at odds.
+    /// Wallets, never the place alone: "Only from Tacit" read as if TAC on
+    /// Ethereum could not get there, and Railgun's own app pays a Railgun
+    /// address out of public money.
+    static func lines(_ id: String, _ door: ReceiveAsk.Door, token: String?, _ terms: Terms) -> [String] {
+        guard door.anyWallet else {
+            return [String(localized: "Only from \(payer(door.from)) wallets"), token == nil ? named(door.takes) : nil].compactMap { $0 }
         }
-    }
-
-    /// `tacitNetwork` is the network Tacit's deposit address belongs to
-    /// (`TacitAccount.Reading.receiveNetwork`): each network has its own, so
-    /// the line names the one this address was read on. Nil (a
-    /// reading kept before it was recorded) names no network, never a guess.
-    ///
-    /// **A LINE THAT SAYS NOTHING IS NOT DRAWN.** Privacy Pools' Gas line is
-    /// shorter by Ethereum when `poolsGasCovered`: with private ETH to pay
-    /// it, the app tops the address up itself there, and only there.
-    ///
-    /// `poolsTakes` is a line a network (`ReceivePools.takes`): "ETH, USDC,
-    /// USDG" on "Base, Ethereum, Robinhood" read as any of them on any, and
-    /// a dollar on the wrong one is never moved in.
-    static func facts(_ place: Place, networks: String, poolsTakes: [Fact], pools: Pools,
-                      tacitNetwork: String? = nil, poolsGasCovered: Bool = false, asked: String? = nil) -> [Fact] {
-        // "Takes" here is what a place accepts; Move uses the word for time (MovePrivate), so its own key.
-        let takes = String(localized: "Takes (accepts)", defaultValue: "Takes"), on = String(localized: "On (network)", defaultValue: "On")
-        let ready = String(localized: "Ready")
-        switch place {
-        case .public:
-            return [paidBy(.anyWallet, on: networks), Fact(label: takes, value: ReceiveAsk.Door.public.takes.words),
-                    Fact(label: ready, value: String(localized: "In seconds"))]
-        case .pools:
-            // Asked a token, the card says that token's lines and nothing
-            // about the others: `poolsTakes` is then where it is taken.
-            // Asked, that is one line, and From says it.
-            var lines = asked == nil ? [paidBy(.anyWallet, on: networks)] + poolsTakes
-                : [paidBy(.anyWallet, on: poolsTakes.first?.value ?? "")]
-            lines.append(Fact(label: ready, value: String(localized: "15 min to a few hours")))
-            if let least = pools.leastWords(for: asked) { lines.append(Fact(label: String(localized: "At least"), value: least)) }
-            // Said once a dollar is what is being sent: it must bring ETH
-            // with it, and ETH pays its own gas. Unasked, the card is about
-            // every token, and the address says so when one arrives short.
-            if let asked, ["USDC", "USDG"].contains(asked.uppercased()) {
-                lines.append(Fact(label: String(localized: "Gas"), value: poolsGasCovered
-                    ? String(localized: "USDC on Base and USDG need ETH sent too")
-                    : String(localized: "USDC and USDG need ETH sent too")))
+        let on = or(door.on), least = least(id, door, token: token, terms)?.words
+        // Nothing asked of it but where: the tokens, then the rest.
+        guard let token else {
+            if id == "public" { return [named(door.takes), String(localized: "On \(on)")] }
+            if door.on.count > 1 {
+                return [String(localized: "\(named(door.takes)) on \(on)"), least.map { String(localized: "At least \($0)") }].compactMap { $0 }
             }
-            return lines
-        case .railgun:
-            return [paidBy(.railgun), Fact(label: takes, value: ReceiveAsk.Door.railgun.takes.words),
-                    Fact(label: on, value: ReceiveAsk.Door.railgun.on.joined(separator: ", "))]
-        case .aztec:
-            return [paidBy(.aztec), Fact(label: takes, value: ReceiveAsk.Door.aztec.takes.words),
-                    Fact(label: on, value: ReceiveAsk.Door.aztec.on.joined(separator: ", ")),
-                    Fact(label: ready, value: String(localized: "In about 20 seconds"))]
-        // Your Tacit chain address: private TAC, from another Tacit account.
-        case .tacit:
-            return [paidBy(.tacit), Fact(label: takes, value: ReceiveAsk.Door.tacit.takes.words),
-                    Fact(label: on, value: String(localized: "Tacit chain"))]
-        // Your Tacit address: private ETH, Tacit to Tacit.
-        case .tacitETH:
-            return [paidBy(.tacit), Fact(label: takes, value: ReceiveAsk.Door.tacitETH.takes.words),
-                    Fact(label: on, value: "Ethereum, Robinhood")]
-        // The pool's deposit address: ETH sent here goes private.
-        case .tacitDeposit:
-            return [paidBy(.anyWallet, on: tacitNetwork ?? ""),
-                    Fact(label: takes, value: ReceiveAsk.Door.tacitDeposit.takes.words),
-                    Fact(label: ready, value: String(localized: "In a few minutes"))]
-        // Your Starfish address: Tacit's second chain, Starfish to Starfish.
-        case .starfish:
-            return [paidBy(.starfish), Fact(label: takes, value: ReceiveAsk.Door.starfish.takes.words),
-                    Fact(label: ready, value: String(localized: "In about 5 minutes"))]
+            if !needsETH(id, door, token: nil, terms).isEmpty {
+                return [String(localized: "\(named(door.takes)) on \(on)"),
+                        least.map { String(localized: "At least \($0), add a little ETH") } ?? String(localized: "Add a little ETH")]
+            }
+            return [named(door.takes), least.map { String(localized: "On \(on), at least \($0)") } ?? String(localized: "On \(on)")]
+        }
+        // ETH's least is the longer, and needs no second line for its gas.
+        if token.uppercased() == "ETH" {
+            return [String(localized: "On \(on)"), least.map { String(localized: "At least \($0)") }].compactMap { $0 }
+        }
+        let need = needsETH(id, door, token: token, terms)
+        return [least.map { String(localized: "On \(on), at least \($0)") } ?? String(localized: "On \(on)"),
+                need.isEmpty ? nil : need.count == door.on.count ? String(localized: "Add a little ETH")
+                    : String(localized: "On \(or(need)), add a little ETH")].compactMap { $0 }
+    }
+
+    /// What the card says where nothing private fits what was asked.
+    static func lacks(_ lack: ReceiveAsk.Lack, token: String?) -> String {
+        switch lack {
+        case .on(let names): String(localized: "Only on \(or(names))")
+        case .from(let names): String(localized: "Only from \(or(names)) wallets")
+        case .token: String(localized: "Does not take \(token ?? "")")
+        }
+    }
+
+    /// How soon money sent there is private, in a word beside its name, where
+    /// two places an ordinary wallet can pay stand to be chosen between.
+    static func soon(_ id: String) -> String? {
+        switch id {
+        case "pools": String(localized: "Hours")
+        case "railgunOpen": String(localized: "An hour")
+        case "tacit": String(localized: "Minutes")
+        default: nil
+        }
+    }
+
+    // MARK: - Share
+
+    /// An amount as typed, in either decimal mark; nil for anything else.
+    /// A mark that may as well part thousands ("1,000" where a point is the
+    /// decimal) is not an amount: read as one it asked for a thousandth.
+    static func amount(_ typed: String, mark: String = Locale.current.decimalSeparator ?? ".") -> String? {
+        let written = typed.trimmingCharacters(in: .whitespaces), other = mark == "," ? "." : ","
+        if let at = written.range(of: other), written[at.upperBound...].count == 3, !["", "0"].contains(written[..<at.lowerBound]) { return nil }
+        let plain = written.replacingOccurrences(of: ",", with: ".")
+        guard plain.range(of: #"^[0-9]{0,12}(\.[0-9]{0,18})?$"#, options: .regularExpression) != nil,
+              let number = Double(plain), number > 0 else { return nil }
+        let bare = plain.hasSuffix(".") ? String(plain.dropLast()) : plain
+        return bare.hasPrefix(".") ? "0" + bare : bare
+    }
+
+    /// The least, where the amount typed is under it: what is sent below it
+    /// is not moved in, and whoever pays is the one who has to know.
+    static func under(_ typed: String, _ id: String, _ door: ReceiveAsk.Door, token: String?, _ terms: Terms) -> String? {
+        guard let typed = amount(typed).flatMap(Double.init), let least = least(id, door, token: token, terms),
+              let number = least.number, typed < number else { return nil }
+        // No token asked, the amount is dollars.
+        return token == nil ? "$" + String(Int(number)) : least.words
+    }
+
+    /// The message: what to send and where, the least while no amount says
+    /// it, what it must bring, and the address on a line of its own.
+    static func message(_ id: String, _ door: ReceiveAsk.Door, token: String?, typed: String, to address: String,
+                        named who: String? = nil, _ terms: Terms) -> String {
+        let plain: String = switch door.takes {
+        case .any: String(localized: "any token")
+        case .ethereum: String(localized: "any Ethereum token")
+        case .tokens(let list): or(list)
+        }
+        let sum = amount(typed)
+        let what = token.map { token in sum.map { "\($0) \(token)" } ?? token }
+            ?? sum.map { String(localized: "$\($0) in \(plain)") } ?? plain
+        let least = least(id, door, token: token, terms)
+        // Held against the amount already, unless it could not be.
+        let words = sum == nil || token != nil && least?.number == nil ? least?.words : nil
+        var lines: [String] = []
+        if !door.anyWallet {
+            let from = payer(door.from)
+            lines = [who.map { String(localized: "Send \(what) from your \(from) wallet to \($0).") } ?? String(localized: "Send \(what) from your \(from) wallet.")]
+        } else if let words {
+            lines = [String(localized: "Send \(what) on \(or(door.on)), at least \(words).")]
+        } else {
+            lines = [String(localized: "Send \(what) on \(or(door.on)).")]
+        }
+        let need = needsETH(id, door, token: token, terms)
+        if !need.isEmpty {
+            lines.append(need.count == door.on.count ? String(localized: "Add a little ETH too.")
+                         : String(localized: "On \(or(need)), add a little ETH too."))
+        }
+        return lines.joined(separator: " ") + "\n" + address
+    }
+
+    // MARK: - Money that came in
+
+    /// What came to an address, and where it stands.
+    struct News: Equatable {
+        enum Stage: Equatable {
+            /// Yours already: public money, or a payment inside a place.
+            case here
+            /// On its way in, and how long that usually takes.
+            case goingIn(hour: Bool)
+            /// Paid on another network, crossing to Ethereum first.
+            case crossing(from: String)
+            case isPrivate
+            /// Under the least, which is nil where it was not read.
+            case tooLittle(least: String?)
+            /// No ETH beside it for its move. `pays`: an account of yours can.
+            case needsETH(pays: Bool)
+            /// The same, on another network, where only whoever holds the
+            /// address can send it.
+            case needsETHOn(String)
+            /// Sent back twice on its way: it stays where it is.
+            case stays(on: String)
+            /// At Tacit's own address, which you finish.
+            case toFinish
+            case notMoved
+            case refused
+            /// The look itself failed, in its own words.
+            case unread(String)
+        }
+        enum Tone: Equatable { case plain, good, warn, bad }
+        /// The one thing it needs from you.
+        enum Act: Equatable { case pay, finish, again }
+
+        /// The address or payment this is about.
+        let id: String
+        let place: String
+        /// "" where it came to several tokens.
+        let token: String
+        /// "50 USDC".
+        let figure: String
+        var stage: Stage
+
+        var lines: [String] {
+            switch stage {
+            case .here: [String(localized: "\(figure) arrived")]
+            case .goingIn(let hour): [String(localized: "\(figure) arrived"), hour ? String(localized: "Usually private in an hour")
+                                      : String(localized: "Usually private in a few hours")]
+            case .crossing(let from): [String(localized: "On its way from \(from) to Ethereum"), String(localized: "Usually private in a few hours")]
+            case .isPrivate: [String(localized: "\(figure) is private")]
+            case .tooLittle(let least?): [String(localized: "\(figure) arrived, it needs \(least)"), String(localized: "Send the rest to the same address")]
+            case .tooLittle(nil): [String(localized: "\(figure) arrived, too little to move"), String(localized: "Send the rest to the same address")]
+            case .needsETH(let pays): [String(localized: "\(figure) arrived, it needs a little ETH"), pays
+                                       ? String(localized: "Paying links this address to you") : String(localized: "Send it to the same address")]
+            case .needsETHOn(let network): [String(localized: "\(token) on \(network) needs a little ETH"), String(localized: "Send it to the same address")]
+            case .stays(let network): [String(localized: "\(token) on \(network) couldn't move"), String(localized: "It stays at this address")]
+            case .toFinish: [String(localized: "\(figure) arrived"), String(localized: "Finish to make it private")]
+            case .notMoved: [String(localized: "\(figure) didn't move")]
+            case .refused: [String(localized: "\(figure) not approved")]
+            case .unread(let why): [why]
+            }
+        }
+
+        var tone: Tone {
+            switch stage {
+            case .here, .isPrivate: .good
+            case .goingIn, .crossing, .toFinish: .plain
+            case .tooLittle, .needsETH, .needsETHOn, .stays, .notMoved, .unread: .warn
+            case .refused: .bad
+            }
+        }
+
+        var act: Act? {
+            switch stage {
+            case .needsETH(pays: true): .pay
+            case .toFinish: .finish
+            case .notMoved: .again
+            default: nil
+            }
+        }
+
+        /// What it needs comes to the same address, so Copy gives that one
+        /// again, never a new one.
+        var sameAddress: Bool {
+            switch stage {
+            case .tooLittle, .needsETHOn, .needsETH(pays: false): true
+            default: false
+            }
+        }
+
+        /// Shown while it is about what is being looked at.
+        func speaks(to token: String?) -> Bool {
+            guard let token = token?.uppercased(), !self.token.isEmpty else { return true }
+            let came = self.token.uppercased()
+            // A dollar paid on Robinhood crosses to Ethereum as USDC, and
+            // ETH comes into a place as WETH.
+            return came == token || token == "ETH" && came == "WETH" || place == "pools" && token == "USDG" && came == "USDC"
         }
     }
 }

@@ -310,8 +310,7 @@ extension FeedScreen {
             }
         } backs: {
             if let receives {
-                HomeReceiveCards(account: receives, lines: lines, lens: lensOn ? paid : nil,
-                                 safeRows: publicly.count + 1, front: turn.front)
+                HomeReceiveCards(account: receives, lines: lines)
             }
         }
         .onChange(of: stands, initial: true) { _, now in HomeLanding.shared.stands = now }
@@ -1179,8 +1178,6 @@ struct HomeStack: Equatable {
     var tall = 1.0
     /// How far the last runs on past its usual foot, in rows.
     var run = 0.0
-    /// A card alone and open is as tall as the height, or its own lines, in rows.
-    var least = 0.0
 
     /// Between the last card's foot and the keys' own air.
     static let air: CGFloat = 2
@@ -1192,14 +1189,6 @@ struct HomeStack: Equatable {
         let above = cards - 1
         tall = HoldingsAssets.placePitch(above, lines: lines, line: 1, tallest: HomeHoldingPitch.tallest)
         run = max(0, Double(lines) - tall * Double(max(0, above)))
-    }
-
-    /// One card whose own lines are the page (Safe's address on Receive).
-    /// Its name stands where it does over the `rows` it has on Public.
-    init(aloneIn lines: Int, rows: Int) {
-        self.init(rows: rows, lines: lines)
-        run = 0
-        least = Double(lines + 1)
     }
 
     /// One card's own rows (Safe's networks under its name).

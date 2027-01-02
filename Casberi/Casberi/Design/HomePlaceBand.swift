@@ -181,3 +181,25 @@ extension View {
         }
     }
 }
+
+/// The colour a place is known by, from its own mark. No card is filled with
+/// it (`HomePlaceBand`): it is what the place's logo and its key's glyph wear.
+enum ReceiveCardTint {
+    /// Aztec's lime is its brand page's (aztec.network/brand). Tacit's orange
+    /// and Safe's green are their marks' own.
+    static let aztec = Color(hex: "#c8fa00")
+    static let pools = Color(hex: "#f2f1ec")
+    /// One grey on Home and in Move (owner, 2026-12-23), light enough to be
+    /// a card on Home's grey; its words are white.
+    static let railgun = Color(hex: "#62626c")
+    static let tacit = Color(hex: "#f7931a")
+    /// Tacit's second chain (Starfish) wears Tacit's logo and has no colour of
+    /// its own, so the card's is what tells the two apart: Tacit's orange
+    /// burnt nearly black, with white words. One step deeper read as the same
+    /// card twice; black itself is lost on the page.
+    static let starfish = Color(hex: "#5e3206")
+    static let account = Color(hex: "#12ff80")
+    /// Where money earns in the open: Aave's and Olla's marks' own.
+    static let aave = Color(hex: "#9c9afc")
+    static let olla = Color(hex: "#ffa8ef")
+}

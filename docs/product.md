@@ -301,87 +301,79 @@ Five keys on Home, under the cards: **Buy, Earn, Receive, Send, Swap**. They
 stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
 is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
-contact). **Receive** turns the cards you are looking at into every place you can be
-paid: your private places under the word Private, and Safe under Public as a
-card of its own, whichever view it was pressed in. It is one Receive because
-the card that takes what you are paid in was sometimes a view away, and nobody
-being paid should have to know which view holds it. The All, Private and
-Public keys step away while Receive is on: with every place on the page they
-could only hide the card someone came for. The view you came from is the one
-you go back to. Every
-card that answers has Copy, so someone who knows where they
-want to be paid copies in one tap; open, a card says who can pay it and what it
-takes in its lines, with Share beside Copy. A head is its name and its Copy,
-open or shut. **Token and Network stand where the balance
-does,** in the bubbles Send asks From and To with, because the token and the
-network it comes over are what someone being paid knows, reading every place's
-lines to find the one that takes USDC on Base took knowing the places already,
-and a control already learned on Send needs no learning here. Rows of marks and
-chips under the keys were tried first and read as decoration. Unpicked they read
-"Any token" and "Any network": neither has to be picked, and "Choose" read as
-a field to fill. A pick is taken back at its bubble's end. A picker's list
-takes the cards' place, a row a token or a network, and each row ends in the
-marks of the places that take it, every place in a column of its own, so the
-list reads as a table of the places before anything is picked. The tokens you
-hold lead the token list, which ends in a field for a token it does not name,
-since Railgun and Safe take any. Pick a token and the cards come back at once,
-the ones that take it lit, answering one after another down the stack; a
-network narrows them to the ones that take it there (`ReceiveAsk`): one address
-must fit both, never one for the token and another for the network, and an
-address whose lines name no network answers none. **Railgun and Tacit are in
-the Network list as themselves.** Both run on Ethereum, but an address only
-their own accounts can pay is money lost to an ordinary Ethereum wallet, so
-picking Ethereum leaves it dark and picking Railgun or Tacit lights it. A shut
-card is its name, lit with its Copy or dark without. Once both a token and a
-network are picked, a lit card adds how soon the money is ready, in a word
-("Hours", "Seconds"), and under the name the least it takes ("At least $11"),
-since less is never moved in and a card can be copied without being opened.
-Before both are picked a card can stand for two addresses of two speeds, so it
-says neither, and a wait nobody has timed is not said. What a place earns is
-not said: being paid is not choosing where to keep money, which Make private
-is for. **A card gives the address that answers:** Tacit has several, and
-asked for TAC its Copy, its Share and its lines are all the one that takes TAC.
-**Receive opens on the token and network last picked,** because most people
-are paid the same way again and again, and the next payment is then one tap on
-Copy. No card is opened and no place picked by it, and a pick no card here
-answers any more is dropped. Open, a card's first
-line is who can pay it ("From · Any wallet or exchange on Ethereum, Base",
-"From · Railgun only"), the line that stops a payment sent to the wrong place.
-Any wallet names its networks in the same line, because alone it read as any
-chain; "or exchange"
-because most payments come from one and "wallet" left people asking whether
-it counts. It is a line, not words by the name: there it stood under some
-names and beside others by its length, and pushed a name to its card's edge.
-A dark card, open, says what it would take over its lines ("USDC on Aztec
-only"). Where
-one card is left lit it opens, since nothing is left to choose between. The
-pickers narrow each other, and a pick that would leave no card lit lets the
-other go. Receive's own page asks the same way, with Private and Public both
-under the pickers. Every open card with an address has Share, which sends it with what was
-asked before it ("USDC on Base, at least $11"), the things that send a payment
-astray. A receipt to hand over was drawn and dropped: Share already carries the
-words, and a page for them was a step more. Privacy Pools has an address to
-share as its card opens, the same one Copy gives until money reaches it;
-Railgun's comes with its first Copy, so a look opens no engine. An address's end
-stands beside Copied to check by, as every card's does. Nothing is picked,
-ranked or hidden: a dark card still opens. Privacy Pools, opened after a token
-is asked, says that token's lines alone. **Every open card reads the same
-way:** From, Takes, On where From has not named the networks, Ready, and At
-least where there is one, in that order, and nothing else. **Money that lands
-while you wait is said on its card:** Safe, Privacy Pools, Tacit and Aztec, each
-as it notices it (Aztec is read every half minute while its card is open).
-Railgun notices no payment, so its card says none. What a place keeps private on the way out and what it earns are
-about the money once it is in: Make private compares them and Send says them
-as it goes, and under an address they were the lines that took an expert to
-read. A card names every token it takes. "And 4 more" names nothing, and the
-four are tokens someone may be about to send; where a token is taken on some
-networks and not others (Privacy Pools, your Tacit ID) each line is the tokens
-with their networks ("ETH, USDC on Ethereum, Base"), since a token sent on a
-network that does not take it is never moved in. A dark card whose list is too
-long for its head says what it does not take ("Does not take LINK"), and its
-Takes lines name the rest. Receive states no cost, and Railgun's
-address is never timed, so neither cheapest nor fastest is asked. The back disc stands at the foot while they are turned, and it or a
-swipe right turns them back. Private and Public are two groups on Send, Swap and Earn as well,
+contact). **Receive** turns the cards you are looking at into the two ways you
+can be paid: **Private and Public**. That is the one thing someone being paid
+has to decide. Which place, which network, how soon and who can pay it took an
+expert to answer, and with a card for each place the page asked all of it at
+once. It is the same page whichever view it was pressed in, in exactly the
+room the cards took, and the view you came from is the one you go back to.
+**Token and Network stand where the balance does,** in the bubbles Send asks
+From and To with. Both are optional: they read "Any token" and "Any network",
+because someone who knows what they want should not be walked through
+questions, and someone told "USDC on Base" should be able to say so. Each opens
+a list, a mark and a name to a row, with the tokens you hold first and a field
+at the end for one it does not name, since Railgun and your public account take
+any. The rows carry no logos of the places that take them: dozens on a page
+were a table to work out. **Railgun, Tacit and Aztec are in the Network list as
+themselves,** because an address only their own accounts can pay is money lost
+to an ordinary wallet on Ethereum, so picking Ethereum never gives one.
+**The Private card wears its places' logos** and gives the address that fits
+(`ReceiveAsk`): one address must take the token and be good on the network,
+never one for each. **Its key is the next thing to do.** Copy stands only where
+a tap copies. Where several private addresses would do it is Choose, which
+lists those, since a place is never picked for you; where Tacit makes one
+first it is Get, which your co-signer signs and which ends in the copied
+address; where a payment is stuck it is Pay or Finish. Share stands beside Copy
+from the start, both as symbols. **Tapped, the card lists every private
+address,** the ones only a place's own accounts can pay too, each with its own
+Share and Copy: that is how someone who already knows the places works. **Tacit's
+row and Railgun's open two each,** because each is paid in two ways (owner:
+"can't you send tac that is on eth to your tacit", "how does a person first put
+money in railgun"), named by who can pay. Any wallet: Tacit makes an address on
+Ethereum for ETH, DAI, wstETH or TAC, and its Get asks which first; Railgun's is
+the one-time address, for DAI, USDT, WBTC or WETH on Ethereum, which Casberi
+moves in. Tacit wallets: your Tacit ID. Railgun wallets: your 0zk address. Given
+only the last of each, a row read as if nobody new could pay it. Privacy Pools
+gives the same one-time address for ETH and dollars, and says nothing of
+Railgun's tokens, which never go into it. More than four rows left no room for a
+thumb between two addresses. Where an ordinary wallet cannot pay an address, the
+lines say which wallets can, then what they can send ("Only from Railgun
+wallets", "Any token on Ethereum"). Where
+nothing private fits, the card steps back and says what would ("Only on
+Ethereum"), and a tap asks that. Public is one address; asked Aztec, Railgun or
+Tacit, it steps back.
+**A card at rest is only its name.** Under every name stood how soon, what it
+takes and who can pay it, read before anyone had said what they are paid in.
+Words come when they matter: once an address is copied, two lines say where to
+send and the least, then what it must bring ("On Ethereum or Base, at least
+$11", "On Base, add a little ETH"), written from the same facts as the address,
+so it is never given for something its lines deny. Less than the least is never
+moved in, and a dollar with no ETH beside it cannot move, so those two are
+always said. Copied stays until something else is done, so it is still there
+when you are back from pasting it. What a place earns, costs or shows on the
+way out is not said: those are about money once it is in, which Make private
+compares. A wait nobody has timed is not said either.
+**Share is a message, not an address:** the card opens on what whoever pays
+will read ("Send 50 USDC on Ethereum or Base."), the address on a line of its
+own, with an amount to add if you want one. Under the least, the least says so
+in Share's place. A Tacit ID asked for TAC is shared as Tacit's own pay link
+(`tacit.finance/to/<tacit1…>/<TAC>`), and names your .wei name if one points at
+it. **Money that lands while you wait drops into its card,** and the card says
+what arrived and when it is private ("50 USDC arrived", "Usually private in a
+few hours", then "50 USDC is private"): Public, Privacy Pools, Tacit and Aztec,
+each as it notices it (Aztec is read every half minute once its address was
+given out). Railgun notices no payment made inside it, so only money on its way in from another wallet is said there. Money that
+needs something says that instead, with the one key for it: too little or no
+ETH is given the same address again, never a new one, since the rest has to
+reach the money already there.
+**Receive opens on the token and network last picked,** because most people are
+paid the same way again and again, and the next payment is then one tap on
+Copy. No place is picked by it, and a pick no address here answers any more is
+dropped. Nothing is ranked. The back disc or a swipe right shuts what is open,
+then turns the cards back; so does the key. A few doors off Home open Receive
+as a page, the same cards in the same place. With no account yet it is the
+Private card alone, which gives Privacy Pools' address.
+Private and Public are two groups on Send, Swap and Earn as well,
 and private cards fill the same space on every page. **Open a card** and the
 keys take its colour and start there: a token on All, a private place, a
 network of Safe's. Earn still asks where, since a place is never picked for
@@ -389,10 +381,8 @@ you: with a token open it is Earn's own table with that token in From, each
 row saying what it earns there and the rest dimmed. **Press and
 hold** is a menu of the same verbs on every row, in every view. The cards never show Copy at rest,
 because what you have is what you came for. Receive is about being paid and
-nothing else stands on it: Make private's row under the keys went, since it
-answered a different question on a page that already asks two. A few doors off Home open Receive as a page. On Receive each
-place wears its mark before its name. Sweep,
-Make private and Bridge live inside those pages.
+nothing else stands on it. Sweep, Make private and Bridge live inside those
+pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
   then a receipt that says both sides large. Hold to send; Face ID is asked at
   the hold. From always leads To. Send and Swap open on From before anything
@@ -476,8 +466,8 @@ Make private and Bridge live inside those pages.
   putting money there on 2026-12-29 with no reason given, so neither TAC, nor
   ETH sent to its address, nor Swap's private TAC goes in from here. A past send to it is
   not offered again under Recent. Receive gives out
-  no address of that pool: its Tacit card copies your Tacit ID ("From Tacit
-  only"), and any wallet pays Starfish's Get. What is
+  no address of that pool: Tacit's is your Tacit ID, which only Tacit wallets pay,
+  and any wallet pays the one Get makes. What is
   there is still sent, taken out and moved to Starfish, and farms stay, as on
   Tacit's page. One switch, `TacitFirstPool.takesDeposits`, opens it again. A Tacit account with no co-signer here
   is said ("To use Tacit, add a co-signer first.") with Add a
@@ -562,34 +552,15 @@ Make private and Bridge live inside those pages.
   private From stays, when it is on Ethereum and that place holds it; from
   any other network it is asked again, since a private swap stays there. On Swap's and
   Sweep's receipt the dollars lead, large, the tokens on the small line.
-- **Receive:** one page; every place with its name and, open, the address's
-  tail beside Copy and its lines. No QR code: it is a phone, an
-  address is copied. A line that says nothing is not drawn; Privacy Pools
-  says what it takes a line a network under one Takes ("ETH, USDC on
-  Ethereum, Base", "ETH, USDG on Robinhood"; a dollar on the wrong one is
-  never moved in), then the tokens the same address moves into Railgun
-  ("DAI, USDT, WBTC, WETH on Ethereum, into Railgun"), read off the list it
-  is watched for so the card names none that is not moved. Its Gas line
-  stands once USDC or USDG is the token asked for, which must bring ETH with
-  it: private ETH pays a token's gas on Ethereum alone. Every card answers
-  in one order: From (who can pay it: "Any wallet or exchange", "Aztec
-  only"), then Takes, On, Ready, At least, each only
-  where it has something to say. Nothing on a card is cut short: a line
-  wraps, and Safe's networks are its On line. Railgun says no Ready: its
-  hour is for money moved in from a public account. No card says what
-  paying out shows or what it earns: those are Make private's and Send's.
-  A tap opens a card and a tap shuts it.
-  Tacit is one card in the same shape: its head and Copy are the address
-  any wallet can pay where Tacit takes one, else your Tacit ID, with that
-  address's lines under it; every other way in is one line, who pays it,
-  what it takes and its own Copy, and an address for any wallet is "From
-  any wallet · Get an address". Under them, Request: an
-  amount and Share, which shares Tacit's own pay link
-  (`tacit.finance/to/<tacit1…>/<TAC>`), so a payer without Casberi pays on
-  Tacit's site; Send's To reads the same link pasted. A row of Receive, not
-  a verb of Move; not in the demo, whose address is no one's. Your Tacit
-  ID (2026-12-24, owner: "lets do the identity", after Tacit's own ask)
-  stands for the two addresses only Tacit pays (owner: "it would be ideal
+- **Receive's addresses.** No QR code: it is a phone, an address is copied.
+  Privacy Pools' is a new one each time: ETH and USDC on Ethereum and Base,
+  ETH and USDG on Robinhood (a dollar on the wrong one is never moved in),
+  and DAI, USDT, WBTC and WETH on Ethereum, which the same address moves into
+  Railgun, read off the list it is watched for. A token must bring ETH with it
+  for its move: private ETH of yours pays that on Ethereum alone. Send's To
+  reads Tacit's pay link pasted. Your Tacit ID (owner: "lets do the identity",
+  after Tacit's own ask)
+  stands for the two addresses only Tacit wallets pay (owner: "it would be ideal
   if it replaces rows"): the one `tacit1…` Tacit's page shows for the key,
   which a pay field on Tacit reads for TAC (its chain lane) and for ETH (its
   pool lane), so one Copy does what two did. Its Name line is
@@ -672,7 +643,7 @@ Make private and Bridge live inside those pages.
   row of Tacit's list on Home (Tacit has no page), asks your co-signer for
   Starfish's own signature, and its ETH, TAC, DAI and wstETH stand under
   Tacit named "Starfish", each with what it earned from Starfish's rate
-  (Tacit's own `view`); its `tacit2:` address joins Tacit's on Receive.
+  (Tacit's own `view`).
   Opening Tacit never asks for it. **One signature a sitting (2026-12-17):**
   the key stays in memory for a quarter of an hour at most and goes when the
   app is backgrounded; never written. The Read row stands only while
@@ -743,8 +714,9 @@ Make private and Bridge live inside those pages.
   under the pool's price, where Tacit's page keeps 0.3% or less, and its time
   five hours, not two: past either it would wait, or pay a share token your
   account could not use here. Yours over a tighter price.
-  Receive's Starfish page also gives a pool an address of its own, which any
-  wallet can pay with ETH or the pair's token. What arrives is offered to
+  From another wallet, in the deposit's Token list, gives the pool an address
+  of its own, which any wallet can pay with ETH or the pair's token; Add to
+  Starfish has the same choice. What arrives is offered to
   finish, and Tacit's relay sends it, paid out of it, so your account sends
   nothing; the payment in is public and the share is not. The page shows the
   least it becomes, and a price that moved past that asks again. Tacit's own
@@ -824,8 +796,9 @@ Make private and Bridge live inside those pages.
   addresses, and each stands as the same row. The whole list is read and
   matched here, so no node learns whose is looked for until one is found.
   **An address any wallet can pay** (2026-12-23; owner: "do 1, 2, 3"): Get,
-  on Receive's Tacit card, gives an Ethereum address for ETH, TAC, DAI or
-  wstETH, one for each token, that an exchange or anyone's wallet can pay.
+  on Receive's Private card once that token is asked, makes an Ethereum address
+  for ETH, TAC, DAI or wstETH, one for each token, that an exchange or anyone's
+  wallet can pay, and copies it. One nothing has reached is given again.
   It is a deposit box of your Starfish keys, so your co-signer signs once to
   make it and the keys alone find it again on a new phone. Casberi asks after
   it with no key for half a year, tells you when it is paid, and Finish

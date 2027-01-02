@@ -741,6 +741,40 @@
         }
       }
     },
+    "$%@ in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "$%1$@ in %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$%1$@ en %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ で $%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@(으)로 $%1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "价值 $%1$@ 的 %2$@"
+          }
+        }
+      }
+    },
     "$%@ in uncollected fees." : {
       "localizations" : {
         "es" : {
@@ -1969,6 +2003,68 @@
         }
       }
     },
+    "%@ arrived, it needs %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ arrived, it needs %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llegaron %1$@, hacen falta %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ が届きました。最低 %2$@ 必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ 도착, 최소 %2$@ 필요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ 已到账，至少需要 %2$@"
+          }
+        }
+      }
+    },
+    "%@ arrived, it needs a little ETH" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llegaron %@, falta un poco de ETH"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ が届きました。少しの ETH が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 도착, ETH가 조금 필요함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 已到账，还需要少量 ETH"
+          }
+        }
+      }
+    },
     "%@ AZTEC claimable" : {
       "localizations" : {
         "es" : {
@@ -2021,6 +2117,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已赚取 %@ AZTEC"
+          }
+        }
+      }
+    },
+    "%@ didn't move" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ sin mover"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ は移せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 옮기지 못함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 未能转入"
           }
         }
       }
@@ -2223,6 +2347,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ Fee Juice"
+          }
+        }
+      }
+    },
+    "%@ is private" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya es privado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ は非公開になりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 비공개 전환됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 已转为私密"
+          }
+        }
+      }
+    },
+    "%@ on %@ couldn't move" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on %2$@ couldn't move"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ en %2$@ no se pudo mover"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ の %1$@ は移せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@의 %1$@ 옮기지 못함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ 上的 %1$@ 未能转入"
+          }
+        }
+      }
+    },
+    "%@ on %@ needs a little ETH" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on %2$@ needs a little ETH"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ en %2$@ necesita un poco de ETH"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ の %1$@ には少しの ETH が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@의 %1$@에 ETH가 조금 필요함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ 上的 %1$@ 需要少量 ETH"
           }
         }
       }
@@ -4187,34 +4407,6 @@
         }
       }
     },
-    "%@ arrived, moving in…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Llegaron %@, pasándolos…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ が届きました。移動中…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 도착, 옮기는 중…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 已到账，正在转入…"
-          }
-        }
-      }
-    },
     "%@ arrived, not moved yet" : {
       "localizations" : {
         "es" : {
@@ -4931,34 +5123,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "此前为 %@"
-          }
-        }
-      }
-    },
-    "%@ being checked by Privacy Pools" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ en revisión por Privacy Pools"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ を Privacy Pools が確認中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ Privacy Pools에서 확인 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 正由 Privacy Pools 审核"
           }
         }
       }
@@ -12539,34 +12703,6 @@
         }
       }
     },
-    "%@ moving in · private in about an hour" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ entrando · privado en una hora aproximadamente"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ を移動中 · 約1時間で非公開に"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 이동 중 · 약 1시간 후 비공개"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 正在转入 · 大约一小时后变为私密"
-          }
-        }
-      }
-    },
     "%@ needs %lld of its %lld owners, so every one of them is load-bearing. If this phone is lost or its Face ID is re-enrolled, that Safe can never be signed for again — and its owners can't be changed either, because that takes a signature too. Add one more owner." : {
       "localizations" : {
         "en" : {
@@ -12661,34 +12797,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ 需要一项 Casberi 目前还无法完成的验证"
-          }
-        }
-      }
-    },
-    "%@ needs a little private ETH to move" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ necesita un poco de ETH privado para moverse"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ を動かすには少しのプライベートETHが必要です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 을(를) 옮기려면 비공개 ETH가 조금 필요합니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 需要少量私密 ETH 才能转移"
           }
         }
       }
@@ -12979,34 +13087,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ 未获批准"
-          }
-        }
-      }
-    },
-    "%@ not moved" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ sin mover"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ は未移動"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 이동 안 됨"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 未转移"
           }
         }
       }
@@ -13923,34 +14003,6 @@
         }
       }
     },
-    "%@ on %@ couldn't move to Ethereum. It stays at this address." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ en %2$@ no pudo pasar a Ethereum. Se queda en esta dirección."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@ の %1$@ は Ethereum に移せませんでした。このアドレスに残ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@의 %1$@을(를) Ethereum으로 옮기지 못했습니다. 이 주소에 남아 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@ 上的 %1$@ 未能转到 Ethereum，仍留在此地址。"
-          }
-        }
-      }
-    },
     "%@ on %@ is out of range, earning no fees" : {
       "localizations" : {
         "es" : {
@@ -13975,68 +14027,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@의 %1$@은(는) 범위를 벗어나 수수료를 못 법니다"
-          }
-        }
-      }
-    },
-    "%@ on %@ needs a little ETH sent there to move." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ en %2$@ necesita un poco de ETH enviado allí para moverse."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@ の %1$@ を移すには、そこに少しの ETH を送る必要があります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@의 %1$@을(를) 옮기려면 그곳에 약간의 ETH를 보내야 합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@ 上的 %1$@ 需要向该处发送少量 ETH 才能转移。"
-          }
-        }
-      }
-    },
-    "%@ on %@ only" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ on %2$@ only"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ solo en %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ は %2$@ のみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@: %2$@에서만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ 仅限 %2$@"
           }
         }
       }
@@ -14369,34 +14359,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%2$lld 天内卡片消费 %1$@"
-          }
-        }
-      }
-    },
-    "%@ only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Solo %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@のみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 전용"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "仅限 %@"
           }
         }
       }
@@ -15393,34 +15355,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "私密 %@"
-          }
-        }
-      }
-    },
-    "%@ private now" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ ya son privados"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ は非公開になりました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 이제 비공개"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 已转为私密"
           }
         }
       }
@@ -19271,26 +19205,26 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ carteras"
+            "state" : "translated",
+            "value" : "Carteras de %@"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 件のウォレット"
+            "state" : "translated",
+            "value" : "%@ のウォレット"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지갑 %@개"
+            "state" : "translated",
+            "value" : "%@ 지갑"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 个钱包"
+            "state" : "translated",
+            "value" : "%@ 钱包"
           }
         }
       }
@@ -24791,34 +24725,6 @@
         }
       }
     },
-    "%@, at least %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@, al menos %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@、最低 %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@, 최소 %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@，至少 %@"
-          }
-        }
-      }
-    },
     "%@, change" : {
       "localizations" : {
         "es" : {
@@ -24993,34 +24899,6 @@
         }
       }
     },
-    "%@, in minutes" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@, en unos minutos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@、数分で"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@, 몇 분 후"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@，几分钟内"
-          }
-        }
-      }
-    },
     "%@, in your contacts" : {
       "localizations" : {
         "es" : {
@@ -25045,34 +24923,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@，在你的联系人中"
-          }
-        }
-      }
-    },
-    "%@, into Railgun" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@, a Railgun"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@、Railgunへ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@, Railgun으로"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@，转入 Railgun"
           }
         }
       }
@@ -49232,34 +49082,6 @@
         }
       }
     },
-    "15 min to a few hours" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "De 15 min a unas horas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "15分〜数時間"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "15분~몇 시간"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "15 分钟到几小时"
-          }
-        }
-      }
-    },
     "15 min to hours" : {
       "localizations" : {
         "es" : {
@@ -56271,6 +56093,174 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的一个区域未被提供服务，并且 %@"
+          }
+        }
+      }
+    },
+    "Add a little ETH" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade un poco de ETH"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "少しの ETH を添えて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ETH를 조금 함께 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "另附少量 ETH"
+          }
+        }
+      }
+    },
+    "Add a little ETH too." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade también un poco de ETH."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "少しの ETH も送ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ETH도 조금 함께 보내 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请另附少量 ETH。"
+          }
+        }
+      }
+    },
+    "An hour" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una hora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1시간"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 小时"
+          }
+        }
+      }
+    },
+    "Any amount" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquier importe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "金額は任意"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "금액 자유"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "任意金额"
+          }
+        }
+      }
+    },
+    "any Ethereum token" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "cualquier token de Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum の任意のトークン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum 토큰 아무거나"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "任意 Ethereum 代币"
+          }
+        }
+      }
+    },
+    "any token" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "cualquier token"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "任意のトークン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "아무 토큰"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "任意代币"
           }
         }
       }
@@ -67973,6 +67963,62 @@
         }
       }
     },
+    "Any token on Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier token en Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum 上の任意のトークン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum의 모든 토큰"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum 上的任意代币"
+          }
+        }
+      }
+    },
+    "Any wallet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier cartera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのウォレットからでも"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 지갑"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何钱包"
+          }
+        }
+      }
+    },
     "Any token on %@." : {
       "localizations" : {
         "es" : {
@@ -68193,62 +68239,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모든 토큰을 Base, Ethereum, Robinhood의 어떤 주소로든 Tor로 보냅니다. 이 iPhone이 서명하고, 공동 서명자를 켜면 함께 서명합니다. 누구나 볼 수 있습니다."
-          }
-        }
-      }
-    },
-    "Any wallet or exchange" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cualquier billetera o exchange"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どのウォレットや取引所からでも"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 지갑 또는 거래소"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任何钱包或交易所"
-          }
-        }
-      }
-    },
-    "Any wallet or exchange on %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cualquier billetera o exchange en %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 上のどのウォレットや取引所からでも"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@의 모든 지갑 또는 거래소"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 上的任何钱包或交易所"
           }
         }
       }
@@ -72947,6 +72937,34 @@
         }
       }
     },
+    "At least %@, add a little ETH" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al menos %@, y añade un poco de ETH"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最低 %@、少しの ETH を添えて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최소 %@, ETH를 조금 함께"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至少 %@，另附少量 ETH"
+          }
+        }
+      }
+    },
     "At least %@ %@" : {
       "localizations" : {
         "en" : {
@@ -73940,34 +73958,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Aztec only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo Aztec"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aztecのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aztec만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅限 Aztec"
           }
         }
       }
@@ -79973,6 +79963,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "受 CFTC 监管的事件交易所"
+          }
+        }
+      }
+    },
+    "Choose a %@ address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir una dirección de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のアドレスを選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 주소 선택"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 %@ 地址"
+          }
+        }
+      }
+    },
+    "Choose a private address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegir una dirección privada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "非公開アドレスを選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 주소 선택"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择私密地址"
           }
         }
       }
@@ -93981,6 +94027,34 @@
         }
       }
     },
+    "Copy the address for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar la dirección para %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@用のアドレスをコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@용 주소 복사"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制用于 %@ 的地址"
+          }
+        }
+      }
+    },
     "Copy the %@ address" : {
       "localizations" : {
         "es" : {
@@ -94038,34 +94112,6 @@
         }
       }
     },
-    "Copy the Tacit address for %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Copiar la dirección de Tacit para %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@のTacitアドレスをコピー"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@의 Tacit 주소 복사"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "复制 %@ 的 Tacit 地址"
-          }
-        }
-      }
-    },
     "Copy the license" : {
       "localizations" : {
         "es" : {
@@ -94090,34 +94136,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "复制许可证"
-          }
-        }
-      }
-    },
-    "Copy your Tacit ID" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copiar tu ID de Tacit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit ID をコピー"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit ID 복사"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "复制你的 Tacit ID"
           }
         }
       }
@@ -106454,90 +106472,6 @@
         }
       }
     },
-    "ETH · from Tacit" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH · desde Tacit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH · Tacitから"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH · Tacit에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH · 来自 Tacit"
-          }
-        }
-      }
-    },
-    "ETH · from any wallet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH · desde cualquier billetera"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH · 任意のウォレットから"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH · 모든 지갑에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH · 来自任意钱包"
-          }
-        }
-      }
-    },
-    "ETH, USDC" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ETH, USDC"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH、USDC"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ETH, USDC"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH、USDC"
-          }
-        }
-      }
-    },
     "ETH, USDC or USDG, on Base, Ethereum or Robinhood, at a new address each time." : {
       "localizations" : {
         "es" : {
@@ -110424,34 +110358,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "从 Ethereum 到 Aztec"
-          }
-        }
-      }
-    },
-    "Ethereum tokens" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tokens de Ethereum"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum のトークン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum 토큰"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum 代币"
           }
         }
       }
@@ -118667,6 +118573,34 @@
         }
       }
     },
+    "Finish to make it private" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina para hacerlo privado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完了すると非公開になります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "마치면 비공개가 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成后即转为私密"
+          }
+        }
+      }
+    },
     "Finish, and a relay adds it" : {
       "localizations" : {
         "es" : {
@@ -123296,34 +123230,6 @@
         }
       }
     },
-    "From Aztec only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Solo desde Aztec"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aztec からのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aztec에서만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "仅限来自 Aztec"
-          }
-        }
-      }
-    },
     "From Ethereum, USDC or ETH" : {
       "localizations" : {
         "es" : {
@@ -123404,118 +123310,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "来自 Railgun"
-          }
-        }
-      }
-    },
-    "From Railgun only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Solo desde Railgun"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgun からのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgun에서만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "仅限来自 Railgun"
-          }
-        }
-      }
-    },
-    "From Starfish" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Desde Starfish"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Starfishから"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Starfish에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "来自 Starfish"
-          }
-        }
-      }
-    },
-    "From Starfish only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Solo desde Starfish"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Starfishからのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Starfish에서만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "仅来自 Starfish"
-          }
-        }
-      }
-    },
-    "From Tacit only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Solo desde Tacit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit からのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit에서만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "仅限来自 Tacit"
           }
         }
       }
@@ -123684,62 +123478,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "从另一个钱包"
-          }
-        }
-      }
-    },
-    "From any wallet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde cualquier billetera"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どのウォレットからでも"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 지갑에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来自任何钱包"
-          }
-        }
-      }
-    },
-    "From any wallet or exchange" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Desde cualquier billetera o exchange"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "どのウォレットや取引所からでも"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "모든 지갑이나 거래소에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "来自任意钱包或交易所"
           }
         }
       }
@@ -124406,34 +124144,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在你的另一个钱包中：为此密钥在 Safe 的通行密钥工厂上运行 createSigner，然后把这个地址添加为所有者 — 或用它替换普通密钥。"
-          }
-        }
-      }
-    },
-    "From your public account. It links this address to you." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Desde tu cuenta pública. Vincula esta dirección contigo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたの公開アカウントから。このアドレスがあなたに結び付きます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 공개 계정에서 보냅니다. 이 주소가 나와 연결됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "从你的公开账户支付。这会把此地址与你关联。"
           }
         }
       }
@@ -125120,6 +124830,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "资金面临风险"
+          }
+        }
+      }
+    },
+    "Get a %@ address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obtener una dirección de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@のアドレスを取得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 주소 받기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "获取 %@ 地址"
           }
         }
       }
@@ -126271,34 +126009,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "从代理自己的控制台获取密钥。它会保存在 %@ 的钥匙串中，且只会发送给该提供方。"
-          }
-        }
-      }
-    },
-    "Get an address" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obtener una dirección"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アドレスを取得"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주소 받기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "获取地址"
           }
         }
       }
@@ -129561,34 +129271,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "隐藏"
-          }
-        }
-      }
-    },
-    "Hides its lines" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Oculta sus líneas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "詳細を隠します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "세부 줄을 숨깁니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "隐藏其明细"
           }
         }
       }
@@ -133630,34 +133312,6 @@
         }
       }
     },
-    "In about 20 seconds" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En unos 20 segundos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "約20秒で"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "약 20초 후"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "大约 20 秒"
-          }
-        }
-      }
-    },
     "In about 5 minutes" : {
       "localizations" : {
         "es" : {
@@ -133882,34 +133536,6 @@
         }
       }
     },
-    "In minutes" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En minutos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "数分で"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "몇 분 안에"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "几分钟内"
-          }
-        }
-      }
-    },
     "In pictures" : {
       "localizations" : {
         "es" : {
@@ -134074,34 +133700,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "审核中"
-          }
-        }
-      }
-    },
-    "In seconds" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En segundos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "数秒で"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "몇 초 안에"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "几秒内"
           }
         }
       }
@@ -137341,6 +136939,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "它向你发送了%@以留在你的历史中 · %@"
+          }
+        }
+      }
+    },
+    "It stays at this address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda en esta dirección"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このアドレスに残ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 주소에 남아 있음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍留在此地址"
           }
         }
       }
@@ -175119,6 +174745,96 @@
         }
       }
     },
+    "On %@, add a little ETH" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En %@, añade un poco de ETH"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ では少しの ETH を添えて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@에서는 ETH를 조금 함께"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 %@ 上另附少量 ETH"
+          }
+        }
+      }
+    },
+    "On %@, add a little ETH too." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En %@, añade también un poco de ETH."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ では少しの ETH も送ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@에서는 ETH도 조금 함께 보내 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 %@ 上请另附少量 ETH。"
+          }
+        }
+      }
+    },
+    "On %@, at least %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On %1$@, at least %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En %1$@, al menos %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ で、最低 %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@에서, 최소 %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 %1$@ 上，至少 %2$@"
+          }
+        }
+      }
+    },
     "On %@, change" : {
       "localizations" : {
         "es" : {
@@ -175227,40 +174943,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@。"
-          }
-        }
-      }
-    },
-    "On (network)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ネットワーク"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "네트워크"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "网络"
           }
         }
       }
@@ -175485,6 +175167,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ethereum에 있음. Face ID 한 번이면 비공개."
+          }
+        }
+      }
+    },
+    "On its way from %@ to Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En camino de %@ a Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ から Ethereum へ移動中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@에서 Ethereum으로 이동 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正从 %@ 转往 Ethereum"
           }
         }
       }
@@ -175855,34 +175565,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在返回"
-          }
-        }
-      }
-    },
-    "On its way from %@ to Ethereum." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En camino de %@ a Ethereum."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ から Ethereum へ移動中です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@에서 Ethereum으로 이동 중입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正从 %@ 转往 Ethereum。"
           }
         }
       }
@@ -178399,6 +178081,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只有 %lld 个仓库会带来议题和拉取请求，按名称排在前面的那些；这个只带来发布。"
+          }
+        }
+      }
+    },
+    "Only from %@ wallets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo desde carteras de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のウォレットからのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 지갑에서만 보낼 수 있음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限来自 %@ 钱包"
           }
         }
       }
@@ -183737,34 +183447,6 @@
         }
       }
     },
-    "Other tokens" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otros tokens"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "その他のトークン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다른 토큰"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其他代币"
-          }
-        }
-      }
-    },
     "Out" : {
       "localizations" : {
         "es" : {
@@ -188285,34 +187967,6 @@
         }
       }
     },
-    "Pay %@ TAC" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pagar %@ TAC"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "支付 %@ TAC"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ TAC を支払う"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ TAC 결제"
-          }
-        }
-      }
-    },
     "Pay %@ USDC to Bitrefill for a %@ %@ %@" : {
       "localizations" : {
         "es" : {
@@ -188453,34 +188107,6 @@
         }
       }
     },
-    "Pay me in TAC" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Págame en TAC"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "用 TAC 付款给我"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC で支払ってください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC로 결제해 주세요"
-          }
-        }
-      }
-    },
     "Pay the fee for this transaction" : {
       "localizations" : {
         "es" : {
@@ -188509,34 +188135,6 @@
         }
       }
     },
-    "Pay the gas" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pagar el gas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ガス代を払う"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "가스비 내기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "支付 Gas"
-          }
-        }
-      }
-    },
     "Pay with" : {
       "localizations" : {
         "es" : {
@@ -188561,6 +188159,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "支付方式"
+          }
+        }
+      }
+    },
+    "Paying links this address to you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pagarlo vincula esta dirección contigo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "支払うとこのアドレスがあなたに結び付きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지불하면 이 주소가 나와 연결됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "支付会将此地址与你关联"
           }
         }
       }
@@ -197630,34 +197256,6 @@
         }
       }
     },
-    "Railgun did not answer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgun no respondió"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgunから応答がありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgun이 응답하지 않았습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgun 没有响应"
-          }
-        }
-      }
-    },
     "Railgun did not answer, and private ETH is too low for gas. Nothing sent." : {
       "localizations" : {
         "es" : {
@@ -197794,34 +197392,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Railgun 已就绪"
-          }
-        }
-      }
-    },
-    "Railgun only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo Railgun"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Railgunのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Railgun만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅限 Railgun"
           }
         }
       }
@@ -205924,34 +205494,6 @@
         }
       }
     },
-    "Ready: %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Listo: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "利用可能まで: %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "준비: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "到账: %@"
-          }
-        }
-      }
-    },
     "Really is" : {
       "localizations" : {
         "es" : {
@@ -212173,34 +211715,6 @@
         }
       }
     },
-    "Request" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Solicitar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "收款请求"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "請求"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "요청"
-          }
-        }
-      }
-    },
     "Requested for this phone's account. No signature was needed — the faucet gives it freely." : {
       "localizations" : {
         "en" : {
@@ -216376,6 +215890,198 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "剩余期限不足"
+          }
+        }
+      }
+    },
+    "Send %@ from your %@ wallet to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send %1$@ from your %2$@ wallet to %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía %1$@ desde tu cartera de %2$@ a %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ のウォレットから %3$@ へ %1$@ を送ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 지갑에서 %3$@(으)로 %1$@을(를) 보내 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请从你的 %2$@ 钱包向 %3$@ 发送 %1$@。"
+          }
+        }
+      }
+    },
+    "Send %@ from your %@ wallet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send %1$@ from your %2$@ wallet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía %1$@ desde tu cartera de %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ のウォレットから %1$@ を送ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 지갑에서 %1$@을(를) 보내 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请从你的 %2$@ 钱包发送 %1$@。"
+          }
+        }
+      }
+    },
+    "Send %@ on %@, at least %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Send %1$@ on %2$@, at least %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Envía %1$@ en %2$@, al menos %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ で %1$@ を送ってください（最低 %3$@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@에서 %1$@을(를) 최소 %3$@ 보내 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请在 %2$@ 上发送 %1$@，至少 %3$@。"
+          }
+        }
+      }
+    },
+    "Send %@ on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Send %1$@ on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Envía %1$@ en %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ で %1$@ を送ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@에서 %1$@을(를) 보내 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请在 %2$@ 上发送 %1$@。"
+          }
+        }
+      }
+    },
+    "Send it to the same address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Envíalo a la misma dirección"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同じアドレスに送ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "같은 주소로 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请发送到同一地址"
+          }
+        }
+      }
+    },
+    "Send the rest to the same address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Envía el resto a la misma dirección"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "残りを同じアドレスに送ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "나머지를 같은 주소로 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请将其余部分发送到同一地址"
           }
         }
       }
@@ -220890,34 +220596,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "退出演示后即可搜索。"
-          }
-        }
-      }
-    },
-    "Seconds" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Segundos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "数秒"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "몇 초"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "几秒"
           }
         }
       }
@@ -228182,6 +227860,34 @@
         }
       }
     },
+    "Share the address for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir la dirección para %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@用のアドレスを共有"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@용 주소 공유"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享用于 %@ 的地址"
+          }
+        }
+      }
+    },
     "Share the %@ address" : {
       "localizations" : {
         "es" : {
@@ -230866,34 +230572,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在上方显示其地址"
-          }
-        }
-      }
-    },
-    "Shows its lines" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muestra sus datos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "詳細を表示"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "세부 정보를 표시"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示详细信息"
           }
         }
       }
@@ -239149,34 +238827,6 @@
         }
       }
     },
-    "Starfish only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo Starfish"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfishのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅限 Starfish"
-          }
-        }
-      }
-    },
     "Starfish returns deposits after a week" : {
       "localizations" : {
         "es" : {
@@ -239229,34 +238879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish · 수익 %@"
-          }
-        }
-      }
-    },
-    "Starfish · from Starfish" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · desde Starfish"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · Starfishから"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · Starfish에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · 来自 Starfish"
           }
         }
       }
@@ -244674,34 +244296,6 @@
         }
       }
     },
-    "TAC to request" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC a solicitar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "要请求的 TAC"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "請求する TAC"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "요청할 TAC"
-          }
-        }
-      }
-    },
     "TAC · Ethereum" : {
       "localizations" : {
         "es" : {
@@ -244726,34 +244320,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TAC · Ethereum"
-          }
-        }
-      }
-    },
-    "TAC · from Tacit" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC · desde Tacit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC · Tacitから"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC · Tacit에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC · 来自 Tacit"
           }
         }
       }
@@ -245878,34 +245444,6 @@
         }
       }
     },
-    "Tacit only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo Tacit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacitのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅限 Tacit"
-          }
-        }
-      }
-    },
     "Tacit only holds TAC and ETH." : {
       "localizations" : {
         "es" : {
@@ -247022,68 +246560,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "耗时"
-          }
-        }
-      }
-    },
-    "Takes %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Acepta %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ を受け取れます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 받음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "接受 %@"
-          }
-        }
-      }
-    },
-    "Takes (accepts)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Takes"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Acepta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "受け取れるもの"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "받는 토큰"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "接受"
           }
         }
       }
@@ -272211,34 +271687,6 @@
         }
       }
     },
-    "USDC and USDG need ETH sent too" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDC y USDG necesitan que también se envíe ETH"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDCとUSDGにはETHも送る必要があります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDC와 USDG에는 ETH도 함께 보내야 합니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDC 和 USDG 需要同时发送 ETH"
-          }
-        }
-      }
-    },
     "USDC earns %@ and ETH %@ in Aave" : {
       "localizations" : {
         "en" : {
@@ -272325,34 +271773,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ 上的 USDC 未接受授权，因此未发送任何内容"
-          }
-        }
-      }
-    },
-    "USDC on Base and USDG need ETH sent too" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDC en Base y USDG necesitan que también se envíe ETH"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base の USDC と USDG には ETH も送る必要があります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base의 USDC와 USDG에는 ETH도 함께 보내야 합니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base 上的 USDC 和 USDG 需要同时发送 ETH"
           }
         }
       }
@@ -272689,6 +272109,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "USDC、WETH · 仅限来自 Aztec"
+          }
+        }
+      }
+    },
+    "Usually private in a few hours" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suele ser privado en unas horas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通常、数時間で非公開になります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보통 몇 시간이면 비공개가 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通常几小时后转为私密"
+          }
+        }
+      }
+    },
+    "Usually private in an hour" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suele ser privado en una hora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通常、1時間で非公開になります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보통 1시간이면 비공개가 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通常一小时后转为私密"
           }
         }
       }

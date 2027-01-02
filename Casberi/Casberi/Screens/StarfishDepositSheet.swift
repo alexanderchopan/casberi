@@ -208,7 +208,15 @@ struct StarfishDepositSheet: View {
                     open = .amount
                 }
             }
-        })
+        } + [MoveTokenChoice(id: "starfish|elsewhere", symbol: symbol, network: "Ethereum", line: String(localized: "From another wallet"), picked: false) {
+            // Paid from an exchange or any other wallet: an address of its
+            // own for it, finished here once it is paid.
+            DSHaptic.selection()
+            withAnimation(DS.Motion.standard) {
+                chrome.moveStarfishReceive = symbol
+                chrome.moveStarfish = nil
+            }
+        }])
     }
 
     /// The deposit this page sent, among those still landing.

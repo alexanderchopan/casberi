@@ -3,16 +3,16 @@ import SwiftUI
 /// **MOVE STANDS ON HOME.** A button that opened a menu of verbs cost a tap
 /// before anything moved, so the verbs are keys under the cards. Receive is the
 /// one that opens no page: held down, it turns the cards over in place, from
-/// what you have to where you can be paid, each with its Copy. The balance, the
-/// views and the keys hold still; what your money did steps aside.
+/// what you have to where you can be paid: two cards, Private and Public
+/// (`ReceiveCards`). The cards' room and the keys hold still; what your money
+/// did steps aside.
 @MainActor @Observable final class HomeReceive {
     static let shared = HomeReceive()
 
     /// The key is down.
     private(set) var on = false
-    /// Receive is on with more than one card to tell apart: Token and Network
-    /// stand over the cards, the cards stand under Private and Public, and
-    /// Home's view keys step away.
+    /// Receive is on with more than one address to tell apart: Token and
+    /// Network stand over the cards, and Home's view keys step away.
     var asks: Bool { on && Self.places.count > 1 }
     /// The cards you are paid at are the ones showing, from the middle of
     /// their turn: what comes with them (Make private) comes then.
@@ -44,35 +44,95 @@ import SwiftUI
     /// (All's cards turning into Private's places). Nil is the view picked.
     private(set) var frontView: HoldingsLens?
     private(set) var backView: HoldingsLens?
-    /// The open card, nil or "" for none.
-    var front: String?
-    /// What was asked of the cards (`HomeReceivePicks`): the ones that answer
-    /// stay lit. Nothing asked while the key is up.
+    /// What was asked of the cards (`ReceivePickers`): they give the address
+    /// that fits it. Nothing asked while the key is up.
     var ask = ReceiveAsk()
     /// The picker whose list stands in the cards' place.
     enum Pick { case token, network }
     var picking: Pick?
+    /// The Private card's list: the addresses to choose between, or every one
+    /// that takes what was asked; or one place's two, by who can pay them.
+    enum Addresses: Equatable { case fitting, every, place(String) }
+    var opened: Addresses?
+    /// The place whose message is being written to send, its card open on it.
+    var sharing: String?
+    /// The place whose address was copied. It stands until something else is
+    /// done here, so it still says so when you are back from pasting it.
+    var copied: String?
+
+    /// The token list is asking which one Tacit's own address is for.
+    private(set) var getting = false
+    /// It was answered: the cards make that address as they come back.
+    var makes = false
+
+    /// Get, before a token is asked: Tacit makes an address for one at a time.
+    func get() {
+        copied = nil
+        picking = .token
+        getting = true
+    }
+
+    /// A row of a picker's list was tapped.
+    func chose(_ next: ReceiveAsk) {
+        let goes = getting, list = opened
+        asked(next)
+        if goes { opened = list ?? .every; makes = true }
+    }
+
+    /// The places a picker's list is about.
+    func offering(_ places: [ReceivePlaces.Place]) -> [ReceivePlaces.Place] {
+        getting ? places.filter { $0.id == "tacit" } : places
+    }
 
     /// Every place you are paid at, with the addresses each gives. One
     /// Receive: no view narrows it.
-    static var places: [(id: String, doors: [ReceiveAsk.Door])] {
-        ReceivePlaces.shown(.all).map { (id: $0, doors: ReceivePlaces.doors($0)) }
+    static var places: [ReceivePlaces.Place] { ReceivePlaces.all() }
+
+    /// A pick was made, here or at a well's cross: the cards answer it.
+    func asked(_ next: ReceiveAsk, keeps: Bool = true) {
+        clear()
+        ask = next
+        if keeps { Self.keep(next) }
     }
 
-    /// A pick was made: the cards come back, and the one card left lit opens,
-    /// since there is nothing left to choose between.
-    func asked(_ next: ReceiveAsk, keeps: Bool = true) {
-        ask = next
-        picking = nil
-        if keeps { Self.keep(next) }
-        if let one = next.only(Self.places) { front = one }
+    /// A well was tapped: its list stands, or goes.
+    func pick(_ side: Pick) {
+        let next = picking == side ? nil : side
+        clear()
+        picking = next
     }
+
+    /// Nothing open and nothing copied: the two cards at rest.
+    func clear() {
+        picking = nil
+        opened = nil
+        sharing = nil
+        copied = nil
+        getting = false
+        makes = false
+    }
+
+    /// The innermost thing open shuts. False where nothing is open, and the
+    /// way back is off Receive.
+    func shut() -> Bool {
+        if picking != nil { picking = nil; getting = false }
+        else if sharing != nil { sharing = nil }
+        else if let was = opened {
+            // A place's two go back to the list they were opened from.
+            if case .place = was, listsPlaces { opened = .every } else { opened = nil }
+            copied = nil
+        } else { return false }
+        return true
+    }
+
+    /// More than one private place takes what was asked.
+    private var listsPlaces: Bool { Set(ask.listed(ReceivePlaces.privately).map(ReceivePlaces.home)).count > 1 }
 
     /// **RECEIVE OPENS ON WHAT YOU WERE LAST PAID IN.** Most people are paid
     /// the same token over the same network again and again, so the pickers
     /// come back as they were left and the next payment is one tap on Copy.
-    /// Only what was asked is kept: no card is opened and no place is picked,
-    /// and the cross at each bubble takes it back.
+    /// Only what was asked is kept: no place is picked, and the cross at each
+    /// bubble takes it back.
     private static let lastKey = "receive.lastAsk.v1"
 
     static func keep(_ ask: ReceiveAsk) { UserDefaults.standard.set(ask.kept, forKey: lastKey) }
@@ -117,13 +177,12 @@ import SwiftUI
         withAnimation(DS.Motion.standard) {
             on = now
             ask = now ? Self.last(Self.places.map(\.doors)) : ReceiveAsk()
-            picking = nil
+            clear()
         }
         guard !reduceMotion else {
             // No turn: one set of cards gives way to the other with a fade.
             withAnimation(DS.Motion.standard) {
                 if now { hushed = true }
-                front = nil
                 pickView(now)
                 settle(now)
             }
@@ -149,14 +208,13 @@ import SwiftUI
         withTransaction(Self.still) {
             frontView = now ? was : next
             backView = now ? next : was
-            lastPlace = min(HomeCardTurn.staggered, max(Self.places.count - 1, 0))
+            lastPlace = HomeCardTurn.staggered - 1
             if now { backs = true } else { fronts = true }
         }
         // The view changes with the key, so the balance rolls its digits as
         // the cards turn. Changed at the cards' edge with nothing animating,
         // it cut from one figure to the other.
         withAnimation(DS.Motion.standard) {
-            front = nil
             pickView(now)
             if now { seated = true; hushed = true }
         }
@@ -165,7 +223,7 @@ import SwiftUI
             try? await Task.sleep(for: .milliseconds(20))
             guard run == mine else { return }
             over = now
-            // The keys rise into the room Safe's card leaves as it goes.
+            // Under larger text the keys rise into the room the wells leave.
             let rise = now ? 0 : DS.Motion.cardTurnDuration / 3
             try? await Task.sleep(for: .seconds(rise))
             guard run == mine else { return }
@@ -206,8 +264,7 @@ import SwiftUI
     private func pickView(_ now: Bool) {
         let fold = HoldingsFold.shared
         if now {
-            // One Receive: every place, so nobody has to know which view
-            // holds the card that takes what they are paid in.
+            // One Receive: every address, whichever view it was pressed in.
             guard fold.lens != .all else { return }
             from = fold.lens
             fold.turn(to: .all)
@@ -242,13 +299,9 @@ import SwiftUI
 
     /// The back disc and the swipe right, as on every page off Home: the cards
     /// turn back, as the key coming up turns them.
-    /// An open list shuts first.
+    /// What is open on them shuts first.
     func goBack() {
-        if picking != nil {
-            withAnimation(DS.Motion.standard) { picking = nil }
-        } else {
-            set(false, reduceMotion: UIAccessibility.isReduceMotionEnabled)
-        }
+        if !withAnimation(DS.Motion.glide, { shut() }) { set(false, reduceMotion: UIAccessibility.isReduceMotionEnabled) }
     }
 
     /// A view was picked by hand, which only happens once Receive is off,
@@ -259,7 +312,7 @@ import SwiftUI
         frontView = nil
         backView = nil
         ask = ReceiveAsk()
-        picking = nil
+        clear()
     }
 
     /// Your money again, with nothing seen to turn.
@@ -270,8 +323,7 @@ import SwiftUI
         alone = false
         hushed = false
         ask = ReceiveAsk()
-        picking = nil
-        front = nil
+        clear()
         back()
         settle(false)
     }
@@ -323,18 +375,6 @@ struct HomeThreadSteps: ViewModifier {
     }
 }
 
-/// A group's word comes with its cards, from the middle of their turn, and is
-/// gone as they start back: it hung over your money until the turn was over.
-struct HomeTurnWord: ViewModifier {
-    func body(content: Content) -> some View {
-        let stands = HomeReceive.shared.on && HomeReceive.shared.drawn
-        content
-            .opacity(stands ? 1 : 0)
-            .animation(stands ? DS.Motion.swap : DS.Motion.swap.speed(2), value: stands)
-            .transition(.opacity)
-    }
-}
-
 /// Which side of the turn gives the stack its height. The other is whole over
 /// it and takes no room, so the page has one height to go to, once.
 struct HomeTurnSeat: ViewModifier {
@@ -353,30 +393,21 @@ struct HomeReceiveCards: View {
     let account: String
     /// The rows Home's cards are tall, which these share.
     let lines: Int
-    /// The view over them, whose places these are; nil before there are views.
-    let lens: HoldingsLens?
-    /// The rows Safe's card has on Public.
-    let safeRows: Int
-    /// The open card, read by the page and handed down: read only in here, the
-    /// list never learned that its row had grown, and the card opened over the
-    /// keys and Make private until something else redrew the page.
-    let front: String?
     @State private var reach: [YourAccountOp.Network]?
 
-    private var networks: [YourAccountOp.Network] {
-        if let reach, !YourAccountReach.isAll(reach) { return reach }
-        return YourAccountOp.networks.filter { !$0.isTest }
+    private var networks: [String] {
+        if let reach, !YourAccountReach.isAll(reach) { return reach.map(\.name) }
+        return ReceivePlaces.publicNetworks
     }
 
     var body: some View {
-        ReceivePlaces(account: account, networks: networks,
-                      front: Binding(get: { front }, set: { HomeReceive.shared.front = $0 }),
-                      payGas: { address, eth in
-                          // A little ETH from your account to the one-time
-                          // address that is waiting, yours to confirm.
-                          MoveGrow.shared.open(.send, chrome, draft: MoveSentence.gasDraft(to: address, eth: eth))
-                      },
-                      home: true, lines: lines, lens: lens, safeRows: safeRows)
+        ReceiveCards(account: account, networks: networks, lines: lines,
+                     payGas: { address, eth in
+                         // A little ETH from your account to the one-time
+                         // address that is waiting, yours to confirm.
+                         MoveGrow.shared.open(.send, chrome, draft: MoveSentence.gasDraft(to: address, eth: eth))
+                     }, turns: true)
+            .homePlaceCards()
             .task { reach = await YourAccountReach.usable(account) }
     }
 }
@@ -472,76 +503,51 @@ struct HomeMoveKeys: View {
     }
 }
 
-/// An opened card is seen whole: Home slides up as far as its foot, and back
-/// when the card shuts.
-struct HomeReceiveFollows: ViewModifier {
-    @Environment(ShellChrome.self) private var chrome
+#if DEBUG
+/// `-homeReceive YES|every|fitting|tacit|railgun|share:<place>|copied:<place>`: Receive is
+/// pressed six seconds in, and its cards put in that state two later.
+/// `-receiveAsk <symbol>|<symbol>+<network>|+<network>` asks that first, and
+/// `-receivePick token|network` leaves that list open.
+struct HomeReceiveHook: ViewModifier {
     let on: Bool
-    let proxy: ScrollViewProxy
-    /// How tall Home is, which a card changes as it opens.
-    @State private var tall: CGFloat = 0
 
     func body(content: Content) -> some View {
-        if on {
-            content
-                // Laid out later than both waits below, the card pushed Make
-                // private under the back disc and nothing brought it up: so
-                // Home follows its own height too, once that stands still.
-                .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, now in tall = now }
-                .task(id: tall) {
-                    try? await Task.sleep(for: .milliseconds(120))
-                    guard !Task.isCancelled, HomeReceive.shared.on,
-                          !(HomeReceive.shared.front ?? "").isEmpty else { return }
-                    withAnimation(DS.Motion.standard) { proxy.scrollTo(FeedScreen.homeFloorAnchor, anchor: .bottom) }
+        content.task {
+            let store = UserDefaults.standard, receive = HomeReceive.shared
+            guard on, let asked = store.string(forKey: "homeReceive"), asked != "NO" else { return }
+            try? await Task.sleep(for: .seconds(6))
+            receive.set(true, reduceMotion: UIAccessibility.isReduceMotionEnabled)
+            if let words = store.string(forKey: "receiveAsk") {
+                try? await Task.sleep(for: .seconds(2))
+                let parts = words.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
+                withAnimation(DS.Motion.standard) {
+                    receive.asked(ReceiveAsk(token: parts.first.flatMap { $0.isEmpty ? nil : $0 },
+                                             network: parts.count > 1 ? parts[1] : nil), keeps: false)
                 }
-                .onChange(of: HomeReceive.shared.front ?? "") { _, open in
-                    Task { @MainActor in
-                        // The card and the floor under it are laid out first, and
-                        // a busy phone lays them out late: asked again once the
-                        // card has settled, which moves nothing already there.
-                        for wait in [90, 420] {
-                            try? await Task.sleep(for: .milliseconds(wait))
-                            guard HomeReceive.shared.front ?? "" == open else { return }
-                            withAnimation(DS.Motion.standard) {
-                                if open.isEmpty { proxy.scrollTo(FeedScreen.roomTitleAnchor, anchor: .top) }
-                                else { proxy.scrollTo(FeedScreen.homeFloorAnchor, anchor: .bottom) }
-                            }
-                        }
-                        guard open.isEmpty else { return }
-                        try? await Task.sleep(for: .seconds(DS.Motion.duration + 0.05))
-                        if (HomeReceive.shared.front ?? "").isEmpty { HomeMoveKeys.clearFoot(chrome) }
-                    }
+            }
+            if let side = store.string(forKey: "receivePick") {
+                try? await Task.sleep(for: .seconds(1))
+                withAnimation(DS.Motion.standard) { receive.pick(side == "network" ? .network : .token) }
+            }
+            guard asked != "YES" else { return }
+            try? await Task.sleep(for: .seconds(2))
+            let parts = asked.split(separator: ":").map(String.init)
+            withAnimation(DS.Motion.glide) {
+                switch parts[0] {
+                case "every": receive.opened = .every
+                case "fitting": receive.opened = .fitting
+                case "tacit", "railgun":
+                    receive.opened = .place(parts[0])
+                    if parts.count > 1 { receive.copied = parts[1] }
+                case "share": receive.sharing = parts.last
+                case "copied": receive.copied = parts.last
+                default: break
                 }
-                #if DEBUG
-                // `-homeReceive YES|<card id>`: Receive is pressed, and that card opened.
-                .task {
-                    guard let asked = UserDefaults.standard.string(forKey: "homeReceive"), asked != "NO" else { return }
-                    try? await Task.sleep(for: .seconds(6))
-                    HomeReceive.shared.set(true, reduceMotion: false)
-                    // `-receiveAsk <symbol>|<symbol>+<network>|+<network>`: asked once the cards have turned;
-                    // `-receivePick token|network` leaves that picker's list open.
-                    if let words = UserDefaults.standard.string(forKey: "receiveAsk") {
-                        try? await Task.sleep(for: .seconds(2))
-                        let parts = words.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
-                        withAnimation(DS.Motion.standard) {
-                            HomeReceive.shared.asked(ReceiveAsk(token: parts.first.flatMap { $0.isEmpty ? nil : $0 },
-                                                                network: parts.count > 1 ? parts[1] : nil), keeps: false)
-                        }
-                    }
-                    if let side = UserDefaults.standard.string(forKey: "receivePick") {
-                        try? await Task.sleep(for: .seconds(1))
-                        withAnimation(DS.Motion.standard) { HomeReceive.shared.picking = side == "network" ? .network : .token }
-                    }
-                    guard asked != "YES" else { return }
-                    try? await Task.sleep(for: .seconds(2))
-                    withAnimation(DS.Motion.standard) { HomeReceive.shared.front = asked }
-                }
-                #endif
-        } else {
-            content
+            }
         }
     }
 }
+#endif
 
 /// **TOKEN AND NETWORK, WHERE THE BALANCE STANDS,** while Receive is down:
 /// the question over the cards that answer it, in the place From and To hold
@@ -551,8 +557,8 @@ struct HomeReceiveFollows: ViewModifier {
 struct HomeReceivePicks: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// How far the pickers stand above the balance's room, and the cards'
-    /// word reaches up into it: the word's own height and its air.
+    /// How far the pickers stand above the balance's room, where From and To
+    /// stand on Send: a group's word there, and its air.
     static let lift = MoveGroupWord.height + DS.Space.s1
 
     func body(content: Content) -> some View {
@@ -576,8 +582,7 @@ struct HomeReceivePicks: ViewModifier {
             } else {
                 // The bubbles stand over the balance's room and its air, so
                 // the cards are where they are on Home at rest.
-                // Up into the room the view keys left, by the height of the
-                // word that stands over the first card, as on Send.
+                // Up into the room the view keys left, as on Send.
                 balance.overlay(alignment: .leading) {
                     if stands { pickers(receive).offset(y: -Self.lift) }
                 }
@@ -588,7 +593,7 @@ struct HomeReceivePicks: ViewModifier {
 
     private func pickers(_ receive: HomeReceive) -> some View {
         ReceivePickers(ask: receive.ask, picking: receive.picking) { side in
-            withAnimation(DS.Motion.standard) { receive.picking = receive.picking == side ? nil : side }
+            withAnimation(DS.Motion.standard) { receive.pick(side) }
         } clear: { side in
             withAnimation(DS.Motion.standard) { receive.asked(receive.ask.without(side == .token)) }
         }
@@ -605,10 +610,10 @@ struct HomeReceivePickList: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ReceivePickList(pick: pick, places: HomeReceive.places,
+        ReceivePickList(pick: pick, places: HomeReceive.shared.offering(HomeReceive.places), any: !HomeReceive.shared.getting,
                         held: held + ReceivePlaces.heldPrivately, ask: HomeReceive.shared.ask) { next in
             // The picked mark goes from its row to its bubble.
-            withAnimation(reduceMotion ? nil : DS.Motion.standard) { HomeReceive.shared.asked(next) }
+            withAnimation(reduceMotion ? nil : DS.Motion.standard) { HomeReceive.shared.chose(next) }
         }
         .homePlaceCards()
     }

@@ -1,20 +1,21 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Receive's pickers (Model/ReceiveAsk.swift): a Token and a Network leave the
-# cards that answer lit, each saying who can pay it. A card
-# lit for an address it does not give, for a token only its other address
-# takes, or for a network its lines never name sends money where it is lost,
-# and no screen sweep reads which cards are lit. It also asserts the USE: the
-# cards are lit by this model, Receive's Takes lines are written from the same
-# facts, a card that does not answer gives up its Copy and says what it would
-# take, and the pickers stand in Send's bubbles over cards that keep their Copy.
+# Receive's two cards. A Token and a Network pick the address the Private card
+# gives (Model/ReceiveAsk.swift), and its words say where to send, the least
+# and what it must bring (Model/ReceiveWords.swift). An address given for a
+# token it does not take, on a network it is not watched on, or with its least
+# left out, sends money where it is lost, and no screen sweep reads which
+# address was copied. It also asserts the USE: the cards, the lists and the
+# keys all ask this model, Copy stands only where a tap copies, and the demo's
+# addresses are never given out.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SRC="Casberi/Casberi/Model/ReceiveAsk.swift"
 WORDS="Casberi/Casberi/Model/ReceiveWords.swift"
+NEWS="Casberi/Casberi/Model/ReceiveNews.swift"
+ARRIVE="Casberi/Casberi/Model/ReceiveArrivals.swift"
 PLACES="Casberi/Casberi/Screens/ReceivePlaces.swift"
-PLACE="Casberi/Casberi/Screens/ReceivePlace.swift"
-CARD="Casberi/Casberi/Design/ReceiveCard.swift"
+CARDS="Casberi/Casberi/Screens/ReceiveCards.swift"
 HOME="Casberi/Casberi/Screens/HomeReceive.swift"
 PICK="Casberi/Casberi/Screens/ReceivePickers.swift"
 HOLD="Casberi/Casberi/Screens/FeedScreen+HomeHoldings.swift"
@@ -22,278 +23,345 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fail() { print -u2 "✗ $1"; exit 1; }
 
+# What the words read live figures from, which nothing here asks.
+cat > "$work/stubs.swift" <<'SWIFT'
+enum DemoMode { static let isActive = true }
+@MainActor final class PrivateMoneyStore {
+    static let shared = PrivateMoneyStore()
+    func minimumUnits(symbol: String) -> String? { nil }
+    func yieldRate(symbol: String) -> Double? { nil }
+    func yieldFeePercent(symbol: String) -> String? { nil }
+}
+SWIFT
+
 cat > "$work/main.swift" <<'SWIFT'
 import Foundation
 var failures = 0
 func check(_ ok: Bool, _ what: String) { if !ok { print("  ✗ \(what)"); failures += 1 } }
+func same<T: Equatable>(_ got: T, _ want: T, _ what: String) { if got != want { print("  ✗ \(what): got \(got)"); failures += 1 } }
 typealias A = ReceiveAsk
-let pools: [A.Door] = [.open(["ETH", "USDC"], on: ["Ethereum", "Base"]), .open(["ETH", "USDG"], on: ["Robinhood"]),
-                       .open(["DAI", "USDT", "WBTC", "WETH"], on: ["Ethereum"])]
-let tacit: [A.Door] = [.tacit, .tacitETH, .tacitDeposit.on(["Ethereum"])]
-let railgun = [A.Door.railgun], aztec = [A.Door.aztec], safe = [A.Door.public.on(["Base", "Ethereum", "Robinhood"])]
-let all = [tacit, pools, railgun, aztec]
+typealias W = ReceiveWords
+let pools: [A.Door] = [.open(["ETH", "USDC"], on: ["Ethereum", "Base"]), .open(["ETH", "USDG"], on: ["Robinhood"])]
+let intoRailgun: [A.Door] = [.open(["DAI", "USDT", "WBTC", "WETH"], on: ["Ethereum"])]
+let tacit: [A.Door] = [.tacitID, .starfish, .starfishOpen(["ETH"], made: true), .starfishOpen(["TAC", "DAI", "wstETH"])]
+let railgun = [A.Door.railgun], aztec = [A.Door.aztec], open = [A.Door.public.on(["Base", "Ethereum", "Robinhood"])]
+let places: [(id: String, doors: [A.Door])] = [("tacit", tacit), ("pools", pools), ("railgunOpen", intoRailgun), ("railgun", railgun), ("aztec", aztec)]
+let all = places.map(\.doors)
 
-// Nothing asked, nothing is dark and no card speaks.
-check(A().isEmpty && (all + [safe]).allSatisfy(A().answers), "nothing asked, every card is lit")
-check(A().who(pools) == nil, "nothing asked, no card says who can pay it")
+// Nothing asked: every private place, each with its first words.
+check(A().isEmpty && (all + [open]).allSatisfy(A().answers), "nothing asked, every place answers")
+same(A().choices(places), ["tacit", "pools", "railgunOpen", "railgun", "aztec"], "nothing asked, the card chooses between every place")
+same(A().door(tacit), .tacitID, "nothing asked, Tacit gives your ID, never an address for one token")
+same(A().given(pools), .open(["ETH", "USDC"], on: ["Ethereum", "Base"]), "nothing asked, Privacy Pools says what is true on every network it names")
 
 // In what.
-check(A(token: "USDC").answers(aztec) && A(token: "usdc").answers(pools) && A(token: "USDC").answers(railgun) && A(token: "USDC").answers(safe), "USDC, any case: Aztec, Privacy Pools, Railgun, Safe")
-check(!A(token: "USDC").answers(tacit), "Tacit takes no USDC")
-check(A(token: "ETH").answers(aztec), "Aztec's WETH is ETH to whoever pays")
-check(!A(token: "WETH").answers([.tacitETH]), "ETH is not WETH the other way")
-check(A(token: "LINK").answers(railgun) && A(token: "LINK").answers(safe) && !A(token: "LINK").answers(pools), "a token nobody names: Railgun and Safe alone")
+check(A(token: "usdc").answers(pools) && A(token: "USDC").answers(aztec) && !A(token: "USDC").answers(tacit), "USDC, any case: Privacy Pools and Aztec, not Tacit")
+check(A(token: "ETH").answers(aztec) && !A(token: "WETH").answers([.tacitETH]), "Aztec's WETH is ETH to whoever pays, and not the other way")
+check(!A(token: "ETH").answers(intoRailgun) && A(token: "WETH").answers(intoRailgun), "ETH sent to a one-time address goes into Privacy Pools, never Railgun; WETH goes into Railgun")
+same(A(token: "WBTC").choices(places), ["railgunOpen"], "WBTC from any wallet goes into Railgun, and is said of it")
+same(A(token: "WBTC").listed(places), ["railgunOpen", "railgun"], "tapped, Railgun's two: any wallet's and its own")
+check(A(token: "LINK").answers(railgun) && A(token: "LINK").answers(open) && !A(token: "LINK").answers(pools), "a token nobody names: Railgun and Public alone")
 
-// On what.
-check(A(network: "Base").answers(pools) && A(network: "Base").answers(safe), "Base: Privacy Pools and Safe")
-check(!A(network: "Base").answers(railgun) && !A(network: "Base").answers(aztec) && !A(network: "Base").answers(tacit), "Base: not Railgun, Aztec or Tacit")
-check(A(network: "Aztec").answers(aztec) && !A(network: "Aztec").answers(pools), "Aztec is Aztec's alone")
-check(!A(network: "Ethereum").answers([.starfish, .tacitDeposit]), "an address that names no network answers none")
-// An address only the place's own accounts pay answers that place, never the network under it.
-check(!A(network: "Ethereum").answers(railgun) && A(network: "Railgun").answers(railgun), "Ethereum does not light Railgun: a wallet there cannot pay it")
-check(!A(network: "Robinhood").answers([.tacitETH]) && A(network: "Tacit").answers([.tacitETH]) && A(network: "Tacit").answers([.tacit]), "Tacit's own addresses answer Tacit, not Ethereum or Robinhood")
-check(A(network: "Ethereum").answers(tacit) && !A(network: "Tacit").answers([.tacitDeposit.on(["Ethereum"])]), "the address any wallet pays answers its network, and not Tacit")
-check(!A(network: "Railgun").answers(safe) && !A(network: "Railgun").answers(pools) && !A(network: "Tacit").answers(aztec), "nobody else answers Railgun or Tacit")
-check(A.Door.railgun.on == ["Ethereum"] && A.Door.tacitETH.on == ["Ethereum", "Robinhood"], "their lines still name the network they run on")
+// On what. An address only a place's own accounts pay answers that place,
+// never the network under it.
+check(A(network: "Base").answers(pools) && !A(network: "Base").answers(railgun) && !A(network: "Base").answers(aztec) && !A(network: "Base").answers(tacit), "Base: Privacy Pools alone")
+check(!A(network: "Ethereum").answers(railgun) && A(network: "Railgun").answers(railgun), "Ethereum is not Railgun: a wallet there cannot pay it")
+check(!A(network: "Robinhood").answers([.tacitID]) && A(network: "Tacit").answers([.tacitID]), "your Tacit ID answers Tacit, not Ethereum or Robinhood")
+check(!A(network: "Ethereum").answers([.starfish]), "an address that names no network answers none")
+same(A(token: "DAI", network: "Tacit").door(tacit), .starfish, "DAI over Tacit is your Starfish address")
+same(A(network: "Tacit").given([.tacit, .tacitETH])?.takes, .tokens(["TAC"]), "two addresses Tacit alone pays are never said as one")
+check(!A(network: "Ethereum").answers(tacit) && A(token: "DAI", network: "Ethereum").answers(tacit), "an address for one token waits for that token")
+check(!A(network: "Aztec").answers(open) && !A(network: "Railgun").answers(open) && !A(network: "Tacit").answers(open), "Public answers no place's own accounts")
 
 // Together: one address must fit both.
-check(A(token: "USDC", network: "Base").answers(pools), "USDC on Base is Privacy Pools")
-check(!A(token: "USDC", network: "Robinhood").answers(pools), "USDC on Robinhood is not: there it takes USDG, and USDC elsewhere")
-check(!A(token: "DAI", network: "Base").answers(pools), "DAI on Base is not: DAI goes in on Ethereum")
-check(!A(token: "USDC", network: "Base").answers(railgun), "Railgun takes USDC, never on Base")
-check(!A(token: "TAC", network: "Ethereum").answers(tacit) && A(token: "TAC", network: "Tacit").answers(tacit) && !A(token: "TAC", network: A.Door.tacitChain).answers(tacit), "TAC comes from Tacit, not over Ethereum")
-check(A(token: "LINK", network: "Base").answers(safe) && !A(token: "LINK", network: "Aztec").answers(safe), "Safe takes anything, on its own networks")
+check(A(token: "USDC", network: "Base").answers(pools) && !A(token: "USDC", network: "Robinhood").answers(pools), "USDC on Base, never on Robinhood: there it takes USDG")
+check(!A(token: "DAI", network: "Base").answers(intoRailgun) && !A(token: "DAI").answers(pools) && !A(token: "USDC", network: "Base").answers(railgun), "DAI goes in on Ethereum, and Railgun is never on Base")
 
-// Who can pay the card for what was asked.
-check(A(token: "USDC").who(pools) == .anyWallet && A(token: "USDC").who(railgun) == .railgun && A(token: "USDC").who(aztec) == .aztec, "USDC: any wallet, Railgun only, Aztec only")
-check(A(token: "ETH", network: "Ethereum").who(tacit) == .anyWallet, "ETH on Ethereum reaches Tacit from any wallet, by its pool address")
-check(A(token: "ETH", network: "Robinhood").who(tacit) == nil && A(token: "ETH", network: "Tacit").who(tacit) == .tacit, "ETH on Robinhood does not reach Tacit from a wallet; from Tacit it does")
-// The one address a card gives for what was asked.
-check(A(token: "TAC").door(tacit) == .tacit && A(token: "ETH", network: "Ethereum").door(tacit) == A.Door.tacitDeposit.on(["Ethereum"]), "asked TAC, Tacit gives the address that takes TAC, not the one any wallet pays ETH to")
-check(A(token: "ETH").door(tacit)?.anyWallet == true && A(token: "ETH", network: "Tacit").door(tacit) == .tacitETH, "asked ETH, the one any wallet can pay; from Tacit, Tacit's own")
-check(A().door(tacit) == nil && A(token: "USDC").door(tacit) == nil, "nothing asked or nothing fitting, no address is picked")
-check(A(token: "DAI").door([.tacit, .starfish, .starfishOpen(["ETH", "DAI"])]) == .starfish, "an address still to be made is given only where there is no other")
-check(A(token: "DAI").door([.tacit, .starfishOpen(["ETH", "DAI"])])?.toMake == true, "with no other, the card says one can be made")
+// What the key chooses between: the ones anyone can pay, else the places'
+// own; and what a tap on the card lists: every one that takes it.
+same(A(token: "USDC").choices(places), ["pools"], "USDC: one address anyone can pay")
+same(A(token: "USDC").listed(places), ["pools", "railgun", "aztec"], "USDC, tapped: Railgun's and Aztec's own too")
+same(A(token: "ETH").choices(places), ["tacit", "pools"], "ETH: two to choose between")
+same(A(token: "LINK").choices(places), ["railgun"], "LINK: no address anyone can pay, so Railgun's own")
+same(A(network: "Aztec").choices(places), ["aztec"], "Aztec asked, Aztec given")
+same(A(token: "USDG", network: "Base").choices(places), [], "USDG on Base: nothing")
+
+// Tacit's two stand apart, as the page lists them: the one any wallet pays,
+// made a token at a time, and the ID.
+let apart: [(id: String, doors: [A.Door])] = [("tacit", tacit.filter(\.anyWallet)), ("tacitID", tacit.filter { !$0.anyWallet }), ("pools", pools)]
+same(A().listed(apart), ["tacit", "tacitID", "pools"], "nothing asked, both of Tacit's are listed")
+same(A().given(apart[0].doors), nil, "the one made a token at a time is not given before one is asked")
+same(A(network: "Ethereum").listed(apart), ["tacit", "pools"], "Ethereum, no token yet: Tacit makes one there")
+same(A(network: "Ethereum").choices(apart), ["pools"], "and the key still gives the one that stands")
+same(A(network: "Base").listed(apart), ["pools"], "never on a network it is not made on")
+same(A(token: "TAC").listed(apart), ["tacit", "tacitID"], "TAC on Ethereum reaches Tacit, and so does TAC inside it")
+same(A(token: "TAC").choices(apart), ["tacit"], "the key gives the one any wallet pays")
+same(A(token: "ETH").listed(apart), ["tacit", "tacitID", "pools"], "ETH too")
+same(A(token: "DAI").given(apart[1].doors), .starfish, "DAI inside Tacit goes to Starfish's own")
+// The one address given.
+same(A(token: "TAC").door(tacit)?.toMake, true, "TAC from any wallet has to be made first")
+same(A(token: "ETH").door(tacit), .starfishOpen(["ETH"], made: true), "one that stands already is given before one is made")
+same(A(token: "ETH").door([.starfishOpen(["ETH"]), .tacitDeposit.on(["Ethereum"])])?.toMake, false, "whichever is listed first")
+same(A(token: "TAC", network: "Tacit").door(tacit), .tacitID, "TAC over Tacit is your ID")
+same(A(token: "USDG").door(tacit), nil, "nothing fitting, no address")
+same(A(token: "ETH").given(pools)?.on, ["Ethereum", "Base", "Robinhood"], "the same address takes ETH on all three, said at once")
+same(A(token: "USDC").given(pools)?.on, ["Ethereum", "Base"], "USDC is never said of Robinhood")
+same(A(network: "Ethereum").given(pools), .open(["ETH", "USDC"], on: ["Ethereum"]), "Ethereum asked, everything it takes there")
+same(A(token: "ETH", network: "Base").given(pools)?.on, ["Base"], "Base asked, only Base is said")
 check(A.Door.starfishOpen(["ETH"]).on(["Ethereum"]).toMake, "an address to be made stays one on a network")
-check(A(token: "TAC").who(tacit) == .tacit && A(token: "TAC").who([.tacit, .starfish, .open(["TAC"])]) == .anyWallet, "TAC: Tacit only, until Starfish makes an address")
-check(A(token: "USDC").who(tacit) == nil, "a dark card says nothing")
+
+// Nothing private fits: what would, and what a tap asks instead.
+same(A(token: "DAI", network: "Base").lack(all), .on(["Ethereum"]), "DAI on Base: only on Ethereum")
+same(A(token: "DAI", network: "Base").instead(all), A(token: "DAI", network: "Ethereum"), "a tap asks Ethereum")
+same(A(token: "USDC", network: "Robinhood").instead(all), A(token: "USDC"), "two networks would do: the tap picks neither")
+same(A(token: "LINK", network: "Base").lack(all), .from(["Railgun"]), "LINK on Base: only from Railgun, never a network a wallet could try")
+same(A(token: "LINK").lack([pools]), .token, "nobody takes it")
+same(A(token: "LINK").instead([pools]), nil, "no network would help")
+check(A(token: "USDC").lack(all) == nil && A().lack(all) == nil, "something fits, nothing is lacking")
 
 // What is offered, and what steps back.
-check(A.offered([aztec]) == ["ETH", "USDC", "WETH"], "Aztec alone offers ETH, USDC and WETH")
-check(A.offered(all).contains("USDG") && A.offered(all).contains("WBTC") && A.offered([safe]) == A.tokens && A.offered([]) == [], "every token a card names is offered; no card, no marks")
-check(A.networks(all) == ["Ethereum", "Base", "Robinhood", "Aztec", "Railgun", "Tacit"], "the networks the cards answer, then the two places only their own accounts pay")
-check(A.networks([[.open(["ETH"], on: ["Sepolia"])], aztec]) == ["Aztec", "Sepolia"], "a network not in the list follows it")
+same(A.offered([aztec]), ["ETH", "USDC", "WETH"], "Aztec alone offers ETH, USDC and WETH")
+same(A.offered(all, first: ["usdc", "LINK", "TAC", "USDC"]).prefix(3).map { $0 }, ["USDC", "TAC", "ETH"], "the tokens you hold lead, once each, and one the list does not name does not")
+same(A.networks(all), ["Ethereum", "Base", "Robinhood", "Aztec", "Railgun", "Tacit"], "the networks, then the places only their own accounts pay")
 check(A(token: "USDC").live(network: "Base", all) && !A(token: "USDC").live(network: "Robinhood", all), "with USDC asked, Robinhood steps back")
 check(A(network: "Base").live(token: "USDC", all) && !A(network: "Base").live(token: "DAI", all), "with Base asked, DAI steps back")
 
 // A tap: asked, taken back, and never left asking what no card answers.
 check(A().picking(token: "USDC", all) == A(token: "USDC") && A(token: "USDC").picking(token: "USDC", all) == A(), "a tap asks, a second takes it back")
-check(A(token: "USDC").picking(network: "Base", all) == A(token: "USDC", network: "Base"), "a network joins the token")
-check(A(token: "USDC", network: "Base").picking(token: "DAI", all) == A(token: "DAI"), "a token no card takes there lets the network go")
-check(A(token: "DAI").picking(network: "Base", all) == A(network: "Base"), "a network no card takes it on lets the token go")
-check(A(token: "USDC", network: "Base").picking(network: "Base", all) == A(token: "USDC"), "the network is taken back alone")
-
-// The lines Receive writes from the same facts.
-check(A.Door.aztec.takes.words == "USDC, WETH" && A.Door.starfish.takes.words == "ETH, TAC, DAI, wstETH", "a list is said as it stands")
-check(A.Door.public.takes.words == "Any token" && A.Door.railgun.takes.words == "Ethereum tokens", "Safe and Railgun say what they take")
-
-// What a dark card would take.
-check(A(token: "USDC").lacks(tacit) == .token(takes: ["TAC", "ETH"]), "Tacit, asked USDC, says the tokens it takes")
-check(A(token: "USDC", network: "Base").lacks(aztec) == .network(token: "USDC", on: ["Aztec"]), "Aztec, asked USDC on Base, says USDC is on Aztec")
-check(A(token: "DAI", network: "Base").lacks(pools) == .network(token: "DAI", on: ["Ethereum"]), "Privacy Pools says where it takes DAI, not every network it is on")
-check(A(network: "Base").lacks(railgun) == .payer(.railgun) && A(network: "Ethereum").lacks(railgun) == .payer(.railgun), "Railgun, asked a network, says only Railgun pays it, never a network a wallet could try")
-check(A(token: "ETH", network: "Base").lacks(tacit) == .network(token: "ETH", on: ["Ethereum"]), "Tacit, asked ETH on Base, names the one network a wallet can pay it on")
-check(A(token: "TAC", network: "Base").lacks(tacit) == .payer(.tacit), "Tacit, asked TAC on Base, says only Tacit pays it")
-check(A(token: "USDC").lacks(pools) == nil && A().lacks(tacit) == nil, "a lit card lacks nothing, and nothing asked lacks nothing")
-check(A(network: "Base").lacks([.starfish]) == nil, "an address that names no network has none to say")
-
-// One card left.
-let named: [(id: String, doors: [A.Door])] = [("tacit", tacit), ("pools", pools), ("railgun", railgun), ("aztec", aztec)]
-check(A(token: "USDC", network: "Base").only(named) == "pools", "USDC on Base leaves Privacy Pools alone")
-check(A(token: "USDC").only(named) == nil, "three cards lit, none opens by itself")
-check(A().only([("aztec", aztec)]) == nil, "nothing asked opens nothing")
-check(A(token: "LINK", network: "Aztec").only(named) == nil, "no card lit, none opens")
-
-// Your tokens lead the list.
-check(A.offered(all, first: ["usdc", "LINK", "TAC", "USDC"]) == ["USDC", "TAC", "ETH", "USDT", "DAI", "USDG", "WETH", "WBTC", "wstETH"], "the tokens you hold lead, once each, and one no card names is not offered")
-check(A.offered([aztec], first: ["DAI", "WETH"]) == ["WETH", "ETH", "USDC"], "a held token no card here takes does not lead")
-
-// Every place is on the one page.
-check(A(token: "LINK").picking(network: "Base", all + [safe]) == A(token: "LINK", network: "Base"), "a pick only Safe answers is kept")
+same(A(token: "USDC", network: "Base").picking(token: "DAI", all), A(token: "DAI"), "a token no card takes there lets the network go")
+same(A(token: "DAI").picking(network: "Base", all), A(network: "Base"), "a network no card takes it on lets the token go")
+same(A(token: "LINK").picking(network: "Base", all + [open]), A(token: "LINK", network: "Base"), "a pick only Public answers is kept")
 check(A(token: "USDC", network: "Base").without(true) == A(network: "Base") && A(token: "USDC", network: "Base").without(false) == A(token: "USDC"), "a pick is taken back alone")
 
 // What is kept between visits.
-check(A(kept: A(token: "USDC", network: "Base").kept) == A(token: "USDC", network: "Base") && A(kept: A(token: "USDC").kept) == A(token: "USDC") && A(kept: A(network: "Base").kept) == A(network: "Base"), "a pick is kept whole, the token alone or the network alone")
-check(A(kept: "") == A() && A(kept: "|") == A() && A(kept: "a|b|c") == A(), "nothing kept, or something else, asks nothing")
-check(A(token: "USDC", network: "Base").standing(all) == A(token: "USDC", network: "Base"), "a pick a card still answers stands")
-check(A(token: "USDC", network: "Base").standing([aztec, railgun]) == A(token: "USDC"), "no card takes it there any more: the token stands alone")
-check(A(token: "USDG", network: "Robinhood").standing([aztec]) == A() && A(network: "Sepolia").standing(all) == A(), "no card takes it at all: nothing is asked, never every card dark")
-check(A().standing([]) == A(), "nothing kept stands as nothing")
+check(A(kept: A(token: "USDC", network: "Base").kept) == A(token: "USDC", network: "Base") && A(kept: A(network: "Base").kept) == A(network: "Base"), "a pick is kept whole")
+check(A(kept: "") == A() && A(kept: "a|b|c") == A(), "nothing kept, or something else, asks nothing")
+same(A(token: "USDC", network: "Base").standing([aztec, railgun]), A(token: "USDC"), "no card takes it there any more: the token stands alone")
+same(A(token: "USDG", network: "Robinhood").standing([aztec]), A(), "no card takes it at all: nothing is asked")
 
 // A token typed by hand.
 check(A.symbol(typed: " usdc ") == "USDC" && A.symbol(typed: "wsteth") == "wstETH" && A.symbol(typed: "link") == "LINK", "a typed token is asked as the list writes it")
 check(A.symbol(typed: "") == nil && A.symbol(typed: "a b") == nil && A.symbol(typed: "ABCDEFGHIJKLM") == nil, "nothing, two words or a paragraph asks nothing")
 
+// MARK: the words
+let terms = W.Terms(pools: .demo, railgunLeast: 10, gasCovered: true, tacitLeast: ["TAC": 2.2, "ETH": 0.0022])
+var bare = terms; bare.gasCovered = false
+func lines(_ ask: A, _ id: String, _ terms: W.Terms = terms) -> [String] {
+    ask.given(id == "public" ? open : places.first { $0.id == id }!.doors).map { W.lines(id, $0, token: ask.token, terms) } ?? []
+}
+same(lines(A(token: "USDC"), "pools"), ["On Ethereum or Base, at least $11", "On Base, add a little ETH"], "USDC: where, the least, and the one network that needs ETH sent")
+same(lines(A(token: "USDC"), "pools", bare), ["On Ethereum or Base, at least $11", "Add a little ETH"], "no private ETH of yours: it needs ETH on both")
+same(lines(A(token: "USDC", network: "Ethereum"), "pools"), ["On Ethereum, at least $11"], "USDC on Ethereum, its gas covered: one line")
+same(lines(A(token: "USDG"), "pools"), ["On Robinhood, at least $11", "Add a little ETH"], "USDG always needs ETH sent")
+same(lines(A(token: "ETH"), "pools"), ["On Ethereum, Base or Robinhood", "At least 0.005 ETH"], "ETH pays its own way")
+same(lines(A(token: "DAI"), "railgunOpen"), ["On Ethereum, at least $11"], "a token moved into Railgun has Railgun's least")
+same(lines(A(token: "DAI"), "railgunOpen", bare), ["On Ethereum, at least $11", "Add a little ETH"], "and needs ETH where none of yours pays it")
+same(lines(A(), "railgunOpen"), ["DAI, USDT, WBTC, WETH", "On Ethereum, at least $11"], "nothing asked, what any wallet can send into Railgun")
+same(lines(A(), "railgunOpen", bare), ["DAI, USDT, WBTC, WETH on Ethereum", "At least $11, add a little ETH"], "with none of yours to pay it, every one of them needs ETH")
+same(lines(A(), "pools"), ["ETH or USDC on Ethereum or Base", "At least $11 or 0.005 ETH"], "nothing asked, both leasts")
+same(lines(A(token: "USDC"), "aztec"), ["Only from Aztec wallets"], "Aztec's own accounts alone")
+same(lines(A(), "railgun"), ["Only from Railgun wallets", "Any token on Ethereum"], "nothing asked, who pays, then what they can send")
+same(lines(A(token: "TAC"), "tacit"), ["On Ethereum, at least 2.2 TAC"], "the address Tacit makes has its own least")
+same(lines(A(), "public"), ["Any token", "On Base, Ethereum or Robinhood"], "Public, nothing asked")
+same(lines(A(token: "LINK", network: "Base"), "public"), ["On Base"], "Public has no least")
+same(lines(A(token: "TAC"), "public"), ["On Ethereum"], "TAC is on Ethereum alone, so Public never says Base")
+check(!A(token: "TAC", network: "Base").answers(open) && A(token: "TAC", network: "Ethereum").answers(open), "and steps back where TAC is not")
+var unread = terms; unread.pools = W.Pools()
+same(lines(A(token: "USDC", network: "Ethereum"), "pools", unread), ["On Ethereum"], "an unread least is not guessed")
+same(W.soon("pools"), "Hours", "Privacy Pools takes hours")
+same(W.soon("railgunOpen"), "An hour", "into Railgun, an hour")
+same(W.soon("aztec"), nil, "a wait nobody timed is not said")
+
+func message(_ ask: A, _ id: String, _ typed: String = "", named: String? = nil) -> String {
+    W.message(id, ask.given(id == "public" ? open : places.first { $0.id == id }!.doors)!, token: ask.token, typed: typed, to: "0xA", named: named, terms)
+}
+same(message(A(token: "USDC"), "pools"), "Send USDC on Ethereum or Base, at least $11. On Base, add a little ETH too.\n0xA", "the message says all of it, the address last on a line of its own")
+same(message(A(token: "USDC"), "pools", "50"), "Send 50 USDC on Ethereum or Base. On Base, add a little ETH too.\n0xA", "with an amount, the least goes")
+same(message(A(), "public", "20"), "Send $20 in any token on Base, Ethereum or Robinhood.\n0xA", "no token: the amount is dollars")
+same(message(A(token: "WBTC"), "railgunOpen", "0.001"), "Send 0.001 WBTC on Ethereum, at least $11.\n0xA", "an amount the least cannot be held against keeps the least")
+same(message(A(token: "USDC"), "aztec"), "Send USDC from your Aztec wallet.\n0xA", "from a place's own accounts")
+same(message(A(token: "TAC", network: "Tacit"), "tacit", named: "ana.wei"), "Send TAC from your Tacit wallet to ana.wei.\n0xA", "a name says who")
+
+func under(_ ask: A, _ typed: String, _ id: String = "pools") -> String? { W.under(typed, id, ask.given(id == "pools" ? pools : intoRailgun)!, token: ask.token, terms) }
+check(under(A(token: "USDC"), "5") == "$11" && under(A(token: "USDC"), "11") == nil && under(A(token: "USDC"), "") == nil, "5 USDC is under it, 11 is not, nothing typed is nothing said")
+check(under(A(token: "ETH"), "0,004") == "0.005 ETH" && under(A(token: "ETH"), "0.005") == nil, "ETH, in either decimal mark")
+check(under(A(token: "WBTC"), "0.001", "railgunOpen") == nil && under(A(), "5") == "$11" && under(A(), "5", "railgunOpen") == "$11", "WBTC is never held against dollars; with no token the amount is")
+check(W.amount("1.") == "1" && W.amount(".5") == "0.5" && W.amount("0") == nil && W.amount("1e9") == nil && W.amount("-4") == nil, "an amount, or nothing")
+
+// Money that came in.
+func news(_ stage: W.News.Stage) -> W.News { W.News(id: "a", place: "pools", token: "USDC", figure: "50 USDC", stage: stage) }
+same(news(.tooLittle(least: "$11")).lines, ["50 USDC arrived, it needs $11", "Send the rest to the same address"], "too little says what it needs")
+check(news(.tooLittle(least: nil)).sameAddress && news(.needsETH(pays: false)).sameAddress && news(.needsETHOn("Base")).sameAddress, "what needs more is given the same address again")
+check(!news(.needsETH(pays: true)).sameAddress && !news(.goingIn(hour: false)).sameAddress && !news(.isPrivate).sameAddress, "and nothing else is")
+check(news(.needsETH(pays: true)).act == .pay && news(.toFinish).act == .finish && news(.notMoved).act == .again && news(.goingIn(hour: false)).act == nil, "each has the one act it needs")
+check(news(.isPrivate).tone == .good && news(.goingIn(hour: false)).tone == .plain, "only what is private says so in green")
+check(news(.here).speaks(to: "usdc") && news(.here).speaks(to: nil) && !news(.here).speaks(to: "ETH"), "news is about its own token")
+check(news(.here).speaks(to: "USDG"), "USDG crosses to Ethereum as USDC")
+check(W.News(id: "a", place: "pools", token: "", figure: "", stage: .crossing(from: "Base")).speaks(to: "USDC"), "what names no token is said whatever was picked")
+check(W.amount("1,000", mark: ".") == nil && W.amount("1.000", mark: ",") == nil, "a mark that parts thousands is no amount")
+check(W.amount("0,004", mark: ".") == "0.004" && W.amount("0.125", mark: ",") == "0.125" && W.amount("1.250", mark: ".") == "1.250", "either decimal mark is read")
+
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
-print("  ok   who is lit for a token, for a network and for both, and who can pay it")
+print("  ok   the address given, the words on it, the message and what came in")
 SWIFT
 
-xcrun swiftc -O "$SRC" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || true
-[[ -x "$work/t" ]] || fail "the shipped source did not compile"
+# The mutants compile side by side, four at a time: each is its own two files.
+build() { xcrun swiftc -Onone "$1" "$2" "$work/stubs.swift" "$work/main.swift" -o "$3" >"$3.log" 2>&1; }
+build "$SRC" "$WORDS" "$work/t" || { grep error: "$work/t.log" | head -5; fail "the shipped source did not compile"; }
 "$work/t" || fail "assertions failed against the shipped source"
 
+typeset -i count=0
+typeset -a whys
 mutate() {
-  local why="$1" expr="$2"
-  cp "$SRC" "$work/m.swift"
-  perl -0pi -e "$expr" "$work/m.swift"
-  cmp -s "$SRC" "$work/m.swift" && fail "mutation matched nothing: $why"
-  xcrun swiftc -O "$work/m.swift" "$work/main.swift" -o "$work/m" >/dev/null 2>&1 || fail "mutation did not compile: $why"
-  if "$work/m" >/dev/null 2>&1; then fail "mutation SURVIVED — $why"; fi
-  print "  ok   catches  $why"
+  local file="$1" why="$2" expr="$3" n=$((++count))
+  local dir="$work/m$n"; mkdir -p "$dir"
+  cp "$SRC" "$dir/ReceiveAsk.swift"; cp "$WORDS" "$dir/ReceiveWords.swift"
+  perl -0pi -e "$expr" "$dir/${file:t}"
+  cmp -s "$file" "$dir/${file:t}" && fail "mutation matched nothing: $why"
+  whys[$n]="$why"
+  while (( $(jobs -r | wc -l) >= 4 )); do sleep 0.1; done
+  { build "$dir/ReceiveAsk.swift" "$dir/ReceiveWords.swift" "$dir/t" || { print broken > "$dir/verdict"; exit 0; }
+    if "$dir/t" >/dev/null 2>&1; then print survived > "$dir/verdict"; else print caught > "$dir/verdict"; fi } &
 }
-mutate "one address for the token, another for the network" 's/\(token\.map\(door\.takes\.has\) \?\? true\) &&/(token.map(door.takes.has) ?? true) ||/'
-mutate "the network is not asked of the address" 's/ && \(network\.map\(door\.answersTo\.contains\) \?\? true\)//'
-mutate "Ethereum lights an address only Railgun pays" 's/case \.railgun: \[Self\.railgunAccount\]/case .railgun: on/'
-mutate "Ethereum lights an address only Tacit pays" 's/case \.tacit: \[Self\.tacitAccount\]/case .tacit: on/'
-mutate "an address any wallet pays answers Tacit" 's/case \.anyWallet, \.aztec, \.starfish: on/case .anyWallet, .aztec, .starfish: on + [Self.tacitAccount]/'
-mutate "the address given is the first, whoever pays it" 's/return made\.first\(where: \\\.anyWallet\) \?\? made\.first \?\? fitting\.first/return fitting.first/'
-mutate "an address still to be made is given over one that stands" 's/made = fitting\.filter \{ !\$0\.toMake \}/made = fitting/'
-mutate "a dark card names a network no wallet can pay it on" 's/taking\.filter \{ !\$0\.accountOnly \}\.flatMap/taking.flatMap/'
-mutate "Aztec is paid from any wallet"        's/static let aztec = Door\(from: \.aztec/static let aztec = Door(from: .anyWallet/'
-mutate "Railgun is paid from any wallet"      's/static let railgun = Door\(from: \.railgun/static let railgun = Door(from: .anyWallet/'
-mutate "Tacit's pool address takes TAC"       's/static let tacitDeposit = Door\(from: \.anyWallet, takes: \.tokens\(\["ETH"\]\)\)/static let tacitDeposit = Door(from: .anyWallet, takes: .tokens(["ETH", "TAC"]))/'
-mutate "Tacit's TAC is paid from any wallet"  's/static var tacit: Door \{ Door\(from: \.tacit,/static var tacit: Door { Door(from: .anyWallet,/'
-mutate "any wallet is said of a card that only takes its own" 's/func who\(_ doors: \[Door\]\) -> From\? \{ door\(doors\)\?\.from \}/func who(_ doors: [Door]) -> From? { door(doors) == nil ? nil : .anyWallet }/'
-mutate "who can pay is read off an address that does not fit" 's/let fitting = doors\.filter\(fits\), made/let fitting = doors, made/'
-mutate "a card speaks with nothing asked"     's/guard !isEmpty else \{ return nil \}\n        let fitting/let fitting/'
-mutate "Aztec's WETH is not ETH"              's/ \|\| \(asked == "ETH" && held\.contains\("WETH"\)\)//'
-mutate "ETH is taken for WETH"                's/\(asked == "ETH" && held\.contains\("WETH"\)\)/(asked == "ETH" \&\& held.contains("WETH")) || (asked == "WETH" \&\& held.contains("ETH"))/'
-mutate "a symbol's case decides"              's/let asked = symbol\.uppercased\(\)/let asked = symbol/'
-mutate "a named list takes anything"          's/return held\.contains\(asked\) \|\|/return true ||/'
-mutate "a mark no card answers is offered"    's/tokens\.filter \{ symbol in places\.contains \{ ReceiveAsk\(token: symbol\)\.answers\(\$0\) \} \}/tokens/'
-mutate "a token keeps a network no card takes it on" 's/network: live\(token: symbol, places\) \? network : nil/network: network/'
-mutate "a network keeps a token no card takes there" 's/token: live\(network: name, places\) \? token : nil/token: token/'
-
-mutate "a dark card names tokens while it takes the one asked" 's/if taking\.isEmpty \{/if !taking.isEmpty {/'
-mutate "a dark card names every network, whatever token was asked" 's/let on = unique\(taking\.filter/let on = unique(doors.filter/'
-mutate "a lit card says what it lacks"        's/guard !isEmpty, !answers\(doors\) else \{ return nil \}/guard !isEmpty else { return nil }/'
-mutate "a card opens while others are lit"    's/return lit\.count == 1 \? lit\[0\]\.id : nil/return lit.first?.id/'
-mutate "a card opens with nothing asked"      's/guard !isEmpty else \{ return nil \}\n        let lit/let lit/'
-mutate "your tokens do not lead the list"     's/return yours \+ offered\.filter \{ !yours\.contains\(\$0\) \}/return offered/'
-mutate "a held token no card takes is offered" 's/if let known = offered\.first\(where: \{ \$0\.uppercased\(\) == symbol\.uppercased\(\) \}\), !out\.contains\(known\) \{ out\.append\(known\) \}/if !out.contains(symbol) { out.append(symbol) }/'
-mutate "taking a token back takes the network" 's/token \? ReceiveAsk\(token: nil, network: network\)/token ? ReceiveAsk()/'
-mutate "a kept pick loses its network"         's/network: parts\[1\]\.isEmpty \? nil : parts\[1\]\)/network: nil)/'
-mutate "a kept pick no card answers still stands" 's/if isEmpty \|\| places\.contains\(where: answers\) \{ return self \}/return self/'
-mutate "a kept token no card takes still stands" 's/!token\.isEmpty && places\.contains\(where: token\.answers\) \? token : ReceiveAsk\(\)/token/'
-mutate "a typed token keeps the case typed"   's/tokens\.first \{ \$0\.uppercased\(\) == word\.uppercased\(\) \} \?\? word\.uppercased\(\)/word/'
-mutate "a typed sentence is asked as a token" 's/, word\.count <= 12, word\.allSatisfy\(\{ \$0\.isLetter \|\| \$0\.isNumber \|\| \$0 == "\."\ \}\)//'
+mutate "$SRC" "one address for the token, another for the network" 's/\?\? !door\.single\) &&/?? !door.single) ||/'
+mutate "$SRC" "an address for one token is given before the token is asked" 's/\?\? !door\.single\) &&/?? true) \&\&/'
+mutate "$SRC" "Ethereum gives an address only Railgun pays" 's/case \.railgun: \[Self\.railgunAccount\]/case .railgun: on/'
+mutate "$SRC" "Ethereum gives an address only Tacit pays" 's/case \.tacit, \.starfish: \[Self\.tacitAccount\]/case .tacit, .starfish: on/'
+mutate "$SRC" "two of Tacit's addresses are said as one" 's/guard one\.anyWallet else \{ return one\.on/guard true else { return one.on/'
+mutate "$WORDS" "a thousand is shared as one" 's/\.count == 3, /.count == 99, /'
+mutate "$SRC" "an address is made while one stands" 's/anyone\.first \{ !\$0\.toMake \} \?\? anyone\.first/anyone.first/'
+mutate "$SRC" "one only the place pays is given over one anyone can" 's/return anyone\.first \{ !\$0\.toMake \} \?\? anyone\.first \?\? doors/return doors/'
+mutate "$SRC" "the key chooses among addresses a wallet cannot pay" 's/\(anyone\.isEmpty \? fitting : anyone\)/fitting/'
+mutate "$SRC" "a place only its own accounts pay is never given" 's/\(anyone\.isEmpty \? fitting : anyone\)/anyone/'
+mutate "$SRC" "one address is said of networks it does not take the token on" 's/let same = doors\.filter \{ fits\(\$0\) && /let same = doors.filter { /'
+mutate "$SRC" "Tacit's own address is not listed before a token is asked" 's/ \|\| waits\(\$0\.doors\)//'
+mutate "$SRC" "Public asks for TAC on a network it is not on" 's/door\.answersTo\.filter \{ \$0 == only \}/door.answersTo/'
+mutate "$SRC" "Aztec is paid from any wallet" 's/static let aztec = Door\(from: \.aztec/static let aztec = Door(from: .anyWallet/'
+mutate "$SRC" "Railgun is paid from any wallet" 's/static let railgun = Door\(from: \.railgun/static let railgun = Door(from: .anyWallet/'
+mutate "$SRC" "Aztec's WETH is not ETH" 's/ \|\| from == \.aztec && symbol\.uppercased\(\) == "ETH" && takes\.has\("WETH"\)//'
+mutate "$SRC" "ETH is said to go into Railgun" 's/from == \.aztec && symbol/symbol/'
+mutate "$SRC" "a symbol's case decides" 's/let asked = symbol\.uppercased\(\)/let asked = symbol/'
+mutate "$SRC" "a network no wallet can pay it on is named" 's/taking\.filter\(\\\.anyWallet\)\.flatMap/taking.flatMap/'
+mutate "$SRC" "a tap picks one of several networks" 's/names\.count == 1 \? names\[0\] : nil/names.first/'
+mutate "$SRC" "something fits and the card says nothing does" 's/guard !isEmpty, !places\.contains\(where: answers\) else/guard !isEmpty else/'
+mutate "$SRC" "a token no card answers is offered" 's/tokens\.filter \{ symbol in places\.contains \{ ReceiveAsk\(token: symbol\)\.answers\(\$0\) \} \}/tokens/'
+mutate "$SRC" "a token keeps a network no card takes it on" 's/network: live\(token: symbol, places\) \? network : nil/network: network/'
+mutate "$SRC" "a network keeps a token no card takes there" 's/token: live\(network: name, places\) \? token : nil/token: token/'
+mutate "$SRC" "your tokens do not lead the list" 's/return yours \+ offered\.filter \{ !yours\.contains\(\$0\) \}/return offered/'
+mutate "$SRC" "taking a token back takes the network" 's/token \? ReceiveAsk\(token: nil, network: network\)/token ? ReceiveAsk()/'
+mutate "$SRC" "a kept pick loses its network" 's/network: parts\[1\]\.isEmpty \? nil : parts\[1\]\)/network: nil)/'
+mutate "$SRC" "a kept pick no card answers still stands" 's/if isEmpty \|\| places\.contains\(where: answers\) \{ return self \}/return self/'
+mutate "$SRC" "a typed token keeps the case typed" 's/tokens\.first \{ \$0\.uppercased\(\) == word\.uppercased\(\) \} \?\? word\.uppercased\(\)/word/'
+mutate "$WORDS" "a network's need for ETH is left out" 's/return door\.on\.filter \{ \$0 != ReceiveAsk\.Door\.ethereum \|\| !terms\.gasCovered \}/return []/'
+mutate "$WORDS" "ETH is asked for where yours pays it" 's/\$0 != ReceiveAsk\.Door\.ethereum \|\| !terms\.gasCovered/!\$0.isEmpty/'
+mutate "$WORDS" "a token for Railgun has no least" 's/case "railgunOpen":\n            guard let floor = terms\.railgunLeast/case "railgunOpen":\n            guard let floor = Double?.none/'
+mutate "$WORDS" "a token for Railgun is not said to need ETH" 's/\["pools", "railgunOpen"\]\.contains/["pools"].contains/'
+mutate "$WORDS" "WBTC is held against dollars" 's/\?\? true \? least : nil/?? true ? least : least/'
+mutate "$WORDS" "the message leaves the least out" 's/let words = sum == nil \|\|/let words = false \&\& sum == nil ||/; s/sum == nil \|\| token != nil && least\?\.number == nil \? least/false ? least/'
+mutate "$WORDS" "the address is lost in the sentence" 's/\+ "\\n" \+ address/+ " " + address/'
+mutate "$WORDS" "under the least, nothing is said" 's/typed < number else/typed > number else/'
+mutate "$WORDS" "money that needs more is given a new address" 's/case \.tooLittle, \.needsETHOn, \.needsETH\(pays: false\): true/case .isPrivate: true/'
+mutate "$WORDS" "money on its way is said to be private" 's/case \.goingIn, \.crossing, \.toFinish: \.plain/case .goingIn, .crossing, .toFinish: .good/'
+mutate "$WORDS" "news is said of another token" 's/return came == token \|\|/return true ||/'
+wait
+for n in {1..$count}; do
+  case "$(cat "$work/m$n/verdict")" in
+    caught) print "  ok   catches  ${whys[$n]}";;
+    survived) fail "mutation SURVIVED — ${whys[$n]}";;
+    *) grep error: "$work/m$n/t.log" | head -3; fail "mutation did not compile: ${whys[$n]}";;
+  esac
+done
 
 # The use.
 use() { grep -qF -- "$2" "$1" || fail "$3"; }
-use "$PLACES" '.receiveAnswers(HomeReceive.shared.ask, Self.doors(id), of: id, turn: n)
-                        .modifier(HomeCardTurn(place: n, back: true))' "Home's private cards are not lit by what was asked"
-use "$PLACES" 'card(id, ids: order, shared: shared, position: at(id))
-                            .receiveAnswers(HomeReceive.shared.ask, Self.doors(id), of: id, turn: n)' "the page's private cards are not lit by what was asked"
-use "$PLACES" 'groups(order: order, shared: shared, at: at, privateShown: privateShown)' "Receive's page lost its cards"
-use "$PLACES" 'if asks, let pick = receive.picking {' "the page's pickers open no list"
-use "$PLACES" '.onDisappear { receive.ask = ReceiveAsk(); receive.picking = nil }' "a pick on the page outlives it"
-# It opens on what was last asked, and nothing more: no card opened, no place picked.
+never() { ! grep -qE -- "$2" "$1" || fail "$3"; }
+# One model behind the card, its key and its lists.
+use "$CARDS" 'let choices = ask.choices(places)' "the Private card chooses outside the model"
+use "$CARDS" 'let listed = receive.opened == .fitting ? choices : ask.listed(places)' "the open list is not the model's"
+use "$CARDS" 'Text(verbatim: both ? ReceiveWords.payers(door)' "a place's two addresses do not say who can pay them"
+use "$CARDS" 'ask.lack(places.map(\.doors)).map { Said(lines: [ReceiveWords.lacks($0, token: ask.token)]) }' "where nothing private fits, the card does not say what would"
+use "$CARDS" 'if let next = ask.instead(places.map(\.doors)) {' "a tap on a card that fits nothing does nothing"
+use "$CARDS" 'let door = ask.given([.public.on(networks)])' "Public answers networks it is not good on"
+use "$CARDS" 'guard receive.ask == ask else { return }' "an address read for one token is copied after another was asked"
+# Copy stands only where a tap copies.
+use "$CARDS" '} else if choices.count > 1 {' "several addresses fit and the card gives one of them"
+use "$CARDS" 'if let door = ask.given(place.doors), !door.toMake { copy(place.id, door) } else { get(ask) }' "an address that is not made yet is copied"
+use "$CARDS" '} else if let news, news.sameAddress {' "money short of its least is given another address"
+use "$CARDS" 'if Self.oneTime.contains(id), let waits = news(in: [id]), waits.sameAddress,' "money short of its least is given another address"
+use "$CARDS" 'if !nowhere, door != nil {' "Public gives an address the account cannot follow"
+never "$CARDS" 'Text\("Copy"\)|localized: "Copy"\)' "Copy is a word again"
+# The demo's addresses are no one's.
+use "$CARDS" 'guard !demo else { actsLater(); return }' "the demo copies an address that is no one's"
+use "$CARDS" 'later: demo ? { actsLater() } : nil' "the demo shares an address that is no one's"
+use "$CARDS" 'if let later {' "the demo shares an address that is no one's"
+use "$CARDS" 'if PrivateMove.available, !DemoMode.isActive {' "the demo reads the live pool"
+# The addresses, and what each takes.
+use "$PLACES" 'case "tacit": return tacitDoors.filter(\.anyWallet)' "the Tacit address any wallet can pay is mixed with the ID"
+use "$PLACES" 'case "tacitID": return tacitDoors.filter { !$0.anyWallet }' "the Tacit ID is given as one any wallet can pay"
+use "$PLACES" 'case "tacit": ["tacit", "tacitID"]' "Tacit's two addresses are told as one"
+use "$PLACES" 'case "railgun": ["railgunOpen", "railgun"]' "Railgun's address any wallet can pay is hidden"
+use "$PLACES" 'case "railgunOpen": return await address("pools", door, token: token, account: account)' "Railgun's address any wallet can pay is another's"
+use "$PLACES" 'case "railgun": return [.railgun]' "your Railgun address is given as one any wallet can pay"
+use "$NEWS" 'FreshTx.railgunToken(symbol: entry.token) != nil else { return "pools" }' "money going into Railgun is said of Privacy Pools"
+use "$CARDS" 'places.contains(ReceivePlaces.home($0.place))' "a place's card does not hear of money at its other address"
+use "$HOME" 'if goes { opened = list ?? .every; makes = true }' "a token picked for Tacit's address makes none"
+use "$PLACES" 'case "pools": return ReceivePools.doors' "Privacy Pools is asked about tokens its address does not move in"
+use "$PLACES" 'return [.open(["ETH", "USDC"], on: ["Ethereum", "Base"]), .open(["ETH", "USDG"], on: ["Robinhood"])]' "Privacy Pools' tokens and networks left the ones its address is watched for"
+use "$PLACES" 'onHome ? [.open(FreshTx.railgunTokens.map(\.symbol), on: ["Ethereum"])] : []' "the tokens moved into Railgun are asked on a network they are not taken on"
+use "$PLACES" 'if !tacit.receive.isEmpty, TacitFirstPool.takesDeposits {' "a pool address is given while the pool takes none"
+use "$PLACES" '$0.kind == .paidIn && $0.symbol == symbol && $0.coSigner == mine && $0.ready == nil && $0.finishedAt == nil' "an address already paid, or another co-signer's, is given again"
+use "$PLACES" '&& $0.rewards != true && $0.box != nil && $0.n != nil && !StarfishSwap.isBox($0.n)' "an address tied to your co-signer is given as any other"
+use "$PLACES" 'case "pools": return FreshReceive.shared.unusedCurrent()?.address' "an address money already reached is given again"
+use "$PLACES" 'return try? await RailgunPocket.privateAddress()' "Railgun's address is not its engine's"
+use "$PLACES" 'case .starfish: TacitStarfish.shared.reading?.address' "Starfish's address is another's"
+# One Receive, and what it keeps.
+use "$HOME" 'static var places: [ReceivePlaces.Place] { ReceivePlaces.all() }' "a view narrows Receive"
 use "$HOME" 'ask = now ? Self.last(Self.places.map(\.doors)) : ReceiveAsk()' "Receive does not open on what was last asked, or keeps asking once the key is up"
 use "$HOME" 'if keeps { Self.keep(next) }' "a pick is not kept for the next visit"
-use "$HOME" 'guard places.count > 1 else { return ReceiveAsk() }' "a kept pick darkens a single card, which has no pickers to take it back"
-use "$HOME" 'return ReceiveAsk(kept: UserDefaults.standard.string(forKey: lastKey) ?? "").standing(places)' "a kept pick no card answers any more is asked all the same"
-use "$PLACES" '.onAppear { receive.ask = HomeReceive.last(places.map(\.doors)); receive.picking = nil }' "Receive's page does not open on what was last asked"
-[[ $(grep -cF 'HomeReceive.keep(' "$PLACES") == 2 ]] || fail "a pick made or taken back on Receive's page is not kept"
-awk '/static func last\(/,/^    }/' "$HOME" | grep -qE 'front|only\(' && fail "a kept pick opens a card or picks a place"
+use "$HOME" 'guard places.count > 1 else { return ReceiveAsk() }' "a kept pick narrows a single card, which has no pickers to take it back"
+use "$HOME" '.standing(places)' "a kept pick no card answers any more is asked all the same"
+use "$CARDS" '.onAppear { receive.clear(); receive.ask = HomeReceive.last(places.map(\.doors)) }' "Receive's page does not open on what was last asked"
+use "$CARDS" '.onDisappear { receive.ask = ReceiveAsk(); receive.clear() }' "a pick on the page outlives it"
+use "$HOME" 'var asks: Bool { on && Self.places.count > 1 }' "the pickers stand over a single card"
+grep -A8 'func stays() {' "$HOME" | grep -qF 'ask = ReceiveAsk()' || fail "a pick outlives the view it was made in"
+# What is open shuts before Receive does.
+use "$HOME" 'if !withAnimation(DS.Motion.glide, { shut() }) { set(false,' "back leaves Receive while something is open on it"
+use Casberi/Casberi/Screens/MoveDeck.swift 'if HomeReceive.shared.on || !withAnimation(DS.Motion.glide, { HomeReceive.shared.shut() }) { back() }' "back leaves Receive's page while something is open on it"
 # Money that arrives says so on its card.
-use "$CARD" 'if let paid = noticed.last(where: { $0.at > mark.privateSince }) {' "a payment Aztec or Tacit noticed is not said on its card"
-grep -qF 'ReceiveArrivals.note(place: "aztec", figure: figure)' Casberi/Casberi/Model/Aztec/AztecAccountStore.swift || fail "Aztec does not tell Receive of a payment"
-grep -qF 'ReceiveArrivals.note(place: "tacit"' Casberi/Casberi/Model/TacitAccount.swift || fail "Tacit does not tell Receive of a payment"
-use "$PLACES" 'guard shared.wrappedValue == "aztec", !DemoMode.isActive, AztecProver.isAvailable else { return }' "Aztec is read while its card is shut, or in the demo"
-[[ $(grep -cF '.receiveAnswers(HomeReceive.shared.ask, Self.doors("public", safeOn: networks.map(\.name)), of: "public", turn: order.count)' "$PLACES") == 2 ]] || fail "Safe's card is not lit by what was asked, on the networks it is good on, on Home and on the page"
-use "$PLACES" 'let lit = ask.answers(doors)' "a card is lit by something other than the model"
-use "$PLACES" '.environment(\.receiveSays, ask.who(doors).map(ReceiveWords.from))' "a lit card does not say who can pay it"
-use "$PLACES" 'case "pools": return ReceivePools.doors' "Privacy Pools is asked about tokens its address does not move in"
-use "$PLACES" 'if !tacit.receive.isEmpty, TacitFirstPool.takesDeposits {' "Tacit is lit for a pool address it gives to no one"
-use "$PLACES" 'doors.append(.tacitDeposit.on([tacit.receiveNetwork].compactMap { $0 }.filter { !$0.isEmpty }))' "Tacit's pool address answers a network its reading does not name"
-use "$PLACES" 'if starfishOffered { doors.append(.starfishOpen(TacitStarfish.order)) }' "Tacit is lit for a Starfish address this account cannot make"
-use "$PLACE" 'return [.open(["ETH", "USDC"], on: ["Ethereum", "Base"]), .open(["ETH", "USDG"], on: ["Robinhood"]),' "Privacy Pools' tokens and networks, as asked, left the ones its lines name"
-use "$PLACE" '.open(FreshTx.railgunTokens.map(\.symbol), on: ["Ethereum"])]' "the tokens moved into Railgun are asked on a network they are not taken on"
-use "$PLACE" 'onHome ? [(on: "Ethereum, Base", tokens: "ETH, USDC"), (on: "Robinhood", tokens: "ETH, USDG")]' "Privacy Pools' lines left the tokens it is asked about"
-for door in public railgun aztec tacit tacitETH tacitDeposit starfish; do
-  use "$WORDS" "ReceiveAsk.Door.$door.takes.words" "Receive's Takes line for $door is written apart from what the questions ask"
-done
-use "$WORDS" 'case .pools: String(localized: "From any wallet or exchange")' "Privacy Pools' card and its question disagree on who can pay it"
-use "$WORDS" 'case .public: String(localized: "From any wallet or exchange")' "Safe's card and its question disagree on who can pay it"
-use "$WORDS" 'case .anyWallet: String(localized: "From any wallet or exchange")' "a lit card and a card at rest disagree on who can pay it"
-use "$WORDS" 'case .aztec: String(localized: "From Aztec only")' "Aztec's card and its question disagree on who can pay it"
-use "$WORDS" 'case .railgun: String(localized: "From Railgun only")' "Railgun's card and its question disagree on who can pay it"
-use "$PLACES" 'if let one, let asked, ReceivePools.intoRailgun(asked) { return [ReceiveWords.paidBy(.anyWallet, on: ReceiveAsk.Door.ethereum)] + one }' "a token moved into Railgun is given Privacy Pools' minimum, time and yield"
-use "$CARD" 'private var copies: Bool { copy != nil && (open || !dark) }' "a shut card that does not answer still offers its Copy"
-use "$CARD" 'guard open else { return news?.words ?? (ready == nil ? nil : least.map { String(localized: "At least \($0)") }) ?? "" }' "a shut card says more than its name and the least it takes"
-use "$CARD" 'return copied ? tail ?? "" : ""' "an open card's head says more than its name, under some names and beside others"
-use "$CARD" 'if open, dark, let lacks {' "a dark card, open, does not say what it would take"
-use "$WORDS" 'Fact(label: String(localized: "From"), value: from == .anyWallet && !networks.isEmpty' "an open card does not say who can pay it"
-use "$PLACES" '.environment(\.receiveDark, !lit)' "a card is not told it went dark"
-for who in anyWallet aztec railgun tacit starfish; do
-  grep -qE "case \.$who: String\(localized: \"From " "$WORDS" || fail "who can pay ($who) has no words"
-done
-use "$HOME" 'ask = ReceiveAsk()' "what was asked outlives Receive"
-use "$HOME" 'var asks: Bool { on && Self.places.count > 1 }' "the pickers stand over a single card, which has nothing to tell apart"
-use "$HOME" 'let stands = receive.asks' "the pickers stand whether or not there is a card to tell apart"
-use "$HOME" 'if let one = next.only(Self.places) { front = one }' "the one card left lit does not open"
-use "$HOME" 'if picking != nil {' "back leaves Receive while a list is open"
-grep -qF 'if HomeReceive.shared.picking != nil, !HomeReceive.shared.on {' Casberi/Casberi/Screens/MoveDeck.swift || fail "back leaves Receive's page while a list is open"
-grep -A8 'func stays() {' "$HOME" | grep -qF 'ask = ReceiveAsk()' || fail "a pick outlives the view it was made in, where no picker can take it back"
+use Casberi/Casberi/Model/Aztec/AztecAccountStore.swift 'ReceiveArrivals.note(place: "aztec", figure: figure)' "Aztec does not tell Receive of a payment"
+use Casberi/Casberi/Model/TacitAccount.swift 'ReceiveArrivals.note(place: "tacit"' "Tacit does not tell Receive of a payment"
+use "$ARRIVE" 'if let arrival = MoneyArrival.pick(all.map(\.leg), since: since, earlier: 1) {' "Receive says dust or a flagged token arrived"
+use "$CARDS" 'guard waitsOn == "aztec", !DemoMode.isActive else { return }' "Aztec is read while nothing waits on it, or in the demo"
+use "$NEWS" '!FreshAddress.isDust(amount, symbol: entry.token)' "Receive says dust arrived"
+use "$NEWS" 'guard let waiting = railgun.waiting else { return true }' "a token moved into Railgun is never said to be private"
+use "$NEWS" 'guard railgun.readAt != nil else { return nil }' "a token is said to be private before Railgun was read"
+use "$NEWS" 'isPrivate(entry) == true else { return nil }' "what is not known is said to be private"
+use Casberi/Casberi/Model/FreshReceive.swift 'RailgunHoldings.shared.movedIn(token: token.contract)' "a token moved into Railgun is said to be private until the next reading"
+use "$NEWS" '.first { $0.tx == tx }.map { $0.status == .approved }' "money spent since still says it is on its way in"
+use "$PLACES" 'StarfishReceive.shared.givenAgain(again)' "an address given again is not watched again"
+use "$CARDS" 'guard !StarfishReceive.shared.isBusy else {' "Get says nothing while Tacit is busy"
+grep -A1 'Shut while it was read: nothing failed' "$CARDS" | grep -qF 'guard !Task.isCancelled else { return }' || fail "shutting Share says an address could not be read"
+use "$CARDS" 'guard drop?.falling == nil else { return }' "a payment is counted twice as it falls"
+use "$CARDS" 'guard there, !reduceMotion else {' "the token falls under Reduce Motion"
+# The lists.
 use "$HOLD" '.modifier(HomeReceivePicks())' "the pickers left the balance's place on Home"
 use "$HOLD" 'if HomeReceive.shared.on, let pick = HomeReceive.shared.picking {' "a picker's list does not stand in the cards' place"
 use "$PICK" 'MovePadSide(word: String(localized: "Token")' "Token is not asked in Send's bubble"
 use "$PICK" 'MovePadSide(word: String(localized: "Network")' "Network is not asked in Send's bubble"
 use "$PICK" 'choose(ask.picking(token: symbol, doors))' "a token row asks outside the model"
 use "$PICK" 'choose(ask.picking(network: name, doors))' "a network row asks outside the model"
-use "$PICK" 'places.filter { asked.answers($0.doors) }.map { ReceivePlaces.name($0.id) }' "a row's marks are not the places that answer it"
-use "$PICK" '.opacity(takers.contains(name) ? 1 : 0)' "a place has no column of its own down the list"
+never "$PICK" 'ReceiveMark' "the lists' rows end in logos again"
 use "$PICK" 'ReceiveAsk.offered(doors, first: held)' "your tokens do not lead the token list"
 use "$PICK" 'ask.token ?? String(localized: "Any token")' "an unpicked Token reads as a field to fill"
 use "$PICK" 'ask.network ?? String(localized: "Any network")' "an unpicked Network reads as a field to fill"
-use "$PICK" 'clear(which)' "a pick cannot be taken back at its bubble"
-use "$HOME" 'ReceivePlaces.shown(.all).map { (id: $0, doors: ReceivePlaces.doors($0)) }' "a view narrows Receive, and the card that takes it is a view away"
-use "$HOLD" '.opacity(HomeReceive.shared.on ? 0 : 1)' "the view keys stand over Receive, where they can only hide a card"
-use "$HOLD" '.allowsHitTesting(!HomeReceive.shared.on)' "the view keys can be pressed on Receive"
-use "$PLACES" 'if apart { MoveGroupWord(String(localized: "Private")).modifier(HomeTurnWord()) }' "Receive on Home does not name its private group"
-use "$PLACES" 'MoveGroupWord(String(localized: "Public"))' "the space over Safe says nothing"
+use "$PICK" 'ReceiveAsk.symbol(typed: typed)' "a typed token is asked as typed"
+never "$PICK" '"[^"]*\b(best|recommend)' "Receive's pickers rank a place"
 # The turn is one move: the keys go once, and no row leaves while the cards grow.
 use "$HOLD" '.modifier(HomeTurnSeat(seated: !seated))' "the cards turning away still hold the stack's height, so the keys cut at the end"
 use "$HOME" 'if now { seated = true; hushed = true }' "the keys wait for the turn to end before they travel"
 use "$HOME" 'withAnimation(DS.Motion.standard) { alone = false; hushed = false }' "the thread comes back before the keys are in place"
-grep -qF 'if !homeBare, merged, !HomeReceive.shared.alone {' Casberi/Casberi/Screens/FeedScreen+HomeHead.swift || fail "the thread's rows leave as the cards turn, and the page rises and drops"
-use "$PLACE" 'String(localized: "\(tokens) on \("Ethereum")")), into Railgun")' "Privacy Pools counts the tokens it moves into Railgun, not names them"
-! grep -qF 'more")' "$WORDS" || fail "a card counts the tokens it takes (\"and 4 more\"), which names none of them"
-use "$HOME" 'let next: HoldingsLens = now ? .all : (from ?? was)' "Receive opens on one view's cards, not every place"
+use Casberi/Casberi/Screens/FeedScreen+HomeHead.swift 'if !homeBare, merged, !HomeReceive.shared.alone {' "the thread's rows leave as the cards turn, and the page rises and drops"
 use "$HOME" 'fold.turn(to: .all)' "Receive pressed in Private or Public stays in that view"
 use "$HOLD" 'stamp: HomeReceive.shared.asks ? nil : homeLipStamp' "the balance's stamp shows behind Receive's pickers"
-use "$PICK" 'ReceiveAsk.symbol(typed: typed)' "a typed token is asked as typed"
-use "$PLACES" '.environment(\.receiveLacks, ask.lacks(doors).map { ReceiveWords.lacks($0, asked: ask.token) })' "a dark card does not say what it would take"
-use "$PLACES" '.environment(\.receiveAsked, lit ? ReceiveWords.asked(ask) : nil)' "a card that does not answer is shared as if it did"
-use "$CARD" 'return ReceiveWords.shared(address, asked: asked, least: least)' "Share sends the address without what was asked"
-use "$CARD" 'ShareLink(item: ReceiveWords.shared(address, asked: asked, least: least))' "a long press shares the address without what was asked"
-use "$WORDS" 'return (least.map { String(localized: "\(asked), at least \($0)") } ?? asked) + ": \(address)"' "what is shared drops the token, the network or the least it takes"
-use "$PLACES" 'copied: copied == "pools", least: poolsLeast, later: later)' "Privacy Pools is shared without its minimum, and less is never moved in"
-# Tacit gives the address that answers, in its Copy, its Share and its lines.
-use "$PLACES" 'let door = HomeReceive.shared.ask.door(Self.doors("tacit"))' "Tacit's Copy is not the address that answers what was asked"
-use "$PLACES" 'copy: byID ? id.map { id in { copyID(id) } } : given.map { item in { copyTacit(item) } },' "Tacit's Copy gives an address other than the one its card names"
-use "$PLACES" 'case .anyWallet: return door.toMake ? nil : .tacitDeposit' "an address Starfish has not made is copied as the one that takes ETH alone"
-use "$PLACE" 'return ReceiveWords.facts(head, networks: "", poolsTakes: [], pools: .demo,' "Tacit's lines are another address's than its Copy gives"
-use "$PLACES" '.task(id: shared.wrappedValue == "pools" ? FreshReceive.shared.entries.filter { $0.state == .waiting }.count : -1) {' "Privacy Pools shares an address money has already reached"
-# How soon, on a lit card, once both are asked.
-use "$PLACES" 'guard let token = ask.token, ask.network != nil, let door = ask.door(doors) else { return nil }' "a card says how soon before it stands for one address"
-use "$PLACES" '.environment(\.receiveSoon, ReceivePlaces.soon(id, ask, doors))' "a lit card does not say how soon"
-use "$PLACES" 'case "pools": return ReceivePools.intoRailgun(token) ? nil : ReceiveWords.soon(.pools)' "a token moved into Railgun is given Privacy Pools' wait"
-use "$WORDS" 'case .railgun, .tacit, .tacitETH, .starfish: return nil' "a wait nobody timed is said"
-use "$CARD" 'private var ready: String? { open || dark || copied || news != nil ? nil : soon }' "how soon is said on a dark card, or over its news"
-# Any wallet names its networks.
-use "$WORDS" '? String(localized: "Any wallet or exchange on \(networks)") : who(from))' "any wallet is said without its networks, which read as any chain"
-use "$PLACES" 'address: DemoMode.isActive ? nil : aztec' "a demo address can be shared"
-use "$PLACES" 'address: DemoMode.isActive ? nil : railgunAddress' "a demo address can be shared"
-grep -qiE '"[^"]*\b(best|recommend)' "$PICK" && fail "Receive's pickers rank a place"
-print "  ok   the cards are lit by this model, and a dark card gives up its Copy"
+use "$HOLD" '.allowsHitTesting(!HomeReceive.shared.on)' "the view keys can be pressed on Receive"
+print "  ok   the cards, the keys and the lists ask this model"

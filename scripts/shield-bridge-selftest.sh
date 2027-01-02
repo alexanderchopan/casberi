@@ -149,14 +149,12 @@ grep -q 'if case .overDailyCap = problem { HumanPassportDoor { passport = true }
   && grep -q 'forScore: reason == "needs_passport"' "$APP" \
   && ! grep -rq '"https://app.passport.xyz"' "$MOVE" \
   || { echo "✗ a place that names the Passport score lost its door, or spells the link itself"; exit 1; }
-# Receive says Aztec's real wait; pay many declares gas for its
-# payments; a send out ready to finish is said.
-grep -q 'Fact(label: ready, value: String(localized: "In about 20 seconds"))' Casberi/Casberi/Model/ReceiveWords.swift \
-  && grep -q 'sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key, tellSent(symbol, pays))' "$ENGJS" \
+# Pay many declares gas for its payments; a send out ready to finish is said.
+grep -q 'sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key, tellSent(symbol, pays))' "$ENGJS" \
   && grep -q 'const limits = Gas.from(limitsFor(payments));' "$ENGJS" \
   && grep -q 'await AztecArrivals.tellReadyExits()' "$STORE" \
   && grep -q 'guard case .ready = await ShieldBridge.state(of: exit) else { continue }' Casberi/Casberi/Model/Aztec/AztecArrivals.swift \
-  || { echo "✗ Receive's Aztec wait, pay many's gas or the ready-to-finish notice is gone"; exit 1; }
+  || { echo "✗ pay many's gas or the ready-to-finish notice is gone"; exit 1; }
 # Aztec accounts by name: the book keys and takes them, Send
 # lists them first, and a send offers to save who it paid.
 grep -q 'AztecAddressText.isAztec(token) || RailgunSwap.isPrivateAddress(token)' Casberi/Casberi/Model/AddressBook.swift \

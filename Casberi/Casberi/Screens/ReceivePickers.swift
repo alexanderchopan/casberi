@@ -3,7 +3,7 @@ import SwiftUI
 /// **RECEIVE'S TWO PICKERS,** Token and Network, in the bubbles Send asks
 /// From and To with: a known control, in the place the balance stands, over
 /// the cards that answer it. Unpicked they say "Any token" and "Any network":
-/// neither has to be picked, and every card has its Copy before anything is
+/// neither has to be picked, and the cards give an address before anything is
 /// asked. The one whose list is open is lit as Send's is; a pick is taken
 /// back at the bubble's own end, as a side is on Send.
 struct ReceivePickers: View {
@@ -110,14 +110,17 @@ struct ReceiveTravelSpace: ViewModifier {
 }
 
 /// **THE LIST A PICKER OPENS,** in the cards' place and on their material: a
-/// row a token, or a row a network. Each row ends in the marks of the places
-/// here that take it, every place in a column of its own, so the list reads
-/// across and down as a table, logos only. A row no card answers with the
-/// other pick steps back. The tokens you hold lead the token list, which ends
-/// in a field for a token it does not name, since Railgun and Safe take any.
+/// row a token, or a row a network, its mark and its name. Which places take
+/// it is not this question's: the cards answer that once it is picked, and a
+/// column of logos beside every row read as a table to be worked out. A row no
+/// card answers with the other pick steps back. The tokens you hold lead the
+/// token list, which ends in a field for a token it does not name, since
+/// Railgun and your public account take any.
 struct ReceivePickList: View {
     let pick: HomeReceive.Pick
-    let places: [(id: String, doors: [ReceiveAsk.Door])]
+    let places: [ReceivePlaces.Place]
+    /// Whether a token the list does not name can be typed.
+    var any = true
     var held: [String] = []
     let ask: ReceiveAsk
     let choose: (ReceiveAsk) -> Void
@@ -131,8 +134,7 @@ struct ReceivePickList: View {
             switch pick {
             case .token:
                 ForEach(ReceiveAsk.offered(doors, first: held), id: \.self) { symbol in
-                    row(symbol, on: ask.token == symbol, live: ask.live(token: symbol, doors),
-                        asked: ReceiveAsk(token: symbol, network: ask.network)) {
+                    row(symbol, on: ask.token == symbol, live: ask.live(token: symbol, doors)) {
                         choose(ask.picking(token: symbol, doors))
                     } mark: {
                         AssetMark(name: symbol, size: DS.Mark.row)
@@ -140,11 +142,10 @@ struct ReceivePickList: View {
                             .receiveTravels("token:\(symbol)", in: ask.token == symbol ? nil : travel)
                     }
                 }
-                another(doors)
+                if any { another(doors) }
             case .network:
                 ForEach(ReceiveAsk.networks(doors), id: \.self) { name in
-                    row(name, on: ask.network == name, live: ask.live(network: name, doors),
-                        asked: ReceiveAsk(token: ask.token, network: name)) {
+                    row(name, on: ask.network == name, live: ask.live(network: name, doors)) {
                         choose(ask.picking(network: name, doors))
                     } mark: {
                         ReceiveNetworkMark(name: name, size: DS.Mark.row)
@@ -160,11 +161,9 @@ struct ReceivePickList: View {
         .cardEdge(HomePlaceBand.shape(last: true), brand: true)
     }
 
-    private func row<Mark: View>(_ name: String, on: Bool, live: Bool, asked: ReceiveAsk,
+    private func row<Mark: View>(_ name: String, on: Bool, live: Bool,
                                  act: @escaping () -> Void, @ViewBuilder mark: () -> Mark) -> some View {
-        // The places on the page that answer, by the names their cards wear.
-        let takers = places.filter { asked.answers($0.doors) }.map { ReceivePlaces.name($0.id) }
-        return Button {
+        Button {
             DSHaptic.selection()
             act()
         } label: {
@@ -176,15 +175,6 @@ struct ReceivePickList: View {
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 Spacer(minLength: DS.Space.s2)
-                // A column a place: its mark where it takes this, its room
-                // kept where it does not, so each place is read down the list.
-                HStack(spacing: DS.Space.s1) {
-                    ForEach(places, id: \.id) { place in
-                        let name = ReceivePlaces.name(place.id)
-                        AssetMark(name: name, size: DS.Mark.badge)
-                            .opacity(takers.contains(name) ? 1 : 0)
-                    }
-                }
             }
             .frame(minHeight: pitch)
             // No card here takes it with the other pick.
@@ -194,11 +184,11 @@ struct ReceivePickList: View {
         .buttonStyle(RowPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: name))
-        .accessibilityValue(Text(verbatim: takers.formatted(.list(type: .and))))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// A token the list does not name, typed: Railgun and Safe take any.
+    /// A token the list does not name, typed: Railgun and your public account
+    /// take any.
     private func another(_ doors: [[ReceiveAsk.Door]]) -> some View {
         HStack(spacing: DS.Space.s4) {
             Image(systemName: "magnifyingglass")

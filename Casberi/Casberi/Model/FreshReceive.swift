@@ -760,6 +760,8 @@ final class FreshReceive {
         if pool == nil, let token = FreshTx.railgunToken(symbol: symbol) {
             let figure = PrivateMoney.figure(amount, decimals: token.decimals, symbol: token.symbol)
             PrivateActivity.land(hash: tx, title: PrivateMoney.activityTitle(figure: figure, to: nil), chainId: network.chainId, context: context)
+            // Its hour starts now, before a reading has seen it.
+            RailgunHoldings.shared.movedIn(token: token.contract)
             Task { await RailgunHoldings.shared.refresh(force: true) }
             return
         }

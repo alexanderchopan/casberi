@@ -361,7 +361,7 @@ SWIFT
 if ! xcrun swiftc -O -o "$TMP/addr/run" "$SWAP" "$TMP/swap/stubs.swift" "$TMP/addr/main.swift" 2> "$TMP/swap/err2"; then
   echo "  ✗ the private address check does not compile"; head -10 "$TMP/swap/err2"; fail=1
 elif ! "$TMP/addr/run"; then fail=1; fi
-use "Casberi/Casberi/Screens/ReceivePlaces.swift" ": try? await RailgunPocket.privateAddress()" "Receive's To Railgun no longer copies your private address from your own wallet"
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'case "railgun": return try? await RailgunPocket.privateAddress()' "Receive's To Railgun no longer copies your private address from your own wallet"
 grep -q "broadcastTransfer" Casberi/Casberi/Resources/railgun-engine.js \
   && echo "  ✓ the bundled engine carries the private send" \
   || { echo "  ✗ the bundled engine was not rebuilt with the private send"; fail=1; }

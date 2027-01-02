@@ -373,7 +373,9 @@ echo "  ok   private is Send's: a recipient and a switch, opened from Holdings, 
 # DEBUG-only and device-only; Holdings looks too.
 FRESHM="Casberi/Casberi/Model/FreshReceive.swift"
 FRESHK="Casberi/Casberi/Model/FreshAddressKey.swift"
-FRESHV="Casberi/Casberi/Screens/ReceivePlace.swift"
+FRESHV="Casberi/Casberi/Screens/ReceivePlaces.swift"
+FRESHC="Casberi/Casberi/Screens/ReceiveCards.swift"
+FRESHN="Casberi/Casberi/Model/ReceiveNews.swift"
 # No Private switch in Receive: your private balance is a place
 # in Receive's "on" list, and picking it opens the fresh address.
 ! grep -q 'MovePrivateSwitch' "$SENT" || { echo "✗ a Private switch came back to Move"; exit 1; }
@@ -384,9 +386,9 @@ for gone in MoveFreshReceive MoveAztecReceive; do
     [[ ! -f "Casberi/Casberi/Screens/$gone.swift" ]] || { echo "✗ $gone.swift is back: Receive is the one page"; exit 1; }
 done
 ! grep -q 'receiveInfo' "$SENT" || { echo "✗ Receive's ⓘ is back"; exit 1; }
-use "$FRESHV" 'guard let entry = book.unusedCurrent() else {' "Privacy Pools' Copy no longer copies an address never used"
-use "Casberi/Casberi/Screens/ReceivePlaces.swift" ': try? await RailgunPocket.privateAddress()' "To Railgun no longer copies your 0zk address"
-! grep -qE 'prefix\([0-9]+\)' "$FRESHV" || { echo "✗ the fresh sentence draws an address's head"; exit 1; }
+use "$FRESHV" 'case "pools": return FreshReceive.shared.unusedCurrent()?.address' "Privacy Pools' Copy no longer copies an address never used"
+use "$FRESHV" 'case "railgun": return try? await RailgunPocket.privateAddress()' "To Railgun no longer copies your 0zk address"
+! grep -qE 'prefix\([0-9]+\)' "$FRESHV" "$FRESHC" || { echo "✗ the fresh sentence draws an address's head"; exit 1; }
 use "$FRESHM" 'return try await PrivacyEngine.shared.prepareDeposit(tokenId: PrivateMove.eth, value: value)' "a fresh move is no longer an ordinary deposit for your own account"
 ! grep -qi 'depositFor' "$FRESHM" || { echo "✗ a fresh move deposits for someone (depositFor)"; exit 1; }
 use "$FRESHM" 'FreshAddress.matches(to: deposit.tx.to, value: deposit.tx.value, plan: plan, entrypoint: network.entrypoint)' "a fresh move is no longer checked against its plan"
@@ -463,7 +465,8 @@ grep -q 'try await PrivateOnEthereum.open(wanted, reason: nil)' "$TMPF" || { ech
 use "$FRESHM" 'guard interactive, spendable >= cost else {' "a USDC payment's gas is paid from private ETH in the background, or beyond what it holds"
 use "$FRESHM" 'reason: String(localized: "Move \(symbol) to private"), gasQuote: quote,' "paying a USDC payment's gas from private money does not ask for you"
 use "$FRESHM" 'set(entry.id, .needsGas(amount: held), symbol: symbol)' "USDC with no gas and too little private ETH says nothing"
-use "$FRESHV" 'needs a little private ETH to move' "the line no longer says a USDC payment needs private ETH"
+use "Casberi/Casberi/Model/ReceiveWords.swift" 'arrived, it needs a little ETH' "the card no longer says a USDC payment needs ETH"
+use "Casberi/Casberi/Model/ReceiveNews.swift" 'case .needsGas: return .needsETH(pays: pays)' "a USDC payment short of gas is not said"
 ! grep -qi 'depositFor' "$FRESHM" || { echo "✗ a fresh move deposits for someone (depositFor)"; exit 1; }
 # USDC in Move's sentence; balance to balance; round-ups riding a Face ID
 # operation, simulated whole before signing; the watch in every build; the
@@ -1619,47 +1622,25 @@ use "$SENT" 'tapBlank(which == .destination && !networkPicked ? .network : which
 use "$SENT" 'guard filled else { return nil }' "an untouched sentence is kept again: Move reopens inside a verb"
 use "$SENT" 'if let d = chrome.moveDraft, Date().timeIntervalSince(d.at) < 5 * 60, !d.kept { return }' "a sentence Move kept hides the menu again"
 # Receive asks where: each private place a row that copies.
-# Receive draws every place through ReceivePlace, in its order.
-use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceivePoolsPlace(facts: facts(.pools), payGas:' "Receive lost Privacy Pools"
-use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",' "Receive lost Railgun"
-# Grey like every place since 2026-12-05 (colour is a move or a warning,
-# never a place): no ink of its own.
-use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",' "Receive's Aztec place is hidden again"
-use "Casberi/Casberi/Screens/ReceivePlace.swift" '|| !FreshAddress.isDust(amount, symbol: entry.token)' "Receive says dust arrived again (0 USDC arrived, too little to move)"
-use "Casberi/Casberi/Screens/ReceivePlace.swift" 'chrome.flash(String(localized: "Copied"), detail: String(localized: "New address each time"), tone: .success)' "copying Privacy Pools' address no longer says it is new each time"
-use "$FRESHV" '} else if let payGas, waitsForGas(entry), !DemoMode.isActive {' "a token waiting for gas is a dead end again, or Pay the gas stands where no account can pay"
-use "$FRESHV" 'case .failed: entry.symbol != nil && shortOfGas.contains(entry.id)' "a failed token move short of gas has no way on"
-use "$FRESHV" 'ForEach(live) { entry in' "Receive no longer shows the addresses the money is at"
+# Receive's Private card gives every one of them, in Home's order.
+use "$FRESHV" 'let here = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,' "Receive lost Privacy Pools or Aztec"
+use "$FRESHV" 'RailgunPocket.available ? "railgun" : nil, TacitAccount.shared.reading != nil ? "tacit" : nil].compactMap { $0 }' "Receive lost Railgun or Tacit"
+use "$FRESHN" '!FreshAddress.isDust(amount, symbol: entry.token)' "Receive says dust arrived again (0 USDC arrived, too little to move)"
+use "$FRESHN" 'case .failed: return entry.symbol != nil && short.contains(entry.id) ? .needsETH(pays: pays) : .notMoved' "a failed token move short of gas has no way on, or a failed move no Try again"
+use "$FRESHN" 'case .needsGas: return .needsETH(pays: pays)' "a token waiting for gas is a dead end again, or Pay stands where no account can pay"
+use "$FRESHC" 'let now = ReceiveNews.all(pays: payGas != nil, short: short)' "Receive no longer says what reached your addresses, or says Pay where no account can"
+use "$FRESHC" 'await FreshReceive.shared.check(context: context, force: true)' "Try again on Receive tries nothing"
 use "Casberi/Casberi/Model/FreshReceive.swift" '?? Self.words(error, step: step, network: network)' "a token's gas failure no longer names its step"
 [[ $(grep -c '_ = failed(entry, amount: held, symbol: symbol, out: out, error: error, network: network, step: step)' "Casberi/Casberi/Model/FreshReceive.swift") -eq 2 ]] || { echo "✗ a token's gas failure no longer reaches the words that name its step"; exit 1; }
 use "Casberi/Casberi/Screens/MoveSentence.swift" 'if let mended = AddressSafety.pasted(text) {' "Send's To no longer mends an address read off a picture"
-use "$FRESHV" 'DSFootnote("From your public account. It links this address to you.")' "Pay the gas no longer says what it costs in privacy"
-use "Casberi/Casberi/Model/ReceiveWords.swift" ': String(localized: "USDC and USDG need ETH sent too")))' "Privacy Pools no longer says a token needs ETH sent with it"
-use "$FRESHV" 'if case .failed = entry.state, !shortOfGas.contains(entry.id), !retrying.contains(entry.id) {' "a failed move on Receive has no Try again (hidden only while it is trying)"
-# A line a network (2026-12-24): USDG moves in from Robinhood alone, USDC never from it.
-use "Casberi/Casberi/Screens/ReceivePlace.swift" 'onHome ? [(on: "Ethereum, Base", tokens: "ETH, USDC"), (on: "Robinhood", tokens: "ETH, USDG")]' "Receive no longer says which token Privacy Pools takes on which network"
-use "Casberi/Casberi/Screens/ReceivePlace.swift" 'let tokens = FreshTx.railgunTokens.map(\.symbol).joined(separator: ", ")' "Receive names the tokens moved into Railgun by hand, so the card can name one the address is not watched for"
-use "Casberi/Casberi/Screens/ReceivePlace.swift" 'lines.append(String(localized: "\(String(localized: "\(tokens) on \("Ethereum")")), into Railgun"))' "Receive no longer says which tokens the address moves into Railgun"
-# The gas line is said to whoever is sending a dollar, not on every card.
-use "Casberi/Casberi/Model/ReceiveWords.swift" 'if let asked, ["USDC", "USDG"].contains(asked.uppercased()) {' "Privacy Pools' gas line stands on a card nobody asked a dollar of"
-use "Casberi/Casberi/Model/ReceiveWords.swift" '? String(localized: "USDC on Base and USDG need ETH sent too")' "Privacy Pools' gas line is hidden again by private ETH, which pays it on Ethereum alone"
-! grep -q 'value: String(localized: "In about an hour")' Casberi/Casberi/Model/ReceiveWords.swift || { echo "✗ Receive gives Railgun's address the hour of a move in from a public account"; exit 1; }
-use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .aztec: String(localized: "From Aztec only")' "the Aztec address lost its rule on Receive"
-use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .starfish: from(.starfish)' "Starfish's line in Tacit's card no longer says who can pay it, and says what it takes twice"
-# Every card says who can pay it under its name (owner, 2026-12-24).
-use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .pools: String(localized: "From any wallet or exchange")' "Privacy Pools' card no longer says who can pay it under its name"
+use "Casberi/Casberi/Model/ReceiveWords.swift" '? String(localized: "Paying links this address to you")' "Pay no longer says what it costs in privacy"
 # the Aztec account's own page is deleted; Receive holds its address and rule.
 ! grep -rq 'yourAccountShowsAztec' Casberi/Casberi || { echo "✗ the Aztec account's own page is back"; exit 1; }
 # A card on Receive is about being paid: what paying out shows and what a
 # place earns are Make private's and Send's to say, and under an address they
 # were the lines that took an expert to read.
-! grep -q 'Paying out shows' Casberi/Casberi/Model/ReceiveWords.swift Casberi/Casberi/Screens/ReceivePlace.swift \
-    || { echo "✗ a card on Receive says what paying out shows again"; exit 1; }
-! grep -q 'label: earns\|String(localized: "Earns")' Casberi/Casberi/Model/ReceiveWords.swift Casberi/Casberi/Screens/ReceivePlace.swift \
-    || { echo "✗ a card on Receive says what it earns again"; exit 1; }
-use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceivePlace(facts: facts(.aztec))' "Aztec's card lost its lines"
-use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceivePlace(facts: facts(.railgun))' "Railgun's card lost its lines"
-use "$FRESHV" 'ReceivePlace(facts: facts) {' "Privacy Pools' card lost its lines"
+! grep -qE 'Paying out shows|String\(localized: "Earns"\)' Casberi/Casberi/Model/ReceiveWords.swift "$FRESHC" \
+    || { echo "✗ a card on Receive says what paying out shows, or what it earns, again"; exit 1; }
 ! grep -q 'DS.pickInk' Casberi/Casberi/Screens/MoveAztecPrivate.swift \
     || { echo "✗ an Aztec screen wears the pick's pink: Aztec is its own colour"; exit 1; }
 # the three money rows left Home; Account opens on the Safe.

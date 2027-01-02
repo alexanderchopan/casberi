@@ -134,9 +134,6 @@ struct MoveSentence: View, Equatable {
     @State private var aztecMove: AztecMove
     @State private var privateMove = PrivateMove()
 
-    /// Receive's open private card (`ReceiveCard`); nil opens none. Public
-    /// stands open always (owner, 2026-12-10).
-    @State private var receiveFront: String?
     /// Your private balance on Ethereum for any token but ETH and USDC:
     /// Railgun's sentence, in or back.
     @State private var railgunOpen = false
@@ -10236,13 +10233,9 @@ struct MoveSentence: View, Equatable {
                 if let hint {
                     hintText(hint).padding(.horizontal, MovePlaceCards.out).transition(.opacity)
                 }
-                // An opened card comes into view in step with its own growth
-                // (`ReceiveDeckScroll`).
-                ReceiveDeckScroll(front: receiveFront) {
-                    ReceivePlaces(account: account, networks: receiveNetworks, front: $receiveFront,
-                                  payGas: { address, eth in payGas(address, eth) })
-                        // The air over its first card is the page's own
-                        // (`ReceivePlaces.page`): Token and Network stand in it.
+                ScrollView {
+                    ReceivePage(account: account, networks: receiveNetworks.map(\.name),
+                                payGas: { address, eth in payGas(address, eth) })
                         .padding(.horizontal, MovePlaceCards.out)
                 }
                     .scrollBounceBehavior(.basedOnSize)

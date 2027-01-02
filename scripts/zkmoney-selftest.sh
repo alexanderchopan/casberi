@@ -758,13 +758,11 @@ awk '/to: ZkMoneyWire.ensRegistry/{e=NR} /resolver = named/{n=NR} /to: resolver,
 # ("private first in all our lists", 2026-12-08), and none claims a zk.money
 # link — Casberi cannot tell a link that pays to Ethereum from one that only
 # signs you up.
-# Both faces are read: Receive's own page (`groups`) and Home's (`homeCards`),
-# where the places moved out of `body` on 2026-12-23.
-awk '/private func groups\(/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.swift > "$TMP/from.txt"
-awk '/private func homeCards\(/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.swift > "$TMP/face.txt"
-! grep -q 'zk.money' "$TMP/from.txt" && ! grep -q 'zk.money' "$TMP/face.txt" \
-  && awk '!p && /ReceiveCard\(id: "public"/{p=NR} !b && /ForEach\(Array\(order/{b=NR} END{exit !(p && b && b<p)}' "$TMP/from.txt" \
-  && awk '!p && /card\("public"/{p=NR} !b && /ForEach\(Array\(order/{b=NR} END{exit !(p && b && b<p)}' "$TMP/face.txt" \
+# One view draws both faces, Home's and Receive's own page: Private at the
+# top, Public under it.
+! grep -q 'zk.money' Casberi/Casberi/Screens/ReceiveCards.swift Casberi/Casberi/Screens/ReceivePlaces.swift Casberi/Casberi/Model/ReceiveWords.swift \
+  && grep -qF '.offset(y: (givesPublic || !two ? 0 : half + Self.gap) + (gives == true ? Self.dip : 0))' Casberi/Casberi/Screens/ReceiveCards.swift \
+  && grep -qF '.offset(y: gives == false ? Self.dip : 0)' Casberi/Casberi/Screens/ReceiveCards.swift \
   || { echo "✗ Public came back before the private places, or a zk.money claim came back without reading the link's voucher"; exit 1; }
 
 # Paying a tag from your private balance: the tag goes to the

@@ -186,7 +186,8 @@ enum PrivateWatch {
         for entry in after where before[entry.id] == .waiting {
             switch entry.state {
             case .moving, .moved:
-                Task { await Notifications.outcome(.moneyInPrivately, id: "fresh:\(entry.id)", place: "Privacy Pools",
+                Task { await Notifications.outcome(.moneyInPrivately, id: "fresh:\(entry.id)",
+                                                   place: FreshTx.railgunToken(symbol: entry.token) == nil ? "Privacy Pools" : "Railgun",
                                                    body: String(localized: "\(entry.token) at your private address"),
                                                    mark: entry.token, awayOnly: false) }
             default:
