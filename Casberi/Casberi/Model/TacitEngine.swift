@@ -871,6 +871,9 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
             let began = Date()
             let host = url.host ?? "?"
             let route = Self.route(request)
+            // Written down before it leaves: an answer lost holds the next one.
+            let spend = StarfishPosts.payload(url, method: request.httpMethod ?? "GET", body: request.httpBody, leader: TacitStarfish.leader)
+            let again = spend.map { StarfishPosts.leaving($0) } ?? false
             guard let (data, http) = await IngestSupport.$torIsolation.withValue(route ?? IngestSupport.torIsolation, operation: { await Self.send(request) }) else {
                 TacitTiming.log.log("tacitEngine| net | \(host, privacy: .public) | no answer after \(Self.seconds(since: began), privacy: .public) s")
                 replyHandler(nil, "no answer from \(host)")
@@ -878,6 +881,7 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
             }
             TacitTiming.log.log("tacitEngine| net | \(host, privacy: .public) | \(http.statusCode, privacy: .public) | \(data.count, privacy: .public) bytes | \(Self.seconds(since: began), privacy: .public) s")
             if let route { Self.keep(route, for: request, answered: data) }
+            if let spend { StarfishPosts.answered(spend, status: http.statusCode, numbered: Self.number(data) != nil, again: again) }
             var headers: [String: String] = [:]
             for (key, value) in http.allHeaderFields {
                 if let key = key as? String, let value = value as? String { headers[key] = value }
@@ -912,8 +916,13 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
     @MainActor
     private static func keep(_ route: String, for request: URLRequest, answered data: Data) {
         guard let url = request.url, TacitRoute.of(url, method: request.httpMethod ?? "GET") == .spend,
-              let id = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["id"] as? String else { return }
+              let id = number(data) else { return }
         sendRoutes[TacitRoute.id(id)] = route
+    }
+
+    /// The number a leader gave a send.
+    private static func number(_ data: Data) -> String? {
+        ((try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["id"] as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// One request through the funnel; a free node's 429 is waited out, a few

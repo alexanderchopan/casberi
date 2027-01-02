@@ -2532,6 +2532,7 @@ harness "Rating ask" "rating ask" "scripts/rating-ask-selftest.sh" "the rating a
 # Spend pays with anything: ETH or USDC on Base or Ethereum is
 # turned into USDC on Base first, sold with room, asked again when short.
 harness "Spend top-up" "spend top-up" "scripts/spend-topup-selftest.sh" "the spend top-up self-test failed — run scripts/spend-topup-selftest.sh"
+harness "Starfish posts" "starfish posts" "scripts/starfish-posts-selftest.sh" "a Starfish send nobody answered for could be paid twice — run scripts/starfish-posts-selftest.sh"
 harness "Starfish stables" "starfish stables" "scripts/starfish-stables-selftest.sh" "the Starfish stablecoin self-test failed — run scripts/starfish-stables-selftest.sh"
 harness "Tacit engine" "tacit engine" "scripts/tacit-engine-selftest.sh" "the Tacit engine self-test failed — run scripts/tacit-engine-selftest.sh"
 harness "Tacit permit" "tacit permit" "scripts/tacit-permit-selftest.sh" "the Tacit permit self-test failed — run scripts/tacit-permit-selftest.sh"

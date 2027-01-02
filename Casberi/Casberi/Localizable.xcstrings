@@ -238295,30 +238295,30 @@
         }
       }
     },
-    "Starfish didn't answer. Retry, or send via Ethereum from Tacit" : {
+    "Starfish didn't answer" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starfish no respondió. Reintenta o envía por Ethereum desde Tacit"
+            "value" : "Starfish no respondió"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starfish 无响应。重试，或从 Tacit 经以太坊发送"
+            "value" : "Starfish 无响应"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starfish が応答しません。再試行するか、Tacit から Ethereum 経由で送ってください"
+            "value" : "Starfishが応答しませんでした"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starfish가 응답하지 않습니다. 다시 시도하거나 Tacit에서 Ethereum으로 보내세요"
+            "value" : "Starfish가 응답하지 않았습니다"
           }
         }
       }
@@ -238655,6 +238655,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish에 %@ 여유가 있습니다. 돈은 그 주소에서 대기합니다"
+          }
+        }
+      }
+    },
+    "Starfish hasn't said if your last send went. Try again in a few minutes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish aún no confirma si tu último envío salió. Inténtalo en unos minutos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 尚未确认你上一笔发送是否已发出，请几分钟后再试"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の送金が届いたかStarfishがまだ確認していません。数分後にもう一度試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 전송이 나갔는지 Starfish가 아직 확인하지 않았습니다. 몇 분 후 다시 시도하세요"
           }
         }
       }
@@ -278269,6 +278297,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在 %1$@ 上等待领取，发送于 %2$@"
+          }
+        }
+      }
+    },
+    "Waiting to hear from Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando respuesta de Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 Starfish 回复"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishの応答待ち"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish의 응답을 기다리는 중"
           }
         }
       }

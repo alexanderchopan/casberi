@@ -74,7 +74,7 @@ final class MoneyRehearsal {
         // One the leader never took, its proof kept: sent through Ethereum.
         if !TacitStarfish.shared.moves.contains(where: { $0.id == Self.stuck }),
            StarfishSpends.keep("0x" + String(repeating: "5a", count: 100), id: Self.stuck) {
-            TacitStarfish.shared.add(.init(id: Self.stuck, kind: .takeOut, symbol: "wstETH", amount: 0.001, at: .now, fee: 0.0001, silent: true))
+            TacitStarfish.shared.add(.init(id: Self.stuck, kind: .takeOut, symbol: "wstETH", amount: 0.001, at: .now.addingTimeInterval(-600), fee: 0.0001, silent: true))
         }
         await TacitAccount.shared.readDefiAndFarms(coSigner: me)
         NSLog("moneyRehearsal| ready | %d tokens", TacitStarfish.shared.held.count)

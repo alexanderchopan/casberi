@@ -221,6 +221,7 @@ final class StarfishSwap {
         var away = false, row: String?
         do {
             let root = try await starfish.key(coSigner) {}
+            try await starfish.clearToSend()
             step = .proving
             if steps.run?.isRunning != true {
                 steps.forget(.move)

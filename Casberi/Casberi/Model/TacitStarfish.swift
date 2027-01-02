@@ -600,6 +600,7 @@ final class TacitStarfish {
         guard !DemoMode.isActive else { return }
         // Keyless: the room you asked about, and a mark for the rate.
         if !roomWanted.isEmpty || kept != nil { Task { await readTerms() } }
+        if !StarfishPosts.posts.isEmpty { Task { await askAfterPosts(); stopEngineIfIdle() } }
         for m in moves where !m.landed && !m.refused && (m.kind != .tacIn || shown(m)) { watch(m) }
     }
 
@@ -617,6 +618,7 @@ final class TacitStarfish {
         case .paidIn: return String(localized: "Arrived · Finish adding")
         case _ where m.forcedAt != nil: return String(localized: "Sent through Ethereum")
         case _ where canForce(m): return String(localized: "Stuck · Send through Ethereum")
+        case _ where m.silent == true: return String(localized: "Waiting to hear from Starfish")
         case _ where slow: return String(localized: "Waiting on Starfish's next block")
         case .add: return String(localized: "On its way to Starfish")
         case .takeOut: return m.to.map { String(localized: "On its way to \($0)") } ?? String(localized: "On its way back")
@@ -644,6 +646,10 @@ final class TacitStarfish {
             while Date().timeIntervalSince(began) < 30 * 60 {
                 guard let now = moves.first(where: { $0.id == m.id }), !now.landed, !now.refused else { return }
                 await tellStuck(now)
+                if now.silent == true, now.forcedAt == nil {
+                    await askAfterPosts()
+                    guard moves.contains(where: { $0.id == m.id }) else { stopEngineIfIdle(); return }
+                }
                 if now.kind == .tacIn {
                     if let box = now.box, let b = try? await TacitEngine.shared.starfishBox(address: box), b.ready,
                        let tac = TacitEngineWire.eth(b.held) {
@@ -984,7 +990,8 @@ final class TacitStarfish {
 
     func canForce(_ m: Move) -> Bool {
         guard m.kind == .takeOut || m.kind == .send || m.kind == .combine, m.forcedAt == nil, !m.landed, !m.refused else { return false }
-        guard m.silent == true || Date.now.timeIntervalSince(m.at) > Self.stuckAfter else { return false }
+        // One never answered for may yet be taken: asked about first.
+        guard Date.now.timeIntervalSince(m.at) > (m.silent == true ? StarfishPosts.onTheRoad : Self.stuckAfter) else { return false }
         #if DEBUG
         if DemoMode.isActive || shows { return true }
         #endif
@@ -1177,6 +1184,8 @@ final class TacitStarfish {
                 on: YourAccountOp.ethereum, reason: String(localized: "Send through Ethereum"), stage: { _ in })
             if case .dryRun = result.outcome { throw TacitEngineWire.Failure(name: "Unchecked", message: "nothing was sent") }
             update(m.id) { $0.forcedAt = .now }
+            // Ethereum has it now: what the leader knows of it holds nothing.
+            if let name = StarfishSpends.read(m.id).flatMap(StarfishPosts.name) { StarfishPosts.forget(name) }
             forceTx = nil
             forcing = .sent
         } catch {
@@ -1516,6 +1525,7 @@ final class TacitStarfish {
             takeOut = .signing
             let root = try await key(coSigner) {}
             takeOut = .quoting
+            try await clearToSend()
             if out != nil { await readTerms() }
             // As another token Starfish's fee is held to the most the page
             // says, as its swap's is.
@@ -1632,6 +1642,8 @@ final class TacitStarfish {
         }
         // As another token: its row, kept before anyone hears of it.
         var early: String?
+        let began = Date.now
+        var rowed = false
         do {
             var posted = try await TacitEngine.shared.starfishExitGo()
             var leg: OutLeg?
@@ -1656,6 +1668,7 @@ final class TacitStarfish {
             if !silent || kept {
                 add(Move(id: id, kind: !takeOutInside && gift == nil ? .takeOut : .send, symbol: symbol, amount: takeOutAmount, at: .now, fee: takeOutFee,
                          to: takeOutTo.map { AddressTail.short($0) }, silent: silent ? true : nil, gift: gift?.n, out: leg))
+                rowed = true
                 // The leader's number is its row now.
                 if let early, early != id { following.remove(early); drop(early) }
             }
@@ -1686,7 +1699,19 @@ final class TacitStarfish {
             // Only a refusal says nothing left. A page that stopped, or a
             // leader that did not answer, may have let it go: a link keeps
             // its number, and nobody is told that nothing was sent.
-            let unheard = !cancelled && ((error as? TacitEngineWire.Failure)?.name == "Silent" || !StarfishSwap.refused(error))
+            // It left, and nobody has answered for it, whatever the page says.
+            let left = StarfishPosts.last.flatMap { l in l.at >= began && StarfishPosts.posts.contains { $0.name == l.name } ? l.payload : nil }
+            let unheard = left != nil || !cancelled && ((error as? TacitEngineWire.Failure)?.name == "Silent" || !StarfishSwap.refused(error))
+            // The page that made it is gone: its row and proof are kept here.
+            if let left, !rowed {
+                let id = early ?? "local:" + UUID().uuidString
+                if StarfishSpends.keep(left, id: id) {
+                    if early != nil { update(id) { $0.silent = true } } else {
+                        add(Move(id: id, kind: !takeOutInside && gift == nil ? .takeOut : .send, symbol: symbol, amount: takeOutAmount, at: .now, fee: takeOutFee,
+                                 to: takeOutTo.map { AddressTail.short($0) }, silent: true, gift: gift?.n))
+                    }
+                }
+            }
             if gift != nil, !unheard { gifts = giftsBefore }
             // Refused: nothing left, so its early row goes. Unheard, it
             // stands and is asked after by what its address holds.
@@ -1706,6 +1731,35 @@ final class TacitStarfish {
                 takeOut = cancelled ? .idle : .failed(unheard ? MoveFailure.words(words, moved: .maybe) : words)
             }
         }
+    }
+
+    // MARK: - A send nobody answered for (`StarfishPosts`)
+
+    /// Nothing more leaves Starfish until it is known what became of the last
+    /// send: it may have gone, and the next would pay with other money.
+    func clearToSend() async throws {
+        guard !StarfishPosts.posts.isEmpty else { return }
+        await askAfterPosts()
+        guard StarfishPosts.posts.isEmpty else { throw TacitEngineWire.Failure(name: "Held", message: "the last send is not answered for") }
+    }
+
+    private static func ask(_ post: StarfishPosts.Post) async -> StarfishPosts.Fate {
+        guard let s = try? await TacitEngine.shared.starfishStatus(id: post.name) else { return .unknown }
+        return StarfishPosts.fate(http: s.http, status: s.status, evicted: s.evicted, at: post.at)
+    }
+
+    func askAfterPosts(_ ask: (StarfishPosts.Post) async -> StarfishPosts.Fate = TacitStarfish.ask) async {
+        await StarfishPosts.settle(ask: ask, told: { post, fate in
+            guard var m = moves.first(where: { $0.silent == true && $0.forcedAt == nil && StarfishSpends.read($0.id).flatMap(StarfishPosts.name) == post.name }) else { return }
+            guard fate == .taken else { await refused(m); return }
+            // Only the answer was lost: its row goes on under the leader's number.
+            let old = m.id
+            if let payload = StarfishSpends.read(old) { StarfishSpends.keep(payload, id: post.name) }
+            m.id = post.name
+            m.silent = nil
+            add(m)
+            drop(old)
+        })
     }
 
     /// Whether link `n` holds money or has some on its way; nil when it
@@ -1774,6 +1828,7 @@ final class TacitStarfish {
         do {
             let root = try await key(coSigner) {}
             combining = .quoting
+            try await clearToSend()
             let q = try await TacitEngine.shared.starfishCombineStart(root: root, asset: asset)
             guard let amount = TacitEngineWire.tac(q.amount), let fee = TacitEngineWire.tac(q.fee) else {
                 throw TacitEngineWire.Failure(name: "BadReply", message: "the quote could not be read")
@@ -1810,7 +1865,9 @@ final class TacitStarfish {
             combining = .sent
         } catch {
             await TacitEngine.shared.starfishDepositCancel()
-            combining = error is CancellationError ? .idle : .failed(Self.takeOutWords(error))
+            let words = Self.takeOutWords(error)
+            combining = error is CancellationError ? .idle
+                : .failed((error as? TacitEngineWire.Failure)?.name == "Silent" ? MoveFailure.words(words, moved: .maybe) : words)
         }
         if combineLeft { combining = .idle; canCombine = false }
         stopEngineIfIdle()
@@ -1905,7 +1962,8 @@ final class TacitStarfish {
     static func takeOutWords(_ error: Error) -> String {
         if let f = error as? TacitEngineWire.Failure {
             if f.name == "Tor" { return String(localized: "Tor could not connect") }
-            if f.name == "Silent" { return String(localized: "Starfish didn't answer. Retry, or send via Ethereum from Tacit") }
+            if f.name == "Silent" { return String(localized: "Starfish didn't answer") }
+            if f.name == "Held" { return String(localized: "Starfish hasn't said if your last send went. Try again in a few minutes") }
             // Tacit's wallet refuses a fee over 5% of the amount (TAC has no
             // floor under that, so about 14 TAC is the least it takes).
             if let least = feeLeast(f.message) { return String(localized: "The fee is too big for that amount. Use at least \(least)") }

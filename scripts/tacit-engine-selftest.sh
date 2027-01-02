@@ -413,7 +413,7 @@ has "$RCV" "worth >= shown.arrives, fee <= shown.fee else" "a Tide Pool payment 
 # one that may have gone is never said not to have: the app said "Nothing was
 # sent" over money that had left, and gave its claim link's number away.
 row_first() { awk '/func sendTakeOut\(/||/func sendCombine\(/{a=0} /add\(Move\(id: id/{a=1} /await followTaken\(id/{n++; if(!a) bad=1} END{exit (n==2&&!bad)?0:1}' "$1"; }
-may_have_gone() { grep -qF 'let unheard = !cancelled && ((error as? TacitEngineWire.Failure)?.name == "Silent" || !StarfishSwap.refused(error))' "$1" \
+may_have_gone() { grep -qF 'let unheard = left != nil || !cancelled && ((error as? TacitEngineWire.Failure)?.name == "Silent" || !StarfishSwap.refused(error))' "$1" \
   && grep -qF 'if gift != nil, !unheard { gifts = giftsBefore }' "$1" && grep -qF 'from: .starfishOut, nothingMoved: !unheard)' "$1" \
   && grep -qF '.failed(unheard ? MoveFailure.words(words, moved: .maybe) : words)' "$1"; }
 link_asked() { grep -qF 'await !linkIsFree(n, asset: asset, root: root) {' "$1" && grep -qF 'return moves.contains { $0.gift == n } ? holds != true : holds == false' "$1" \
@@ -440,6 +440,7 @@ drift() {
 }
 drift "the row waits for the block"              row_first     's/add\(Move\(id: id, kind: \.combine/later(Move(id: id, kind: .combine/'
 drift "no answer is said as nothing sent"        may_have_gone 's/nothingMoved: !unheard/nothingMoved: true/'
+drift "one that left unanswered is said not to have" may_have_gone 's/let unheard = left != nil \|\| /let unheard = /'
 drift "a link that may be paid loses its number" may_have_gone 's/if gift != nil, !unheard \{/if gift != nil {/'
 drift "a link is paid twice"                     link_asked    's/holds != true : holds == false/true : true/'
 drift "a link is let go unread"                  link_asked    's/, await linkHolds\(n, asset: asset, root: root\) == false \{/ {/'

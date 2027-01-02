@@ -762,7 +762,7 @@ pages.
   Starfish balance it came from. Its terms are kept before anything leaves.
   **Through Ethereum** (2026-12-21; owner: "make all these things possible"):
   a take-out or send still waiting after two hours, or one Starfish's leader
-  never answered, says "Stuck · Send through Ethereum" under Tacit, and you
+  has not answered for in five and a half minutes, says "Stuck · Send through Ethereum" under Tacit, and you
   are told once. Its page shows the escrow Starfish's contract asks (0.0013
   ETH that day, never given back), the network fee (about 6M gas) and that
   Ethereum will show your account sent it; Face ID, and Starfish's blocks
@@ -770,6 +770,13 @@ pages.
   proven spend, so it can never pay twice. Yours over Private: the way out
   cannot depend on Tacit's server. The proof is kept on this phone, out of
   backups, until the move lands (`Model/StarfishSpends.swift`).
+  **A send with no answer holds the next one** (`Model/StarfishPosts.swift`):
+  the leader may have taken it, and a second try would pay the same person
+  again with other money. Every send is written down before it leaves and asked
+  about by the hash of its bytes. Until the leader says, no take-out, send,
+  link, combine or swap starts, and the page never says to retry. Taken, it is
+  followed as any other; not there after five and a half minutes, the longest a
+  lost post can still arrive, you are told it stayed where it was.
   **Swap** (ETH, DAI and wstETH for each other, from Swap's From under Tacit
   or the token's page): Tacit's own private swap, so what you hold never
   comes out. It leaves Starfish for a one-time address, Tacit's relay runs one
