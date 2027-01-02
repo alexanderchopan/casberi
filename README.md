@@ -13,8 +13,8 @@ Your money is scattered across apps and your crypto moves in public. Casberi Wal
 
 <p>
   <a href="https://casberi.app"><img src="docs/images/at-work.webp" alt="Casberi at work: a payment arrives on Home, Make private lists the four places it can go, and a hold sends it into Privacy Pools" width="200"></a>
-  <img src="docs/images/receive.jpg" alt="Receive: your private accounts, each with its address to copy" width="200">
-  <img src="docs/images/make-private.jpg" alt="Make private: the places ETH can go, by what each hides, when it is ready, what it costs and what it earns" width="200">
+  <img src="docs/images/receive.jpg" alt="Receive: pick a token and a network, then copy a private or a public address" width="200">
+  <img src="docs/images/make-private.jpg" alt="Make private: the places USDC can go, with what you have in each, what it costs, what it earns and when it is ready" width="200">
 </p>
 
 ## What it is
@@ -24,7 +24,7 @@ Your money is scattered across apps and your crypto moves in public. Casberi Wal
 - **What needs you.** A stuck transfer, a signature, a price rise, a loan near its line, on Home as it happens.
 - **Public account.** A Safe on Base, Ethereum and Robinhood. No seed phrase: multisig, a co-signer, rotating passkeys, keys you can export.
 - **Private accounts.** Privacy Pools, Railgun, Aztec and Tacit. Send, receive, swap and earn privately.
-- **Make private.** Pick a token and compare the places it can go: what each hides, when it is ready, what it costs and what it earns.
+- **Make private.** In Send, pick a public token, then **Yours, private**. Casberi shows what you have in each place, what it costs, what it earns and when it is ready.
 - **Five keys on Home.** Buy, Earn, Receive, Send and Swap, each from your public account or your private ones.
   - **Buy** tokens with a card, or gift cards through Bitrefill.
   - **Earn** publicly on Aave and Olla, privately through Privacy Pools and Tacit.
