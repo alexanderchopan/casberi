@@ -80,13 +80,21 @@ final class PhoneTests {
         NSLog("phoneTests| %@ | %@ | %@", id, mark?.rawValue ?? "cleared", words ?? "-")
     }
 
+    /// The test opened last, unless it has failed: a failure is told more than
+    /// once, and the second telling is not the test before it.
+    private static func latest(where fits: (Test) -> Bool) -> Test? {
+        func kept(_ t: Test) -> Kept? { shared.marks[t.id] }
+        let last = tests.filter { fits($0) && [.opened, .failed].contains(kept($0)?.mark) }
+            .max { (kept($0)?.at ?? .distantPast) < (kept($1)?.at ?? .distantPast) }
+        return last.flatMap { kept($0)?.mark == .opened ? $0 : nil }
+    }
+
     /// What the app itself said about a move, set beside the test opened last
     /// on that place. A failure marks it; good news is only noted, because a
     /// test passes when the money is there, which the person looks at.
     static func heard(_ kind: NotifyKind, place: String, body: String) {
         let me = shared
-        guard let test = tests.filter({ $0.place == place && me.marks[$0.id]?.mark == .opened })
-            .max(by: { (me.marks[$0.id]?.at ?? .distantPast) < (me.marks[$1.id]?.at ?? .distantPast) }) else { return }
+        guard let test = latest(where: { $0.place == place }) else { return }
         let bad = kind == .moveFailed || kind == .moveReturned
         me.mark(test.id, bad ? .failed : .opened, body)
     }
@@ -254,8 +262,8 @@ final class PhoneTests {
              open: filled(Fill(amount: said(least.poolsLink), token: "ETH", link: true)) { $0.movePrivately = .send }),
         Test(id: "pools-send", section: "Privacy Pools", name: "Send \(said(least.poolsOut)) ETH out", note: poolsFee, place: "Privacy Pools", missing: needsOther,
              open: { shared.fill = Fill(amount: said(least.poolsOut), token: "ETH", to: shared.other); $0.movePrivately = .send }),
-        Test(id: "pools-swap", section: "Privacy Pools", name: "Swap \(said(least.poolsOut)) ETH to USDC inside", note: poolsFee, place: "Privacy Pools",
-             open: { shared.ask(["poolsSwapDraft": "USDC:\(said(least.poolsOut))"]); $0.movePoolsSwap = "ETH" }),
+        Test(id: "pools-swap", section: "Privacy Pools", name: "Swap \(said(least.poolsSwap)) ETH to USDC inside", note: poolsFee, place: "Privacy Pools",
+             open: { shared.ask(["poolsSwapDraft": "USDC:\(said(least.poolsSwap))"]); $0.movePoolsSwap = "ETH" }),
 
         Test(id: "pools-away", section: "Privacy Pools", name: "Send \(said(least.poolsAway)) ETH to Base", note: "Two steps on Ethereum, then Across brings it. Its fees come out of it", place: "Privacy Pools", missing: needsOther,
              open: { shared.fill = Fill(amount: said(least.poolsAway), token: "ETH", to: shared.other, chain: YourAccountOp.base.chainId); $0.movePrivately = .send }),
@@ -491,9 +499,7 @@ extension PhoneTests {
     /// A page's own steps ended: said for the moves no notice speaks of. Only
     /// once this test's own hold is made: the page before it may still say Done.
     static func rehearsed(_ failure: String?) {
-        guard runs, !mayHold,
-              let test = tests.filter({ shared.marks[$0.id]?.mark == .opened })
-                  .max(by: { shared.marks[$0.id]?.at ?? .distantPast < shared.marks[$1.id]?.at ?? .distantPast }) else { return }
+        guard runs, !mayHold, let test = latest(where: { _ in true }) else { return }
         shared.mark(test.id, failure == nil ? .opened : .failed, failure ?? "page finished")
     }
 
