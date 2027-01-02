@@ -224,13 +224,11 @@ extension FeedScreen {
     var homeAskPrivateRow: some View {
         if let ask = HomeMoneyAsk.shared.ask {
             let act = {
-                // **ANY TOKEN, ANY NETWORK (owner, 2026-12-22: "if someone
-                // sends on base or whatever it can still go private").** The
-                // thread opens with what arrived answered, on the network it
-                // arrived on, and says what that token can do from there.
+                // **ANY TOKEN, ANY NETWORK:** Send opens on the table with
+                // what arrived in From, on the network it arrived on, and
+                // says what that token can do from there.
                 guard YourAccountDemo.shownAddress != nil else { return }
-                // The thread routes it: how much each private place gets.
-                chrome.moveDraft = MoveSentence.routeDraft(ask)
+                chrome.moveDraft = MoveSentence.arrivalDraft(ask)
                 chrome.moveTray = true
             }
             VStack(spacing: HomeThread.close) {

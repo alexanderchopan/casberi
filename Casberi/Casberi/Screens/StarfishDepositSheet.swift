@@ -73,7 +73,8 @@ struct StarfishDepositSheet: View {
                         paper: open == nil && !amount.isEmpty,
                         stamp: starfish.deposit == .sent ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) {
-                if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
+                // Sent, there is nothing to choose again: Back is the way out.
+                if let moveBack, starfish.deposit != .sent { moveBack() } else if let leave { leave() } else { dismiss() }
             }
         }, moment: moment, lines: {
             MoveReceiptSteps(steps: deckSteps, disabled: starfish.depositBusy)
@@ -213,6 +214,7 @@ struct StarfishDepositSheet: View {
             // own for it, finished here once it is paid.
             DSHaptic.selection()
             withAnimation(DS.Motion.standard) {
+                PrivateCompare.shared.back = nil
                 chrome.moveStarfishReceive = symbol
                 chrome.moveStarfish = nil
             }

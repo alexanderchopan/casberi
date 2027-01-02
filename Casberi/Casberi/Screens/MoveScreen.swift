@@ -84,7 +84,7 @@ struct MoveTrayPresenter: ViewModifier {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
                           }
-                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; PrivateCompare.shared.starfish = false; chrome.moveStarfishMove = false; chrome.moveStarfishReceive = nil; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveStarfishSwap = nil; chrome.moveTideIn = nil; chrome.moveTideOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
+                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; PrivateCompare.shared.starfish = false; PrivateCompare.shared.back = nil; chrome.moveStarfishMove = false; chrome.moveStarfishReceive = nil; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveStarfishSwap = nil; chrome.moveTideIn = nil; chrome.moveTideOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
             MoveTray()
                 .environment(chrome)
                 .environment(route)
@@ -207,14 +207,16 @@ struct MoveTrayPresenter: ViewModifier {
             MoveMenu.pick(.earn, chrome)
         }
         // `-routeIt <SYMBOL>[:<network>]` opens Make private, asking how much each place gets, with that token
-        // answered, as Home's ask does when money arrives.
+        // answered.
         .task {
             guard let raw = UserDefaults.standard.string(forKey: "routeIt"), !raw.isEmpty else { return }
             try? await Task.sleep(for: .seconds(1))
             NSLog("[Casberi] routeIt: raised %@", raw)
             let parts = raw.split(separator: ":").map(String.init)
-            chrome.moveDraft = MoveSentence.routeDraft(MoneyArrival(symbol: parts[0], usd: 0, newest: .now, first: false,
-                                                                    from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
+            var draft = MoveSentence.arrivalDraft(MoneyArrival(symbol: parts[0], usd: 0, newest: .now, first: false,
+                                                               from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
+            draft.routes = true
+            chrome.moveDraft = draft
             MoveMenu.pick(.send, chrome)
         }
         // `-moveRailgun in|back` raises Railgun's sentence: `in`
@@ -419,6 +421,17 @@ struct MoveScreen: View, Equatable {
             } else if address != nil, let symbol = chrome.moveStarfish {
                 // Add to Starfish: from its rows, Send's To, or Earn.
                 StarfishDepositSheet(symbol: symbol, leave: { chrome.moveTray = false })
+                    // From Send's table, Back is the table.
+                    .environment(\.moveBack, PrivateCompare.shared.back.map { draft in
+                        {
+                            var draft = draft
+                            draft.at = Date()
+                            PrivateCompare.shared.back = nil
+                            PrivateCompare.shared.starfish = false
+                            chrome.moveDraft = draft
+                            chrome.moveStarfish = nil
+                        }
+                    })
                     .transition(.opacity)
             } else if address != nil, let n = chrome.moveStarfishLink {
                 // A Starfish claim link: give it again, or take it back.

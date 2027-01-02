@@ -24,6 +24,8 @@ enum MoveDeck {
     static let cardsHead: CGFloat = 148
     /// Between them and the cards' word, whose own line has air enough.
     static let cardsGap: CGFloat = 0
+    /// The air a private page's list gives up over cards (`MoveReceiptDeck`).
+    static let cardsLift: CGFloat = MoveReceipt.gap - cardsGap + DS.Space.s2
     /// On the slip, which carries its name small.
     static let slipAir: CGFloat = DS.Space.s2
     /// A kind's word at the page's top (`MoveDeckKinds`): one touch's height.

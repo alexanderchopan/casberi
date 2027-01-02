@@ -548,7 +548,7 @@ final class AztecMove {
                 keyOption = "0x0000000000000000000000000000000000005e1d"
                 keyLeft = 100
                 maxUSD = 100
-                prices = ["USDC": 1, "ETH": 3000, "WETH": 3000, "AZTEC": 0.0124]
+                prices = ["USDC": 1, "ETH": PrivateCost.sampleETH, "WETH": PrivateCost.sampleETH, "AZTEC": 0.0124]
                 stage = .ready
                 NSLog("[Casberi] aztecWayIn| sample | key")
                 return
@@ -567,9 +567,9 @@ final class AztecMove {
             keepPick()
             if amount.isEmpty, mode == .send { amount = "2" }
             // The demo's cost is a sample, as Railgun's demo fee is.
-            prices = ["USDC": 1, "ETH": 3000, "WETH": 3000, "AZTEC": 0.0124]
+            prices = ["USDC": 1, "ETH": PrivateCost.sampleETH, "WETH": PrivateCost.sampleETH, "AZTEC": 0.0124]
             feePerL2Gas = 2_186_613_113_685
-            gasPriceWei = 400_000_000
+            gasPriceWei = PrivateCost.sampleGasWei
             // The steps' row counts a co-signer's asks; made up.
             if mode == .deposit { keyOption = "0x0000000000000000000000000000000000005e1d"; keyLeft = 100; maxUSD = 100 }
             #if DEBUG
@@ -1056,6 +1056,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     @State private var dollars = ""
     /// The cost's list stands in the rows' place.
     @State private var typed = ""
+    /// To's address card is open, over its cards.
+    @State private var listing = false
     @State private var notAnAddress = false
     @State private var copied = false
     @State private var passport = false
@@ -1564,26 +1566,16 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// An Aztec account (a private send) or an Ethereum address (out
     /// through Shield), typed or pasted.
     @ViewBuilder private var recipients: some View {
-        // **YOUR ADDRESSES FIRST (user: "it doesn't suggest my
-        // existing addresses" — "it should").** Your account on Ethereum
-        // (an exit to yourself), then the address book as Send's To lists it,
-        // filtered by what is typed; the field and Paste stay for anyone else.
-        ForEach(suggestions, id: \.address) { s in
-            Button { take(s.address) } label: {
-                HStack(spacing: DS.Space.s3) {
-                    WalletFace(address: s.address, size: DS.Face.list, circular: true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: s.name).dsText(MoveSentence.choiceRung).foregroundStyle(DS.textPrimary)
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                        Text(verbatim: s.line).dsText(.body20).foregroundStyle(DS.textSecondary).lineLimit(1)
-                    }
-                    Spacer(minLength: DS.Space.s2)
-                }
-                .frame(minHeight: MoveDeck.rowHeight)  // every Move row, 40pt
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(RowPress())
-        }
+        PrivateSendTo(listing: $listing, publicly: mine.map { mine in { take(mine) } }, rows: suggestions) { recipientField }
+    }
+
+    /// Your public account, where this send can go to it: several payments
+    /// go to Aztec accounts only.
+    private var mine: String? {
+        move.pays.isEmpty ? YourAccountKey.address ?? YourAccountDemo.shownAddress : nil
+    }
+
+    @ViewBuilder private var recipientField: some View {
         if notAnAddress {
             Text("That isn't an Aztec or Ethereum address").dsText(.body20).foregroundStyle(DS.attentionInk)
                 .padding(.top, DS.Space.s2)
@@ -1598,33 +1590,24 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             .onSubmit { take(typed) }
     }
 
-    private struct Suggestion { let name: String; let line: String; let address: String }
-
-    /// Your account, then the book's Ethereum addresses.
-    private var suggestions: [Suggestion] {
+    /// Your saved Aztec accounts, then the book's Ethereum addresses. Your
+    /// own account is a card.
+    private var suggestions: [SendToList.Row] {
         let q = typed.trimmingCharacters(in: .whitespaces).lowercased()
         let typingAnAddress = AztecAddressText.isAztec(q) || PrivateMoney.isAddress(q)
         guard !typingAnAddress else { return [] }
-        // **YOUR SAVED AZTEC ACCOUNTS FIRST**, by the name you gave.
-        var out: [Suggestion] = AddressBook.shared.aztecAccounts
-            .filter { q.isEmpty || $0.name.lowercased().contains(q) || $0.address.lowercased().hasPrefix(q) }
-            .prefix(20)
-            .map { Suggestion(name: $0.name, line: "Aztec · " + AddressTail.short($0.address), address: $0.address) }
+        func matches(_ e: AddressBook.Entry) -> Bool { q.isEmpty || e.name.lowercased().contains(q) || e.address.lowercased().hasPrefix(q) }
+        var out: [SendToList.Row] = AddressBook.shared.aztecAccounts.filter(matches).map { e in
+            .init(id: e.address.lowercased(), title: e.name, trail: AddressTail.short(e.address), face: .image("brand-aztec"), said: "Aztec") { take(e.address) }
+        }
         // Several payments go to Aztec accounts only: the rest
         // are Ethereum addresses, so none is offered.
         guard move.pays.isEmpty else { return out }
-        let mine = YourAccountKey.address
-        let yours = String(localized: "Your public account")
-        if let mine, q.isEmpty || yours.lowercased().contains(q) || mine.lowercased().hasPrefix(q) {
-            out.append(Suggestion(name: yours, line: String(localized: "Ethereum · \(AddressTail.short(mine))"), address: mine))
-        }
-        for e in AddressBook.shared.all where ENS.isHexAddress(e.address)
-            && !(mine.map { WalletWatch.sameAddress($0, e.address) } ?? false)
-            && (q.isEmpty || e.name.lowercased().contains(q) || e.address.lowercased().hasPrefix(q)) {
-            // Every row names its place: an Ethereum Ana is a
-            // send out, never mistaken for an Aztec one.
-            out.append(Suggestion(name: e.name, line: "Ethereum · " + AddressTail.short(e.address), address: EIP55.checksum(e.address)))
-            if out.count >= 20 { break }
+        out += AddressBook.shared.all.filter { e in
+            ENS.isHexAddress(e.address) && e.kind != .contract && e.kind != .key && matches(e) && !(mine.map { WalletWatch.sameAddress($0, e.address) } ?? false)
+        }.prefix(40).map { e in
+            .init(id: e.address.lowercased(), title: e.name, trail: AddressTail.short(e.address),
+                  face: AssetMark.hasAsset(e.name) ? .named(e.name) : .person(e.address)) { take(EIP55.checksum(e.address)) }
         }
         return out
     }
@@ -1680,15 +1663,22 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                                  sender: move.viaKey ?? move.viaCoSigner)
     }
 
+    /// To stands open: its cards, where Send's and Home's are.
+    private var toOpen: Bool { open == .recipient && live }
+
     /// **AZTEC'S DECK (as Earn's):** the steps on Home's
     /// panel, the list or Move's keys under them, the foot's word held to act.
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && ((live && settled) || move.acting || failed || isDone),
                         stamp: isDone ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) {
+                // Out of the addresses to To's cards, then out of To.
+                if open == .recipient, listing, mine != nil { withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.glide) { listing = false }; return }
                 if live, let step = trail.before(open) { open = step } else { open = nil; back?() }
             }
-        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, moment: moment, lines: {
+        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding,
+                        bleed: toOpen ? MovePlaceCards.out : 0, lift: toOpen ? MoveDeck.cardsLift : 0, head: toOpen ? MoveDeck.cardsHead : nil,
+                        moment: moment, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**
             // A failure keeps them, still, as every deck's.
             if live || move.acting || failed || isDone {
@@ -1772,7 +1762,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), answered: true,
                                     value: "Aztec", aztec: true, glyph: "diamond",
                                     // Several payments stay on Aztec.
-                                    note: move.pays.isEmpty ? MoveSentence.aztecSendRule : MoveSentence.aztecRule) { leave(.switchOff) })
+                                    // To's cards say both, and stand where every page's do.
+                                    note: toOpen ? nil : move.pays.isEmpty ? MoveSentence.aztecSendRule : MoveSentence.aztecRule) { leave(.switchOff) })
             // The payments Add another kept, each with its ×.
             for pay in move.pays {
                 out.append(MoveDeckStep(id: "pay-\(pay.id.uuidString)", word: String(localized: "To"), answered: true,
@@ -1842,6 +1833,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// **THE FOOT'S ONE WORD:** Hold to send in Aztec's
     /// ink; the stage while it works; what unblocks it; Done or Try again.
     @ViewBuilder private var footWord: some View {
+        // To's cards are the ask, and say it.
+        if !toOpen { stageWord }
+    }
+
+    @ViewBuilder private var stageWord: some View {
         switch move.stage {
         case .needsFunds(let address):
             MoveFootWord(word: copied ? String(localized: "Copied") : String(localized: "Copy address"), ink: DS.aztecInk) { copy(address) }

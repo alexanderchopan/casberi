@@ -230,7 +230,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-privacyEngineProbe load|keys|deposit|discover|bench|spend|all|forget` — Privacy Pools v2 engine, Sepolia only (`privacyEngine|`); `discover` also checks the balance against Ethereum through Kohaku's provider (`privacyEngine| check`) → docs/hooks/wallet.md
 - `-makePrivate YES|<SYMBOL>[:<network>]` — Make private's thread, asking or with a token answered. `docs/hooks/wallet.md`
 - `-earnFor <SYMBOL>` — Earn with that token picked; `-earnAsk lend|takeBack` — Earn with a key held down; `-moveLend home` — Earn's table. `docs/hooks/wallet.md`
-- `-routeIt <SYMBOL>[:<network>]` — Make private, the same thread asking how much each private place gets, that token answered. `docs/hooks/wallet.md`
+- `-routeIt <SYMBOL>[:<network>]` — Make private, the split under its table: how much each private place gets, that token answered. `docs/hooks/wallet.md`
 - `-moveToPrivate YES` `-movePrivateSend YES` `-privateMoneySample YES|mainnet|clear` `-claimLinkSample eth|usdc` `-claimLinkOpen eth|usdc|empty|base|setup|own` (a claim link opening the app: the sheet over made-up balances, nothing read or sent) — Send, privately (Sepolia, DEBUG): Holdings' Private section; `-moveHiddenPreview soon|<n>`: How hidden, in the foot → docs/hooks/wallet.md
 - `-poolCoverMine "<SYMBOL>:<amount>"` — a deposit of yours, three days old, in Send's count, so a leak line and its fix show (`PoolCover`)
 - `-poolPoints <n>` — Privacy Pools points read as n, so Earn's Privacy Pools card says "About n points" under Withdraw on a simulator (`PoolPoints`)

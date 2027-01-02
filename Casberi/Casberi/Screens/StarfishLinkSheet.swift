@@ -90,9 +90,9 @@ struct StarfishLinkSheet: View {
                 MoveFootWord(word: String(localized: "Show the link")) { Task { await starfish.showGift(n, coSigner: coSigner) } }
             }
         case .signing:
-            MoveFootWord(word: starfish.holdsKey ? String(localized: "Making the link…") : String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: starfish.holdsKey ? String(localized: "Creating the link…") : String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
         case .reading:
-            MoveFootWord(word: String(localized: "Making the link…"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Creating the link…"), ink: DS.textSecondary)
         case .taking:
             MoveFootWord(word: String(localized: "Taking it back…"), ink: DS.textSecondary)
         case .link, .back:

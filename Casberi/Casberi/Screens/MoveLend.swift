@@ -326,7 +326,7 @@ struct MoveLendSentence<Head: View>: View {
                 if live, let step = trail.before(open) { open = step } else if move.onRow { open = nil; back?() } else { goHome() }
             }
         }, header: doneHash == nil ? AnyView(kindTitle) : nil,
-                        bleed: cardsOpen ? MovePlaceCards.out : 0, lift: cardsOpen ? MoveReceipt.gap - MoveDeck.cardsGap + DS.Space.s2 : 0,
+                        bleed: cardsOpen ? MovePlaceCards.out : 0, lift: cardsOpen ? MoveDeck.cardsLift : 0,
                         head: cardsOpen ? MoveDeck.cardsHead : nil, lines: {
             if move.stage == .reading {
                 // **READING DRAWS THE PAGE, EMPTY:** the

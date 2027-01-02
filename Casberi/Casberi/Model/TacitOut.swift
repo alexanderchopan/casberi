@@ -244,6 +244,8 @@ final class TacitOut {
     struct Again: Codable, Equatable {
         let to: String
         let tac: Double
+        /// When, so Send can lead with the later of two; nil kept before this was.
+        var at: Date? = nil
     }
     private static let againKey = "tacit.again.v1"
     static var again: Again? {
@@ -370,7 +372,7 @@ final class TacitOut {
                 handed = false
                 forgetLeaving(ticket.id)
                 step = .done
-                Self.keepAgain(Again(to: payTo ?? "", tac: Double(units) / 1e8))
+                Self.keepAgain(Again(to: payTo ?? "", tac: Double(units) / 1e8, at: .now))
                 let sent = TacitAccountRows.amount(Double(units) / 1e8)
                 Task { await Notifications.outcome(.moveSent, id: "tacit:pay:" + ticket.id, place: TacitAccount.name,
                                                    body: String(localized: "\(sent) TAC sent privately"), mark: TacitAccount.name) }

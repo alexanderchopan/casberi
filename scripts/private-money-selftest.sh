@@ -220,16 +220,11 @@ MSCREEN="Casberi/Casberi/Screens/MoveScreen.swift"
 MPRIV="Casberi/Casberi/Screens/MovePrivate.swift"
 HOLD="Casberi/Casberi/Screens/FeedScreen+WalletPrivate.swift"
 use "$SENT" '}) { verbWord(title(.send)) }' "the private sentence no longer leads with Move's verb word"
-# Privacy Pools (or Railgun, for a token that goes there) is a recipient at
-# the top of To, named as Home names it.
-# Its own mark now, and under Private.
-# A card in To, as in From: its network only where it is not Ethereum, then what it earns.
-use "$SENT" 'line: privateLine(.pools, base: privateNet == "Ethereum" ? nil : privateNet, picked: picked)) {' "Privacy Pools is no longer a recipient at the top of To"
-use "$SENT" 'line: privateLine(.railgun, base: nil, picked: picked)) {' "Railgun is no longer a recipient for the tokens that go there"
-# Named by its chain alone, as every place, now; no subtitle
-# repeating the name (2026-12-05 walk: "Aztec / Aztec").
-# Make private is a thread of its own (2026-12-17): the row names Ethereum alone.
-use "$SENT" 'line: privateLine(.aztec, base: nil, picked: picked)) {' "your private account on Aztec is no longer a recipient in To"
+# Your private places are To's first card, and each opens its own page.
+use "$SENT" 'hint: String(localized: "Shows your places")) { show(.yours) })' "your private places are no longer a card in Send's To"
+use "$SENT" 'case .pools: goPrivate(.deposit, from: with == nil || network.chainId == Op.ethereum.chainId ? nil : network)' "Privacy Pools is no longer a recipient in To"
+use "$SENT" 'case .railgun: goRailgun(.deposit, contract: with?.token.contract)' "Railgun is no longer a recipient for the tokens that go there"
+use "$SENT" 'case .aztec: goAztec(.deposit)' "your private account on Aztec is no longer a recipient in To"
 use "$SENT" 'MoveTokenPlace(id: "aztec", title: "Aztec", group: String(localized: "Private"),' "your private account on Aztec is no longer a From in Send's token list, or lost its own noun"
 # No Private switch in Send, and no private "network"
 # either: private money is rows in Send's token list.

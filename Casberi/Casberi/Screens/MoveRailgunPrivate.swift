@@ -341,12 +341,12 @@ final class RailgunMove {
         stage = .reading
         quoteTask?.cancel()
         quote = nil
-        // The demo reads nothing: 0.05 gwei and $3,000 an ETH.
+        // The demo reads nothing.
         let demo = DemoMode.isActive
         let signature = mode == .deposit ? "shieldFee()" : "unshieldFee()"
         async let fee = Self.readFee(signature)
-        async let gas: Decimal? = demo ? Decimal(50_000_000) : RailgunPocket.gasPriceWei()
-        async let eth: Double? = demo ? 3_000 : Self.ethPrice()
+        async let gas: Decimal? = demo ? PrivateCost.sampleGasWei : RailgunPocket.gasPriceWei()
+        async let eth: Double? = demo ? PrivateCost.sampleETH : Self.ethPrice()
         // What the account holds (a move in) or the private prices (out or
         // a swap), beside the fee, gas and ETH's price: neither needs them.
         let holder = YourAccountKey.address

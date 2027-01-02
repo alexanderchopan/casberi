@@ -223,6 +223,7 @@ struct MovePrivateSentence<Head: View>: View {
         .task(id: "\(move.away && move.symbol == "USDC") \(move.quotedFee ?? "")") { await move.readAwayGas() }
         // A USDC link: the ETH beside it for its claim's gas (2026-12-18).
         .task(id: "\(move.link != nil && move.symbol == "USDC") \(move.destination)") { await move.readLinkGas() }
+        .task(id: "\(move.mode == .deposit) \(move.origin == nil) \(store.shownPrices["eth"] != nil)") { await readGas() }
         // Done, the move lands in Activity as its own row.
         .onChange(of: doneHash) { _, hash in
             guard let hash else { return }
@@ -264,6 +265,10 @@ struct MovePrivateSentence<Head: View>: View {
 
     /// The note a deposit made, once it has.
     /// A paste or a submit that was not an address.
+    /// What a unit of Ethereum's gas costs, for a deposit's Cost.
+    @State private var gasUSD: Double?
+    /// To's address card is open, over its cards.
+    @State private var listing = false
     @State private var notAnAddress = false
 
     private var note: PrivateMoney.Note? {
@@ -711,10 +716,33 @@ struct MovePrivateSentence<Head: View>: View {
             } else {
                 line
                 if move.origin != nil { crossingFacts }
+                MoveCostRows(cost: depositCost) { EmptyView() }
                 if let hidden { hiddenLine(hidden) }
             }
             // "Through Privacy Pools" is the sentence's own word now.
         }
+    }
+
+    /// What moving in costs, which is what the table said it would: Privacy
+    /// Pools' own fee where it takes one, and the network's. Nil until both
+    /// are read, and from another network, whose crossing is said instead.
+    private var depositCost: PrivateCost? {
+        guard move.mode == .deposit, move.origin == nil, move.onEthereum,
+              let worth = Double(move.amount.replacingOccurrences(of: ",", with: ".")).flatMap({ n in price.map { n * $0 } }), worth > 0,
+              let bps = DemoMode.isActive ? 0 : store.vettingBps(symbol: move.symbol), let gasUSD else { return nil }
+        let fee = worth * Double(bps) / 10_000
+        let gas = gasUSD * Double(PrivatePlaces.gas(.pools, symbol: move.symbol))
+        let parts: [PrivateCost.Part] = [bps > 0 ? .init(words: "Privacy Pools", figure: PrivateCost.figure(fee), brand: "Privacy Pools") : nil,
+                                         .init(words: String(localized: "Gas from your account"), figure: PrivateCost.figure(gas))].compactMap { $0 }
+        return PrivateCost(usd: fee + gas, parts: parts)
+    }
+
+    /// A unit of Ethereum's gas, in dollars.
+    private func readGas() async {
+        guard move.mode == .deposit, move.origin == nil else { return }
+        if DemoMode.isActive { gasUSD = PrivateCost.sampleGasUSD; return }
+        guard let wei = await RailgunPocket.gasPriceWei(), let eth = store.shownPrices["eth"] else { return }
+        gasUSD = NSDecimalNumber(decimal: wei).doubleValue / 1e18 * eth
     }
 
     /// From Base or Robinhood: what Across keeps of it, or why it won't go.
@@ -978,19 +1006,24 @@ struct MovePrivateSentence<Head: View>: View {
     /// Switch on: an address, typed or pasted, and nothing else (a book
     /// entry is Send's list, before the switch).
     @ViewBuilder private var recipients: some View {
-        // **YOUR OWN ACCOUNT AND YOUR ADDRESSES (2026-11-25, user: "when i
-        // try and click choose it doesn't show my addresses").** The field
-        // alone left sending out to yourself, the way to swap what Privacy
-        // Pools holds, a paste away.
-        ForEach(recipientChoices, id: \.address) { choice in
-            Button { take(choice.address) } label: {
-                listRow(choice.title, picked: move.recipient?.lowercased() == choice.address.lowercased()) {
-                    WalletFace(address: choice.address, size: DS.Face.list, circular: true)
-                }
-            }
-            .buttonStyle(RowPress())
-            .dsTapTarget()
+        PrivateSendTo(listing: $listing, publicly: PrivateOnEthereum.owner.map { mine in { take(mine) } }, rows: recipientRows,
+                      link: PrivateMove.linkHolds(move.symbol) ? { toLink() } : nil) { recipientField }
+    }
+
+    /// Into a claim link, as Send's To makes one.
+    private func toLink() {
+        do {
+            try move.payLink()
+        } catch {
+            chrome.flash(ClaimLinks.words(error), tone: .failure)
+            return
         }
+        withAnimation(DS.Motion.standard) { open = nil }
+        DSHaptic.selection()
+        if failed { Task { await move.read() } }
+    }
+
+    @ViewBuilder private var recipientField: some View {
         if notAnAddress {
             Text("That isn't an address or a name").dsText(.body20).foregroundStyle(DS.attentionInk)
                 .padding(.top, DS.Space.s2)
@@ -1005,18 +1038,17 @@ struct MovePrivateSentence<Head: View>: View {
             .onSubmit { take(typed) }
     }
 
-    /// Your public account first, then the book's Ethereum-style addresses,
-    /// newest first.
-    private var recipientChoices: [(title: String, address: String)] {
-        var out: [(title: String, address: String)] = []
-        if let mine = PrivateOnEthereum.owner {
-            out.append((String(localized: "Your public account"), mine))
+    /// The book's Ethereum-style addresses, newest first. Your own is a card.
+    private var recipientRows: [SendToList.Row] {
+        let mine = PrivateOnEthereum.owner?.lowercased(), q = typed.trimmingCharacters(in: .whitespaces).lowercased()
+        return AddressBook.shared.all.filter {
+            PrivateMoney.isAddress($0.address) && $0.kind != .contract && $0.kind != .key && $0.address.lowercased() != mine
+                && (q.isEmpty || $0.name.lowercased().contains(q) || $0.address.lowercased().hasPrefix(q))
+        }.map { e in
+            let tail = AddressTail.short(e.address)
+            return SendToList.Row(id: e.address.lowercased(), title: e.name.isEmpty ? tail : e.name, trail: e.name.isEmpty ? nil : tail,
+                                  face: AssetMark.hasAsset(e.name) ? .named(e.name) : .person(e.address)) { take(e.address) }
         }
-        for entry in AddressBook.shared.all where PrivateMoney.isAddress(entry.address)
-            && !out.contains(where: { $0.address.lowercased() == entry.address.lowercased() }) {
-            out.append((entry.name.isEmpty ? YourAccount.short(entry.address) : entry.name, entry.address))
-        }
-        return out
     }
 
     private func take(_ raw: String) {
@@ -1085,6 +1117,9 @@ struct MovePrivateSentence<Head: View>: View {
                                  stopped: isDone && note?.status == .rejected ? approval : nil)
     }
 
+    /// To stands open: its cards, where Send's and Home's are.
+    private var toOpen: Bool { open == .recipient && live }
+
     /// **PRIVACY POOLS' DECK (as Earn's).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && (live || move.acting || isDone)
@@ -1092,9 +1127,12 @@ struct MovePrivateSentence<Head: View>: View {
                             && (!move.amount.isEmpty || move.finishing != nil),
                         stamp: isDone ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) {
+                // Out of the addresses to To's cards, then out of To.
+                if open == .recipient, listing, PrivateOnEthereum.owner != nil || PrivateMove.linkHolds(move.symbol) { withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.glide) { listing = false }; return }
                 if live, let step = trail.before(open) { open = step } else { open = nil; back?() }
             }
-        }, folding: folding, moment: moment, lines: {
+        }, folding: folding, bleed: toOpen ? MovePlaceCards.out : 0, lift: toOpen ? MoveDeck.cardsLift : 0,
+                        head: toOpen ? MoveDeck.cardsHead : nil, moment: moment, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (2026-11-25,
             // user: "is this the same design we have on public send? … we
             // need to be consistent").** Confirming and sending keep To ·
@@ -1156,7 +1194,10 @@ struct MovePrivateSentence<Head: View>: View {
         case .ready where blocked != nil:
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready:
-            if move.mode == .send, move.recipient == nil, move.tag == nil {
+            if toOpen {
+                // To's cards are the ask, and say it.
+                EmptyView()
+            } else if move.mode == .send, move.recipient == nil, move.tag == nil {
                 // The word names what is missing.
                 // Grey, as public Send's ask is: pink is the act's.
                 MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }

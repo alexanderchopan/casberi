@@ -39,24 +39,6 @@ enum PrivatePlaces {
         }
     }
 
-    /// What you can ask once the places have answered what they earn.
-    enum Question: String, CaseIterable, Sendable, Identifiable {
-        case hides, soon, cost
-        var id: String { rawValue }
-
-        /// Its word, the same over Make private's matrix and on Send's
-        /// choices, in the order both stand: Hides, Ready, Cost, then Earns.
-        var words: String {
-            switch self {
-            case .hides: String(localized: "Hides")
-            case .soon: String(localized: "Ready")
-            case .cost: String(localized: "Cost")
-            }
-        }
-        /// The last word, whose question is nil.
-        static var earns: String { String(localized: "Earns") }
-    }
-
     /// Which places this phone can move into today.
     struct Open: Equatable, Sendable {
         var aztec = false
@@ -91,6 +73,8 @@ enum PrivatePlaces {
         /// Starfish's fee to move in, as a share of what you hold: it is one
         /// amount whatever you move, so it weighs more on less.
         var starfishFeeShare: Double? = nil
+        /// What one unit of gas on Ethereum costs now, in dollars.
+        var gasUSD: Double? = nil
     }
 
     static let poolsTokens: Set<String> = ["ETH", "USDC", "USDT"]
@@ -111,6 +95,17 @@ enum PrivatePlaces {
         if open.tacit, starfishTokens.contains(s) { out.append(.starfish) }
         if open.tacit, open.firstPool, s == "TAC" || (s == "ETH" && open.tacitETH) { out.append(.tacit) }
         return out
+    }
+
+    /// Whether this phone can move anything into `place` at all.
+    static func offers(_ place: Place, open: Open) -> Bool {
+        switch place {
+        case .aztec: open.aztec
+        case .pools: open.pools
+        case .railgun: open.railgun
+        case .starfish: open.tacit
+        case .tacit: open.tacit && open.firstPool
+        }
     }
 
     /// "2.0%".
@@ -141,123 +136,89 @@ enum PrivatePlaces {
         }
     }
 
-    /// **THE BEST FOR WHAT YOU ASKED (owner, 2026-12-18: "do all").** The
-    /// one place among `places` that is strictly best on the question, and
-    /// the word its card wears ("Earns most", "Fastest", "Cheapest"); nil
-    /// when any of them is unread or quoted later (a stamp over an unknown
-    /// would be a guess), when two tie, when nobody earns, and for Hides,
-    /// which has no better. A fact about the choice you
-    /// tapped, never a pick: the cards stay A–Z and nothing is chosen.
-    static func best(_ q: Question?, among places: [Place], symbol: String, read: Read) -> (place: Place, word: String)? {
-        guard places.count >= 2 else { return nil }
-        let figures = places.map { figure(q, $0, symbol: symbol, read: read) }
-        guard figures.allSatisfy({ $0 != nil }) else { return nil }
-        let values = figures.compactMap { $0 }
-        let higher = q == nil
-        guard let top = higher ? values.max() : values.min(),
-              values.filter({ $0 == top }).count == 1,
-              let i = values.firstIndex(of: top) else { return nil }
-        if higher && top <= 0 { return nil }
-        let word: String
-        switch q {
-        case nil: word = String(localized: "Earns most")
-        case .soon?: word = String(localized: "Fastest")
-        case .cost?: word = String(localized: "Cheapest")
-        default: return nil
-        }
-        return (places[i], word)
-    }
-
-    /// The number `best` compares: a rate a year for Earns, minutes for Ready
-    /// (a range's middle), a fraction of the amount for Cost.
-    static func figure(_ q: Question?, _ place: Place, symbol: String, read: Read) -> Double? {
-        let eth = symbol.uppercased() == "ETH"
-        switch q {
-        case nil:
-            switch place {
-            case .aztec, .railgun: return 0
-            case .pools: return read.poolsRate
-            case .starfish: return read.starfishRate
-            case .tacit: return eth ? 0 : read.tacitRate
-            }
-        case .soon?:
-            switch place {
-            case .aztec: return 10
-            case .pools: return 120
-            case .railgun: return 60
-            case .starfish: return 5
-            // ETH's "a few minutes" is no figure: level with Starfish's
-            // five, so neither is called the fastest.
-            case .tacit: return eth ? 5 : 1
-            }
-        case .cost?:
-            switch place {
-            case .aztec: return 0.005
-            case .pools: return read.poolsVettingBps.map { Double($0) / 10_000 }
-            case .railgun: return 0.0025
-            case .starfish: return read.starfishFeeShare
-            case .tacit: return eth ? 0 : nil
-            }
-        default: return nil
+    /// What a place earns a year; nil unread, or never published.
+    static func yearly(_ place: Place, symbol: String, read: Read) -> Double? {
+        switch place {
+        case .aztec, .railgun: 0
+        case .pools: read.poolsRate
+        case .starfish: read.starfishRate
+        case .tacit: symbol.uppercased() == "ETH" ? 0 : read.tacitRate
         }
     }
 
-    /// One place's answer to one question; nil unread.
-    static func answer(_ q: Question, _ place: Place, symbol: String, read: Read) -> String? {
-        switch (q, place) {
-        // A whole line under a place's name: a bare "Both" there asks both what.
-        case (.hides, .aztec), (.hides, .railgun), (.hides, .starfish): return String(localized: "Hides sender and receiver")
-        case (.hides, .pools), (.hides, .tacit): return String(localized: "Hides the sender")
-
-        case (.soon, .aztec): return String(localized: "5 to 15 minutes")
-        case (.soon, .pools): return String(localized: "15 minutes to a few hours")
-        case (.soon, .railgun): return String(localized: "About an hour")
-        case (.soon, .starfish): return String(localized: "About 5 minutes")
-        case (.soon, .tacit):
-            // ETH is paid to the pool's address and moved in after (Receive's words).
-            return symbol.uppercased() == "ETH" ? String(localized: "In a few minutes") : String(localized: "About a minute")
-
-        case (.cost, .aztec): return String(localized: "0.5%")
-        case (.cost, .pools):
-            return read.poolsVettingBps.map { bps in
-                bps == 0 ? String(localized: "Free to move in")
-                    : percent(Double(bps) / 10_000)
-            }
-        case (.cost, .railgun): return String(localized: "0.25%")
-        // Both quote their fee on their page, from the pool's own figures.
-        // ETH into Tacit is a send to its pool's address: its network fee.
-        case (.cost, .tacit) where symbol.uppercased() == "ETH": return String(localized: "Just the network fee")
-        case (.cost, .starfish), (.cost, .tacit): return String(localized: "Shown before you send")
+    /// Its own fee as a share of what goes in; nil unread, or where its page
+    /// quotes it.
+    static func share(_ place: Place, symbol: String, read: Read) -> Double? {
+        switch place {
+        case .aztec: 0.005
+        case .pools: read.poolsVettingBps.map { Double($0) / 10_000 }
+        case .railgun: 0.0025
+        case .starfish: read.starfishFeeShare
+        case .tacit: symbol.uppercased() == "ETH" ? 0 : nil
         }
+    }
+
+    /// **WHAT THE NETWORK TAKES, IN GAS.** Your account pays it on every move
+    /// in, so a place whose own fee is nothing is not free: on a small amount
+    /// it is most of the cost. Measured on Ethereum and rounded up, with your
+    /// account's own overhead and an approval where the token needs one.
+    /// Starfish's other dollars are swapped for DAI on the way.
+    static func gas(_ place: Place, symbol: String) -> Int {
+        let s = symbol.uppercased()
+        switch place {
+        case .aztec: return 350_000
+        case .pools: return s == "ETH" ? 1_050_000 : 1_100_000
+        case .railgun: return 800_000
+        case .starfish where becomeDAI.contains(s): return 450_000
+        case .starfish: return s == "ETH" ? 210_000 : 280_000
+        case .tacit: return s == "ETH" ? 140_000 : 280_000
+        }
+    }
+
+    // MARK: - Said aloud, where the card shows a mark or a figure
+
+    /// Who a payment from there hides.
+    static func hides(_ place: Place) -> String {
+        switch place {
+        case .aztec, .railgun, .starfish: String(localized: "Hides sender and receiver")
+        case .pools, .tacit: String(localized: "Hides the sender")
+        }
+    }
+
+    /// How long a move in takes, in full.
+    static func takesTime(_ place: Place, symbol: String) -> String {
+        switch place {
+        case .aztec: String(localized: "5 to 15 minutes")
+        case .pools: String(localized: "15 minutes to a few hours")
+        case .railgun: String(localized: "About an hour")
+        case .starfish: String(localized: "About 5 minutes")
+        // ETH is paid to the pool's address and moved in after (Receive's words).
+        case .tacit: symbol.uppercased() == "ETH" ? String(localized: "In a few minutes") : String(localized: "About a minute")
+        }
+    }
+
+    /// A dash under Cost where the fee is the page's own to quote, from the
+    /// pool's figures: nil where it is only not read yet.
+    static func quotes(_ place: Place, symbol: String, read: Read) -> String? {
+        guard place == .starfish || place == .tacit, share(place, symbol: symbol, read: read) == nil else { return nil }
+        return String(localized: "Shown before you send")
     }
 
     // MARK: - The matrix
 
-    /// **ONE FIGURE A CELL.** Make private stands the places side by side
-    /// under Hides, Ready, Cost and Earns, so each fact here is a word or a
-    /// number. Nil is not known, which the matrix draws as a dash and says
-    /// aloud in full.
+    /// **ONE FIGURE A CELL.** The table stands the places side by side under
+    /// Cost, Earns and Ready, so each fact here is a number. Nil is not known,
+    /// which the table draws as a dash and says aloud in full.
     ///
-    /// Who a payment from there keeps hidden. "Both" holds between two people
-    /// on the same place: paying an ordinary Ethereum address shows who got
-    /// it, which the payment itself says. A send on Starfish publishes notes
-    /// and spent marks, no address of either side (its blocks, as the bundled
-    /// wallet checks them).
-    static func hides(_ place: Place) -> String {
-        switch place {
-        case .aztec, .railgun, .starfish: return String(localized: "Both")
-        case .pools, .tacit: return String(localized: "Sender")
-        }
-    }
-
-    /// `answer(.soon)`, short: a range says its far end.
+    /// `takesTime`, short: a range says its far end, and Privacy Pools',
+    /// which has none, that it is an hour or more.
     static func ready(_ place: Place, symbol: String) -> String {
         switch place {
-        case .aztec: return String(localized: "\(15) min")
-        case .pools: return String(localized: "Hours")
-        case .railgun: return String(localized: "1 hour")
-        case .starfish: return String(localized: "\(5) min")
-        case .tacit: return symbol.uppercased() == "ETH" ? String(localized: "Minutes") : String(localized: "\(1) min")
+        case .aztec: return String(localized: "\(15)m")
+        case .pools: return String(localized: "\(1)h+")
+        case .railgun: return String(localized: "\(1)h")
+        case .starfish: return String(localized: "\(5)m")
+        case .tacit: return symbol.uppercased() == "ETH" ? String(localized: "\(5)m") : String(localized: "\(1)m")
         }
     }
 
@@ -277,14 +238,18 @@ enum PrivatePlaces {
         return left < 1 ? String(localized: "Private any minute now") : String(localized: "Private in about \(left) min")
     }
 
-    /// The place's own fee on what you hold, in money where it has a price.
+    /// What the move takes in all: the place's own fee on what you hold, and
+    /// the network's. In money where the token has a price; with none, the
+    /// place's share and a plus for the network's.
     /// `crosses`: it comes from another network, whose crossing takes a fee
     /// only its page can quote, so no figure here is the cost.
     static func cost(_ place: Place, symbol: String, read: Read, usd: Double?, crosses: Bool = false) -> String? {
-        guard !crosses, let share = figure(.cost, place, symbol: symbol, read: read) else { return nil }
-        if share == 0 { return String(localized: "Free") }
-        guard let usd else { return (share * 100).formatted(.number.precision(.fractionLength(0...2))) + "%" }
-        let cents = (usd * share * 100).rounded()
+        guard !crosses, let share = share(place, symbol: symbol, read: read) else { return nil }
+        if usd == nil, share > 0 {
+            return (share * 100).formatted(.number.precision(.fractionLength(0...2))) + "%+"
+        }
+        guard let network = read.gasUSD.map({ $0 * Double(gas(place, symbol: symbol)) }) else { return nil }
+        let cents = (((usd ?? 0) * share + network) * 100).rounded(.toNearestOrEven)
         if cents < 1 { return "<1¢" }
         if cents < 100 { return "\(Int(cents))¢" }
         return (cents / 100).formatted(.currency(code: "USD").precision(.fractionLength(cents < 1000 ? 2 : 0)))
@@ -294,7 +259,7 @@ enum PrivatePlaces {
     /// publish no rate: until one is measured it "Varies", as Privacy Pools'
     /// does while no token is asked, since each has its own. Nil unread.
     static func rate(_ place: Place, symbol: String, read: Read) -> String? {
-        if let r = figure(nil, place, symbol: symbol, read: read) {
+        if let r = yearly(place, symbol: symbol, read: read) {
             return (r * 100).formatted(.number.precision(.fractionLength(0...1))) + "%"
         }
         return place == .starfish || place == .tacit || (place == .pools && symbol.isEmpty) ? String(localized: "Varies") : nil

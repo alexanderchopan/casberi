@@ -5,7 +5,7 @@ import P256K
 /// phone made, what became of each, and the one move the phone makes with a
 /// link's key: taking it back to your account.
 ///
-/// - **Booked before the send.** Send's "Anyone, with a link" books a key
+/// - **Booked before the send.** Send's Link books a key
 ///   (`make`) and pays its address; just before the send it is checked
 ///   unused on Ethereum and Base (`ready`), so no two links ever share a key.
 /// - **Read while it waits** (`look`): a link is waiting once its address
@@ -490,7 +490,7 @@ final class ClaimLinks {
         case .nothingToMove: String(localized: "Too little is left to pay its gas")
         case .unseen: String(localized: "Sent, not yet seen")
         case .gasComing: String(localized: "An earlier send is still on its way. Wait for your balance.")
-        case .noRoot: String(localized: "This link was made under another private account")
+        case .noRoot: String(localized: "This link was created under another private account")
         default: String(localized: "It didn't go. Try again in a minute.")
         }
     }

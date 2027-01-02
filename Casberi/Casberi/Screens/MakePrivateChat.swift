@@ -3,8 +3,8 @@ import SwiftUI
 /// **HOW MUCH GOES WHERE (spec `docs/specs/make-private-chat-spec.md`).**
 /// Money that arrives in public waits for somewhere to go, and one place is
 /// seldom the whole answer. This is the one page Make private still has of
-/// its own: the token, and the places that take it under Gets, Hides, Ready
-/// and Cost. A tap on a place picks it, the amount keys every page has give
+/// its own: the token, and the places that take it under Gets, Cost, Earns
+/// and Ready. A tap on a place picks it, the amount keys every page has give
 /// it its share from the foot, and the bubble then says what stays in
 /// public. Each place's own page sends its part (`RoutePlan`).
 ///
@@ -151,6 +151,17 @@ struct MakePrivateChat: View {
         return own ?? HomePlaceBand.group
     }
 
+    /// A place by name, aloud: its card shows only its mark. Starfish is all
+    /// there is of Tacit to choose, and called Tacit, until Tacit's first
+    /// pool stands beside it.
+    fileprivate static func said(_ place: PrivatePlaces.Place, twin: Bool) -> String {
+        switch place {
+        case .starfish where !twin: "Tacit"
+        case .tacit: "Tacit V1"
+        default: place.name
+        }
+    }
+
     // MARK: - Where it goes
 
     @ViewBuilder private func routeAnswer(_ token: Token, whole: Double) -> some View {
@@ -195,17 +206,20 @@ struct MakePrivateChat: View {
                 let fee: Double? = own.flatMap { routeDollars($0, token) } ?? token.usd
                 let gets: String = own.map { routeFigure($0, token) } ?? ""
                 let getsSaid: String? = sent ? String(localized: "Sent") : own == nil ? String(localized: "Nothing yet") : nil
-                PrivatePlaceCard(name: place.name, said: place == .tacit ? "Tacit V1" : place.name, mark: place.mark,
+                let name = Self.said(place, twin: places.contains(.tacit))
+                PrivatePlaceCard(name: name, mark: place.mark,
                                  band: Self.band(place, twin: places.contains(.tacit)), cells: [
                     .init(word: PrivateMatrix.gets, figure: gets, leads: inHand, said: getsSaid),
-                    .init(word: PrivateMatrix.hides, figure: PrivatePlaces.hides(place), leads: inHand),
-                    .init(word: PrivateMatrix.ready, figure: PrivatePlaces.ready(place, symbol: token.symbol), leads: inHand,
-                          said: PrivatePlaces.answer(.soon, place, symbol: token.symbol, read: read)),
                     .init(word: PrivateMatrix.cost, figure: PrivatePlaces.cost(place, symbol: token.symbol, read: read, usd: fee, crosses: token.rides),
-                          leads: inHand, said: token.rides ? String(localized: "Shown before you send") : later(.cost, place, token)),
+                          leads: inHand, said: token.rides ? String(localized: "Shown before you send") : PrivatePlaces.quotes(place, symbol: token.symbol, read: read)),
+                    .init(word: PrivateMatrix.earns, figure: PrivatePlaces.rate(place, symbol: token.symbol, read: read), leads: inHand,
+                          said: PrivatePlaces.yearly(place, symbol: token.symbol, read: read) == nil ? PrivatePlaces.earns(place, symbol: token.symbol, read: read) : nil),
+                    .init(word: PrivateMatrix.ready, figure: PrivatePlaces.ready(place, symbol: token.symbol), leads: inHand,
+                          said: PrivatePlaces.takesTime(place, symbol: token.symbol)),
                 ], widths: PrivateMatrix.routeWidths,
                                  unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
-                                 held: held[place], first: i == 0, last: i == places.count - 1,
+                                 held: held[place], also: PrivatePlaces.hides(place),
+                                 first: i == 0, last: i == places.count - 1,
                                  air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
                                  hint: sent ? nil : String(localized: "Chooses how much it gets"), travels: false,
                                  tap: {
@@ -272,12 +286,6 @@ struct MakePrivateChat: View {
     /// Between one place's card and the next.
     fileprivate static let beat: Double = 0.05
 
-    /// What a dash is said as aloud, where the place quotes it on its page.
-    private func later(_ q: PrivatePlaces.Question, _ place: PrivatePlaces.Place, _ token: Token) -> String? {
-        PrivatePlaces.figure(q, place, symbol: token.symbol, read: read) == nil
-            ? PrivatePlaces.answer(q, place, symbol: token.symbol, read: read) : nil
-    }
-
     // MARK: - The thread
 
     private func told(_ words: String) -> some View {
@@ -296,7 +304,7 @@ struct MakePrivateChat: View {
 
 /// **WHERE A TOKEN CAN GO PRIVATELY, SIDE BY SIDE: ONE TABLE.** Home's cards
 /// for the places that take it, one behind another under its name, Make
-/// private, and the four words they answer: You have, Ready, Cost, Earns.
+/// private, and the four words they answer: You have, Cost, Earns, Ready.
 /// Send's To draws it: making money private is a send, and someone who taps
 /// Send has to be able to tell the places apart without knowing to look for
 /// another page. One line a place and a choice that changed it made you ask
@@ -308,6 +316,9 @@ struct MakePrivateChat: View {
 /// "Make private" over the marks names the act. Who a payment from a place
 /// hides was the first column: "Both" and "Sender" told nobody anything, so
 /// it is said aloud here and told when you pay.
+///
+/// **EVERY FIGURE WEIGHS THE SAME.** The one ahead in its column was heavier,
+/// which read as a mistake, and pointed at a place nobody asked it to pick.
 struct PrivatePlaceTable: View {
     let places: [PrivatePlaces.Place]
     let symbol: String
@@ -332,9 +343,7 @@ struct PrivatePlaceTable: View {
     var body: some View { table }
 
     private var table: some View {
-        let lead = { (q: PrivatePlaces.Question?) in PrivatePlaces.best(q, among: places, symbol: symbol, read: read)?.place }
-        let soonest = lead(.soon), cheapest = lead(.cost), most = lead(nil)
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             PrivateMatrixHead(words: PrivateMatrix.sendWords, title: String(localized: "Make private"))
                 // As a group's word over From's cards, so both lists' cards
                 // start in one place.
@@ -344,18 +353,19 @@ struct PrivatePlaceTable: View {
                     .init(word: PrivateMatrix.have, figure: have(place),
                           quiet: held[place] == nil,
                           said: BalancePrivacy.shared.hidden ? String(localized: "Hidden") : nil),
-                    .init(word: PrivateMatrix.ready, figure: PrivatePlaces.ready(place, symbol: symbol), leads: soonest == place,
-                          said: PrivatePlaces.answer(.soon, place, symbol: symbol, read: read)),
                     .init(word: PrivateMatrix.cost, figure: PrivatePlaces.cost(place, symbol: symbol, read: read, usd: usd, crosses: rides),
-                          leads: cheapest == place, said: rides ? String(localized: "Shown before you send") : later(.cost, place)),
-                    .init(word: PrivateMatrix.earns, figure: PrivatePlaces.rate(place, symbol: symbol, read: read), leads: most == place,
-                          said: PrivatePlaces.figure(nil, place, symbol: symbol, read: read) == nil ? PrivatePlaces.earns(place, symbol: symbol, read: read) : nil),
+                          said: rides ? String(localized: "Shown before you send") : PrivatePlaces.quotes(place, symbol: symbol, read: read)),
+                    .init(word: PrivateMatrix.earns, figure: PrivatePlaces.rate(place, symbol: symbol, read: read),
+                          said: PrivatePlaces.yearly(place, symbol: symbol, read: read) == nil ? PrivatePlaces.earns(place, symbol: symbol, read: read) : nil),
+                    .init(word: PrivateMatrix.ready, figure: PrivatePlaces.ready(place, symbol: symbol),
+                          said: PrivatePlaces.takesTime(place, symbol: symbol)),
                 ]
-                PrivatePlaceCard(name: place.name, said: place == .tacit ? "Tacit V1" : place.name, mark: place.mark,
+                let name = MakePrivateChat.said(place, twin: places.contains(.tacit))
+                PrivatePlaceCard(name: name, mark: place.mark,
                                  band: MakePrivateChat.band(place, twin: places.contains(.tacit)),
                                  cells: cells, leadWidth: PrivateMatrix.titleWidth,
                                  unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
-                                 held: nil, also: PrivatePlaces.answer(.hides, place, symbol: symbol, read: read),
+                                 held: nil, also: PrivatePlaces.hides(place),
                                  first: i == 0, last: i == places.count - 1,
                                  air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
                                  tap: { go(place) })
@@ -374,12 +384,6 @@ struct PrivatePlaceTable: View {
     private func have(_ place: PrivatePlaces.Place) -> String? {
         if BalancePrivacy.shared.hidden { return BalancePrivacy.mask }
         return held[place] ?? (empty.contains(place) ? WalletValue.exactMoney(0) : nil)
-    }
-
-    /// What a dash is said as aloud, where the place quotes it on its page.
-    private func later(_ q: PrivatePlaces.Question, _ place: PrivatePlaces.Place) -> String? {
-        PrivatePlaces.figure(q, place, symbol: symbol, read: read) == nil
-            ? PrivatePlaces.answer(q, place, symbol: symbol, read: read) : nil
     }
 }
 
@@ -470,36 +474,38 @@ struct PrivateDoorNotes: View {
     /// Starfish's page was opened from the thread, so it keeps its name:
     /// it stands in the sheet's own place, outside Move's page.
     var starfish = false
+    /// The Send it was opened from, which its Back puts up again on the
+    /// table: that page is gone while Starfish's stands.
+    var back: MoveSentence.Draft?
 }
 
 /// The matrix's columns: their words, and how wide each stands. A narrow
 /// phone narrows them alike in every row, so the figures stay in line.
 enum PrivateMatrix {
-    static var hides: String { PrivatePlaces.Question.hides.words }
-    static var ready: String { PrivatePlaces.Question.soon.words }
-    static var cost: String { PrivatePlaces.Question.cost.words }
-    static var earns: String { PrivatePlaces.Question.earns }
+    static var cost: String { String(localized: "Cost") }
+    static var earns: String { String(localized: "Earns") }
+    static var ready: String { String(localized: "Ready") }
     /// Send's first column: what is in the place already.
     static var have: String { String(localized: "You have") }
-    static var sendWords: [String] { [have, ready, cost, earns] }
-    static let widths: [CGFloat] = [74, 72, 68, 52]
+    static var sendWords: [String] { [have, cost, earns, ready] }
+    /// "$12,345" beside "0.25%+", "Varies" and "15m".
+    static let widths: [CGFloat] = [80, 72, 66, 48]
     /// The marks' column under the table's name, kept at every phone's width:
     /// as wide as a mark alone, "private" ran into "You have".
     static let titleWidth: CGFloat = 50
     /// How far a head of two lines stands over its one-line place. The list
     /// it leads gives it this much above its own top.
     static let headRise: CGFloat = 20
-    /// Route it's order: Gets, Hides, Ready, Cost.
+    /// The split's: what each gets, then the table's own three.
     static var gets: String { String(localized: "Gets") }
-    static var routeWords: [String] { [gets, hides, ready, cost] }
-    /// "$1,200" beside "Sender", "15 min" and "$6.00".
-    static let routeWidths: [CGFloat] = [72, 80, 76, 58]
+    static var routeWords: [String] { [gets, cost, earns, ready] }
+    static let routeWidths: [CGFloat] = [80, 70, 68, 52]
 
     struct Cell {
         let word: String
         /// Nil is not known: a dash.
         let figure: String?
-        /// Strictly ahead in its column.
+        /// The place in hand while you split.
         var leads = false
         /// Nothing there: said in the grey.
         var quiet = false
@@ -600,9 +606,8 @@ private struct PrivateMatrixHead: View {
 /// opens says the name before anything is held, and VoiceOver says it here.
 /// Starfish and Tacit wear one mark: Starfish's card is the dark one.
 private struct PrivatePlaceCard: View {
+    /// Said aloud.
     let name: String
-    /// Its name aloud.
-    let said: String
     let mark: String
     let band: HomePlaceBand.Tint
     let cells: [PrivateMatrix.Cell]
@@ -655,7 +660,7 @@ private struct PrivatePlaceCard: View {
     }
 
     private var spoken: String {
-        ([said] + cells.map { "\($0.word): \($0.said ?? $0.figure ?? unread)" }
+        ([name] + cells.map { "\($0.word): \($0.said ?? $0.figure ?? unread)" }
             + [held.map { String(localized: "You have \($0)") }, also].compactMap { $0 }).joined(separator: ", ")
     }
 

@@ -73,7 +73,7 @@ struct ReceiveCards: View {
     /// The addresses made for one payment, which need no account of yours.
     private static let oneTime = ["pools", "railgunOpen"]
     /// Between the two cards.
-    private static let gap = DS.Space.s2 + DS.Space.hair
+    private static let gap = DSChoiceCard<EmptyView>.gap
     /// How far a card goes down under what lands on it.
     private static let dip: CGFloat = 5
 
@@ -175,7 +175,7 @@ struct ReceiveCards: View {
         let indent = atRows ? 0 : Metrics.mark + Metrics.beside
         let metrics = Metrics(unit: unit, half: half, whole: whole, rows: both ? 2 : max(3, shown.count),
                               said: said != nil && !open && sharing == nil)
-        return ReceiveCardShell(height: open || sharing != nil ? whole : half, name: Text("Private"),
+        return DSChoiceCard(height: open || sharing != nil ? whole : half, name: Text("Private"),
                                 says: (said?.lines ?? []).joined(separator: ". ")) {
             tapPrivate(places, choices)
         } content: {
@@ -246,11 +246,11 @@ struct ReceiveCards: View {
                         .allowsHitTesting(false)
                         Spacer(minLength: 0)
                         if busy?.id == id {
-                            ReceiveKey(word: busy?.words ?? "")
+                            DSCardKey(word: busy?.words ?? "")
                         } else if !both, listed.contains(where: { $0 != id && ReceivePlaces.home($0) == ReceivePlaces.home(id) }) {
                             button(Text("Choose"), says: Text("Choose a \(ReceiveWords.name(ReceivePlaces.home(id))) address")) {
                                 change { receive.copied = nil; receive.opened = .place(ReceivePlaces.home(id)) }
-                            } label: { ReceiveKey(word: String(localized: "Choose")) }
+                            } label: { DSCardKey(word: String(localized: "Choose")) }
                         } else if door?.toMake ?? true {
                             getKey(ask)
                         } else {
@@ -274,14 +274,14 @@ struct ReceiveCards: View {
         let ask = receive.ask
         Group {
             if let busy, news?.id == busy.id || choices.contains(busy.id) {
-                ReceiveKey(word: busy.words)
+                DSCardKey(word: busy.words)
             } else if let news, let act = news.act {
                 let word = switch act {
                 case .pay: String(localized: "Pay")
                 case .finish: String(localized: "Finish")
                 case .again: String(localized: "Try again")
                 }
-                button(Text(verbatim: word)) { act_(act, news) } label: { ReceiveKey(word: word, white: true) }
+                button(Text(verbatim: word)) { act_(act, news) } label: { DSCardKey(word: word, white: true) }
             } else if let copied = receive.copied, choices.contains(copied) {
                 addressKeys(copied)
             } else if let news, news.sameAddress {
@@ -289,7 +289,7 @@ struct ReceiveCards: View {
             } else if choices.count > 1 {
                 button(Text("Choose"), says: Text("Choose a private address")) {
                     change { receive.copied = nil; receive.opened = .fitting }
-                } label: { ReceiveKey(word: String(localized: "Choose")) }
+                } label: { DSCardKey(word: String(localized: "Choose")) }
             } else if let one = choices.first, let place = places.first(where: { $0.id == one }) {
                 if ask.given(place.doors)?.toMake ?? true { getKey(ask) } else { addressKeys(one) }
             }
@@ -329,7 +329,7 @@ struct ReceiveCards: View {
     /// with none asked, its key asks which and goes on from there.
     private func getKey(_ ask: ReceiveAsk) -> some View {
         button(Text("Get"), says: Text("Get a \(ask.token ?? ReceiveWords.name("tacit")) address")) { get(ask) } label: {
-            ReceiveKey(word: String(localized: "Get"))
+            DSCardKey(word: String(localized: "Get"))
         }
     }
 
@@ -348,7 +348,7 @@ struct ReceiveCards: View {
             : door == nil ? nil : news(in: ["public"]).map(Said.init)
         let up = sharing || said != nil
         let metrics = Metrics(unit: unit, half: half, whole: whole, rows: 4, said: said != nil && !sharing)
-        return ReceiveCardShell(height: sharing ? whole : half, name: Text("Public"),
+        return DSChoiceCard(height: sharing ? whole : half, name: Text("Public"),
                                 says: (said?.lines ?? []).joined(separator: ". ")) {
             if receive.sharing != nil { change { receive.sharing = nil } }
             else if let door { if !nowhere { copy("public", door) } }
@@ -431,11 +431,8 @@ struct ReceiveCards: View {
             let left = DS.Space.s4, top = middle(up: up) - Self.mark / 2
             guard let i = worn.firstIndex(of: id) else { return (left + Self.mark / 4, top + Self.mark / 4, Self.mark / 2, false) }
             if open { return (left, list + row * (CGFloat(i) + 0.5) - Self.rowMark / 2, Self.rowMark, true) }
-            switch worn.count {
-            case 1: return (left, top, Self.mark, true)
-            case 2: return (left + 12 * CGFloat(i), top + 12 * CGFloat(i), 20, true)
-            default: return (left + 17 * CGFloat(i % 2), top + 17 * CGFloat(i / 2), 15, true)
-            }
+            let at = DSMarkCluster.seat(i, of: worn.count, side: Self.mark)
+            return (left + at.x, top + at.y, at.side, true)
         }
     }
 
@@ -479,16 +476,16 @@ struct ReceiveCards: View {
         let payers = placeOpen == nil || id == "public" ? nil : ReceiveWords.payers(door)
         return HStack(spacing: 0) {
             button(payers.map { Text("Share the address for \($0)") } ?? Text("Share the \(name) address")) { change { receive.sharing = id } } label: {
-                ReceiveKey(glyph: "square.and.arrow.up", bare: bare)
+                DSCardKey(glyph: "square.and.arrow.up", bare: bare)
             }
             button(copied ? Text("Copied") : payers.map { Text("Copy the address for \($0)") } ?? Text("Copy the \(name) address")) {
                 if let door { copy(id, door) }
             } label: {
-                ReceiveKey(glyph: copied ? "checkmark" : "doc.on.doc", white: copied, bare: bare && !copied)
+                DSCardKey(glyph: copied ? "checkmark" : "doc.on.doc", white: copied, bare: bare && !copied)
             }
         }
         // Their own touch runs past each; their edges stand where a word's does.
-        .padding(.trailing, -ReceiveKey.past)
+        .padding(.trailing, -DSCardKey.past)
     }
 
     private func button<Label: View>(_ name: Text, says: Text? = nil, act: @escaping () -> Void,
@@ -746,94 +743,6 @@ private struct ReceiveTurn: ViewModifier {
     }
 }
 
-/// A card's material and its own tap, under the keys that stand on it.
-private struct ReceiveCardShell<Content: View>: View {
-    let height: CGFloat
-    let name: Text
-    let says: String
-    let act: () -> Void
-    @ViewBuilder let content: () -> Content
-    @State private var pressed = false
-
-    private var shape: UnevenRoundedRectangle { HomePlaceBand.shape(last: true) }
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            Button(action: act) { Color.clear.contentShape(Rectangle()) }
-                .buttonStyle(ReceiveCardPress(pressed: $pressed))
-                .accessibilityLabel(name)
-                .accessibilityValue(Text(verbatim: says))
-            content()
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .frame(height: height, alignment: .top)
-        .background { shape.fill(HomePlaceBand.face) }
-        .clipShape(shape)
-        .cardEdge(shape, brand: true)
-        .scaleEffect(pressed ? 0.985 : 1)
-        .animation(DS.Motion.press, value: pressed)
-        .accessibilityElement(children: .contain)
-    }
-}
-
-/// A card's press, reported so the card can dip as a whole: its face is drawn
-/// outside the button's label.
-private struct ReceiveCardPress: ButtonStyle {
-    @Binding var pressed: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .onChange(of: configuration.isPressed) { _, now in pressed = now }
-    }
-}
-
-/// A small key on a Receive card: a word, or a symbol. White is the one that
-/// waits on you, and the tick of an address copied; `bare` is the symbol with
-/// no key under it, down a list of several.
-private struct ReceiveKey: View {
-    var word: String? = nil
-    var glyph: String? = nil
-    var white = false
-    var bare = false
-    @Environment(\.keyDown) private var down
-
-    static let size = CGSize(width: 42, height: 35)
-    /// How far a key's touch runs past its sides.
-    static let past = DS.Space.s1
-
-    var body: some View {
-        let face = Group {
-            if let word {
-                Text(verbatim: word)
-                    .dsText(.body20).fontWeight(.semibold)
-                    .lineLimit(1).fixedSize()
-                    .padding(.horizontal, DS.Space.s3)
-            } else if let glyph {
-                Image(systemName: glyph)
-                    .dsGlyph(.body, weight: .semibold)
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: Self.size.width)
-            }
-        }
-        .foregroundStyle(white ? DS.page : DS.textPrimary)
-        .frame(minHeight: Self.size.height)
-        // At the largest type the name keeps the room, and a symbol its key.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        Group {
-            if bare {
-                face.opacity(down ? 0.5 : 1).animation(DS.Motion.press, value: down)
-            } else if white {
-                face.keyInside(fill: DS.textPrimary)
-            } else {
-                face.keyInside()
-            }
-        }
-        .padding(.horizontal, glyph == nil ? 0 : Self.past)
-        .frame(minHeight: DS.Hit.min)
-        .contentShape(Rectangle())
-    }
-}
-
 /// **SHARE IS A MESSAGE.** What whoever pays will read, in a bubble, as it
 /// will be sent: what to send, where, the least, and the address. An amount is
 /// asked only here, and never has to be given: most people are owed a sum,
@@ -916,12 +825,12 @@ private struct ReceiveShare: View {
         .frame(width: 140)
         .background {
             RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
-                .fill(DS.surfaceWell).frame(height: ReceiveKey.size.height)
+                .fill(DS.surfaceWell).frame(height: DSCardKey.size.height)
         }
     }
 
     @ViewBuilder private var send: some View {
-        let key = ReceiveKey(word: String(localized: "Share"))
+        let key = DSCardKey(word: String(localized: "Share"))
         if let later {
             Button { typing = false; later() } label: { key }.buttonStyle(PressKeyInside())
         } else if let address {

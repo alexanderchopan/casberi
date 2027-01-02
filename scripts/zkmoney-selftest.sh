@@ -682,9 +682,9 @@ awk '/case .address\(let address\):/{a=NR} /setUpTagPayment\(\)/{s=NR} /case .no
   || { echo "✗ a tag that resolves no longer sets up its payment"; exit 1; }
 # An @name stays typed (it may be a Venmo, Revolut or Wise
 # handle): To offers the zk.money tag as a row, and its tap reads it as the tag.
-grep -q 'let atTag = peerApp == nil ? ZkMoneyWire.atTag(typed) : nil' "$SEND" \
-  && grep -q 'toRow(atTag, sub: "zk.money", mark: atTag)' "$SEND" \
-  && grep -q 'to = atTag' "$SEND" \
+grep -q 'if let tag = ZkMoneyWire.atTag(typed) {' "$SEND" \
+  && grep -q 'out.append(.init(id: tag.lowercased(), title: tag, trail: "zk.money", face: .named(tag)) {' "$SEND" \
+  && grep -q '                to = tag$' "$SEND" \
   || { echo "✗ To no longer offers @name as a zk.money tag"; exit 1; }
 grep -q 'ZkMoney.notePaid(MoveSentence.paidTags(batch))' Casberi/Casberi/Model/MoveRun.swift \
   || { echo "✗ a tag paid from Send is not remembered: Activity says zk.money for it"; exit 1; }
@@ -694,7 +694,7 @@ awk '/static func unsavedTags\(_ batch: \[Chain.Item\]\) -> \[String\] \{/,/^   
 awk '/static func sendableCounterparty\(_ thing: Thing\) -> String\? \{/,/^    }/' "$SEND" \
   | grep -q 'let tag = ZkMoney.paidTag(at: thing.counterpartyAddress ?? "") {' \
   || { echo "✗ Again on a tag you paid is gone, or it would send to the spent address"; exit 1; }
-grep -q 'let tags = ZkMoneyWire.savedTags(ContactBook.shared.all.map { ($0.id, $0.name) }, query: q)' "$SEND" \
+grep -q 'for tag in ZkMoneyWire.savedTags(ContactBook.shared.all.map { ($0.id, $0.name) }, query: q) {' "$SEND" \
   || { echo "✗ a saved tag is no longer in Send's To list"; exit 1; }
 grep -q 'if !received, let tag = ZkMoney.paidTag(at: cp) {' "$ING" \
   || { echo "✗ Activity no longer names the tag a deposit address was for"; exit 1; }

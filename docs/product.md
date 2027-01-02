@@ -185,8 +185,8 @@ One scroll and the only root.
   the phone loses the money; Settings keeps saying "Not backed up". Any other
   stays away until it has something new to say.
 - **Make private** is asked once, the same way, when public money arrives,
-  and opens Make private's thread with that token answered on the network it
-  arrived on, asking how much each private place gets (below). It
+  and opens Send on Make private's table with that token in From, on the
+  network it arrived on (below). It
   stays until you put it off, swipe it away, or that token goes private or is
   spent, across launches (2026-12-23: it was lost at the next launch, and by a
   tap that only looked).
@@ -396,11 +396,13 @@ pages.
   To is the one search (2026-12-07).
 - **Make private is Send with its To open, never a verb.**
   People who want "my USDC, private" do not think of Send, and could not
-  tell the places apart. So the places are one table (You have, Ready, Cost,
-  Earns), named Make private, and it stands in Send's To always. All
+  tell the places apart. So the places are one table (You have, Cost, Earns,
+  Ready), named Make private, one tap into Send's To: its first card, Yours,
+  private. The table stood on To itself, over the contacts and the apps, and
+  a list that long answered nobody quickly. All
   four columns stand before a token is in From, since two alone read as a
-  table cut off: Cost is then each place's share, and a rate that differs by
-  token says "Varies":
+  table cut off: Cost is then each place's share with a plus for the
+  network's fee, and a rate that differs by token says "Varies":
   whoever taps Send can compare them without knowing another page exists.
   Nothing standing on a screen is called Make private: a pink line under
   Home's keys and a row in a token's long press both opened Send under a
@@ -415,18 +417,22 @@ pages.
   since it asks something Send does not. Every receipt those doors end in
   is titled "Make private".
   **The table is a small matrix, like offers:** the places as Home's cards
-  under four words: You have, Ready, Cost, Earns. It asks nothing more. Five
+  under four words: You have, Cost, Earns, Ready. What is yours leads, then
+  what it takes and gives, then how long. It asks nothing more. Five
   choices that changed a line on each card were a lot to read, and made you
   ask five times to compare once. Each cell is a word or a number:
   You have is your balance in the place, which is what says the place is
-  yours and the money stays yours; Cost is the place's own fee
-  on what you hold ("10¢"). The cards carry marks and no names, so the
+  yours and the money stays yours; Cost is everything the move takes, the
+  place's own fee on what you hold and the network's, since a place whose own
+  fee is nothing is not free and on a small amount the network's is most of
+  it; Ready is as short as a clock ("15m", "1h", and "1h+" where a place
+  gives no far end). The cards carry marks and no names, so the
   figures have room: you choose by the figures, and the place's page says its
   name. Starfish and Tacit wear one logo, so Starfish's card is the
   dark one, Tacit's orange burnt nearly black, wherever it stands. VoiceOver says the name and every figure in full. Who a payment from a
   place hides is not a column: "Both" and "Sender" told nobody anything, so
-  it is said aloud on the card and told when you pay. Places stand A–Z, nothing is called best, the
-  figure strictly ahead in its column is heavier, and what is not known is a
+  it is said aloud on the card and told when you pay. Places stand A–Z, nothing is called best or drawn
+  heavier for being ahead (one bold figure a column read as a mistake), and what is not known is a
   dash, never a guess: a fee not read, and the cost from Base or Robinhood,
   whose crossing takes a fee of its own. A tap on a place opens its own page with the
   token in hand and the keys up, Max on them, and its back returns to the
@@ -481,13 +487,13 @@ pages.
   so. An account Privacy Pools does not know yet makes its first move from
   Ethereum, and the other places take it there too, a reply away. This is
   Yours over speed: no server of Casberi's carries it.
-- **When money arrives, Make private asks how much goes where.** It is the
-  same page and keeps its name: making it private is what the person is
-  doing, and dividing it is only how. Money that
-  arrives in public is waiting for somewhere to go, and one place is seldom
-  the whole answer: some where it is ready in minutes, some where it earns.
-  Home's ask when money arrives opens it. The columns are Gets, Hides, Ready
-  and Cost. A tap on a place picks it; 25%, 50% and Max, the keys every
+- **Money can be split between places.** One place is seldom the whole
+  answer: some where it is ready in minutes, some where it earns. Under the
+  table a quiet row, Split between places, asks how much goes where, and its
+  Back returns to the table. Home's ask when money arrives opens the table,
+  as every door does: it opened the split, so the same words led to two
+  pages. The columns are Gets, Cost, Earns and Ready.
+  A tap on a place picks it; 25%, 50% and Max, the keys every
   amount page has, give it that share of the whole, or all that is still free, never more
   than is free, so nothing is taken from another place; the lit key again gives its part back. The keys stand
   in the foot while a place is in hand, so nothing on the page moves for them. Once a part is given the question's bubble says
@@ -530,9 +536,16 @@ pages.
   Safe in one card with its networks. Swap's To is
   the same cards. No Private or Public to pick first: the cards say it. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a
   pre-picked private send opened filled in, and the tokens were never
-  seen). To lists your private places as cards under the word Private, then your public account as Safe's card under Public, each with
-  its balance; Safe takes private money back. Yours lead, then the wallets you follow,
-  then Recent (the last send whole and two more), then Contacts: most sends go between your own places. An address or name may carry its network
+  seen). **To is three cards, where Receive's two stand**:
+  Yours, private (the table above), Address, and Link, with the payment apps
+  under them by name. They are the three answers to who it goes to: you,
+  someone with an address, or anyone you hand a link. It was one list of
+  your places, the wallets you follow, recents, contacts and apps, which took
+  three screens to read. Address opens one list, a line each and no headings:
+  the last send whole to do again, then the wallets you follow, then
+  Contacts. Link stands only where one can hold what is in From. Money that
+  is private already has Yours, public there instead, the way back to your
+  Safe; Privacy Pools' and Aztec's own To are the same cards. An address or name may carry its network
   (ERC-7828 `alice.eth@base`, `0x…@eip155:1#checksum`; ERC-7831
   `alice.eth:base`): Send takes that network and then stays public on it; a
   checksum that doesn't match, or a network Casberi doesn't send on, is

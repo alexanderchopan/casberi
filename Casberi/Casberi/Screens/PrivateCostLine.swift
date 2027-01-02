@@ -14,6 +14,12 @@ struct PrivateCost: Equatable {
             : usd.formatted(.currency(code: "USD").precision(.fractionLength(2)))
     }
 
+    /// The demo's gas price and ETH, one for the table and every page it
+    /// opens: each had its own, so a move cost one thing and then another.
+    static let sampleGasWei = Decimal(300_000_000)
+    static let sampleETH: Double = 3_000
+    static var sampleGasUSD: Double { NSDecimalNumber(decimal: sampleGasWei).doubleValue / 1e18 * sampleETH }
+
     /// The Cost row's figure: "about $0.39", or "under $0.01".
     var amount: String {
         usd < 0.01 ? String(localized: "under $0.01")

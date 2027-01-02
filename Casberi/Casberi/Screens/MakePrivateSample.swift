@@ -45,7 +45,7 @@ struct MakePrivateSample: View {
         }, content: {
             MoveDeckScroll {
                 MoveDeckFacts(facts: [
-                    .init(name: String(localized: "Ready"), value: PrivatePlaces.ready(place, symbol: "USDC")),
+                    .init(name: String(localized: "Ready"), value: PrivatePlaces.takesTime(place, symbol: "USDC")),
                     .init(name: String(localized: "Fee"), value: "$0.60"),
                 ])
             }
