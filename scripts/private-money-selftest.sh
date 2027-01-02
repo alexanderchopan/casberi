@@ -66,6 +66,10 @@ if grep -nE 'static func (relayerFee|relayerQuote|dollarFees)\(' "$MOVE" | grep 
 # A holdings check keeps its own node; every other read is routed.
 use "$ENGINE" '? network.logsUrl.map { PrivacyEngineWire.routed(url, body: text, rpcUrl: network.rpcUrl, logsUrl: $0) } ?? url' "the engine's door no longer routes log reads"
 use "$ENGINE" 'await Self.send(request, to: routed, fallback: url, relayerUrl: network.relayerUrl,' "the engine's door no longer sends the routed request"
+use "$ENGINE" 'let wait = logs ? PrivacyEngineWire.logWait(unanswered: unanswered) : IngestSupport.torWait' "a log window holds a dead circuit for a minute again"
+# A send behind a background read uses it: made again, it stood on "Preparing…" for minutes.
+use "Casberi/Casberi/Model/PrivateWatch.swift" 'if !network.isTest { PrivateOnEthereum.readNow(root) }' "a send waiting behind a background read makes the read again"
+use "Casberi/Casberi/Model/PrivateWatch.swift" 'guard PrivacyEngine.queue.waiting == 0 else { return (found, nil, nil) }' "a waiting send waits on points and earnings too"
 # The standby (2026-12-02): never a log read, never a sent transaction.
 use "$ENGINE" 'standby: Self.standby(for: url, body: text, network: network), service: service)' "the engine's door no longer offers the standby node"
 use "Casberi/Casberi/Model/PrivacyEngineWire.swift" 'return !methods.isEmpty && !methods.contains("eth_getLogs") && !methods.contains("eth_sendRawTransaction")' "the standby could answer a log read or send a transaction"
@@ -762,6 +766,11 @@ check(route(node, #"[{"method":"eth_blockNumber"},{"method":"eth_getLogs"}]"#) =
 check(route(node, #"{"method":"eth_call"}"#) == node, "anything else stays on the network's node")
 check(route("https://api-dev.0xbow.io/x", #"{"method":"eth_getLogs"}"#) == "https://api-dev.0xbow.io/x", "another host is never routed")
 check(route(node, nil) == node && route(node, "not json") == node, "no body stays")
+// A node that takes a log window and never answers is left, and asked again.
+let window = #"{"method":"eth_getLogs","params":[]}"#
+check(W.logWait(unanswered: 0) * 2 < 20 && W.logWait(unanswered: 2) * 2 > 60 && W.readsLogs(window) && !W.readsLogs(#"{"method":"eth_call"}"#), "a log window is left soon the first time, and given longer after")
+check(W.asksAgain(unanswered: 2, relayer: false, body: window) && !W.asksAgain(unanswered: 3, relayer: false, body: window), "a log window is asked three times, then it is an outage")
+check(W.asksAgain(unanswered: 1, relayer: true, body: nil) && !W.asksAgain(unanswered: 1, relayer: false, body: #"{"method":"eth_call"}"#), "the relayer is asked again, and a small read goes to the standby")
 check(W.missesHead(#"{"error":{"message":"block range extends beyond current head block"}}"#), "past the head goes back")
 check(!W.missesHead(#"{"result":[]}"#), "an answer stays")
 check(W.throttled(status: 429, body: "") && W.throttled(status: 200, body: #"{"error":{"message":"Too Many Requests"}}"#), "a 429 is waited out")
@@ -1323,6 +1332,7 @@ mutate "the long-length head" "$TX" 's/if length < 56 \{/if length < 256 {/'
 mutate "parity 0 is a zero byte" "$TX" 's/\.bytes\(yParity == 0 \? \[\] : \[1\]\)/.bytes([UInt8(yParity)])/'
 mutate "r keeps its leading zero" "$TX" 's/\.bytes\(TestnetTx\.stripped\(r\)\)/.bytes(r)/'
 mutate "every request goes to the logs node" "$WIRE" 's/rpcMethods\(body\)\.contains\("eth_getLogs"\)/!rpcMethods(body).isEmpty/'
+mutate "a log window nobody answered fails the read" "$WIRE" 's/\(relayer \|\| readsLogs\(body\)\)/relayer/'
 mutate "past the head is an answer" "$WIRE" 's/body\.range\(of: "beyond current head", options: \.caseInsensitive\) != nil/body.isEmpty/'
 mutate "the fee cap forgets the price can double" "$TX" 's/max\(gasPrice \* 2, t\) \+ t/max(gasPrice, t) + t/'
 mutate "the fresh key ignores its index" "$FRESH" 's/let message = domain \+ bigEndian\(index\) \+ bigEndian\(counter\)/let message = domain + bigEndian(counter)/'

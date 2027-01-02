@@ -453,6 +453,20 @@ enum PrivacyEngineWire {
         return logs
     }
 
+    /// How long a log window is waited on before another circuit asks it. A
+    /// read of the pool is some ninety windows, each answered in 2 s, and MEV
+    /// Blocker takes one request in six and never answers it: at 60 s a
+    /// circuit, a send stood on "Preparing…" for a quarter of an hour. Left
+    /// soon the first time, and given longer each time after, for a slow Tor.
+    static func logWait(unanswered: Int) -> TimeInterval { [8, 20, 40][min(max(unanswered, 0), 2)] }
+    static func readsLogs(_ body: String?) -> Bool { rpcMethods(body).contains("eth_getLogs") }
+
+    /// Whether a request nobody answered is asked again: the relayer's and a
+    /// log window, twice more. One window lost fails the whole read.
+    static func asksAgain(unanswered: Int, relayer: Bool, body: String?) -> Bool {
+        unanswered < 3 && (relayer || readsLogs(body))
+    }
+
     /// The history node lags the head by a block, and answers a range that
     /// reaches past it with an error: that request goes back to the node.
     static func missesHead(_ body: String) -> Bool {

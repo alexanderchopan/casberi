@@ -441,6 +441,7 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         // A small read leaves a dead circuit in 20 s, as Railgun's does: the
         // page can't abort a request it handed over, so the SDK's own timeout
         // never ended one and a stalled circuit held a proof for minutes.
+        // A log window's wait is its own, by the try (`sendOnce`).
         let wait = RailgunTrouble.wait(methods: PrivacyEngineWire.rpcMethods(text))
         Task { @MainActor in
             let answer = await IngestSupport.$torWait.withValue(wait) {
@@ -497,8 +498,14 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         var request = request
         request.url = url
         var unanswered = 0
+        let sent = request.httpBody.map { String(decoding: $0, as: UTF8.self) }
+        let logs = PrivacyEngineWire.readsLogs(sent)
         for attempt in 0..<6 {
-            guard let (data, http) = await IngestSupport.sendRequest(request, service: service) else {
+            let asked = Date()
+            let wait = logs ? PrivacyEngineWire.logWait(unanswered: unanswered) : IngestSupport.torWait
+            let answer = await IngestSupport.$torWait.withValue(wait) { await IngestSupport.sendRequest(request, service: service) }
+            if logs { privateLog("privacyEngine| log window | %.1f s", Date().timeIntervalSince(asked)) }
+            guard let (data, http) = answer else {
                 // The relayer's front end refuses some Tor exits, and a quote
                 // or a relay that dies there is the whole move (measured
                 // 2026-10-26: two of two failed on one circuit). Its
@@ -507,7 +514,7 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
                 unanswered += 1
                 let relayer = url.host?.lowercased() == URL(string: relayerUrl)?.host?.lowercased()
                 NSLog("privacyEngine| no answer | %@ | try %d", url.host ?? "?", unanswered)
-                if relayer, unanswered < 3 { continue }
+                if PrivacyEngineWire.asksAgain(unanswered: unanswered, relayer: relayer, body: sent) { continue }
                 return nil
             }
             let text = String(decoding: data.prefix(2048), as: UTF8.self)

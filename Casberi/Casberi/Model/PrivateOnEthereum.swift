@@ -390,12 +390,19 @@ enum PrivateOnEthereum {
     private(set) static var warm: (id: String, at: Date)?
     static let warmFor: TimeInterval = 120
 
+    /// A background read opened and read `root`: a send waiting behind it, or
+    /// opened soon after, proves on that read instead of making it again.
+    /// Called inside `exclusive`, right after `discover`.
+    static func readNow(_ root: String) { warm = (root, .now) }
+
     static func prewarm() async {
         guard let account, PrivateMainnet.on else { return }
         if let w = warm, w.id == account, Date().timeIntervalSince(w.at) < warmFor / 2 { return }
         let t = Date()
         do {
             try await PrivacyEngine.exclusive {
+                // Read while this waited its turn (`readNow`): not read twice.
+                if let w = warm, w.id == account, Date().timeIntervalSince(w.at) < warmFor / 2 { return }
                 _ = try await open(account, reason: nil)
                 PrivateMoneyStore.shared.reconcile(try await PrivacyEngine.shared.discover(), root: account, network: network)
                 warm = (account, .now)
