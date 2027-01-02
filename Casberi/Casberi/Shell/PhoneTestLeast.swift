@@ -23,7 +23,8 @@ final class PhoneTestLeast {
     private(set) var pools = 0.0042
     private(set) var poolsFromBase = 0.005
     private(set) var poolsLink = 0.0035
-    private(set) var poolsOut = 0.0004
+    private(set) var poolsOut = 0.0011
+    private(set) var poolsSwap = 0.0007
     private(set) var poolsAway = 0.0015
     /// The Tide Pool's two fees, and ten of its relay's tip, which may be a
     /// tenth of what comes out at most. Each follows gas.
@@ -103,9 +104,12 @@ final class PhoneTestLeast {
         }
         if let fee {
             poolsFee = fee
-            poolsOut = Self.up(fee * 1.4, 4)
+            // A send is refused when its fee is over half of it
+            // (`RelayFeeRule.holds`), and gas moves while it proves.
+            poolsOut = Self.up(fee * 2.4, 4)
+            poolsSwap = Self.up(fee * 1.4, 4)
             // The withdrawal's fee, the deposit's gas, and the least Across carries.
-            if let gas { poolsAway = Self.up(fee * 1.25 + gas * 200_000 * 1.5 + 0.00035, 4) }
+            if let gas { poolsAway = Self.up(max(fee * 2.4, fee * 1.25 + gas * 200_000 * 1.5 + 0.00035), 4) }
         }
         pools = 0.0041
         if let gas { tide = Self.up(gas * 13_500_000, 4) }
@@ -128,8 +132,8 @@ final class PhoneTestLeast {
         unread = [(eth == nil, "ETH's price"), (gas == nil, "gas"), (starfishFees == nil, "Starfish"), (poolsFee == nil, "Privacy Pools"),
                   (acrossFee == nil, "Across")].filter(\.0).map(\.1)
         if unread?.isEmpty == true { readAt = .now }
-        NSLog("phoneTests| least | unread %@ | across %g | starfish in %g link %g as %g swap %g tac %g | pools %g base %g link %g out %g away %g | railgun $%g",
-              unread?.joined(separator: ", ") ?? "-", across, starfishIn, starfishLink, starfishAs, starfishSwap, starfishTAC, pools, poolsFromBase, poolsLink, poolsOut, poolsAway, railgun)
+        NSLog("phoneTests| least | unread %@ | across %g | starfish in %g link %g as %g swap %g tac %g | pools %g base %g link %g out %g swap %g away %g | railgun $%g",
+              unread?.joined(separator: ", ") ?? "-", across, starfishIn, starfishLink, starfishAs, starfishSwap, starfishTAC, pools, poolsFromBase, poolsLink, poolsOut, poolsSwap, poolsAway, railgun)
     }
 
     /// Across's fee on 2 USDC from Base to Ethereum, which is its gas whatever
@@ -155,7 +159,7 @@ final class PhoneTestLeast {
     func refusal(_ id: String) -> String? {
         let most: [String: (now: Double, most: Double)] = [
             "swap-across": (across, 0.002), "pools-eth": (pools, 0.005), "pools-base": (poolsFromBase, 0.007),
-            "pools-send": (poolsOut, 0.002), "pools-swap": (poolsOut, 0.002), "pools-away": (poolsAway, 0.003), "rail-in": (railgun, 6), "tide-in": (tide, 0.006),
+            "pools-send": (poolsOut, 0.002), "pools-swap": (poolsSwap, 0.002), "pools-away": (poolsAway, 0.003), "rail-in": (railgun, 6), "tide-in": (tide, 0.006),
         ]
         guard let m = most[id] else { return nil }
         if Self.pretend { return nil }
