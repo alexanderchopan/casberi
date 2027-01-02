@@ -37,6 +37,7 @@ extension FeedScreen {
         var usd: [String: Double] = [:]
         var contracts: [String: [(key: String, usd: Double)]] = [:]
         var route: [String: String] = [:]
+        var names: [String: String] = [:]
         for position in portfolio?.positions ?? [] {
             let mine = position.holders.filter { YourAccountDemo.isYours($0.address) }.reduce(0) { $0 + $1.usd }
             guard mine > 0 else { continue }
@@ -45,6 +46,7 @@ extension FeedScreen {
             contracts[symbol, default: []] += position.parts
                 .filter { YourAccountDemo.isYours($0.holder) }
                 .map { (key: $0.key, usd: $0.usd) }
+            if names[symbol] == nil { names[symbol] = position.symbol }
             if route[symbol] == nil, let r = position.route { route[symbol] = r }
         }
         #if DEBUG
@@ -67,7 +69,7 @@ extension FeedScreen {
                 .sorted { $0.value > $1.value }
                 .map(\.key)
             return WatchTokenSheet.Held(
-                symbol: symbol, usd: dollars,
+                symbol: symbol, name: names[symbol], usd: dollars,
                 ids: WatchlistRules.holdingIDs(symbol: symbol, contracts: keys, route: route[symbol],
                                                coingecko: MainnetPrices.ids,
                                                llamaChains: DefiLlamaPrices.chainKey))

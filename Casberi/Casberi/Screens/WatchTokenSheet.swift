@@ -18,7 +18,10 @@ struct WatchTokenSheet: View {
     /// One holding of your own account: its dollars, and the ids it can be
     /// watched under, best first (`WatchlistRules.holdingIDs`).
     struct Held: Equatable {
+        /// In capitals, to match by.
         let symbol: String
+        /// As the token writes itself: cbBTC, not CBBTC.
+        var name: String? = nil
         let usd: Double
         let ids: [String]
     }
@@ -147,10 +150,10 @@ struct WatchTokenSheet: View {
             // Under its own name, on one edge with Popular's.
             DSTrayGroup(String(localized: "Yours"), glyph: "wallet.bifold") {
                 ForEach(Array(offered), id: \.symbol) { h in
-                    row(symbol: h.symbol,
+                    row(symbol: h.name ?? h.symbol,
                         line: unpriced.contains(h.symbol) ? String(localized: "No price")
                                                           : String(localized: "You hold \(WalletValue.payment(h.usd))"),
-                        on: watchedSymbols.contains(h.symbol), busy: looking.contains(h.symbol)) { await watchHeld(h) }
+                        on: watchedSymbols.contains(h.symbol), busy: looking.contains(h.symbol), key: h.symbol) { await watchHeld(h) }
                 }
             }
             .bare(few)
