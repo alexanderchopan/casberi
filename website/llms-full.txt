@@ -63,7 +63,7 @@ Casberi is a wallet. It shows all your money in one place. Use it to buy, earn, 
 | Casberi's fee | None |
 | Source | Public, GPLv3 |
 
-Last updated December 29, 2026 · Describes Casberi 5.0.15. The App Store may be a version behind.
+Last updated January 1, 2027 · Describes Casberi 5.0.16. The App Store may be a version behind.
 
 
 ## Set up
@@ -99,8 +99,8 @@ All your money on one screen. From top to bottom:
 
 |  |  |
 | --- | --- |
-| Shows | Every dollar you have, counted once |
-| Not counted | Wallets you follow |
+| Shows | What you have in Casberi, public and private |
+| Not counted | Linked accounts, and wallets you follow. Each has its own row |
 | Hide it | Tap the balance |
 | See an earlier day | Drag along the line |
 
@@ -174,7 +174,7 @@ Your holdings also show:
 | Widget | Shows |
 | --- | --- |
 | Wallet | Your balance and biggest holdings |
-| Transactions | Money in and out today |
+| Activity | Money in and out today |
 | Watchlist | Your tokens and their day |
 
 
@@ -196,7 +196,7 @@ What you spent this month, and where it went.
 | Subscriptions | What you pay for again and again |
 | Fees | Network fees, by network, and what one send cost on average |
 | Came in | Money from outside: pay, or someone paying your wallet |
-| Transactions | Every one, by day |
+| Activity | Every one, by day |
 | Older transactions | Anything before the month you're looking at |
 
 Spent is places, subscriptions and fees added up. Came in is separate.
@@ -367,7 +367,7 @@ Settings, Security, Export keys.
 
 ## Link an account
 
-Add a bank, card or exchange. Casberi counts it in your balance. It never moves the money.
+Add a bank, card or exchange. Casberi shows what it holds beside your balance. It never moves the money.
 
 1. Press Add something on Home. It may say Link an account.
 2. Pick the app. Search if you don't see it.
@@ -738,7 +738,7 @@ A private send to an Ethereum address checks for a sanctioned address, a lookali
 | You see | What to do |
 | --- | --- |
 | Nothing was sent | Try again. It never reached a network |
-| It may have gone | Check Transactions before you send again |
+| It may have gone | Check Activity before you send again |
 | This send would fail | Read the reason. It names the token or network that refused |
 | Not enough USDC for the fee too | Send less, or add ETH |
 | Fee far above normal | Try later. The fee is over the limit in Fees |
@@ -831,7 +831,7 @@ You send USDC. They get dollars in Venmo, Cash App, PayPal, Revolut, Wise or Zel
 | --- | --- |
 | Pays from | USDC on Base, in your public account |
 | Takes | Under an hour to about a day. The receipt shows the usual time |
-| Cancel | Open it in Transactions and press Cancel send. You get back what no buyer has taken |
+| Cancel | Open it in Activity and press Cancel send. You get back what no buyer has taken |
 | You sign | One transaction: an approval for the exact amount, and the deposit to Peer |
 
 ### Fees
