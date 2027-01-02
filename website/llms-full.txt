@@ -108,7 +108,7 @@ All your money on one screen. From top to bottom:
 
 | Press | You see |
 | --- | --- |
-| All | Your biggest tokens, your linked accounts, and one card for the rest: positions, NFTs, savings goal |
+| All | Your biggest tokens, and one card for the rest: smaller tokens, positions, NFTs |
 | Private | Tacit, Privacy Pools, Railgun, Aztec |
 | Public | Base, Robinhood Chain, Ethereum |
 
@@ -134,15 +134,21 @@ The change you've saved from buys, sends and swaps. See Round-ups.
 
 Interest, rewards and fees you made this month, place by place. Price changes don't count.
 
-### Following
-
-Watch up to five wallets. Add one by address, ENS, .sol or basename. See what each holds and what it did. You can't move its money.
-
 ### Watchlist
 
 The price of any token, and how it moved today. You don't need to own it.
 
+### Following
+
+Watch up to five wallets. Add one by address, ENS, .sol or basename. See what each holds and what it did. You can't move its money.
+
+### Linked
+
+Your linked banks, cards and exchanges, and what they hold in all. Press one to see its transactions. Link an account.
+
 ### Risks
+
+On the Needs you page, under what waits on you.
 
 |  |  |
 | --- | --- |
@@ -197,7 +203,7 @@ What you spent this month, and where it went.
 | Fees | Network fees, by network, and what one send cost on average |
 | Came in | Money from outside: pay, or someone paying your wallet |
 | Activity | Every one, by day |
-| Older transactions | Anything before the month you're looking at |
+| The month before | Its name is at the foot of the list, like November. Press it to go back a month |
 
 Spent is places, subscriptions and fees added up. Came in is separate.
 
@@ -1281,7 +1287,7 @@ Casberi's own code hasn't. It deploys no contracts. Your public account uses Saf
 
 ### Does it connect to Aztec apps?
 
-No. If you connected one before, open Risks and press Revoke.
+No. If you connected one before, open Needs you and press Revoke.
 
 
 ## How it's built

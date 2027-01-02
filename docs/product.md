@@ -146,8 +146,8 @@ One scroll and the only root.
   of 2h ago" stands on its own line over it, never under it: the balance and the
   places stand where Move's do.
   No address or copy: Receive has them.
-- **The balance** counts every dollar you have, once: your wallets, your private
-  money and what linked apps hold for you, never a wallet you follow. It
+- **The balance** counts what you have in Casberi, once: your public and your
+  private money, never a linked account or a wallet you follow. It
   follows the side you pick. Drag the line and it says what you had that day; a
   tap hides it. "as of 15m ago" shows once the reading is over ten minutes old.
   After your own send or swap lands it is read again at 30 and 150 seconds.
