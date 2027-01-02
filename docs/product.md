@@ -16,8 +16,8 @@ holds to Ethereum's principles: censorship-resistant, open source, private
 and secure (CROPS). It is an Ethereum wallet: it holds and moves no Bitcoin.
 
 **Your money is scattered across apps and your crypto moves in public.
-Casberi Wallet shows you all of it and moves it privately.** The tagline:
-**Keep it moving, privately.** (Ruled 2026-12-21. The 12-19 line, "Your money is
+Casberi Wallet links accounts, shows activity and moves money privately.** The tagline:
+**Keep it moving, privately.** ("Activity", not "balances": the balance is only what is in Casberi, so balances beside linked accounts promised one total, and activity does take them in. The first screen's film still says balances, and the words round it stay in step with it until it is cut again. Ruled 2026-12-21. The 12-19 line, "Your money is
 scattered across apps. Casberi is a wallet that shows you all of it and moves it
 privately.", named one problem and gave two answers, so "privately" answered
 nothing; "moves in public" is the problem it answers, in the answer's own verb.
