@@ -22,21 +22,38 @@
 <p class="lead">Put your tokens to work. Take them back when you want.</p>
 <ol>
 <li>Press <b>Earn</b> on Home.</li>
-<li>Press <b>Deposit</b>. Pick a place, a token and an amount.</li>
+<li>Press <b>Private</b> or <b>Public</b>.</li>
+<li>Press <b>Deposit</b>, then a row in the table. Type the amount.</li>
 <li>Press and hold. Face ID signs.</li>
-<li>To take money out, press <b>Withdraw</b>.</li>
+<li>To take money out, press <b>Withdraw</b>, then a row.</li>
 </ol>
 
+<h2 id="table">What the table says</h2>
+<table class="spec">
+<tr><th>Earns</th><td>The rate for a year. It’s live and changes. <b>Varies</b> means there’s no fixed rate</td></tr>
+<tr><th>You have</th><td>What you have in it now</td></tr>
+<tr><th>Earned</th><td>What it has made since this device first read it</td></tr>
+<tr><th>A dash</th><td>Casberi doesn’t know yet</td></tr>
+</table>
+<p>Below the cards: what you earned each month, and your other positions, like loans and orders.</p>
+
 <h2 id="places">Where you can earn</h2>
+<h3>Private</h3>
+<div class="scroll" tabindex="0"><table class="wide">
+<thead><tr><th>Place</th><th>Tokens</th><th>Network</th><th>You earn</th><th>Getting it back</th></tr></thead>
+<tbody>
+<tr><th>Privacy Pools</th><td>ETH, USDC, USDT</td><td>Ethereum</td><td>Aave interest, privately</td><td>Send it</td></tr>
+<tr><th>Tacit farms</th><td>TAC and another token</td><td>Tacit</td><td>TAC</td><td>Withdraw</td></tr>
+<tr><th>Tide Pool (Tacit)</th><td>ETH, for TAC and ETH or SPX and ETH</td><td>Tacit</td><td>Trading fees</td><td>Withdraw, paid in ETH</td></tr>
+<tr><th>Starfish (Tacit)</th><td>wstETH and others held there</td><td>Tacit</td><td>Lido’s rate on wstETH. Varies on others</td><td>Send it</td></tr>
+</tbody></table>
+</div>
+<h3>Public</h3>
 <div class="scroll" tabindex="0"><table class="wide">
 <thead><tr><th>Place</th><th>Tokens</th><th>Network</th><th>You earn</th><th>Getting it back</th></tr></thead>
 <tbody>
 <tr><th>Aave</th><td>USDC, ETH</td><td>Base, Ethereum</td><td>Interest from borrowers</td><td>Right away</td></tr>
 <tr><th>Olla</th><td>AZTEC</td><td>Ethereum</td><td>Aztec staking rewards</td><td>About a day</td></tr>
-<tr><th>Privacy Pools</th><td>ETH, USDC, USDT</td><td>Ethereum</td><td>Aave interest, privately</td><td>Send it</td></tr>
-<tr><th>Tacit farms</th><td>TAC and another token</td><td>Tacit</td><td>TAC</td><td>Withdraw</td></tr>
-<tr><th>Tide Pool (Tacit)</th><td>ETH, for TAC and ETH or SPX and ETH</td><td>Tacit</td><td>Trading fees</td><td>Withdraw, paid in ETH</td></tr>
-<tr><th>Starfish (Tacit)</th><td>wstETH and others held there</td><td>Tacit</td><td>Lido’s rate on wstETH. Varies on others</td><td>Send it</td></tr>
 </tbody></table>
 </div>
 <p>Rates are live and change. Railgun and Aztec earn nothing. Tacit needs a co-signer.</p>

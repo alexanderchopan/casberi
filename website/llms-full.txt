@@ -17,7 +17,7 @@ Casberi is a wallet. It shows all your money in one place. Use it to buy, earn, 
 |  |  |
 | --- | --- |
 | Home | Your balance, your cards, what needs you, watchlist and risks. |
-| Statement | What you spent this month, subscriptions, fees and every transaction. |
+| Statement | What you spent this month, where it went, fees and every transaction. |
 | Round-ups | Save the change from every buy, send and swap. |
 | Your accounts | Your public account and your private ones. |
 | Link an account | Add a bank, card or exchange. |
@@ -63,7 +63,7 @@ Casberi is a wallet. It shows all your money in one place. Use it to buy, earn, 
 | Casberi's fee | None |
 | Source | Public, GPLv3 |
 
-Last updated January 1, 2027 · Describes Casberi 5.0.16. The App Store may be a version behind.
+Last updated January 2, 2027 · Describes Casberi 5.0.17. The App Store may be a version behind.
 
 
 ## Set up
@@ -116,7 +116,7 @@ Tap a card to open it. The keys below then start from that card. Press and hold 
 
 ### The keys
 
-Buy, Earn, Receive, Send and Swap. Press Receive to see Make private.
+Buy, Earn, Receive, Send and Swap. To make money private, press Send.
 
 ### Needs you
 
@@ -124,7 +124,7 @@ Something to sign, a stuck transfer, a price that rose, a loan close to liquidat
 
 ### This month
 
-The row has the month's name, like December, and what you spent. Press it for your statement: where it went, subscriptions, fees and every transaction.
+The row has the month's name, like December, and what you spent. Press it for your statement: where it went, fees and every transaction.
 
 ### Rounded up
 
@@ -132,7 +132,7 @@ The change you've saved from buys, sends and swaps. See Round-ups.
 
 ### Earned
 
-Interest, rewards and fees you made this month, place by place. Price changes don't count.
+Interest, rewards and fees you made this month. Press it to open Earn. Price changes don't count.
 
 ### Watchlist
 
@@ -189,7 +189,7 @@ Your holdings also show:
 What you spent this month, and where it went.
 
 1. On Home, press the row named for the month, like December.
-2. Tap Places, Subscriptions or Fees to see what's in it.
+2. Tap Places or Fees to see what's in it.
 3. Tap a bar to see another month.
 4. Scroll down for every transaction. Tap one for its receipt.
 
@@ -199,13 +199,12 @@ What you spent this month, and where it went.
 | --- | --- |
 | Bars | What you spent each month, up to six months |
 | Places | Shops and people you paid. See where the most money went, where you paid most often, and every charge |
-| Subscriptions | What you pay for again and again |
 | Fees | Network fees, by network, and what one send cost on average |
 | Came in | Money from outside: pay, or someone paying your wallet |
 | Activity | Every one, by day |
 | The month before | Its name is at the foot of the list, like November. Press it to go back a month |
 
-Spent is places, subscriptions and fees added up. Came in is separate.
+Spent is places and fees added up. Came in is separate.
 
 ### What counts as spent
 
@@ -221,16 +220,15 @@ Spent is places, subscriptions and fees added up. Came in is separate.
 | A card payment still pending | Not until it settles |
 | Wallets you follow | No |
 
-### Subscriptions
+### Charges that repeat
 
 |  |  |
 | --- | --- |
-| Found when | The same charge comes three times, about a month or more apart, at a steady price |
-| Read from | Apple Wallet, Privacy.com and Rocket Money |
-| Missing one? | Press Track a subscription |
-| Shows | The monthly total, and a calendar of what renews when |
-| Not in the total | Anything with no price, or no known schedule |
-| Crypto cards | Not read. The network doesn't say which shop you paid |
+| Where they show | Under Places, like any other charge |
+| Price went up? | Casberi tells you once, with the old price and the new one |
+| Read from | Apple Wallet, Privacy.com and SimpleFIN |
+| Needs | At least three charges, about a month or more apart |
+| Rocket Money | Bills not paid yet are on its own page, under Coming up |
 
 ### Something missing?
 
@@ -321,8 +319,8 @@ One public account. Three private ones. Casberi can't move your money. Only your
 | --- | --- | --- | --- | --- |
 | Public | Any token | Base, Ethereum, Robinhood Chain | Anyone | Receive, Buy |
 | Privacy Pools | ETH, USDC, USDT | Ethereum | You | Make private, Receive |
-| Railgun | Any Ethereum token | Ethereum | You | Make private, or from Railgun |
-| Aztec | ETH, USDC | Aztec | You | Make private, or from Aztec |
+| Railgun | Any Ethereum token | Ethereum | You | Make private, Receive |
+| Aztec | ETH, USDC | Aztec | You | Make private, Receive |
 | Tacit, if you add it | ETH, TAC, DAI, wstETH | Tacit | You. Tacit's servers can read the TAC on its first chain | Make private, Receive |
 
 Money going into or out of a private account is public.
@@ -412,7 +410,7 @@ Use SimpleFIN. It's a paid service, and you subscribe to it yourself.
 - Stripe Your business's payments
 - Wise Balances and transfers
 - Acorns Round-ups, savings and investments
-- Rocket Money Subscriptions and bills
+- Rocket Money Bills coming up
 - App Store Connect How your app is doing
 - Privacy.com Card purchases
 - Bitrefill Gift cards
@@ -501,20 +499,39 @@ Neither goes through Tor.
 Put your tokens to work. Take them back when you want.
 
 1. Press Earn on Home.
-2. Press Deposit. Pick a place, a token and an amount.
-3. Press and hold. Face ID signs.
-4. To take money out, press Withdraw.
+2. Press Private or Public.
+3. Press Deposit, then a row in the table. Type the amount.
+4. Press and hold. Face ID signs.
+5. To take money out, press Withdraw, then a row.
+
+### What the table says
+
+|  |  |
+| --- | --- |
+| Earns | The rate for a year. It's live and changes. Varies means there's no fixed rate |
+| You have | What you have in it now |
+| Earned | What it has made since this device first read it |
+| A dash | Casberi doesn't know yet |
+
+Below the cards: what you earned each month, and your other positions, like loans and orders.
 
 ### Where you can earn
+
+#### Private
+
+| Place | Tokens | Network | You earn | Getting it back |
+| --- | --- | --- | --- | --- |
+| Privacy Pools | ETH, USDC, USDT | Ethereum | Aave interest, privately | Send it |
+| Tacit farms | TAC and another token | Tacit | TAC | Withdraw |
+| Tide Pool (Tacit) | ETH, for TAC and ETH or SPX and ETH | Tacit | Trading fees | Withdraw, paid in ETH |
+| Starfish (Tacit) | wstETH and others held there | Tacit | Lido's rate on wstETH. Varies on others | Send it |
+
+#### Public
 
 | Place | Tokens | Network | You earn | Getting it back |
 | --- | --- | --- | --- | --- |
 | Aave | USDC, ETH | Base, Ethereum | Interest from borrowers | Right away |
 | Olla | AZTEC | Ethereum | Aztec staking rewards | About a day |
-| Privacy Pools | ETH, USDC, USDT | Ethereum | Aave interest, privately | Send it |
-| Tacit farms | TAC and another token | Tacit | TAC | Withdraw |
-| Tide Pool (Tacit) | ETH, for TAC and ETH or SPX and ETH | Tacit | Trading fees | Withdraw, paid in ETH |
-| Starfish (Tacit) | wstETH and others held there | Tacit | Lido's rate on wstETH. Varies on others | Send it |
 
 Rates are live and change. Railgun and Aztec earn nothing. Tacit needs a co-signer.
 
@@ -560,19 +577,24 @@ Casberi takes nothing. Olla's governance can raise its fee to 50%.
 
 Give someone an address. Get paid.
 
-1. Press Receive on Home. Your cards turn into addresses.
-2. Pick the account you want to be paid in.
-3. Press Copy. Send the address to whoever is paying you.
+1. Press Receive on Home.
+2. Pick the token and the network they're sending on. Not sure? Leave them on Any.
+3. Choose Private or Public.
+4. Press copy, or share to send it with an amount.
+
+Private shows only the places that can take that payment. Public is one address for any token on Base, Ethereum or Robinhood Chain.
 
 ### Which address to give
 
-| Account | Who can pay it | What they can send | Ready |
+| Address | Who can pay it | What they can send | Ready |
 | --- | --- | --- | --- |
-| Public account | Any wallet or exchange | Any token on Base, Ethereum or Robinhood Chain | In seconds |
+| Public | Any wallet or exchange | Any token on Base, Ethereum or Robinhood Chain | In seconds |
 | Privacy Pools | Any wallet or exchange | ETH, USDC, USDG | 15 minutes to a few hours |
-| Railgun | Railgun accounts | Ethereum tokens | Not measured |
-| Aztec | Aztec accounts | USDC, WETH | About 20 seconds |
-| Tacit | Tacit accounts, or any wallet at an address you make | ETH, TAC, DAI, wstETH | Minutes |
+| Railgun, any wallet | Any wallet or exchange | DAI, USDT, WBTC, WETH on Ethereum | About an hour |
+| Railgun, 0zk address | Railgun wallets | Ethereum tokens | Not measured |
+| Aztec | Aztec wallets | USDC, WETH | About 20 seconds |
+| Tacit, any wallet | Any wallet | ETH, TAC, DAI, wstETH on Ethereum | Minutes |
+| Tacit ID | Tacit wallets | TAC, ETH | Not measured |
 
 Your public address is the same on all three networks. Don't use it on any other network.
 
@@ -591,11 +613,20 @@ You get a new address for each payment. Your device moves the money into your pr
 
 |  |  |
 | --- | --- |
-| Minimum | About $10, or about 0.005 ETH. The card shows today's |
-| Other tokens | Not moved in. Nor is a dollar on the wrong network |
+| Minimum | About $11, or about 0.005 ETH. The card shows today's |
+| Other tokens | DAI, USDT, WBTC and WETH on Ethereum go to Railgun. Nothing else is moved in, nor a dollar on the wrong network |
 | Base and Robinhood | Across carries it to Ethereum |
 | Approval | 0xBow checks each deposit before you can spend it |
 | New device | Casberi works out the same addresses from your key |
+
+### Get paid in Railgun
+
+|  |  |
+| --- | --- |
+| From any wallet | Give the one-time address. It's the same one Privacy Pools uses: the token decides where the money goes |
+| From a Railgun wallet | Give your 0zk address |
+| Minimum | About $11, from any wallet |
+| Gas | Your private ETH, or ETH sent to the same address |
 
 ### Get paid in Tacit
 
@@ -603,7 +634,7 @@ You get a new address for each payment. Your device moves the money into your pr
 | --- | --- |
 | From Tacit | Give your Tacit ID, tacit1… |
 | From any wallet | Press Get to make an Ethereum address for ETH, TAC, DAI or wstETH. Your co-signer may need to sign. Hold once when the money arrives |
-| Ask for an amount | Request shares a link for TAC, paid on Tacit's site |
+| Ask for an amount | Press share and type it. For TAC, they get a link and pay on Tacit's site |
 
 ### Open a claim link
 
@@ -619,7 +650,8 @@ You get a new address for each payment. Your device moves the money into your pr
 | Public account | Nothing | — |
 | Privacy Pools | Network fee, and 0xBow's vetting fee, read live | The network, 0xBow |
 | Privacy Pools, from Base or Robinhood | Also Across's fee, from the amount | Across |
-| Railgun, Aztec | Nothing | — |
+| Railgun, from any wallet | Network fee, and 0.25% | The network, Railgun |
+| Railgun from Railgun, Aztec | Nothing | — |
 | Tacit, from any wallet | A fee from the payment, when you finish | Tacit's relay |
 | Claim link | Gas, from the link | The network |
 
@@ -631,6 +663,7 @@ Casberi takes nothing.
 | --- | --- | --- |
 | Public account | Public | Public |
 | Privacy Pools | Hidden behind a one-time address | Public |
+| Railgun, from any wallet | Hidden behind a one-time address | Public |
 | Railgun, from Railgun | Hidden | Hidden |
 | Aztec, from Aztec | Hidden | Hidden |
 
@@ -643,7 +676,7 @@ Pay an address, a name, a link, or someone's Venmo or Cash App.
 
 1. Press Send on Home.
 2. From: pick an account and a token.
-3. To: pick someone, or paste an address.
+3. To: pick yourself, an address, a link or a payment app. You can also type an address or a name.
 4. Type the amount, or tap 25%, 50% or Max.
 5. Check the receipt.
 6. Press and hold Hold to send. Face ID signs.
@@ -654,10 +687,12 @@ You can't undo a send. You can take back a claim link nobody has claimed, or a p
 
 | Type | Example | Notes |
 | --- | --- | --- |
+| Yourself | Yours, private | Moves it into a private account. See Make private |
+| Yourself, from a private account | Yours, public | Moves it back to your public account |
 | Address | 0x… | Any address on Base, Ethereum or Robinhood Chain |
 | ENS name | alice.eth | Off Ethereum, uses the address set for that network, or the name's default EVM address. Neither set: refused |
 | Address with a network | alice.eth@base, alice.eth:base, 0x…@eip155:1#checksum | ERC-7828 and ERC-7831. Pays publicly on that network. A wrong checksum is refused |
-| Contact | Anyone in Contacts with a wallet | Press Send on their page |
+| Contact | Anyone in Contacts with a wallet | Press Address, or Send on their page |
 | Private address | 0zk…, an Aztec address, a Tacit ID | Pay it from the same kind of account |
 | .wei name | alice.wei | From Tacit, if the name has a Tacit address |
 
@@ -758,7 +793,7 @@ Send money as a link. They need no app and no wallet address ready.
 
 1. Press Send on Home.
 2. From: pick Privacy Pools, and ETH or USDC.
-3. To: pick Anyone, with a link.
+3. To: press Create on Link.
 4. Type the amount. $5 or more.
 5. Press and hold. Face ID signs.
 6. Press Copy link, Share link or Print, and give it to them.
@@ -1003,18 +1038,35 @@ In From, pick Sweep small tokens. It swaps every token under $1, or $5, in one t
 
 Move tokens into a private account. Hide what you hold and who you pay.
 
-1. Press Receive on Home, then Make private.
-2. Pick a token.
-3. Compare the places. Pick one.
-4. Type the amount.
-5. Press and hold Hold to make private. Face ID signs.
-6. Wait. The card says how long is left.
+1. Press Send on Home.
+2. From: pick a token in your public account.
+3. To: press Yours, private.
+4. Compare the places. Pick one.
+5. Type the amount.
+6. Press and hold Hold to make private. Face ID signs.
+7. Wait. The card says how long is left.
+
+When public money arrives, Home offers Make private. It opens the same table.
+
+### What the table says
+
+|  |  |
+| --- | --- |
+| You have | What you already have there |
+| Cost | The place's fee and the network fee, if you move all of that token |
+| Earns | What it earns in a year. Varies means there's no fixed rate |
+| Ready | How long until it's private. 1h+ means an hour or more |
+| A dash | Casberi doesn't know yet |
+
+### Use more than one place
+
+Press Split between places under the table. Choose how much each place gets. You hold once for each.
 
 ### Pick a place
 
 | Place | Takes | Hides | Ready | Earns |
 | --- | --- | --- | --- | --- |
-| Aztec | ETH, USDC | Both | 5 to 15 minutes | Nothing |
+| Aztec | ETH, USDC, WETH | Both | 5 to 15 minutes | Nothing |
 | Privacy Pools | ETH, USDC, USDT | Sender | 15 minutes to a few hours | Aave's rate, less a fee |
 | Railgun | Any Ethereum token | Both | About an hour | Nothing |
 | Starfish (Tacit) | ETH, TAC, DAI, USDC, USDT, USDS, USDe, BOLD | Both | About 5 minutes | Varies |
@@ -1239,7 +1291,6 @@ Find what you see. Do what it says.
 | A send failed | See Send |
 | A gift card failed | See Buy |
 | A private deposit is stuck | See Take it back |
-| A subscription is missing | Link the card that pays it. Or press Track a subscription. Casberi needs to see the charge twice |
 | Private money is locked | Wait 48 hours. Face ID changed on this device |
 
 Still stuck? Email privacy@casberi.app.

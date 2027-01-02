@@ -21,20 +21,24 @@
 <h1>Receive</h1>
 <p class="lead">Give someone an address. Get paid.</p>
 <ol>
-<li>Press <b>Receive</b> on Home. Your cards turn into addresses.</li>
-<li>Pick the account you want to be paid in.</li>
-<li>Press <b>Copy</b>. Send the address to whoever is paying you.</li>
+<li>Press <b>Receive</b> on Home.</li>
+<li>Pick the token and the network they’re sending on. Not sure? Leave them on <b>Any</b>.</li>
+<li>Choose <b>Private</b> or <b>Public</b>.</li>
+<li>Press copy, or share to send it with an amount.</li>
 </ol>
+<p>Private shows only the places that can take that payment. Public is one address for any token on Base, Ethereum or Robinhood Chain.</p>
 
 <h2 id="which">Which address to give</h2>
 <table class="wide">
-<thead><tr><th>Account</th><th>Who can pay it</th><th>What they can send</th><th>Ready</th></tr></thead>
+<thead><tr><th>Address</th><th>Who can pay it</th><th>What they can send</th><th>Ready</th></tr></thead>
 <tbody>
-<tr><th>Public account</th><td>Any wallet or exchange</td><td>Any token on Base, Ethereum or Robinhood Chain</td><td>In seconds</td></tr>
+<tr><th>Public</th><td>Any wallet or exchange</td><td>Any token on Base, Ethereum or Robinhood Chain</td><td>In seconds</td></tr>
 <tr><th>Privacy Pools</th><td>Any wallet or exchange</td><td>ETH, USDC, USDG</td><td>15 minutes to a few hours</td></tr>
-<tr><th>Railgun</th><td>Railgun accounts</td><td>Ethereum tokens</td><td>Not measured</td></tr>
-<tr><th>Aztec</th><td>Aztec accounts</td><td>USDC, WETH</td><td>About 20 seconds</td></tr>
-<tr><th>Tacit</th><td>Tacit accounts, or any wallet at an address you make</td><td>ETH, TAC, DAI, wstETH</td><td>Minutes</td></tr>
+<tr><th>Railgun, any wallet</th><td>Any wallet or exchange</td><td>DAI, USDT, WBTC, WETH on Ethereum</td><td>About an hour</td></tr>
+<tr><th>Railgun, <code>0zk</code> address</th><td>Railgun wallets</td><td>Ethereum tokens</td><td>Not measured</td></tr>
+<tr><th>Aztec</th><td>Aztec wallets</td><td>USDC, WETH</td><td>About 20 seconds</td></tr>
+<tr><th>Tacit, any wallet</th><td>Any wallet</td><td>ETH, TAC, DAI, wstETH on Ethereum</td><td>Minutes</td></tr>
+<tr><th>Tacit ID</th><td>Tacit wallets</td><td>TAC, ETH</td><td>Not measured</td></tr>
 </tbody></table>
 <p>Your public address is the same on all three networks. <b>Don’t use it on any other network.</b></p>
 
@@ -51,19 +55,27 @@
 <tr><th>Robinhood Chain</th><td>USDG</td><td>ETH sent to the same address</td></tr>
 </tbody></table>
 <table class="spec">
-<tr><th>Minimum</th><td>About $10, or about 0.005 ETH. The card shows today’s</td></tr>
-<tr><th>Other tokens</th><td>Not moved in. Nor is a dollar on the wrong network</td></tr>
+<tr><th>Minimum</th><td>About $11, or about 0.005 ETH. The card shows today’s</td></tr>
+<tr><th>Other tokens</th><td>DAI, USDT, WBTC and WETH on Ethereum go to Railgun. Nothing else is moved in, nor a dollar on the wrong network</td></tr>
 <tr><th>Base and Robinhood</th><td>Across carries it to Ethereum</td></tr>
 <tr><th>Approval</th><td>0xBow checks each deposit before you can spend it</td></tr>
 <tr><th>New device</th><td>Casberi works out the same addresses from your key</td></tr>
 </table>
 <p class="src">Source: <a href="https://github.com/casberi-app/casberi/blob/main/Casberi/Casberi/Model/FreshReceive.swift">FreshReceive.swift</a></p>
 
+<h2 id="railgun">Get paid in Railgun</h2>
+<table class="spec">
+<tr><th>From any wallet</th><td>Give the one-time address. It’s the same one Privacy Pools uses: the token decides where the money goes</td></tr>
+<tr><th>From a Railgun wallet</th><td>Give your <code>0zk</code> address</td></tr>
+<tr><th>Minimum</th><td>About $11, from any wallet</td></tr>
+<tr><th>Gas</th><td>Your private ETH, or ETH sent to the same address</td></tr>
+</table>
+
 <h2 id="tacit">Get paid in Tacit</h2>
 <table class="spec">
 <tr><th>From Tacit</th><td>Give your Tacit ID, <code>tacit1…</code></td></tr>
 <tr><th>From any wallet</th><td>Press <b>Get</b> to make an Ethereum address for ETH, TAC, DAI or wstETH. Your co-signer may need to sign. Hold once when the money arrives</td></tr>
-<tr><th>Ask for an amount</th><td><b>Request</b> shares a link for TAC, paid on Tacit’s site</td></tr>
+<tr><th>Ask for an amount</th><td>Press share and type it. For TAC, they get a link and pay on Tacit’s site</td></tr>
 </table>
 
 <h2 id="link">Open a claim link</h2>
@@ -82,7 +94,8 @@
 <tr><th>Public account</th><td>Nothing</td><td>—</td></tr>
 <tr><th>Privacy Pools</th><td>Network fee, and 0xBow’s vetting fee, read live</td><td>The network, 0xBow</td></tr>
 <tr><th>Privacy Pools, from Base or Robinhood</th><td>Also Across’s fee, from the amount</td><td>Across</td></tr>
-<tr><th>Railgun, Aztec</th><td>Nothing</td><td>—</td></tr>
+<tr><th>Railgun, from any wallet</th><td>Network fee, and 0.25%</td><td>The network, Railgun</td></tr>
+<tr><th>Railgun from Railgun, Aztec</th><td>Nothing</td><td>—</td></tr>
 <tr><th>Tacit, from any wallet</th><td>A fee from the payment, when you finish</td><td>Tacit’s relay</td></tr>
 <tr><th>Claim link</th><td>Gas, from the link</td><td>The network</td></tr>
 </tbody></table>
@@ -94,6 +107,7 @@
 <tbody>
 <tr><th>Public account</th><td>Public</td><td>Public</td></tr>
 <tr><th>Privacy Pools</th><td>Hidden behind a one-time address</td><td>Public</td></tr>
+<tr><th>Railgun, from any wallet</th><td>Hidden behind a one-time address</td><td>Public</td></tr>
 <tr><th>Railgun, from Railgun</th><td>Hidden</td><td>Hidden</td></tr>
 <tr><th>Aztec, from Aztec</th><td>Hidden</td><td>Hidden</td></tr>
 </tbody></table>

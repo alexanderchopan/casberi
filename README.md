@@ -31,7 +31,7 @@ Your money is scattered across apps and your crypto moves in public. Casberi Wal
   - **Receive** at a private or a public address.
   - **Send** publicly, or privately from Privacy Pools, Railgun, Aztec or Tacit, to an address, an ENS name, a contact, a zk.money tag or anyone with a claim link. Send to several at once in one batch, or cash out to Venmo, Cash App, Revolut, Wise, Zelle and PayPal.
   - **Swap** publicly on Uniswap and Aerodrome, across networks with Across, at your price on CoW, in a batch, or sweep small tokens into ETH. Swap privately inside Railgun, Privacy Pools and Tacit.
-- **Your month.** What you spent, what came in, your subscriptions and every transaction, day by day. Round-ups save the change from each move into your private account.
+- **Your month.** What you spent, where it went, what came in and every transaction, day by day. Round-ups save the change from each move into your private account.
 - **Private reads.** Reads that name your wallet go through Tor. A host that refuses Tor is listed first in the app, under Who sees what. No sign-up, no analytics, no server.
 - **Checked on your phone.** Balances proven by Helios and Kohaku, and every signature in plain words before Face ID.
 - **Risks.** Permissions to revoke, a privacy check on your addresses, independent ratings.

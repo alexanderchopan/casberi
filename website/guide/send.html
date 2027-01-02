@@ -23,7 +23,7 @@
 <ol>
 <li>Press <b>Send</b> on Home.</li>
 <li><b>From</b>: pick an account and a token.</li>
-<li><b>To</b>: pick someone, or paste an address.</li>
+<li><b>To</b>: pick yourself, an address, a link or a payment app. You can also type an address or a name.</li>
 <li>Type the amount, or tap <b>25%</b>, <b>50%</b> or <b>Max</b>.</li>
 <li>Check the receipt.</li>
 <li>Press and hold <b>Hold to send</b>. Face ID signs.</li>
@@ -34,12 +34,14 @@
 <table class="wide">
 <thead><tr><th>Type</th><th>Example</th><th>Notes</th></tr></thead>
 <tbody>
+<tr><th>Yourself</th><td><b>Yours, private</b></td><td>Moves it into a private account. See <a href="make-private.html">Make private</a></td></tr>
+<tr><th>Yourself, from a private account</th><td><b>Yours, public</b></td><td>Moves it back to your public account</td></tr>
 <tr><th>Address</th><td><code>0x…</code></td><td>Any address on Base, Ethereum or Robinhood Chain</td></tr>
 <tr><th>ENS name</th><td><code>alice.eth</code></td><td>Off Ethereum, uses the address set for that network, or the name’s default EVM address. Neither set: refused</td></tr>
 <tr><th>Address with a network</th><td><code>alice.eth@base</code>, <code>alice.eth:base</code>, <code>0x…@eip155:1#checksum</code></td><td>ERC-7828 and ERC-7831. Pays publicly on that network. A wrong checksum is refused</td></tr>
-<tr><th>Contact</th><td>Anyone in <b>Contacts</b> with a wallet</td><td>Press <b>Send</b> on their page</td></tr>
+<tr><th>Contact</th><td>Anyone in <b>Contacts</b> with a wallet</td><td>Press <b>Address</b>, or <b>Send</b> on their page</td></tr>
 <tr id="apps"><th>Payment app</th><td>Cash App, PayPal, Revolut, Venmo, Wise, Zelle</td><td>They get dollars. See <a href="payment-apps.html">Payment apps</a></td></tr>
-<tr id="link"><th>Link</th><td><b>Anyone, with a link</b></td><td>They need no app. See <a href="claim-links.html">Claim links</a></td></tr>
+<tr id="link"><th>Link</th><td>Press <b>Create</b></td><td>They need no app. See <a href="claim-links.html">Claim links</a></td></tr>
 <tr id="tags"><th>zk.money tag</th><td>A tag, typed in To</td><td>See <a href="payment-apps.html#tags">zk.money tags</a></td></tr>
 <tr><th>Private address</th><td><code>0zk…</code>, an Aztec address, a Tacit ID</td><td>Pay it from the same kind of account</td></tr>
 <tr><th><code>.wei</code> name</th><td><code>alice.wei</code></td><td>From Tacit, if the name has a Tacit address</td></tr>
