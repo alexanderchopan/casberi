@@ -363,6 +363,17 @@ enum SpendingSource {
         source == EtherFiCash.source ? "ether.fi Cash" : source
     }
 
+    /// **A PENDING CARD CHARGE IS SPENT, A DROPPED HOLD IS NOT.** The money is
+    /// committed, and a day that counted it under a month that did not read as
+    /// more than the month it was in. But a shop that lets a hold go (petrol, a
+    /// hotel) is never heard from again, and its row says Pending for good: two
+    /// weeks on it counts nowhere, in the month or its day.
+    @MainActor
+    static func isDroppedHold(_ thing: Thing, now: Date = .now) -> Bool {
+        [AppleWalletBridge.sourceName, WalletCards.privacySource].contains(thing.source) && thing.tags.contains("Pending")
+            && now.timeIntervalSince(thing.capturedAt) > 14 * 86_400
+    }
+
     @MainActor
     static func charges(from things: [Thing]) -> [Raw] {
         let followed = followedWallets()
@@ -371,7 +382,7 @@ enum SpendingSource {
             switch thing.source {
             case AppleWalletBridge.sourceName, WalletCards.privacySource:
                 guard payer(of: thing) != nil,
-                      !thing.tags.contains("Pending"),
+                      !isDroppedHold(thing),
                       let amount = thing.priceValue, let currency = thing.priceCurrency,
                       let merchant = thing.transferCounterparty, !merchant.isEmpty else { return nil }
                 let refund = thing.tags.contains("Refund")

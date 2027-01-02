@@ -52,6 +52,22 @@ struct WalletCardsTests {
         #expect(WalletActivityMoney.flow(FeedScreen.walletActivityEntries([paid])) == .init())
     }
 
+    /// A day and its month say one figure: a pending charge is in both, and a
+    /// hold no shop ever settled is in neither.
+    @Test func aPendingChargeCountsInItsDayAndItsMonthUntilItIsADroppedHold() {
+        func charge(_ daysAgo: Double, _ state: String) -> Thing {
+            let t = Self.row(source: AppleWalletBridge.sourceName, ref: "applewallet:txn:\(daysAgo)",
+                             tags: ["Card", state], amount: 20, daysAgo: daysAgo)
+            t.transferDirection = "sent"; t.transferAmount = "$20.00"; t.transferCounterparty = "Shop"
+            return t
+        }
+        for (row, counts) in [(charge(1, "Pending"), true), (charge(13, "Pending"), true),
+                              (charge(15, "Pending"), false), (charge(15, "Settled"), true)] {
+            #expect(SpendingSource.charges(from: [row]).map(\.amount) == (counts ? [20] : []))
+            #expect(WalletActivityMoney.flow(FeedScreen.walletActivityEntries([row])).outUSD == (counts ? 20 : 0))
+        }
+    }
+
     /// Checking to Apple Card is one move, so the bank's leg is not money out.
     @Test func aBankTransferToTheAppleCardPairs() {
         let paid = Self.row(source: AppleWalletBridge.sourceName, ref: "applewallet:txn:1",

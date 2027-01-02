@@ -1017,6 +1017,10 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   began says "since Dec 26", and a rise too large for the rate is a deposit.
   The Tide Pool's fees, Uniswap's and Aztec staking rewards say no figure and
   are left out.
+- **A pending card charge is spent.** It counts in its day, the month and
+  Places alike, since the money is committed and a day once read as more than
+  its month. Two weeks on with no settling it is a hold the shop let go of
+  (petrol, a hotel), and counts in none of them. (`SpendingSource.isDroppedHold`)
 - **Places and Fees are lines of the month, never pages.** A
   tap on a line brings what it is made of out under it, and a second tap
   puts it back; one is out at a time. Each had a page, and each page said

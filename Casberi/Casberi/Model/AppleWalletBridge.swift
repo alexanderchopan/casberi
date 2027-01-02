@@ -669,7 +669,8 @@ enum AppleWalletBridge {
     /// here deletes a row FinanceKit no longer mentions — a reconcile pass
     /// would have to distinguish "gone" from "outside this page", and
     /// `maxPerPass` truncation makes that unsafe to guess at. So a dropped hold
-    /// stays as a phantom pending row, uncounted, and drags this floor with it;
+    /// stays as a phantom pending row, uncounted after two weeks
+    /// (`SpendingSource.isDroppedHold`), and drags this floor with it;
     /// `maxHealbackDays` is what stops it dragging forever. Fix it by measuring
     /// what FinanceKit really does with a released hold on a real device — it
     /// is not knowable from the SDK's interface.
