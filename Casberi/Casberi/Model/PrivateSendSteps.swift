@@ -310,6 +310,9 @@ final class PrivateSendSteps {
 
     /// The send behind the sheet failed in the caller's own code.
     func failAway(_ reason: String, complete: Bool = false, nothingMoved: Bool = false, next: String? = nil) {
+        #if DEBUG && targetEnvironment(simulator)
+        PhoneTests.rehearsed(reason)
+        #endif
         toldAway()
         guard var current = away, current.isRunning else { return }
         current.ended = .now
@@ -333,6 +336,9 @@ final class PrivateSendSteps {
 
     /// The send behind the sheet came back good and the engine never said so.
     func finishAway() {
+        #if DEBUG && targetEnvironment(simulator)
+        PhoneTests.rehearsed(nil)
+        #endif
         toldAway()
         guard var current = away, current.isRunning else { return }
         current.ended = .now

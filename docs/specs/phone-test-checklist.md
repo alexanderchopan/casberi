@@ -72,8 +72,9 @@ real servers. It can't say the money lands.
 **Made for real by the test account** (`scripts/money-real-run.sh`, started by
 a person): sends, swaps, a lend, a limit order, Across, Privacy Pools, Aztec and
 Railgun, in the order that reuses the same money. `--list` says what is left
-and what it needs. A limit order it places stays open until it ends. Tide Pool,
-Tacit and Starfish need a co-signer the test account does not have yet.
+and what it needs. A limit order it places stays open until it ends. Tide Pool
+and Tacit's farm are signed by a test co-signer the run has on those rows alone
+(`TestCoSigner`). Starfish is not in the run yet.
 
 The test account (`0x23cd62DA9098cA5C53f28Fe5168d42f9eA5E529a`) is a throwaway
 whose keys live in one simulator on the Mac, "Casberi Test Money". The app
