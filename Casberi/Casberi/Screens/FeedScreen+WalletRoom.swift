@@ -42,7 +42,7 @@ extension FeedScreen {
     static var statementShape: String {
         let reading = SpendingReading.shared
         let page = reading.page
-        return ":\(reading.read)\(reading.fed)\(page.places.count)\(page.subscriptions.count)\(page.fees.count)"
+        return ":\(reading.read)\(reading.fed)\(page.places.count)\(page.fees.count)"
             + ":\(page.feesRunning.first?.running.count ?? 0):\(RoundUpsLedger.shown.count)"
             + ":\(Earned.shared.usd() > 0)\(Earned.shared.months().count)"
             + (reading.month.map { "\($0.timeIntervalSince1970)" } ?? "")
@@ -108,7 +108,7 @@ extension FeedScreen {
         case .activity:
             let ahead = Set(upcoming.map(\.id))
             WalletActivityFigure(entries: Self.walletActivityEntries(Self.walletMoves(
-                visible.live.filter { !ahead.contains($0.id) && !SubscriptionsSource.isBill($0) })))
+                visible.live.filter { !ahead.contains($0.id) && !SpendingSource.isBill($0) })))
                 .task(id: walletAccountOlderKey) { loadWalletAccountOlder() }
         // Home's doors state their own count; Needs you's rows
         // say what waits, so it draws no box either.
@@ -1059,10 +1059,10 @@ extension FeedScreen {
                                    capturedAt: thing.capturedAt, safePending: safe, zfi: zfi, now: now)
         }
         .sorted { $0.capturedAt > $1.capturedAt }
-        // A bill that repeats is Subscriptions', never two tiles'.
+        // A bill charges itself: it is not waiting on you.
         // A date months out is not waiting on you (`WalletNeedsYou.dueHorizon`).
         let dated = live
-            .filter { WalletNeedsYou.dueSoon($0.dueAt, now: now) && !SubscriptionsSource.isBill($0, now: now) }
+            .filter { WalletNeedsYou.dueSoon($0.dueAt, now: now) && !SpendingSource.isBill($0, now: now) }
             .sorted { ($0.dueAt ?? .distantFuture) < ($1.dueAt ?? .distantFuture) }
         return pending + dated
     }
@@ -1199,7 +1199,16 @@ extension FeedScreen {
                   Self.walletIsUnderWay(thing) else { return nil }
             return row.id
         })
-        let allDays = walletStreamDays(rows.filter { !waiting.contains($0.id) })
+        // **A BILL STILL TO COME IS NO DAY'S.** It was read on a Tuesday and
+        // charged on none yet: the app that read it lists it by its due date.
+        func due(_ row: FeedRow) -> Date? {
+            guard case .single(let item) = row.kind, let thing = item.live, SpendingSource.isBill(thing) else { return nil }
+            return thing.dueAt
+        }
+        let bills = steady ? rows.filter { due($0) != nil }
+            .sorted { (due($0) ?? .distantFuture) < (due($1) ?? .distantFuture) } : []
+        let billIDs = Set(bills.map(\.id))
+        let allDays = walletStreamDays(rows.filter { !waiting.contains($0.id) && !billIDs.contains($0.id) })
         // Each day's net, over every row the stream holds and the legs it
         // folded, so a move between your own accounts pairs across days.
         let things = rows.compactMap { row -> Thing? in
@@ -1238,7 +1247,7 @@ extension FeedScreen {
         // its approval, a day's repeats fold. After the nets' rows are read
         // (below, over `allDays`), so folding never moves a figure.
         var book = WalletSteadyBook()
-        var days = dustedDays
+        var days = (bills.isEmpty ? [] : [(Self.billsGroup, bills)]) + dustedDays
         if steady { (days, book) = walletSteadyLayout(days, ownMoves: ownMoves) }
         let groups = (waiting.isEmpty ? [] : [(Self.underWayGroup, rows.filter { waiting.contains($0.id) })]) + days
         var nets: [String: Double] = [:]
@@ -1258,7 +1267,8 @@ extension FeedScreen {
         // count of rows you have not seen stands over the first of them.
         let fresh: (id: String, count: Int)? = {
             guard let newSince else { return nil }
-            let all = days.flatMap(\.1)
+            // A bill is dated by the day it is due, which is always ahead.
+            let all = days.filter { $0.0 != Self.billsGroup }.flatMap(\.1)
             let new = all.filter { $0.date > newSince }
             // Only beside something already seen, as the old boundary was:
             // a first look is all new and says nothing.
@@ -1286,6 +1296,8 @@ extension FeedScreen {
 
     /// The group a still-moving row stands in at the head of the stream.
     static var underWayGroup: String { String(localized: "Under way") }
+    /// The group an app's bills still to come stand in, above its days.
+    static var billsGroup: String { String(localized: "Coming up") }
 
     /// A row's line with its state word alone in the attention ink:
     /// Wise leads with the stage ("Sending · €141 arrives"), a Peer send ends
@@ -1314,8 +1326,7 @@ extension FeedScreen {
         return WalletRowWords.read(thing.title)?.waits == true
     }
 
-    /// **"NEEDS YOU" LEADS HOME (carried over from Work; Home's
-    /// since Coming up became Subscriptions).**
+    /// **"NEEDS YOU" LEADS HOME (carried over from Work).**
     /// The undated rows — a Safe transaction in the queue, a deposit waiting
     /// on proof — are the ones the box counts as "need you now", so their
     /// group says so, named by what it is rather than a time word, in the
@@ -1698,6 +1709,18 @@ extension FeedScreen {
                    symbol: String? = nil, stands: Bool = false) -> WalletRowFold.Facts {
             Self.walletSteadyFacts(base, act, key: key, usd: usd, amount: amount, symbol: symbol, stands: stands)
         }
+        // A bill still to come: who, when it is due, and its price unsigned,
+        // since nothing has moved.
+        if SpendingSource.isBill(thing), let due = thing.dueAt {
+            let name = thing.transferCounterparty.flatMap { $0.isEmpty ? nil : $0 } ?? TitleSeam.split(thing.title).name
+            let line = String(localized: "Due \(Self.shortDay(due))")
+            let price = thing.priceValue.map {
+                BalancePrivacy.shared.value(CardSpendRoom.money(abs($0), code: thing.priceCurrency ?? "USD"))
+            }
+            return WalletSteady(name: name, line: line, dollars: price, lead: .named(name),
+                                spoken: [name, line, price ?? ""].filter { !$0.isEmpty }.joined(separator: ", "),
+                                facts: facts(.other, key: nil, stands: true))
+        }
         // A move between your own accounts: the pair, "Moved", unsigned.
         if let partner {
             guard !thing.isFlagged, !partner.isFlagged else { return nil }
@@ -1904,7 +1927,7 @@ extension FeedScreen {
         Group {
             switch lead {
             case .move: walletLedgerFace(thing, name: name)
-            case .named(let who): SubscriptionFace(name: who, size: size)
+            case .named(let who): MerchantFace(name: who, size: size)
             case .asset(let asset): AssetMark(name: asset, size: size)
             case .swap(let out, let into):
                 ZStack {
@@ -1948,7 +1971,7 @@ extension FeedScreen {
         } else if thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true, let app = thing.transferVenue {
             BridgeIcon(name: app, size: DS.Face.ledger, circular: true)
         } else if shop {
-            SubscriptionFace(name: name, size: size)
+            MerchantFace(name: name, size: size)
         } else if let place = ProtocolMark.mark(counterparty: thing.transferCounterparty,
                                                 venue: thing.transferVenue, source: thing.source) {
             AssetMark(name: place, size: size)
@@ -1962,7 +1985,7 @@ extension FeedScreen {
         } else if acted?.nameIsAsset == true {
             AssetMark(name: symbol.isEmpty ? name : symbol, size: size)
         } else {
-            SubscriptionFace(name: name, size: size)
+            MerchantFace(name: name, size: size)
         }
     }
 

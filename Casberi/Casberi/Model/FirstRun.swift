@@ -19,13 +19,12 @@ final class FirstRun {
     /// Reads what a body cannot, and the readings the other kinds keep. On a
     /// screen's task, never in a body.
     func refresh(_ context: ModelContext) async {
-        await SubscriptionsReading.shared.refresh(context)
         people = ContactIndexSources.rebuild(context: context)
             .filter(ContactIndexSources.isListed).count
     }
 
     /// Nothing added: no app (Markets is a place, not an app),
-    /// nobody, no subscription, no address.
+    /// nobody, no address.
     func isEmpty(bridges: BridgeStore) -> Bool {
         #if DEBUG
         // `-firstRunPreview YES`: draw the first run on a machine that has
@@ -37,7 +36,6 @@ final class FirstRun {
             $0.status == .paused || BridgeCatalog.category(forSource: $0.name) == HomeScope.markets
         }
             && people == 0
-            && SubscriptionsReading.shared.items.isEmpty
             // Your own account is made on the Wallet's first open,
             // so it is not something you added: the Feed's box stays.
             && WalletStore.shared.addresses.allSatisfy { YourAccountDemo.isYours($0.address) }

@@ -31,9 +31,6 @@ struct AddressesSection: View {
 
     @Environment(\.modelContext) private var modelContext
     @State private var contacts: [Contact] = []
-    /// Opens a biller's subscription over the screen that holds this list
-    /// (Settings), instead of leaving for the Wallet.
-    var openPlan: ((String) -> Void)? = nil
     /// Keeps somebody by hand: the first disc of the faces.
     var onNew: () -> Void = {}
     /// **A DOOR THAT NAMES A PERSON OPENS THEIR PAGE.** Tapping "Mia is in
@@ -598,27 +595,12 @@ struct AddressesSection: View {
         // **THE LINE SAYS WHO, NEVER WHAT MOVED (the 2026-08-21
         // rule: no balances in the address book).** The newest thing read
         // "Sent 0.15 ETH to Sam" under every row, a ledger wearing faces;
-        // the line is the contact's identities, a biller's how it bills.
-        if contact.lead.kind == .biller { return billerLine(contact) }
+        // the line is the contact's identities.
         let labels = contact.identities
             .filter { $0.kind != .contact && $0.kind != .email
                    && fold($0.label) != fold(contact.name) && fold($0.body) != fold(contact.name) }
             .map(\.label)
         return labels.isEmpty ? nil : labels.prefix(3).joined(separator: " · ")
-    }
-
-    /// "Monthly · Renews October 29": the cadence and the next date, the
-    /// facts `BillerFacts` leads with, and no amount.
-    static func billerLine(_ contact: Contact) -> String? {
-        guard let biller = BillersSource.byKey[contact.lead.key] else { return nil }
-        var parts: [String] = []
-        if let cadence = BillerFacts.cadenceWord(biller.item.cadenceDays) { parts.append(cadence) }
-        if let next = biller.item.next {
-            let date = next.formatted(.dateTime.month(.wide).day())
-            parts.append(biller.subscription ? String(localized: "Renews \(date)")
-                                             : String(localized: "Next \(date)"))
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// When this contact was SAVED by hand, in `LeadCycle`'s clock: a
@@ -640,10 +622,6 @@ struct AddressesSection: View {
         return latest?.timeIntervalSinceReferenceDate
     }
 
-    /// A biller that is a subscription opens the Wallet's sheet for it, the
-    /// one page about what it charges; a moving bill, which the
-    /// Subscriptions tile does not list, keeps its own page here, and so does
-    /// everyone else.
     /// The person a door named, once: see `opens`.
     private func openNamed() {
         guard !openedNamed, let opens, !opens.isEmpty else { return }
@@ -661,17 +639,7 @@ struct AddressesSection: View {
     }
 
     private func open(_ contact: Contact) {
-        if contact.lead.kind == .biller,
-           let biller = BillersSource.byKey[contact.lead.key], biller.subscription {
-            if let openPlan {
-                openPlan(biller.id)
-            } else {
-                route.path = []
-                chrome.open(.plan(biller.id))
-            }
-        } else {
-            opened = contact
-        }
+        opened = contact
     }
 
     private func row(_ contact: Contact, matched: String? = nil) -> some View {
@@ -826,8 +794,6 @@ extension Contact {
             let category: String
             switch identity.kind {
             case .wallet, .ens, .basename, .linea, .lens, .worldApp, .zkMoney: category = "Wallet"
-            // A biller files where the app it bills for lives.
-            case .biller: category = BillersSource.category(ofMerchant: identity.body)
             case .bluesky:                                           category = "Social"
             case .github:                                            category = RoomAccounts.workRoom
             // Contacts and mail are Social's (2026-10-30, 2026-12-05).
@@ -864,12 +830,11 @@ struct ContactFace: View {
         // silhouettes told nobody apart (the design pass, 2026-09-25;
         // the rule for a face with no picture).
         if contact.kind != .person || contact.lead.kind == .wallet,
-           let mark = SubscriptionFace.mark(for: contact.name) {
-            // A company wears its own mark when the app knows it (the biller rule,
-            // widened from billers to every one that is not a
-            // person, and to an address named for one — an exchange's deposit
-            // wallet, a router, a card's Safe), as the
-            // Subscriptions tile's face does; else the rules below.
+           let mark = MerchantFace.mark(for: contact.name) {
+            // A company wears its own mark when the app knows it, as its
+            // charges do: every one that is not a person, and an address
+            // named for one (an exchange's deposit wallet, a router, a
+            // card's Safe). Else the rules below.
             BridgeIcon(name: mark, size: size, circular: true)
         } else if let photo {
             Image(uiImage: photo)
@@ -1186,18 +1151,10 @@ struct ContactSheet: View {
     /// one bubble.
     private var lists: some View {
         VStack(alignment: .leading, spacing: DSRoomChassis.sectionGap) {
-            // A biller's "address" is a merchant's name, which
-            // the card already says: it draws what it bills
-            // instead, and its own reply under that.
-            ForEach(contact.identities.filter { $0.kind == .biller }, id: \.key) { identity in
-                if let biller = BillersSource.byKey[identity.key] {
-                    BillerFacts(biller: biller)
-                }
-            }
             // No section word: the rows are their addresses, in
             // one bubble under the card.
             // Never an email: no app here reads mail.
-            let reached = contact.identities.filter { $0.kind != .biller && $0.kind != .email }
+            let reached = contact.identities.filter { $0.kind != .email }
             if !reached.isEmpty {
                 bubble {
                     ForEach(reached, id: \.key) { identity in identityRow(identity) }
@@ -1487,14 +1444,6 @@ struct ContactSheet: View {
                 take(FetchDescriptor(predicate: #Predicate { $0.authorHandle == body && $0.source == "Bluesky" }))
             case .github:
                 take(FetchDescriptor(predicate: #Predicate { $0.authorHandle == body && $0.source == "GitHub" }))
-            case .biller:
-                // A merchant's charges and bills, matched by name
-                // in Swift over each billing seat's newest rows.
-                for thing in BillersSource.things(forKey: identity.key, context: context,
-                                                  limit: depth ?? limit * 2, keep: keep) {
-                    found[thing.id] = WithYouRow(id: thing.id, title: thing.title,
-                                                 source: thing.source, when: thing.capturedAt)
-                }
             case .contact, .ens, .basename, .linea, .lens, .zkMoney, .worldApp, .feed:
                 continue
             }
@@ -1611,7 +1560,7 @@ struct ContactSheet: View {
                 paying = tag
                 dismiss()
             }
-        case .contact, .ens, .basename, .linea, .lens, .worldApp, .biller, .bluesky:
+        case .contact, .ens, .basename, .linea, .lens, .worldApp, .bluesky:
             return nil
         }
     }
@@ -1631,7 +1580,6 @@ struct ContactSheet: View {
         case .bluesky:   return String(localized: "Bluesky")
         case .worldApp:  return String(localized: "World App")
         case .feed:      return String(localized: "Feed")
-        case .biller:    return String(localized: "Billing")
         }
     }
 
@@ -1653,7 +1601,6 @@ struct ContactSheet: View {
         case .bluesky:   return "Bluesky"
         case .worldApp:  return "World App"
         case .feed:      return "RSS"
-        case .biller:    return "Apple Wallet"
         }
     }
 }

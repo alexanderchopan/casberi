@@ -408,7 +408,7 @@ struct MoneyReceipt: Equatable {
     /// behind it leave these out, and Holdings lists them.
     ///
     /// A Rocket Money plan is a reading too and is NOT here: one dated ahead
-    /// is Subscriptions' already (`SubscriptionsSource.isBill`), and one with
+    /// is a bill to come (`SpendingSource.isBill`), and one with
     /// no date ahead has no other place yet, so it stays listed rather than
     /// vanish.
     static func isState(source: String, ref: String?) -> Bool {

@@ -101,14 +101,6 @@ enum ContactIndexSources {
         // feed that was also an address stood in two places. A feed someone
         // saved by hand above stays: that is their word.
 
-        // Billers: every merchant that charges you on a schedule,
-        // read as the Subscriptions tile reads them. The merchant's name is
-        // the card's word, not one you typed; what pays it is searched.
-        for biller in BillersSource.read(context: context) {
-            out.append(.init(Identity.make(.biller, biller.item.name), name: biller.item.name,
-                             kind: .organization, since: biller.item.since,
-                             keywords: [biller.item.paysWith ?? ""]))
-        }
         return out
     }
 
@@ -197,7 +189,7 @@ enum ContactIndexSources {
                 source: thing.source, kind: thing.kind.rawValue, sourceRef: thing.sourceRef,
                 authorHandle: thing.authorHandle, walletAddress: nil,
                 counterpartyAddress: thing.counterpartyAddress, authorEmail: thing.authorEmail,
-                isNotification: notification, merchant: BillersSource.merchant(of: thing))
+                isNotification: notification)
             let social = thing.source == "Bluesky"
             // The line is read by Shortcuts and Siri alone (`ContactEntity`),
             // so a wallet row dates the contact and never lends its title.
@@ -277,14 +269,11 @@ enum ContactIndexSources {
     /// **CONTACTS IS WHO YOU DEAL WITH (user: "not everyone is a
     /// people, may be a contract address").** A person, a company or a
     /// contract on the other side of something of yours. Not you (`isYours`),
-    /// not a wallet you follow as your own (it is Wallets' count), and not a
-    /// biller (it is Subscriptions'): each already has its own place in
-    /// Library, and Contacts listed them a second time under faces that
-    /// were not theirs. The index still builds every one, so a transfer
+    /// and not a wallet you follow as your own (it is Wallets' count), which
+    /// already has its own place. The index still builds every one, so a transfer
     /// between your own wallets keeps its name.
     static func isListed(_ contact: Contact) -> Bool {
         if isYours(contact) { return false }
-        if contact.lead.kind == .biller { return false }
         // Removed from Contacts, whatever still feeds it.
         if ContactsRemoved.shared.removed(contact) { return false }
         if contact.identities.contains(where: { $0.kind == .wallet && WalletStore.shared.watches($0.body) }) {

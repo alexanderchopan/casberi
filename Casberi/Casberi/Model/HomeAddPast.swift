@@ -8,18 +8,18 @@ import Foundation
 struct HomeAddPast: Codable, Equatable, Identifiable {
     /// Whose face says it (`HomeAddFace`).
     enum Face: Codable, Equatable {
-        case wallet(String), app(String), token(String), plan(String), person(String)
+        case wallet(String), app(String), token(String), person(String)
     }
     /// The page the thing has, where it has one.
     enum Page: Codable, Equatable {
-        case wallet(String), app(String), token(String), plans, contact(String), note(UUID)
+        case wallet(String), app(String), token(String), contact(String), note(UUID)
     }
 
     var id = UUID()
     var at = Date.now
-    /// Your reply: "Track a subscription".
+    /// Your reply: "Watch a token".
     let asked: String
-    /// Where it ended: "Netflix renews on Friday, $15".
+    /// Where it ended: "Watching SOL".
     let ended: String
     var face: Face?
     var page: Page?
@@ -34,7 +34,14 @@ enum HomeAddPastRules {
     }
 
     static func decode(_ data: Data?) -> [HomeAddPast] {
-        data.flatMap { try? JSONDecoder().decode([HomeAddPast].self, from: $0) } ?? []
+        data.flatMap { try? JSONDecoder().decode([Kept].self, from: $0) }?.compactMap(\.one) ?? []
+    }
+
+    /// One line read alone: a kind this build no longer adds is dropped, and
+    /// never takes the rest of the thread with it.
+    private struct Kept: Decodable {
+        let one: HomeAddPast?
+        init(from decoder: Decoder) throws { one = try? HomeAddPast(from: decoder) }
     }
 
     /// The days the thread ran on, oldest first, each with what it added.
@@ -62,15 +69,13 @@ enum HomeAddPastRules {
     private init() {
         past = HomeAddPastRules.decode(UserDefaults.standard.data(forKey: HomeAddPastRules.key))
         #if DEBUG
-        // `-homeAddPastSample YES`: three earlier adds, for a screenshot.
+        // `-homeAddPastSample YES`: two earlier adds, for a screenshot.
         if UserDefaults.standard.bool(forKey: "homeAddPastSample") {
             let day: TimeInterval = 24 * 3600
             sample = [
                 HomeAddPast(at: .now.addingTimeInterval(-9 * day), asked: "A wallet", ended: "Following vitalik.eth",
                             face: .wallet("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"),
                             page: .wallet("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045")),
-                HomeAddPast(at: .now.addingTimeInterval(-day), asked: "A subscription",
-                            ended: "Netflix renews on Friday, $15", face: .plan("Netflix"), page: .plans),
                 HomeAddPast(at: .now.addingTimeInterval(-day + 60), asked: "A token", ended: "Watching SOL",
                             face: .token("SOL"), page: nil),
             ]

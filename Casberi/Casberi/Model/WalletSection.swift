@@ -12,7 +12,7 @@ import Foundation
 ///   • **Activity** is the stream: every transaction by day.
 ///   • **Holdings** is what the money is: Accounts, Tokens, Positions, Apps,
 ///     NFTs, each a door.
-///   • **Spending** is a reading of Activity: Subscriptions, Places, Fees,
+///   • **Spending** is a reading of Activity: Places, Fees,
 ///     Round-ups.
 ///
 /// Security is deleted (user: "we will break those out into what they are"):
@@ -20,8 +20,7 @@ import Foundation
 /// Permissions, the three kinds of flagged transfer are Threats, and a Safe
 /// signature waiting on you is a Needs you row.
 ///
-/// **A PAGE IS A SCOPE WITH NO TILE.** Subscriptions was the first;
-/// every door opens one. A page names the page it opened from (`parent`), and
+/// **A PAGE IS A SCOPE WITH NO TILE.** Every door opens one. A page names the page it opened from (`parent`), and
 /// its title's category word goes back there.
 ///
 /// **ORDER is the publication's, and the tiles DRAW it (amending
@@ -207,8 +206,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
 /// kept apart from `WalletSection` so nothing can draw one as a page.
 enum WalletDoor: String, CaseIterable, Sendable {
     // ── The month's lines ────────────────────────────────────────────────
-    /// What renews, and what it costs.
-    case subscriptions
     case places
     case fees
     // ── Home's rows ──────────────────────────────────────────────────────
@@ -225,15 +222,13 @@ enum WalletDoor: String, CaseIterable, Sendable {
     case watchedToken
 
     /// A line of the month's card, which folds out in place.
-    var folds: Bool { self == .places || self == .subscriptions || self == .fees }
+    var folds: Bool { self == .places || self == .fees }
 
     /// The page it lands on.
     var lands: WalletSection { folds ? .activity : .home }
 
     var label: String {
         switch self {
-        case .subscriptions:   return String(localized: "Subscriptions")
-        // The spend that is not a subscription.
         case .places:          return String(localized: "Places")
         case .fees:            return String(localized: "Fees")
         case .roundUps:        return String(localized: "Round-ups")

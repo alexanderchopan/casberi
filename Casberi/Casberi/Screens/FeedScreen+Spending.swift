@@ -6,11 +6,8 @@ import SwiftData
 /// five-row list and its words stay in `FeedScreen+WalletHome.swift`.
 extension FeedScreen {
 
-    /// **SPENDING'S BOX.** The reading is the tile's own: the
-    /// Subscriptions tile's items and the billers first, so the recurring
-    /// half is what those already believe, then the charges. Nothing spent
-    /// draws the scope's empty state once the reading has landed, and
-    /// nothing before it, as Subscriptions does.
+    /// **SPENDING'S BOX.** Nothing spent draws the scope's empty state once
+    /// the reading has landed, and nothing before it.
     var walletSpendingFigure: some View { walletSpendingFigure(page: nil) }
 
     /// `page`: the month draws its bars and lines, Places its figure and line, Fees its
@@ -24,18 +21,18 @@ extension FeedScreen {
             // still draws it (2026-12-15: $3.40 set aside read "Nothing spent").
             if page == .activity {
                 walletMonthFigure
-            } else if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
+            } else if reading.page.places.isEmpty {
                 if !reading.read {
                     // Reading draws as Holdings' does.
                     WalletScopeEmptyFigure(section: page ?? .activity, reading: true)
                 } else if !reading.fed, wallet.addresses.isEmpty {
                     // **NOTHING COULD FEED IT YET (user: "a 'start
-                    // here' kinda thing"):** Library's box, its three
+                    // here' kinda thing"):** Library's box, its two
                     // ways into this page, one row each — what a card
-                    // charges, what you pay, what a wallet sends. No bank
+                    // charges, what a wallet sends. No bank
                     // (user: "nobody will feel comfy adding their bank").
                     // The first one done gives the box back to the figure.
-                    StartWaysIn(ways: [.card, .subscription, .wallet], rowHeight: DS.Hit.min + DS.Space.s3, inset: 0) {
+                    StartWaysIn(ways: [.card, .wallet], rowHeight: DS.Hit.min + DS.Space.s3, inset: 0) {
                         startWay($0)
                     }
                 } else {
@@ -56,10 +53,6 @@ extension FeedScreen {
         .task(id: walletSpendingKey) {
             await GestureGate.idle()
             guard !Task.isCancelled else { return }
-            await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
-            subscriptionsProbe()
-            // Each plan's name and mark, as the Subscriptions page reads them.
-            await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
             await SpendingReading.shared.refresh(modelContext, key: walletSpendingKey)
         }
     }

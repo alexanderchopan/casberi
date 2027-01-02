@@ -24,9 +24,6 @@ struct HomeAsk: Identifiable {
     var reply: String? = nil
     /// What the reply does, where the bubble opens something else.
     var answer: (() -> Void)? = nil
-    /// Its long press's one word, when it is no thing of yours: a spotted
-    /// subscription's "Not a subscription".
-    var decline: (label: String, act: () -> Void)? = nil
     /// How many asks it stands for: the wallet's own line names several.
     var stands = 1
     /// Whose ask it is, so the Needs you page draws each once.
@@ -101,10 +98,6 @@ extension FeedScreen {
                     RowVerbMenu(thing: thing, room: source, run: { run($0, on: $1) }, onDelete: askDeleteNote,
                                 onFile: fileThing, onNewFolder: { folderPrompt = .make(filing: $0) })
                         .environment(\.dsNeedsYouSeeable, ask.seeable)
-                } else if let decline = ask.decline {
-                    Button(decline.label, systemImage: "xmark") {
-                        withAnimation(DS.Motion.standard) { decline.act() }
-                    }
                 }
             }
         } reply: {
@@ -179,7 +172,6 @@ extension FeedScreen {
             }
         }
         out += things.filter(isAhead).map { homeWalletAsk($0).from(.walletRow) }
-        out += homeSubscriptionAsks()
         var seen: Set<String> = []
         out = out.filter { seen.insert($0.id).inserted }
         // Put off, and nothing new to say since.
@@ -322,46 +314,6 @@ extension FeedScreen {
                            : [app, when].compactMap { $0 }.joined(separator: " · "),
                        thing: thing, seeable: true,
                        reply: held != nil ? String(localized: "Open \(app)") : nil) { openThing(thing) }
-    }
-
-    /// **A CHARGE THAT REPEATS IS ONE TAP FROM TRACKED (owner, 2026-12-18).**
-    /// What Track a subscription's tray offers (two charges at one price,
-    /// `Subscriptions.suggestions`), the dearest two, last of all: nothing
-    /// is late. A tap tracks it as the tray's row does; its long press says
-    /// it is not one, and it is never asked again.
-    private func homeSubscriptionAsks() -> [HomeAsk] {
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        return SubscriptionsReading.shared.suggestions
-            .filter { !SubscriptionAsks.shared.declined.contains($0.id) }
-            .prefix(SubscriptionAsks.shown)
-            .map { s in
-                let price = mask ?? CardSpendRoom.money(s.amount, code: s.currency)
-                let cadence = s.yearly ? String(localized: "\(price) a year") : String(localized: "\(price) a month")
-                return HomeAsk(id: "subscription:" + s.id, lead: .glyph(SubscriptionWords.planGlyph),
-                               title: String(localized: "\(s.name) charges you \(cadence)"),
-                               line: s.paysWith,
-                               reply: String(localized: "Track it"),
-                               answer: { homeTrack(s) },
-                               decline: (String(localized: "Not a subscription"),
-                                         { SubscriptionAsks.shared.decline(s.id) })) {
-                    DSHaptic.selection()
-                    ActivitySeen.shared.leavingForPage()
-                    chrome.openWalletDoor(.subscriptions)
-                }
-            }
-    }
-
-    /// Tracks a spotted subscription, as the tray's row does.
-    private func homeTrack(_ s: Subscriptions.Suggestion) {
-        let site = ServiceIdentity.offer(forPlan: s.name, in: ServiceLinks.catalogue)
-            .flatMap { SubscriptionAddTray.siteByOffer[$0] }
-        let kept = withAnimation(DS.Motion.standard) {
-            SubscriptionStore.shared.add(name: s.name, amount: s.amount, currency: s.currency, yearly: s.yearly,
-                                         anchor: s.next, paysWith: s.paysWith, site: site ?? "")
-        }
-        guard kept != nil else { return }
-        chrome.flash(String(localized: "Tracking \(s.name)"), tone: .success)
-        Task { await SubscriptionsReading.shared.refresh(modelContext) }
     }
 
     /// An app's: the thing, over the app and what it asks of you.

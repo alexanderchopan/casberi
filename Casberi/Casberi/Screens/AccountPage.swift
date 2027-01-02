@@ -312,19 +312,9 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 cardSheet?(id)
             case .web(let url):
                 DSWebSheet(url: url) { sheet = nil }
-            case .track:
-                SubscriptionAddTray(prefill: .init(name: name, site: SubscriptionAddTray.siteByOffer[name]))
-                    .environment(chrome)
-                    .environment(store)
             }
         }
         .task(id: source) { await readCounts() }
-        // Whether this app has a plan in the Wallet, for "What you pay"
-        // (read here, never in a body).
-        .task(id: seat == nil) {
-            guard seat != nil else { return }
-            await ServiceLinks.shared.refresh(modelContext, seats: store.bridges.map(\.name))
-        }
         // A typed query is a new list, so it gets a new first screenful
         // — otherwise a window opened to 300 rows stays open once the
         // query clears, which is the bound gone by the back door. Guarded on
@@ -372,7 +362,6 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                     route.closeConnectForm()
                     return
                 }
-                chrome.connectLanding = source
                 let backToLibrary = fromLibrary
                 enterRoom()
                 // **ONE TAP BACK (keeps the landing):** adding
@@ -548,7 +537,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
 
     /// The app's own site, from the catalogue's domains.
     private var websiteURL: URL? {
-        AppHomepages.url(for: name, derived: SubscriptionAddTray.siteByOffer[name])
+        AppHomepages.url(for: name, derived: AppHomepages.derived[name])
     }
 
     /// Pause or Resume, where reading can be paused (never on a
@@ -705,49 +694,13 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// Whether the More card has a fact row to hold — `factRows`' own
     /// conditions, spelled once below.
     private var hasFacts: Bool {
-        planID != nil || offersTrack || state.connected
-    }
-
-    /// This app's plan in the Wallet, when the Wallet still holds it.
-    private var planID: String? {
-        guard seat != nil || state.connected, let id = ServiceLinks.shared.byOffer[name]?.planID,
-              SubscriptionsReading.shared.items.contains(where: { $0.id == id }) else { return nil }
-        return id
-    }
-
-    /// An app you can hold a plan with and have not tracked.
-    private var offersTrack: Bool {
-        planID == nil && (seat != nil || state.connected) && SubscriptionPlans.sells(name)
-            && !SubscriptionPlans.isTracked(name, among: SubscriptionsReading.shared.items.map(\.name)
-                                                  + SubscriptionStore.shared.all.map(\.name))
+        state.connected
     }
 
     // MARK: - 3. Plain rows
 
     @ViewBuilder private var factRows: some View {
         // The Activity row is the Open tile now, its fact the box's last line.
-        // WHAT YOU PAY — the door to this app's plan in the Wallet, drawn only
-        // when a plan is this app's by `ServiceIdentity`'s rule and the
-        // Wallet's reading still holds it. It names where the
-        // figure lives and states none: what an app costs is the Wallet's.
-        // Gated on the SEAT as well as `state`: the plan
-        // is a fact about an app you added, true while its key needs fixing.
-        if let planID {
-            AccountFactRow(glyph: SubscriptionWords.planGlyph,
-                           title: String(localized: "What you pay"),
-                           fact: String(localized: "In Wallet"),
-                           opens: true,
-                           action: { openPlan(planID) })
-        } else if offersTrack {
-            // TRACK — an app you can hold a plan with and haven't tracked.
-            // Free plans count, so the row never asks whether
-            // you pay; it opens the tray on this app's price.
-            AccountFactRow(glyph: SubscriptionWords.planGlyph,
-                           title: SubscriptionWords.track,
-                           fact: String(localized: "Free or paid"),
-                           opens: true,
-                           action: { sheet = .track })
-        }
         if keyed, state.connected {
             AccountFactRow(glyph: "key",
                            title: String(localized: "Your key"),
@@ -781,15 +734,6 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         route.closeConnectForm()
         route.path = []
         chrome.sourceRequest = source
-    }
-
-    /// `enterRoom`'s three writes, then the service door: the Wallet's
-    /// Subscriptions tile, and this app's plan raised over it.
-    private func openPlan(_ id: String) {
-        sheet = nil
-        route.closeConnectForm()
-        route.path = []
-        chrome.open(.plan(id))
     }
 
     /// NOTES IS AN ENTRY ROW — the disc, then the note itself in
@@ -1000,11 +944,11 @@ extension AccountPage {
 }
 
 enum AccountPageSheet: Identifiable {
-    /// Whether it pushes inside a sheet's stack: a thing, Track and the key do; a card asks its page
+    /// Whether it pushes inside a sheet's stack: a thing and the key do; a card asks its page
     /// (`cardPushes`), and the browser is the system's, so it rises.
     var pushes: Bool {
         switch self {
-        case .key, .thing, .track: return true
+        case .key, .thing: return true
         default: return false
         }
     }
@@ -1016,12 +960,9 @@ enum AccountPageSheet: Identifiable {
     case card(id: String)
     /// A provider's page, opened beside the rows (`DSWebSheet`).
     case web(URL)
-    /// Track a subscription, opened on this app.
-    case track
     var id: String {
         switch self {
         case .key: "key"
-        case .track: "track"
         case .thing(let id): "thing:\(id.uuidString)"
         case .card(let id): "card:\(id)"
         case .web(let url): "web:\(url.absoluteString)"

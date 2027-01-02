@@ -87,7 +87,7 @@ ROW_COMPONENTS = (
     "MoveReceiptRow", "DSReplyDoors", "DSReplyActs", "DSFactRow", "DSCheckRow",
     "DSNoteField", ".noteBubble()",
     # Screen-side wrappers that are themselves a Design row inside.
-    "SubscriptionRow", "MoveDeckFacts", "DSSlabButton",
+    "MoveDeckFacts", "DSSlabButton",
 )
 # Whole files that are not the app's design: each with its reason.
 EXEMPT_FILES = {

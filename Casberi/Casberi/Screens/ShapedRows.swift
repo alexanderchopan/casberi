@@ -217,15 +217,15 @@ struct BandRow: View {
         guard let ref = thing.sourceRef else { return nil }
         if thing.source == "Wallet", let colon = ref.firstIndex(of: ":"),
            let name = Self.protocolRefFamilies[String(ref[..<colon])] {
-            return SubscriptionFace.mark(for: name)
+            return MerchantFace.mark(for: name)
         }
         // A send to a payment-app handle leads with the app.
         if thing.source == "Wallet", ref.hasPrefix(WalletPeerSends.refPrefix), let app = thing.transferVenue {
-            return SubscriptionFace.mark(for: app)
+            return MerchantFace.mark(for: app)
         }
         if thing.source == "Bitrefill", ref.hasPrefix("bitrefill:order:"),
            let merchant = thing.transferCounterparty, !merchant.isEmpty {
-            return SubscriptionFace.mark(for: merchant)
+            return MerchantFace.mark(for: merchant)
         }
         return nil
     }
@@ -1356,9 +1356,9 @@ struct SenderInitial: View {
     var body: some View {
         // A sender that IS a service we bundle a mark for (a list from Linear
         // or Notion) wears that mark, as the Subscriptions list already
-        // does for the same list (`SubscriptionFace.mark`); a person keeps
+        // does for the same list (`MerchantFace.mark`); a person keeps
         // their letter.
-        if let mark = SubscriptionFace.mark(for: Self.displayName(of: sender)), Self.domain(of: email, matches: mark) {
+        if let mark = MerchantFace.mark(for: Self.displayName(of: sender)), Self.domain(of: email, matches: mark) {
             BridgeIcon(name: mark, size: size, circular: true)
                 .accessibilityLabel("From \(Self.displayName(of: sender))")
         } else {

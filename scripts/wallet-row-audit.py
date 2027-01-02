@@ -61,7 +61,6 @@ FILES = [
     "Screens/FeedScreen+WalletSecurity.swift",
     "Screens/FeedScreen+WalletRoom.swift",
     "Screens/FeedScreen+Spending.swift",
-    "Screens/FeedScreen+Subscriptions.swift",
     "Screens/MoveSecurity.swift",
     "Screens/WalletRow.swift",
     "Screens/WalletTokens.swift",

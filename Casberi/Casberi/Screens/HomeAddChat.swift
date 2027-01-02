@@ -18,7 +18,7 @@ import SwiftData
 /// over "Prices"). A name that could not stand alone was made to: Linked
 /// accounts, Followed wallets, Round-ups.
 enum HomeAddItem: String, CaseIterable, Identifiable {
-    case contact, follow, link, subscription, watch, savings, coSigner, tacit, settings
+    case contact, follow, link, watch, savings, coSigner, tacit, settings
     var id: String { rawValue }
 
     /// Its name, alone on its row.
@@ -27,7 +27,6 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .contact: String(localized: "Contacts")
         case .follow: String(localized: "Followed wallets")
         case .link: String(localized: "Linked accounts")
-        case .subscription: String(localized: "Subscriptions")
         case .watch: String(localized: "Watchlist")
         case .savings: String(localized: "Round-ups")
         case .coSigner: String(localized: "Co-signer")
@@ -42,8 +41,6 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .contact: "person.2.fill"
         case .follow: "wallet.bifold.fill"
         case .link: "building.columns.fill"
-        // Subscriptions' own, as on their tile: what comes round again.
-        case .subscription: SubscriptionWords.planGlyph
         case .watch: "chart.line.uptrend.xyaxis"
         // Round-ups' own, as on its row.
         case .savings: ScopeTileGlyph.roundUps
@@ -63,7 +60,6 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .contact: String(localized: "Add who?")
         case .follow: String(localized: "Which wallet?")
         case .link: String(localized: "Which account?")
-        case .subscription: String(localized: "What do you pay for?")
         case .watch: String(localized: "Which token?")
         case .savings: HomeSavings.roundUpsAsk
         case .settings: String(localized: "Change what?")
@@ -172,7 +168,7 @@ struct HomeAddCover<Page: View>: ViewModifier {
 /// **ADDING IS A CHAT, WHOLE (owner, 2026-12-21: "we want to feel like user
 /// can do it all there not navigate to some far corner of the app").** Casberi
 /// asks, your answer is a bubble on your side, and the next question comes
-/// under it, to the thing itself: "Netflix renews on Friday, $15". What you
+/// under it, to the thing itself: "Watching SOL". What you
 /// type goes in the field beside the ✕, as Messages' field
 /// stands beside its own +. A tap on an answer goes back to its question.
 struct HomeAddChat: View {
@@ -191,7 +187,6 @@ struct HomeAddChat: View {
         case menu
         case contact, follow
         case link, linking(app: String), wallet(app: String), simplefin
-        case subscription, price(SubscriptionAddTray.Pick)
         case watch, roundUps, coSigner, tacit
         case settings, setting(SettingsAsk)
         case done(HomeAddFace?, Text)
@@ -263,13 +258,12 @@ struct HomeAddChat: View {
         // Opened at a row, it never shows the list first.
         guard let at = adding.at else { return }
         _item = State(initialValue: at)
-        // Every row a page's reply names (2026-12-24): Watchlist, Subscriptions
+        // Every row a page's reply names (2026-12-24): Watchlist
         // and Linked opened on Settings' plate under their own question.
         var stage: Stage = switch at {
         case .savings: .roundUps
         case .follow: .follow
         case .watch: .watch
-        case .subscription: .subscription
         case .link: .link
         case .contact: .contact
         default: .settings
@@ -296,7 +290,6 @@ struct HomeAddChat: View {
         case .follow where tapped: String(localized: "Follow a wallet")
         case .watch where tapped: String(localized: "Watch a token")
         case .link where tapped: String(localized: "Link an account")
-        case .subscription where tapped: SubscriptionWords.track
         default: item.words
         }
         var out = [Line(words: words, answers: .menu)]
@@ -650,7 +643,7 @@ struct HomeAddChat: View {
     /// Whether the page an earlier add made is still there to open.
     private func stands(_ page: HomeAddPast.Page) -> Bool {
         switch page {
-        case .wallet, .plans, .contact: return true
+        case .wallet, .contact: return true
         case .app(let name): return isYours(name)
         case .token(let id): return Watchlist.shared.contains(id)
         // A note kept from here in an earlier build: said, and no longer
@@ -669,13 +662,6 @@ struct HomeAddChat: View {
                 close {
                     chrome.openWallet()
                     chrome.watchedTokenID = id
-                }
-            }
-        case .plans:
-            return {
-                close {
-                    chrome.openWallet()
-                    chrome.landWallet(at: .subscriptions)
                 }
             }
         case .contact(let name): return { close { route.push(.contacts(name)) } }
@@ -713,17 +699,6 @@ struct HomeAddChat: View {
                            page: id.map { .token($0) })
                 }
                 .opening { id in opens(.token(id))() }
-            case .subscription:
-                SubscriptionAddTray().inThread(said, pick: { pick in
-                    answer(pick.name)
-                    ask(String(localized: "How much is it?"), .price(pick))
-                }, added: { answer($0.name); tracked($0) })
-                .opening { opens(.plans)() }
-            case .price(let pick):
-                SubscriptionAddTray(prefill: pick).inThread(said, pick: { _ in }, added: {
-                    answer($0.amount == 0 ? SubscriptionWords.free : Self.money($0.amount, $0.currency))
-                    tracked($0)
-                })
             case .coSigner:
                 // **SECURITY'S OWN FIELD, HERE (owner, 2026-12-22: "why can't
                 // it just embed same thing that account has").** One piece
@@ -906,7 +881,7 @@ struct HomeAddChat: View {
     }
 
     @ViewBuilder private var after: some View {
-        if let item, [.contact, .follow, .link, .subscription, .watch].contains(item) {
+        if let item, [.contact, .follow, .link, .watch].contains(item) {
             quiet(String(localized: "Add another")) { choose(item) }
         }
         if !adding.items.isEmpty {
@@ -942,7 +917,6 @@ struct HomeAddChat: View {
         case .contact: .contact
         case .follow: .follow
         case .link: .link
-        case .subscription: .subscription
         case .watch: .watch
         case .savings: .roundUps
         case .settings: .settings
@@ -1250,16 +1224,6 @@ struct HomeAddChat: View {
             _ = await SimpleFINIngest.refresh(context: modelContext, force: true)
             SimpleFINWatch.registerBridge(store: bridges)
         }
-    }
-
-    // MARK: A subscription
-
-    private func tracked(_ kept: Subscriptions.Manual) {
-        let next = Subscriptions.nextRenewal(anchor: kept.anchor, yearly: kept.yearly, now: .now)
-        let price = kept.amount == 0 ? SubscriptionWords.free : Self.money(kept.amount, kept.currency)
-        finish(.plan(kept.name), Text("\(kept.name) renews on \(Self.said(next)), \(HomeThread.figure(price))"),
-               said: String(localized: "\(kept.name) renews on \(Self.said(next)), \(price)"), page: .plans)
-        Task { await SubscriptionsReading.shared.refresh(modelContext) }
     }
 
     // MARK: Settings
@@ -1575,7 +1539,7 @@ private struct HomeAddFlies: ViewModifier {
 
 /// Whose face says the thing you added.
 enum HomeAddFace: View, Equatable {
-    case wallet(String), app(String), token(String), plan(String), person(String)
+    case wallet(String), app(String), token(String), person(String)
 
     /// As the thread keeps it (`HomeAddPast`).
     var past: HomeAddPast.Face {
@@ -1583,7 +1547,6 @@ enum HomeAddFace: View, Equatable {
         case .wallet(let a): .wallet(a)
         case .app(let n): .app(n)
         case .token(let s): .token(s)
-        case .plan(let n): .plan(n)
         case .person(let n): .person(n)
         }
     }
@@ -1593,7 +1556,6 @@ enum HomeAddFace: View, Equatable {
         case .wallet(let a): .wallet(a)
         case .app(let n): .app(n)
         case .token(let s): .token(s)
-        case .plan(let n): .plan(n)
         case .person(let n): .person(n)
         }
     }
@@ -1603,7 +1565,6 @@ enum HomeAddFace: View, Equatable {
         case .wallet(let address): WalletFace(address: address, size: DS.Face.row, circular: true)
         case .app(let name): BridgeIcon(name: name, size: DS.Face.row, circular: true)
         case .token(let symbol): AssetMark(name: symbol, size: DS.Face.row)
-        case .plan(let name): SubscriptionFace(name: name)
         case .person(let name):
             Circle().fill(DSBubble.quiet)
                 .overlay {

@@ -64,42 +64,6 @@
    "anchor": "button:^Send"
   },
   {
-   "id": "plan-edit",
-   "covers": [
-    "Screens/SubscriptionSheets.swift:editing"
-   ],
-   "launch": [
-    "demo",
-    "-subscriptionTrack",
-    "Hulu:15.99",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "subscriptions"
-   ],
-   "steps": [
-    {
-     "wait": 8
-    },
-    {
-     "maybe": "button:~ more"
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Hulu, "
-    },
-    {
-     "tap": "button:^Edit"
-    }
-   ],
-   "anchor": "text:=Next renewal",
-   "afterSwipe": "button:^Hulu, ",
-   "control": "button:=Back",
-   "afterControl": "button:^Edit"
-  },
-  {
    "id": "addresses-thing",
    "covers": [
     "Screens/AddressesScreen.swift:openedThing"
@@ -222,37 +186,6 @@
     }
    ],
    "anchor": "text:^nick.eth expires"
-  },
-  {
-   "id": "app-track",
-   "covers": [
-    "Screens/AccountPage.swift:sheet#track"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 4
-    },
-    {
-     "relaunch": [
-      "demo",
-      "-deeplink",
-      "casberi://apps"
-     ]
-    },
-    {
-     "wait": 3
-    },
-    {
-     "tap": "button:^Acorns"
-    },
-    {
-     "tap": "button:^Track a subscription, Free"
-    }
-   ],
-   "anchor": "button:=Change name"
   },
   {
    "id": "acorns-login",
@@ -435,29 +368,6 @@
    "afterSwipe": "button:=Send"
   },
   {
-   "id": "thing-track",
-   "covers": [
-    "Screens/ThingSheetView.swift:faceTarget#track"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "relaunch": [
-      "demo",
-      "-openThing",
-      "Spotify · $11.99"
-     ]
-    },
-    {
-     "tap": "button:^Track"
-    }
-   ],
-   "anchor": "button:=Track Spotify",
-   "afterSwipe": "button:=Send"
-  },
-  {
    "id": "pivot-thing",
    "covers": [
     "Screens/PivotPage.swift:opened"
@@ -510,31 +420,6 @@
    "offscreen": true,
    "control": "button:=Back",
    "afterControl": "button:^What Walletbeat says about Trezor"
-  },
-  {
-   "id": "wallet-subscription",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#subscription"
-   ],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "subscriptions"
-   ],
-   "steps": [
-    {
-     "wait": 8
-    },
-    {
-     "swipeUp": 2
-    },
-    {
-     "tap": "button:^Netflix, $12.99"
-    }
-   ],
-   "anchor": "text:=Paid so far"
   },
   {
    "id": "wallet-delegation",
@@ -1012,12 +897,6 @@
   },
   {
    "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#subscriptionTrack"
-   ],
-   "why": "raised once after an app's first real connect (SubscriptionPlans.shouldAsk); the demo's apps are poured, never connected"
-  },
-  {
-   "covers": [
     "Shell/MainSurface.swift:route.sheet#node.apps"
    ],
    "why": "present(.apps) is rewritten to .casberi (HomeRoute.present), so this sheet is node.casberi's, which on the phone is the Sources page and rises only on the iPad"
@@ -1046,12 +925,6 @@
     "Screens/ThingSheetView.swift:paneNoteSharing"
    ],
    "why": "the Mac pane's Share pill on a note: the note's phone key is a ShareLink a menu item cannot press, so inside the pane Share rises as the share tray; a phone sweep never stands in a pane, and the Mac sweep has no pointer to press the pill"
-  },
-  {
-   "covers": [
-    "Screens/ContactsPage.swift:sheet#plan"
-   ],
-   "why": "NOT WALKED: a contact's biller row raises the Wallet's plan sheet; no demo contact is a biller with a plan (unmeasured). The same SubscriptionSheet is swept from the Wallet (wallet-subscription)"
   },
   {
    "covers": [

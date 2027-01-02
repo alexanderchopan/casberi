@@ -2563,12 +2563,10 @@ harness "Bitrefill Buy" "bitrefill-buy" "scripts/bitrefill-buy-selftest.sh" "the
 # failure draws an ordinary row with the wrong money.
 harness "Plasma One settlements" "plasma one" "scripts/plasma-one-selftest.sh" "the Plasma One settlement self-test failed — run scripts/plasma-one-selftest.sh"
 
-# The Wallet's Subscriptions tile: which repeating charges are
-# subscriptions, how a card charge, a bill and a hand-added one merge, and the
-# monthly total. Every failure is an ordinary-looking list with wrong numbers:
-# a ride or a grocery bill listed as a plan, a cancelled plan still counted,
-# $20.29 for a $20 plan, one plan counted twice, a euro plan counted at par.
-harness "Subscriptions pure-logic self-test" "subscriptions" "scripts/subscriptions-selftest.sh" "the subscriptions self-test failed — run scripts/subscriptions-selftest.sh"
+# A linked card's charge that repeats and went up: told once, for a plan and
+# never for shopping. Every failure is an ordinary-looking notice: a grocery
+# bill "up to $84", the same rise told by two cards, or no notice at all.
+harness "Price rises pure-logic self-test" "price rises" "scripts/price-rises-selftest.sh" "the price rises self-test failed — run scripts/price-rises-selftest.sh"
 
 # Under the Wallet's "Needs you" heading a row does not say it needs you:
 # Wise's stuck word and Safe's "your signature is needed" are dropped
@@ -2586,9 +2584,9 @@ harness "Wallet-row words self-test" "wallet-row words" "scripts/wallet-row-word
 # the screens keep: All is your money, no switch. Six mutations.
 harness "Followed-since self-test" "followed-since" "scripts/followed-since-selftest.sh" "the followed-since self-test failed — run scripts/followed-since-selftest.sh"
 
-# One identity per service: a plan is an app by name, an app
-# known by its own registrable domain only. Every failure is a wrong door:
-# "Apple Store" opening Apple Music, a provider's domain naming the seat.
+# One identity per service: a shop's name with and without its web suffix, an
+# app known by its own registrable domain only. Every failure is a wrong mark
+# or a wrong Website button: a provider's domain naming the app that reads it.
 harness "Service identity pure-logic self-test" "service identity" "scripts/service-identity-selftest.sh" "the service identity self-test failed — run scripts/service-identity-selftest.sh"
 
 # Send to a payment-app handle: which apps a typed $ or @ means,
@@ -2596,13 +2594,6 @@ harness "Service identity pure-logic self-test" "service identity" "scripts/serv
 # the engine held to building calls, never signing them or buying. Every
 # failure pays the wrong place or says the wrong wait.
 harness "Peer send pure-logic self-test" "peer send" "scripts/peer-send-selftest.sh" "the Peer send self-test failed — run scripts/peer-send-selftest.sh"
-
-# Billers in the address book: every merchant that charges on a
-# schedule, the moving bills a subscription refuses included. Every failure is
-# an ordinary-looking address book: the power bill missing, a coffee shop filed
-# as a biller, a cancelled plan still standing, a plan twice, a biller page
-# with no charges because its key and its charges' keys disagree.
-harness "Billers pure-logic self-test" "billers" "scripts/billers-selftest.sh" "the billers self-test failed — run scripts/billers-selftest.sh"
 
 # A request for TAC (2026-12-08): Receive shares the link Tacit's own Request
 # card makes and Send reads one pasted. Caught: a link Tacit's site does not

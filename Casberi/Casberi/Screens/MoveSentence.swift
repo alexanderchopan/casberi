@@ -566,7 +566,7 @@ struct MoveSentence: View, Equatable {
     /// sign-in instead of starting a second one.
     @State private var catalogueRead: Task<Void, Never>?
     /// The names Casberi already knows you pay: Spending's places,
-    /// Subscriptions, what you bought here before.
+    /// what you bought here before.
     @State private var spendNames: [String] = []
     /// After the payment: Bitrefill delivering, said at the foot.
     @State private var delivering = false
@@ -12479,10 +12479,10 @@ struct MoveSentence: View, Equatable {
     }
 
     static func merchantMark(_ name: String) -> String? {
-        if let hit = SubscriptionFace.mark(for: name) { return hit }
+        if let hit = MerchantFace.mark(for: name) { return hit }
         guard let first = name.split(separator: " ").first.map(String.init),
               first.count >= 3, first != name else { return nil }
-        return SubscriptionFace.mark(for: first)
+        return MerchantFace.mark(for: first)
     }
 
     static func dedupe(_ products: [BitrefillBuy.Product]) -> [BitrefillBuy.Product] {
@@ -12559,10 +12559,9 @@ struct MoveSentence: View, Equatable {
         if retry, buyFailure == nil, let group = buyGroup { await seedGroup(group) }
     }
 
-    /// Spending's places, the subscriptions, and what was bought here before.
+    /// Spending's places, and what was bought here before.
     static func spendNames() -> [String] {
         var names = SpendingReading.shared.reading.places.map(\.name)
-        names += SubscriptionsReading.shared.items.map(\.name)
         if let context = SharedStore.live?.mainContext {
             names += IngestSupport.thingsByRef(context, source: "Bitrefill").values
                 .filter { $0.isLive && BitrefillFetch.isOrderRef($0.sourceRef) }

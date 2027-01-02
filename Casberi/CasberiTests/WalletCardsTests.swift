@@ -47,7 +47,7 @@ struct WalletCardsTests {
         paid.transferDirection = "received"
         paid.transferCounterparty = "ACH Deposit"
         #expect(!WalletCards.isSpend(paid))
-        #expect(SubscriptionsSource.payer(of: paid) == nil)
+        #expect(SpendingSource.payer(of: paid) == nil)
         #expect(SpendingSource.charges(from: [paid]).isEmpty)
         #expect(WalletActivityMoney.flow(FeedScreen.walletActivityEntries([paid])) == .init())
     }

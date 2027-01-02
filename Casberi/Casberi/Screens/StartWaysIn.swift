@@ -13,12 +13,12 @@ import SwiftUI
 /// drift. The Feed's carries the day above it (`dated`). Each host decides
 /// what a way in opens and when the box gives way.
 struct StartWaysIn: View {
-    enum Way { case app, card, subscription, wallet }
+    enum Way { case app, card, wallet }
 
     /// The ways this host offers, drawn A–Z as given. The Wallet's Spending
-    /// offers three; the empty Feed's box is `FeedStartBox`
+    /// offers two; the empty Feed's box is `FeedStartBox`
     /// now.
-    var ways: [Way] = [.app, .subscription, .wallet]
+    var ways: [Way] = [.app, .wallet]
     /// A fixed row height, the rows standing at the box's top (user, of three
     /// rows stretched over the box: "you have a lot of extra spacing"). Nil:
     /// the rows share the box evenly, as Library's four do.
@@ -64,10 +64,6 @@ struct StartWaysIn: View {
             row(String(localized: "Card"), glyph: ScopeTileGlyph.cards,
                 value: String(localized: "What it charges"),
                 verb: String(localized: "Add a card")) { pick(.card) }
-        case .subscription:
-            row(String(localized: "Subscription"), glyph: SubscriptionWords.planGlyph,
-                value: String(localized: "What you pay"),
-                verb: SubscriptionWords.track) { pick(.subscription) }
         case .wallet:
             row(String(localized: "Wallet"), glyph: "wallet.bifold",
                 value: ways.contains(.card) ? String(localized: "What it sends")

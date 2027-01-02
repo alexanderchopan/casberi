@@ -207,9 +207,6 @@ extension FeedScreen {
         case .token(let id):
             chrome.openWallet()
             chrome.watchedTokenID = id
-        case .plans:
-            chrome.openWallet()
-            chrome.landWallet(at: .subscriptions)
         case .contact(let name): route.push(.contacts(name))
         case .note(let id):
             var ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.id == id })
@@ -1081,7 +1078,6 @@ extension FeedScreen {
             // Always: a list of what you linked, follow or watch has nowhere
             // of its own to add one more.
             case .link, .follow, .watch: true
-            case .subscription: SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty
             case .settings: false
             case .savings: account && !(RoundUps.setting.on && !homeZero)
             // While you have none; then Tacit takes its place.

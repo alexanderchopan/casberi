@@ -84,6 +84,11 @@ extension FeedScreen {
             : at.formatted(.dateTime.month(.wide).year())
     }
 
+    /// "Oct 14": a day that is ahead, or only a date.
+    static func shortDay(_ date: Date) -> String {
+        date.formatted(.dateTime.month(.abbreviated).day())
+    }
+
     /// "Today", "Yesterday", "Dec 4".
     static func statementDay(_ at: Date, now: Date = .now, calendar: Calendar = .current) -> String {
         if calendar.isDate(at, inSameDayAs: now) { return String(localized: "Today") }

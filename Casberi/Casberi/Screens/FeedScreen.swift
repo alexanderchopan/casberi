@@ -515,61 +515,6 @@ struct FeedScreen: View {
     /// The account the Accounts list's Rename is naming, and the draft.
     @State var walletNaming: String?
     @State var walletNameDraft = ""
-    private var landingKey: String { "\(source)|\(isActive)" }
-
-    /// TRACK, ONCE, AFTER A FIRST CONNECT: an app you can hold a
-    /// plan with raises Track a subscription on its own price, once per app
-    /// ever (`SubscriptionPlans.shouldAsk`), and never over a plan already
-    /// tracked. Free plans count, so it asks for a price, never whether you
-    /// pay. Keyed on `isActive` so it runs when the page becomes the active
-    /// one (the pager mounts neighbours).
-    func landSubscriptionAsk() async {
-        guard isActive, chrome.connectLanding == source else { return }
-        chrome.connectLanding = nil
-        let tracked = SubscriptionsReading.shared.items.map(\.name) + SubscriptionStore.shared.all.map(\.name)
-        guard SubscriptionPlans.shouldAsk(source, tracked: tracked) else { return }
-        SubscriptionPlans.markAsked(source)
-        try? await Task.sleep(for: .milliseconds(900))
-        guard !Task.isCancelled, isActive, feedSheet == nil else { return }
-        feedSheet = .subscriptionTrack(source)
-    }
-
-    /// **A SERVICE DOOR LANDS HERE** (`ShellChrome.serviceDoor`): a plan's
-    /// sheet in the Wallet, asked for from the service's other page. Keyed on `isActive` for `landSubscriptionAsk`'s reason (the
-    /// pager mounts neighbours). The room reads its own tile's reading first
-    /// when the id is not in it yet, and a door whose destination is gone, or
-    /// that outlived `serviceDoorLife`, is dropped unanswered.
-    private var serviceDoorKey: String {
-        guard let door = chrome.serviceDoor else { return "" }
-        return "\(source)|\(isActive)|\(door.at.timeIntervalSince1970)"
-    }
-    private func landServiceDoor() async {
-        guard isActive, let door = chrome.serviceDoor else { return }
-        guard Date.now.timeIntervalSince(door.at) < ShellChrome.serviceDoorLife else {
-            chrome.serviceDoor = nil
-            return
-        }
-        let route: FeedSheetRoute
-        switch door.target {
-        case .plan(let id):
-            guard source == CategoryFold.walletRoom else { return }
-            if !SubscriptionsReading.shared.items.contains(where: { $0.id == id }) {
-                await SubscriptionsReading.shared.refresh(modelContext)
-            }
-            guard SubscriptionsReading.shared.items.contains(where: { $0.id == id }) else {
-                chrome.serviceDoor = nil
-                return
-            }
-            route = .subscription(id)
-        }
-        // The room's card lands first, or the sheet's rise is refused. The
-        // door is cleared AFTER the beat: clearing changes this task's own
-        // key, which would cancel it mid-sleep.
-        try? await Task.sleep(for: .milliseconds(700))
-        guard !Task.isCancelled else { return }
-        if feedSheet == nil { feedSheet = route }
-        chrome.serviceDoor = nil
-    }
 
     @State var confirming: (Verb, Thing)?
     private var confirmingTitle: String {
@@ -889,7 +834,6 @@ struct FeedScreen: View {
     @MainActor static var sectionAddProbed = false
     @MainActor static var walletFollowProbed = false
     @MainActor static var watchTokenProbed = false
-    @MainActor static var subscriptionsProbed = false
     @MainActor static var delegationSheetProbed = false
     @MainActor static var followingProbed = false
     @MainActor static var claimLinkProbed = false
@@ -1447,13 +1391,6 @@ struct FeedScreen: View {
             .task(id: feedSectionsKey) {
                 if source == "All" { loadNotesFeedRows(); loadWalletFeedRows() }
             }
-            // Subscriptions' own reading, from here, since the Feed may open
-            // before the Wallet has.
-            .task(id: walletSubscriptionsKey) {
-                if source == "All" {
-                    await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
-                }
-            }
             // The face pressed on the Feed: back to its top.
             .onChange(of: chrome.feedTop) { _, _ in
                 if source == "All", isActive { returnToRoomTop(proxy) }
@@ -1473,7 +1410,7 @@ struct FeedScreen: View {
     /// category's name is yours, else You (`HomeScope.title`), and the You
     /// pill beside it names the place.
     /// A Wallet page behind Home's doors: Transactions, Statement, Fees,
-    /// Subscriptions, Holdings and the rest (B1, 2026-12-10). Home itself
+    /// Holdings and the rest (B1, 2026-12-10). Home itself
     /// keeps its rows as they are.
     var walletPageLarger: Bool {
         if let pinnedWalletSection { return pinnedWalletSection != .home }
@@ -1588,7 +1525,7 @@ struct FeedScreen: View {
         // section (`.top`, which a safe-area inset moves and a row's inset does not)
         // lands under the demo's pill and the section pill below it, so the
         // floating title no longer covers the section's first row (user:
-        // "3 yes fix", of the Wallet's Subscriptions and Track a subscription).
+        // "3 yes fix").
         .safeAreaPadding(.top, inSheet || roomBoxPlace == .paneBox ? 0 : DSDemoMark.screenClearance)
         .listStyle(.plain)
         // **HOME IS SEEN ONCE ITS SCROLL AREA IS WHOLE (owner, 2026-12-22:
@@ -2093,8 +2030,6 @@ struct FeedScreen: View {
         // and the room's card land, or the tray's rise is refused mid-dismiss.
         // A method, not an inline closure: this chain sits at the type-checker's
         // limit, and the inline form tipped it over.
-        .task(id: landingKey) { await landSubscriptionAsk() }
-        .task(id: serviceDoorKey) { await landServiceDoor() }
         .sheet(item: $folderShare) { input in
             ShareTray(folder: input)
         }

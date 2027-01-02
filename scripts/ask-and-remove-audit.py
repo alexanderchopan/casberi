@@ -10,10 +10,8 @@ screen cannot drift from them:
    and the first `DSSlabField` to appear claims it. Checked at the two places
    the rule lives, so all 32 such pages keep it without each remembering.
 
-2. WHAT YOU ADDED TO A LIST GOES FROM A HOLD ON ITS ROW. Every subscription
-   and followed row drawn in the Feed's and the Wallet's lists
-   (`WalletSubscriptionRow`, `FollowingRow` in a
-   `FeedScreen*.swift`) carries a `.contextMenu` within a few lines of it.
+2. WHAT YOU ADDED TO A LIST GOES FROM A HOLD ON ITS ROW. Every
+   followed row drawn in the Feed's and the Wallet's lists carries a `.contextMenu` within a few lines of it.
 
 Usage:  scripts/ask-and-remove-audit.py [--self-test]
 Exit 0 = clean.
@@ -29,10 +27,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SLAB = "Casberi/Casberi/Design/DSSlab.swift"
 PAGE = "Casberi/Casberi/Screens/AccountPage.swift"
 SCREENS = "Casberi/Casberi/Screens"
-ROWS = ("WalletSubscriptionRow(",)
-# How far below a row's constructor its menu may sit: the label's own
-# modifiers, the button style, then the menu.
-LOOKAHEAD = 14
 
 
 def ask_findings(root):
@@ -63,22 +57,6 @@ def ask_findings(root):
     return out
 
 
-def row_findings(root):
-    out = []
-    for path in sorted((root / SCREENS).glob("FeedScreen*.swift")):
-        lines = path.read_text().splitlines()
-        for i, line in enumerate(lines):
-            if line.lstrip().startswith("//"):
-                continue
-            for row in ROWS:
-                if row in line:
-                    window = "\n".join(lines[i:i + LOOKAHEAD])
-                    if ".contextMenu" not in window:
-                        rel = path.relative_to(root)
-                        out.append(f"{rel}:{i + 1}: {row[:-1]} has no hold menu to remove it")
-    return out
-
-
 # Library's followed-wallet rows went with its box (2026-10-30); the Wallet's
 # Following list is where a followed account stands now.
 WALLETS = "Casberi/Casberi/Screens/FeedScreen+Followed.swift"
@@ -98,7 +76,7 @@ def wallet_findings(root):
 
 
 def audit(root):
-    return ask_findings(root) + row_findings(root) + wallet_findings(root)
+    return ask_findings(root) + wallet_findings(root)
 
 
 def self_test():
@@ -110,7 +88,6 @@ def self_test():
          "return mode == .pasteKey || mode == .noAccount || mode == .signIn", "takes .signIn"),
         (PAGE, "return mode == .pasteKey || mode == .noAccount", "return mode == .pasteKey", "covers .pasteKey and .noAccount"),
         (PAGE, ".environment(\\.dsAskFocus, asksForField ? askFocus : nil)", "", "hands its ask"),
-        (SCREENS + "/FeedScreen+Month.swift", ".contextMenu { stopTrackingMenu(item) }", "", "WalletSubscriptionRow has no hold menu"),
         (WALLETS, "                    WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)", "", "followed wallet's row has no hold menu"),
     ]
     clean = audit(ROOT)

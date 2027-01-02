@@ -308,7 +308,7 @@ enum DS {
     /// **THE ONE INK OF A PICK (the 2026-10-17 design audit: two
     /// inks both meant "picked").** Pink says STATE and VERB: the tab you are
     /// on, the picked count or tile, today's disc, a tick, a star, a cursor,
-    /// "Follow", "Add", "Change". A DOOR is grey with its chevron (`DSMoreLink`,
+    /// "Follow", "Add", "Change". A DOOR is grey with its chevron (`DSMoreRow`,
     /// "See all", "Show more", a row that pushes), because a place to go is not
     /// a thing that is on. `DS.tint` stays for the theme's charts and for links
     /// inside running text only, plus the Exit demo pill (`DSDemoMark`, ruled

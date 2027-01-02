@@ -1935,7 +1935,7 @@ enum DemoSeedAll {
             ("Uber", 24.30, 3), ("Uber", 18.75, 11), ("Uber", 31.10, 20),
             ("Blue Bottle", 6.50, 4), ("Blue Bottle", 6.50, 9), ("Blue Bottle", 7.25, 18),
             ("Delta", 412.00, 26),
-            // The Subscriptions tile's charges: three a month
+            // Charges that repeat: three a month
             // each, so `AppleWalletRoom.recurringSeries` believes the
             // cadence, and Notion's last one up two dollars inside the
             // price-rise window. The renewals fall across the next five weeks.

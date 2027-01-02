@@ -119,7 +119,7 @@ final class FollowedNews {
     /// Home's row said 29 moves over a page that said 26.
     static func isMove(_ thing: Thing, safePending: Set<String>, now: Date) -> Bool {
         if MoneyReceipt.isState(source: thing.source, ref: thing.sourceRef) || MoneyReceipt.isOffer(ref: thing.sourceRef) { return false }
-        if SubscriptionsSource.isBill(thing, now: now) || WalletNeedsYou.dueSoon(thing.dueAt, now: now) { return false }
+        if SpendingSource.isBill(thing, now: now) || WalletNeedsYou.dueSoon(thing.dueAt, now: now) { return false }
         return !WalletNeedsYou.waiting(source: thing.source, ref: thing.sourceRef, tags: thing.tags,
                                        capturedAt: thing.capturedAt, safePending: safePending, zfi: .init(), now: now)
     }

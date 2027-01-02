@@ -394,8 +394,7 @@ extension FeedScreen {
     /// What the replies' figures are read from, off the body.
     private var homeChatReads: HomeChatReads {
         HomeChatReads(scope: walletSpendingScope, spendingKey: walletSpendingKey,
-                      subscriptionsKey: walletSubscriptionsKey, risks: homeRisksUnseen,
-                      seats: bridges.bridges.map(\.name), adding: chrome.homeAdding != nil,
+                      risks: homeRisksUnseen, adding: chrome.homeAdding != nil,
                       watch: { await walletWatchlistRefresh($0) })
     }
 
@@ -542,7 +541,7 @@ extension FeedScreen {
                 .fixedSize(horizontal: false, vertical: true)
             HomeChatMore(items: entries) { entry in
                 DSFeedRow(name: entry.name, line: Text(verbatim: Self.statementDay(entry.at))) {
-                    SubscriptionFace(name: entry.name)
+                    MerchantFace(name: entry.name)
                 } trailing: {
                     walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))
                 }
@@ -1088,9 +1087,7 @@ extension View {
 private struct HomeChatReads: ViewModifier {
     let scope: Spending.Scope
     let spendingKey: String
-    let subscriptionsKey: String
     let risks: Int
-    let seats: [String]
     let adding: Bool
     let watch: ([WatchedToken]) async -> Void
     @Environment(\.modelContext) private var context
@@ -1109,8 +1106,7 @@ private struct HomeChatReads: ViewModifier {
             .task(id: spendingKey) {
                 await GestureGate.idle()
                 guard !Task.isCancelled else { return }
-                await SubscriptionsReading.shared.refresh(context, key: subscriptionsKey)
-                await ServiceLinks.shared.refresh(context, seats: seats)
+                PriceRisesSource.tell(context, key: spendingKey)
                 await SpendingReading.shared.refresh(context, key: spendingKey)
                 HomeChat.shared.reread()
             }

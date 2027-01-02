@@ -53,30 +53,6 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Track a subscription by hand, from the month on Home. Hulu is in
-    /// the catalogue's Popular group and nowhere in the demo, so it is not
-    /// already tracked. Return in the tray's search picks the exact catalogue
-    /// match; the price field may or may not take focus on its own, and is
-    /// tapped only when it did not. Month is the default. Done when the row
-    /// reads "Tracking Hulu".
-    @MainActor func testSubscription() {
-        let w = Walk("subscription", launch: Walk.demo, test: self)
-        // Subscriptions is a row on the month's page, and Track leads its own
-        // (scrollUntil returns at once when it is already in view).
-        openMonth(w)
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Track a subscription"), "Track on Subscriptions")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
-        w.focus(w.el(.textField, "placeholderValue == %@", "Any name"), "tray search field")
-        w.type("Hulu\n", "type Hulu, Return")
-        w.focus(w.el(.textField, "placeholderValue == %@", "0"), "price field")
-        w.type("15.99", "type price")
-        w.tap(w.el(.button, "label == %@", "Track Hulu"), "Track Hulu")
-        // The thread answers with the next renewal.
-        w.see(w.el(.any, "label CONTAINS %@", "Hulu renews"), "Hulu tracked")
-        w.finish()
-    }
-
     /// Follow a wallet from the Add thread's own step, by typing its address
     /// (a person would paste; the 42 characters are counted as typed).
     /// Following is refused inside the demo, so this starts after Exit. Done
@@ -161,27 +137,6 @@ final class JourneyTests: XCTestCase {
         // The tile's label is its glyph's and its word's: "Share, Share".
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Share"), "Share")
         w.see(w.el(.button, "label == %@", "Close"), "the system share sheet")
-        w.finish()
-    }
-
-    /// STOP TRACKING a plan you track by hand (only those can stop; a card's
-    /// plan is the card's): the month on Home › Subscriptions › hold Hulu › Stop
-    /// tracking, the row's own menu. Hulu is tracked by
-    /// `-subscriptionTrack` as the walk's setup.
-    @MainActor func testStopTracking() {
-        let w = Walk("stoptracking", launch: Walk.demo + ["-subscriptionTrack", "Hulu:15.99"], test: self)
-        openMonth(w)
-        // Subscriptions are a line of the month; each plan is one button
-        // named for it first ("Hulu, $15.99, Renews …") that opens its
-        // sheet, where Stop tracking asks once before it does.
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
-        // The line shows the next few to renew and folds the rest ("4 more").
-        w.maybe(w.el(.button, "label ENDSWITH %@", " more"), within: 4, "the rest of Subscriptions")
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Hulu, "), "Hulu on Subscriptions")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), "Hulu")
-        w.tap(w.visible(.button, "label == %@", "Stop tracking"), "Stop tracking")
-        w.tap(w.app.sheets.buttons["Stop tracking"].firstMatch, "Stop tracking, confirmed")
-        w.gone(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), within: 8, "Hulu gone")
         w.finish()
     }
 

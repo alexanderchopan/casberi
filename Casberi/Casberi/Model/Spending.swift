@@ -18,13 +18,11 @@ enum Spending {
         /// Dollars; a refund is negative.
         var usd: Double
         var at: Date
-        /// What paid it, as the person knows it ("Apple Card"), or
-        /// `Subscriptions.byYou` for a plan tracked by hand with no card
-        /// behind it; nil when nothing names it.
+        /// What paid it, as the person knows it ("Apple Card"); nil when
+        /// nothing names it.
         var via: String? = nil
         /// Whose it is: the `Thing.source` its row landed under,
         /// and the wallet, lowercased, for a send or a card read off one.
-        /// Nil for a plan tracked by hand, which is no account's.
         var app: String? = nil
         var wallet: String? = nil
         /// The address it went to, when an address is all the place is (an
@@ -46,7 +44,7 @@ enum Spending {
         case allBut(Set<String>)
 
         /// Whether a charge, a fee or a buy of `app` or `wallet` is this
-        /// scope's. A plan tracked by hand (no app, no wallet) is All's only.
+        /// scope's.
         func holds(app: String?, wallet: String?) -> Bool {
             switch self {
             case .all: return true
@@ -64,10 +62,7 @@ enum Spending {
         /// The same place last window to the same point, nil
         /// when it had nothing then — the row says "first time".
         var earlier: Double? = nil
-        /// A plan the Subscriptions tile already believes recurs: it stands in the Subscriptions group, never in Places.
-        var recurring: Bool = false
-        /// The newest charge in the window, and what paid it — a
-        /// subscription's line says both ("Oct 14 · Apple Card").
+        /// The newest charge in the window, and what paid it.
         var lastAt: Date? = nil
         var via: String? = nil
         /// The address behind a place that is only an address (`Charge.address`).
@@ -85,18 +80,7 @@ enum Spending {
         /// Last window up to this point of it, or nil when nothing was read then.
         var earlier: Double?
         /// Largest first; a place whose refunds cancelled it is left out.
-        /// Never a subscription once the caller names them.
         var places: [Place]
-        /// **THE SUBSCRIPTIONS GROUP:** the plans the
-        /// Subscriptions tile believes, charged this window, newest first.
-        /// Empty for Home's reading, which names none.
-        var subscriptions: [Place] = []
-        /// **RECURRING IS THE SUBSCRIPTIONS GROUP'S SUM**,
-        /// and the rest is Places': each figure in the box is one list
-        /// under the tiles, added up.
-        var recurring: Double = 0
-        /// The same, last window to the same point; nil with `earlier`.
-        var earlierRecurring: Double? = nil
         /// **FEES:** gas, one row per network, largest first,
         /// each against the last window as a place is; their sum; last
         /// window's sum; and, when a send in this window carries no fee
@@ -127,11 +111,6 @@ enum Spending {
         /// so the last point is `total`. A place whose refunds cancelled it
         /// is left out here as it is from `total`.
         var running: [Double] = []
-        /// The running line for Places alone: the same days, the
-        /// subscriptions left out, so it ends at `rest` (2026-12-07).
-        var restRunning: [Double] = []
-        /// The last window's, whole, for Places' line behind it.
-        var lastRestRunning: [Double] = []
         /// **THE PACE (user: "Spending pace first"):** the last
         /// window WHOLE — never to the same point, that is `earlier` — as
         /// the bar to beat, so nobody sets a budget. Its total, nil when
@@ -142,9 +121,6 @@ enum Spending {
         var lastWhole: Double? = nil
         var lastRunning: [Double] = []
         var windowDays: Int = 1
-
-        var rest: Double { max(0, total - recurring) }
-        var earlierRest: Double? { earlier.map { max(0, $0 - (earlierRecurring ?? 0)) } }
     }
 
     /// **THE WINDOW THE TILE READS (user: "we just compare to
@@ -431,12 +407,8 @@ enum Spending {
             .addingTimeInterval(-1) ?? now
     }
 
-    /// `isRecurring` answers for a place's name as the caller keys it
-    /// (`Subscriptions.key`); the default believes nothing recurs, which is
-    /// Home's reading.
     static func read(_ charges: [Charge], now: Date, calendar: Calendar = .current,
                      window: Window = .month,
-                     isRecurring: (String) -> Bool = { _ in false },
                      fees: [Fee] = [], unpricedSends: [Date] = [],
                      roundUps: [RoundUp] = [], roundUpsWaiting: Double = 0) -> Reading {
         // Everything dated today counts, as Activity's list shows it: a bank
@@ -469,50 +441,31 @@ enum Spending {
             }
         }
         var places: [Place] = []
-        var subscriptions: [Place] = []
         for place in byPlace.values where place.usd >= 0.005 {
             var p = place
             let earlierUSD: Double? = earlierByPlace[place.name.lowercased()]
             p.earlier = earlierUSD.map { max(0, $0) }
-            p.recurring = isRecurring(place.name)
-            if p.recurring { subscriptions.append(p) } else { places.append(p) }
+            places.append(p)
         }
         places.sort { $0.usd != $1.usd ? $0.usd > $1.usd : $0.name < $1.name }
-        subscriptions.sort { a, b in
-            let l = a.lastAt ?? .distantPast, r = b.lastAt ?? .distantPast
-            return l != r ? l > r : a.name < b.name
-        }
-        var recurring: Double = 0
-        for p in subscriptions { recurring += p.usd }
-        var rest: Double = 0
-        for p in places { rest += p.usd }
-        var earlierRecurring: Double = 0
-        for (key, usd) in earlierByPlace where isRecurring(key) { earlierRecurring += max(0, usd) }
-        var reading = Reading(total: recurring + rest,
+        var reading = Reading(total: places.reduce(0) { $0 + $1.usd },
                               earlier: sawEarlier ? max(0, earlier) : nil,
-                              places: places,
-                              subscriptions: subscriptions,
-                              recurring: recurring,
-                              earlierRecurring: sawEarlier ? earlierRecurring : nil)
+                              places: places)
         // The running line: each counted place's charges, by day.
         let counted = Set(byPlace.filter { $0.value.usd >= 0.005 }.keys)
         let firstDay = calendar.startOfDay(for: start)
         let dayCount = (calendar.dateComponents([.day], from: firstDay,
                                                 to: calendar.startOfDay(for: now)).day ?? 0) + 1
         var perDay = [Double](repeating: 0, count: max(1, dayCount))
-        var restPerDay = perDay
         for charge in charges where charge.at >= start && charge.at <= now
             && counted.contains(charge.place.lowercased()) {
             let i = calendar.dateComponents([.day], from: firstDay,
                                             to: calendar.startOfDay(for: charge.at)).day ?? 0
             let day = min(max(0, i), perDay.count - 1)
             perDay[day] += charge.usd
-            if !isRecurring(charge.place.lowercased()) { restPerDay[day] += charge.usd }
         }
         var sum: Double = 0
         reading.running = perDay.map { sum += $0; return sum }
-        var restSum: Double = 0
-        reading.restRunning = restPerDay.map { restSum += $0; return restSum }
         // The pace: the last window whole, by day, and how long
         // this one runs. A month is the calendar's (30 or 31, February's
         // 28); a week is seven days.
@@ -523,21 +476,17 @@ enum Spending {
         let lastFirstDay = calendar.startOfDay(for: lastStart)
         let lastDays = max(1, calendar.dateComponents([.day], from: lastFirstDay, to: firstDay).day ?? 1)
         var lastPerDay = [Double](repeating: 0, count: lastDays)
-        var lastRestPerDay = lastPerDay
         var sawLast = false
         for charge in charges where charge.at >= lastStart && charge.at < start {
             let i = calendar.dateComponents([.day], from: lastFirstDay,
                                             to: calendar.startOfDay(for: charge.at)).day ?? 0
             let day = min(max(0, i), lastDays - 1)
             lastPerDay[day] += charge.usd
-            if !isRecurring(charge.place.lowercased()) { lastRestPerDay[day] += charge.usd }
             sawLast = true
         }
         if sawLast {
             var lastSum: Double = 0
             reading.lastRunning = lastPerDay.map { lastSum += $0; return max(0, lastSum) }
-            var lastRestSum: Double = 0
-            reading.lastRestRunning = lastRestPerDay.map { lastRestSum += $0; return max(0, lastRestSum) }
             reading.lastWhole = max(0, lastSum)
         }
         // Fees: by network, this window and the last.

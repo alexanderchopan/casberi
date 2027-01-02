@@ -92,13 +92,13 @@ check(WalletSection.holdingsDoors == [.nfts],
 // **A DOOR WITH NO PAGE IS NO PAGE.** A line of the month, a row of Home,
 // Earn's table and a token's sheet each said their thing a second time as a
 // page. They are named apart, so nothing can draw one as a page again.
-check(Set(WalletDoor.allCases) == [.subscriptions, .places, .fees, .roundUps, .watchlist, .following, .earned, .watchedToken]
-      && WalletDoor.allCases.count == 8,
-      "the doors with no page are the month's three lines, Home's two rows, Earned and a watched token")
+check(Set(WalletDoor.allCases) == [.places, .fees, .roundUps, .watchlist, .following, .earned, .watchedToken]
+      && WalletDoor.allCases.count == 7,
+      "the doors with no page are the month's two lines, Home's two rows, Earned and a watched token")
 check(WalletDoor.allCases.allSatisfy { WalletSection(rawValue: $0.rawValue) == nil },
       "a door with no page is a page again")
-check(WalletDoor.allCases.filter(\.folds) == [.subscriptions, .places, .fees],
-      "the month's lines that fold out are Subscriptions, Places and Fees")
+check(WalletDoor.allCases.filter(\.folds) == [.places, .fees],
+      "the month's lines that fold out are Places and Fees")
 for d in WalletDoor.allCases { check(d.lands == (d.folds ? .activity : .home), "\(d.rawValue) lands on the month if it is a line of it, else Home") }
 check(WalletDoor.places.label == "Places", "the month's places are Places")
 check(WalletSection.yourAccountDoors == [.recoveryKey],
@@ -112,7 +112,6 @@ for s in WalletSection.holdingsDoors { check(s.parent == .home, "\(s.rawValue) g
 for s in WalletSection.yourAccountDoors { check(s.parent == .yourAccount, "\(s.rawValue) goes back to Your account") }
 check(WalletDoor.following.label == "Following", "what you follow reads Following, never Accounts")
 check(WalletSection.followedWallet.parent == .home, "a wallet you follow goes back to Home, where Following is a row")
-check(WalletDoor.subscriptions.label == "Subscriptions", "the month's line reads Subscriptions")
 
 check(WalletSection.order.first == .home, "home leads")
 
@@ -379,7 +378,7 @@ wallet_fn=$(sed -n '/func walletScopeChromeSection(/,/^    }$/p' "$work/FeedScre
 guard FeedScreen.swift "WalletSection.resolve(" \
   "the room reads chrome.walletSection raw instead of resolving it"
 guard FeedScreen.swift "WalletSection.pages(tiles:" \
-  "the room resolves against the tiles alone, so Subscriptions (no tile) draws Home under its title"
+  "the room resolves against the tiles alone, so a page with no tile draws Home under its title"
 
 # The crown and its chart belong to NO scope, so the switcher must come AFTER
 # them: above it, the toggle would appear to scope the balance it does not scope.
@@ -547,7 +546,7 @@ guard FeedScreen+Month.swift "Self.walletMoves(Self.yourMoney(page)).first" \
 guard FeedScreen+Month.swift "{ walletPickMonth(month) }" \
   "the foot of a month no longer turns the page to the one before"
 
-# ── the card seats' rows, Subscriptions and NFTs under Holdings
+# ── the card seats' rows and NFTs under Holdings
 # The Wallet's query carries the card seats, and three places must agree on
 # which rows those are: the query, the row filter and the safety-net probe. If
 # the probe forgets them, every pass reads the card rows as rows the query
@@ -557,20 +556,13 @@ guard FeedScreen.swift "RoomAccounts.roomSources(source)" \
   "the Wallet's query or its probe no longer reads RoomAccounts.roomSources — Home loses the card spends"
 guard FeedScreen.swift "RoomAccounts.rides(room: source, source: thing.source)" \
   "the room filter drops the card seats' rows — Home loses the card spends"
-# Subscriptions reads its OWN fetch (the room's is bounded), runs it from a
-# task, and its tile holds subscriptions and nothing else: the
-# renewals on its calendar, every plan in its list. What waits on you and the
-# dated rows lead Home.
-guard FeedScreen.swift ".task(id: walletSubscriptionsKey) {" \
-  "Subscriptions no longer refreshes its reading — it stands on whatever was read first"
+# A linked card's price rise is told from Home's own read.
+guard FeedScreen.swift "PriceRisesSource.tell(context, key: spendingKey)" \
+  "nothing tells a price rise any more: the warning outlived the Subscriptions list on purpose"
 # What a line of the month is made of comes out under it: a page each said
 # the month's own list twice.
 guard FeedScreen.swift "MonthRows.shared.toggle(section)" \
   "a line of the month no longer folds out in place"
-guard FeedScreen.swift "WalletSubscriptionRow(item: item, renews: true)" \
-  "the month's subscriptions no longer say the day each renews: no calendar stands over them"
-deny FeedScreen.swift "walletSubscriptionsSections" \
-  "Subscriptions is a page again — it is a line of the month"
 python3 - "$work/FeedScreen.swift.bare" <<'PY' || fail "drift: Activity no longer reads the moves alone"
 import re, sys
 src = open(sys.argv[1]).read()
@@ -584,11 +576,12 @@ ok = act and month \
     and "walletStream(Self.walletMoves(walletMonthThings(all)), cap: nil)" in month.group(0)
 sys.exit(0 if ok else 1)
 PY
-# A repeating bill lives on ONE tile: Coming up and Home leave it to Subscriptions.
-guard FeedScreen.swift "!SubscriptionsSource.isBill(\$0, now: now)" \
-  "Coming up lists a repeating bill again — the same charge on two tiles"
-guard FeedScreen.swift ".union(visible.filter { SubscriptionsSource.isBill(\$0) }" \
-  "Home's stream lists a repeating bill again — it belongs to Subscriptions"
+# A bill still to come is not money that moved: no ask, and no row of Activity
+# unless you opened the app that read it.
+guard FeedScreen.swift "!SpendingSource.isBill(\$0, now: now)" \
+  "Needs you lists a bill that charges itself"
+guard FeedScreen.swift "selectedSeat == nil ? visible.filter { SpendingSource.isBill(\$0) }" \
+  "Home's stream lists a bill still to come as money that moved, or Rocket Money's own list hides it"
 
 # **WHAT YOU HOLD IS ON HOME, WITH NO SECOND PAGE (owner, 2026-12-16).** All is
 # Linked, then the tokens, the small fold, "N more", then the rest; a place or
@@ -670,7 +663,7 @@ grep -q 'walletMonthLine(WalletDoor.places.label,' \
   || fail "drift: the month's places line no longer takes its name from what stands beside it (#609)"
 # Places has no page: its names come out under its line, each opening its
 # charges, and the month's own list under the card is the history.
-grep -q 'PlaceWords(places: page.places, total: page.rest, mask: mask) { feedSheet = .spendingPlace($0) }' \
+grep -q 'PlaceWords(places: page.places, total: page.total, mask: mask) { feedSheet = .spendingPlace($0) }' \
   Casberi/Casberi/Screens/FeedScreen+Month.swift \
   || fail "drift: the month's Places line no longer opens its places under it"
 if grep -q 'String(localized: "History")' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift; then

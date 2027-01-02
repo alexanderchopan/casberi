@@ -286,38 +286,3 @@ extension DSPushRow where Leading == EmptyView {
                   busy: busy, opens: opens, action: action) { EmptyView() }
     }
 }
-
-
-/// A count-link: "See all 128 ›" beside a section label or under a list.
-/// Eight hand-drawn copies at five chevron sizes before the templates pass. A door is grey
-/// with its chevron: the tint it wore read as a pick.
-struct DSMoreLink: View {
-    let title: Text
-    var tint: Color = DS.textSecondary
-    /// `false` draws no chevron: "Show fewer" folds in place, it goes nowhere.
-    var opens = true
-    let action: () -> Void
-
-    var body: some View {
-        Button {
-            DSHaptic.selection()
-            action()
-        } label: {
-            HStack(spacing: 3) {
-                title
-                    .dsText(.label15)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                if opens {
-                    Image(systemName: "chevron.right")
-                        .dsGlyph(.tick, weight: .bold)
-                        .accessibilityHidden(true)
-                }
-            }
-            .foregroundStyle(tint)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .dsHover()
-    }
-}

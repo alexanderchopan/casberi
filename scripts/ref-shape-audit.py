@@ -82,7 +82,6 @@ KNOWN_UNPRODUCED = {
     "data:": "an SSE line prefix in a response body, never a stored ref",
     # The `-serviceDoor` DEBUG hook's own argument syntax: it
     # names a door to take, never a stored ref, so nothing produces it.
-    "plan:": "the -serviceDoor DEBUG hook's own argument, never a stored ref",
     # A Starfish (Tacit V2) ADDRESS's own scheme, tested on an address-book
     # entry's address (`AddressBook.starfishAccounts`), never a stored ref.
     "tacit2:": "a Starfish address's scheme on a book entry, never a stored ref (2026-12-17)",

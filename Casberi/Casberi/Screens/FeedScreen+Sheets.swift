@@ -48,12 +48,6 @@ extension FeedScreen {
         case onItsWay(OnItsWay.Item)
         /// One claim link, by its address (docs/specs/claim-links-spec.md).
         case claimLink(String)
-        /// Home's +: every add.
-        /// One subscription, by its key.
-        case subscription(String)
-        /// Track a subscription, opened on one app: raised once on the
-        /// arrival a first connect made.
-        case subscriptionTrack(String)
         /// One EIP-7702 delegation, from Permissions. Values only.
         case delegation(WalletDelegation)
         /// What Nymis read about one address, from Threats' Privacy.
@@ -79,8 +73,6 @@ extension FeedScreen {
             case .aztecGas: "aztecGas"
             case .onItsWay(let item): "onItsWay:\(item.id)"
             case .claimLink(let id): "claimLink:\(id)"
-            case .subscription(let id): "subscription:\(id)"
-            case .subscriptionTrack(let app): "subscriptionTrack:\(app)"
             case .nftPicks(let address, _): "nftPicks:\(address)"
             case .delegation(let d): "delegation:\(d.delegate)"
             case .nymisReading(let address, _): "nymis:\(address)"
@@ -196,19 +188,8 @@ extension FeedScreen {
         // A sheet draws its own box wherever it rose from: the
         // column's place is the column's.
         DSOneSheet(route: $feedSheet, pushes: pushesInSheet,
-                   raised: { raisedSheetContent($0).environment(\.dsRoomBoxPlace, .list) },
+                   raised: { sheetContent($0).environment(\.dsRoomBoxPlace, .list) },
                    pushed: { pushedSheetContent($0).environment(\.dsRoomBoxPlace, .list) })
-    }
-
-    /// A route risen over a page. A subscription's, a list's or a follow's
-    /// sheet opens onward (Edit, a mail, a recent row), so it hosts a stack
-    /// and that step pushes inside it, never a sheet on a sheet.
-    @ViewBuilder
-    func raisedSheetContent(_ route: FeedSheetRoute) -> some View {
-        switch route {
-        case .subscription: sheetContent(route).dsRaisedStack()
-        default: sheetContent(route)
-        }
     }
 
     /// Whether a route pushes inside this app sheet rather than rising over
@@ -311,12 +292,6 @@ extension FeedScreen {
                     chrome.moveTray = true
                 }
             }
-        case .subscription(let id):
-            SubscriptionSheet(id: id)
-        case .subscriptionTrack(let app):
-            SubscriptionAddTray(prefill: .init(name: app, site: SubscriptionAddTray.siteByOffer[app]))
-                .environment(chrome)
-                .environment(bridges)
         case .feedOrder:
             NavigationStack { CategoryOrderSheet() }
         case .delegation(let d):

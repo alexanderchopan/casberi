@@ -76,9 +76,6 @@ ENTRIES = [
         SRC+[{"tap": "button:^Social, "}, {"tap": "button:=Contacts"}, {"tap": "button:^Ana Kovač, "}],
         "button:=ana@studio.com"),
   # A step from a row's sheet pushes inside it: a pull closes the whole sheet.
-  pushed("plan-edit", ["Screens/SubscriptionSheets.swift:editing"], [D, "-subscriptionTrack", "Hulu:15.99"],
-         [{"wait": 2}]+WALLET+[{"tap": "button:^Spending, "}, {"tap": "button:^Subscriptions. "}, {"tap": "button:^Hulu, "}, {"tap": "button:^Edit"}],
-         "button:=Save", "button:^Edit", swipe_to="button:^Hulu, "),
   pushed("addresses-thing", ["Screens/AddressesScreen.swift:openedThing"], [D, "-openAddresses", "YES"], [{"wait": 2}, {"tap": "button:^Sam, "}, {"tap": "button:^Sent 0.15 ETH"}],
          "button:=Share, Share", "button:^Sent 0.15 ETH", swipe_to="button:^Sam, "),
   # ---- Apps' pages: found through the band's Search, a page pushed on the pager ----
@@ -89,7 +86,6 @@ ENTRIES = [
   dict(id="app-website", covers=["Screens/AccountPage.swift:sheet#web"], launch=[D], steps=APP("Stripe")+[{"tap": "button:^Website"}],
        anchor="button:=Open in Safari"),
   rises("app-thing", ["Screens/AccountPage.swift:sheet#thing"], [D], APP("ENS")+[{"swipeUp": 1}, {"tap": "button:^nick.eth, "}], "button:^Share, Share"),
-  rises("app-track", ["Screens/AccountPage.swift:sheet#track"], [D], APP("Acorns")+[{"tap": "button:^Track a subscription, Free"}], "button:=Track Acorns"),
   rises("app-card", ["Screens/AccountPage.swift:sheet#card"], [D], APP("Walletbeat")+[{"swipeUp": 2}, {"tap": "button:^Ledger Wallet, "}], "link:=Full review on Walletbeat",
         offscreen=True),
   dict(id="acorns-login", covers=["Screens/AcornsScreen.swift:showLogin"], launch=[D], steps=APP("Acorns")+[{"tap": "button:^Sign in"}],
@@ -125,8 +121,6 @@ ENTRIES = [
   # Find's pivot page: a thing's From card no longer opens it; Library's field does.
   dict(id="pivot", covers=[RS+"chrome.pivot"], launch=[D], steps=PIVOT, anchor=GRAB, afterSwipe=SEARCH),
   # ---- The thing sheet's own steps (they push inside it) ----
-  pushed("thing-track", [TS+"faceTarget#track"], [D], OPEN("Spotify · $11.99")+[{"tap": "button:^Track"}], "button:=Track Spotify", "button:^Track",
-         swipe_to=SEARCH, back=False),
   pushed("thing-alert-new", ["Screens/MarketsViews.swift:tray#new"], [D], OPEN("Ethereum")+[{"tap": "button:=Alert, Alert"}], "text:=New alert", "button:=Alert, Alert",
          swipe_to=SEARCH, back=False),
   pushed("pivot-thing", ["Screens/PivotPage.swift:opened"], [D],
@@ -154,7 +148,6 @@ ENTRIES = [
          OPEN("Ethereum")+[{"tap": "button:=Alert, Alert"}, {"tap": "button:=+10%"}, {"tap": "button:=Set alert"}, {"tap": "button:^Rises to "}],
          "text:=Edit alert", "button:^Rises to ", swipe_to=SEARCH),
   # ---- The Wallet: every tile is the Wallet's page; what a tile raises rises over it ----
-  rises("wallet-subscription", [FS+"subscription"], [D], WALLET+[{"tap": "button:^Subscriptions. "}, {"tap": "button:^Netflix, $12.99"}], "text:=Paid so far"),
   # The history is a page pushed on the pager; a row's thing rises over it.
   rises("markets-follow-company", [FS+"watchAdd"], [D], MARKETS+[{"tap": "button:=Follow"}], GRAB),
   rises("markets-company", [FS+"company"], [D], MARKETS+[{"tap": "button:=Work"}, {"tap": "button:^Amazon, AMZN"}], GRAB),
@@ -174,8 +167,6 @@ EXEMPT = [
        why=PHONE_PAGE + " (Sources, a setting, What this app reaches, an app's page or the Wallet's history, a directory, the Notes page Library's Notes folder opens, and the Contacts and Calendars pages its Contacts and Calendar apps open, and a library's license page under Licenses)"),
   dict(covers=[FS+"mailSubscription"],
        why="NOT WALKED: on the phone Life and Media are Feed sections, so these rise only through a service door (ShellChrome.open, a sheet's Writes/Following row) by an item's id; Library's rows that swept the same sheets (sources-mail-list, sources-followed) were deleted with its box (2026-10-30)"),
-  dict(covers=["Screens/ContactsPage.swift:sheet#plan"],
-       why="NOT WALKED: a contact's biller row raises the Wallet's plan sheet; no demo contact is a biller with a plan (unmeasured). The same SubscriptionSheet is swept from the Wallet (wallet-subscription)"),
   dict(covers=[SH+"trackPick"],
        why="NOT WALKED since Library's box was deleted (2026-10-30): the Track tray rises when a folder's app that needs only a name is not yet yours, or a door names one (route.openOffer); the walk that reached it went through the box's Follow something. Needs a demo app that is not added"),
   dict(covers=[FS+"nftPicks"], why="both Choose collections controls hide while DemoMode.isActive, and the sweep runs in the demo"),
@@ -194,7 +185,6 @@ EXEMPT = [
   dict(covers=["Screens/SocialPostViews.swift:followImport"], why="Who they follow draws only for a watched person; the demo's profile pages show Follow alone (measured @nils, @uma, @sam, 2026-10-15)"),
   dict(covers=["Screens/FeedScreen.swift:folderShare", "Screens/ThingSheetView.swift:sharingHighlight"],
        why="NOT WALKED YET: a hold on a Notes folder opened it rather than raising its menu, and no demo thing has a readable body to keep a highlight from (measured 2026-10-15)"),
-  dict(covers=[FS+"subscriptionTrack"], why="raised once after an app's first real connect (SubscriptionPlans.shouldAsk); the demo's apps are poured, never connected"),
   dict(covers=["Screens/SocialPostViews.swift:profile@2"], why="reply avatars come from a live thread fetch; the demo has no replies to tap"),
   dict(covers=[MS+"node.apps"], why="present(.apps) is rewritten to .casberi (HomeRoute.present), so this sheet is node.casberi's, which on the phone is the Sources page and rises only on the iPad"),
   dict(covers=["Screens/AddressesScreen.swift:composer#messages"],

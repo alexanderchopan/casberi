@@ -25,7 +25,7 @@ struct BeatReadingSheet: View {
         ScrollView {
             if let reading { content(reading) }
         }
-        .subscriptionSheet()
+        .pageFitSheet()
         .onAppear { BeatScans.shared.markPostsSeen(kind) }
     }
 

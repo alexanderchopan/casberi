@@ -89,10 +89,6 @@ enum ScopeTileGlyph {
     /// is still ahead. NOT the bare `calendar`, which is the dock's Life glyph
     /// and the event kind's: one glyph carries one meaning.
     static let comingUp     = "calendar.badge.clock"
-    /// Subscriptions (a tile again): two arrows
-    /// chasing each other, what comes round again. The Wallet's and Day's
-    /// tiles share it, because they are one idea in two rooms.
-    static let subscriptions = "arrow.triangle.2.circlepath"
     static let open         = "arrow.up.right"
     /// Media's Play: a screen with play on it — what you watch,
     /// play and listen to. Not `play.circle`, which is the dock's Media.
@@ -188,7 +184,6 @@ extension WalletSection: DSTileScope {
 extension WalletDoor {
     var glyph: String {
         switch self {
-        case .subscriptions:   return ScopeTileGlyph.subscriptions
         case .places:          return ScopeTileGlyph.places
         case .fees:            return ScopeTileGlyph.fees
         case .roundUps:        return ScopeTileGlyph.roundUps
