@@ -135,6 +135,14 @@ final class PhoneTests {
     private static func filled(_ fill: Fill, _ raise: @escaping @MainActor (ShellChrome) -> Void) -> @MainActor (ShellChrome) -> Void {
         { chrome in shared.fill = fill; raise(chrome) }
     }
+    /// Railgun's first hour, while it runs and nothing there can be spent: said
+    /// before the page opens, so nobody waits on it. Not on pretend money.
+    private static func railgunHour() -> (words: String, by: Date)? {
+        guard !YourAccountOp.pretending, RailgunHoldings.shared.spendableShown.isEmpty,
+              let w = RailgunHoldings.shared.waiting, let by = w.by, by > .now else { return nil }
+        return (w.words, by)
+    }
+
     private static let needsOther: @MainActor () -> String? = { shared.other == nil ? "Copy an address of yours, then tap Send to above" : nil }
     private static func toOther(_ draft: String, _ rest: String) -> @MainActor (ShellChrome) -> Void {
         { chrome in shared.ask(["moveSendDraft": "\(draft)|\(shared.other ?? "none")|\(rest)"]); chrome.moveAsk = "send" }
@@ -274,14 +282,14 @@ final class PhoneTests {
         // In ETH: any token a broadcaster doesn't take brings $10 of ETH along.
         Test(id: "rail-in", section: "Railgun", name: "Move about $\(said(least.railgun)) of ETH in", note: "Pays for the rows below: each pays a broadcaster's fee, which follows Ethereum's gas", place: "Railgun",
              open: filled(Fill(dollars: least.railgun)) { $0.moveRailgun = .init(contract: RailgunRouting.eth, takeBack: false) }),
-        Test(id: "rail-send", section: "Railgun", name: "Send about $0.10 out", place: "Railgun", missing: needsOther,
+        Test(id: "rail-send", section: "Railgun", name: "Send about $0.10 out", place: "Railgun", missing: { railgunHour()?.words ?? needsOther() },
              open: { shared.fill = Fill(dollars: 0.1); $0.moveRailgun = .init(contract: nil, takeBack: true, recipient: shared.other) }),
         Test(id: "rail-pay", section: "Railgun", name: "Send about $0.10 to a Railgun address", place: "Railgun",
              missing: { AddressBook.shared.railgunAccounts.isEmpty ? "Save a Railgun address first" : nil },
              open: { shared.fill = Fill(dollars: 0.1); $0.moveRailgun = .init(contract: nil, takeBack: true, recipient: AddressBook.shared.railgunAccounts.first?.address) }),
-        Test(id: "rail-swap", section: "Railgun", name: "Swap about $0.10 inside", note: "Pick what to buy", place: "Railgun",
+        Test(id: "rail-swap", section: "Railgun", name: "Swap about $0.10 inside", note: "Pick what to buy", place: "Railgun", missing: { railgunHour()?.words },
              open: filled(Fill(dollars: 0.1)) { $0.moveRailgun = .init(contract: nil, takeBack: true, swap: true) }),
-        Test(id: "rail-back", section: "Railgun", name: "Take about $0.10 back", place: "Railgun",
+        Test(id: "rail-back", section: "Railgun", name: "Take about $0.10 back", place: "Railgun", missing: { railgunHour()?.words },
              open: filled(Fill(dollars: 0.1)) { $0.moveRailgun = .init(contract: nil, takeBack: true) }),
 
         Test(id: "aztec-in", section: "Aztec", name: "Move 0.16 USDC in", note: "Pays for the two rows below", place: "Aztec",
@@ -539,6 +547,15 @@ extension PhoneTests {
                 await TestCoSigner.ready(for: id)
                 // Given up on while that was read: what was asked since comes first.
                 if FileManager.default.fileExists(atPath: file.path) { continue }
+                if ["rail-send", "rail-swap", "rail-back"].contains(id), Self.realRun {
+                    if let hour = Self.railgunHour() {
+                        NSLog("forkRun| %@ until: %d", id, Int(hour.by.timeIntervalSince1970))
+                    } else if RailgunHoldings.shared.spendableShown.isEmpty {
+                        // The page reads what is known as it opens, and the last
+                        // reading was made inside the hour.
+                        await RailgunHoldings.shared.refresh(force: true)
+                    }
+                }
                 if let test = Self.tests.first(where: { $0.id == id }) {
                     let why = test.missing() ?? (Self.realRun ? PhoneTestLeast.shared.refusal(id) : nil)
                     NSLog("forkRun| %@ %@", id, why.map { "missing: " + $0 } ?? "opened")

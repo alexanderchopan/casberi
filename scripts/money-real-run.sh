@@ -19,8 +19,10 @@
 #
 # It stops at the first move that was held and never seen to end, and does not
 # make that one again unless it is named: the money may have gone. A row that
-# is only not ready yet (a private deposit takes a while) is left for the next
-# run, so running it again is how it finishes.
+# is only not ready yet (a private deposit takes a while) is passed over at
+# once where the app knows, and tried again at the end: when it said it would
+# be ready, if that is inside LATER minutes of the run's last move (45 unless
+# said). What is still not ready is left for the next run.
 #
 # APP=<Casberi.app> skips the build. OTHER=<address> is where the dime goes;
 # unset, an address nobody holds. What leaves a private place comes back to the
@@ -117,6 +119,14 @@ verdict() {
   if (( $3 )); then echo failed; elif (( $2 )); then echo passed; elif (( $1 )); then echo unseen; else echo waiting; fi
 }
 
+# pause <ready at, 0 unknown> <now> <the latest to wait to>: the seconds to
+# wait before trying again, or "no" when that is past what this run waits.
+pause() {
+  if (( $1 == 0 )); then echo 0; elif (( $1 + 45 > $3 )); then echo no; elif (( $1 + 45 > $2 )); then echo $(( $1 + 45 - $2 )); else echo 0; fi
+}
+# Whether a page that has said this for a while will not change by itself.
+settled() { [[ $1 == "Try again" ]] && (( $2 >= 20 )); }
+
 if [[ "${1:-}" == --self-test ]]; then
   bad=0; no() { echo "✗ $1"; bad=1; }
   moved 0 100000 up 100000 || no "a send that landed was not seen"
@@ -133,6 +143,12 @@ if [[ "${1:-}" == --self-test ]]; then
   [[ $(verdict 1 0 0) == unseen ]] || no "a move held and never seen to end was not stopped on"
   [[ $(verdict 0 0 0) == waiting ]] || no "a page that was never held was called a failure"
   [[ $(verdict 1 1 1) == failed ]] || no "the app said it failed and it passed"
+  [[ $(pause 1000 400 2000) == 645 ]] || no "money ready in ten minutes was not waited for"
+  [[ $(pause 5000 400 2000) == no ]] || no "a run would hold the simulator past what it may wait"
+  [[ $(pause 100 400 2000) == 0 && $(pause 0 400 2000) == 0 ]] || no "money already ready was waited for"
+  settled "Try again" 20 || no "a page that failed was waited on"
+  settled "Try again" 4 && no "a page was given up on at once"
+  settled "Choose a token" 200 && no "a page still reading was given up on"
   T=$(mktemp -d); KEPT=$T
   [[ $(due send-base) == run ]] || no "a row never run was skipped"
   keep send-base held; [[ $(due send-base) == held ]] || no "a move whose end nobody saw would be made twice"
@@ -249,8 +265,30 @@ if [[ -z $PRETEND ]]; then
   [[ -n $PRICE ]] || { echo "✗ ETH's price was not read, so the run could not be held to its most: nothing tried"; exit 1; }
 fi
 START=$(worth_); [[ -n $START ]] || { echo "✗ what the account holds was not read: nothing tried"; exit 1; }
-typeset -A COUNT; fail=0
-for id in $TODO; do
+typeset -A COUNT UNTIL; fail=0
+QUEUE=($TODO) AGAIN=() round=1
+while true; do
+  if (( ! ${#QUEUE} )); then
+    # Never one that was held: only what the app said was not ready.
+    (( ${#AGAIN} && round < 3 )) || break
+    (( round == 1 )) && last=$(( $(date +%s) + ${LATER:-45} * 60 ))
+    for id in $AGAIN; do
+      # Nothing says when: once more, after the others, and no waiting for it.
+      (( ${UNTIL[$id]:-0} == 0 && round > 1 )) && continue
+      [[ $(pause ${UNTIL[$id]:-0} $(date +%s) $last) == no ]] || QUEUE+=($id)
+    done
+    AGAIN=(); (( round++ ))
+    (( ${#QUEUE} )) || break
+    COUNT[left]=$(( ${COUNT[left]:-0} - ${#QUEUE} ))
+    echo "Again, now the rest is done: $QUEUE"
+    # The soonest ready goes first; a row keeps its place among equals.
+    QUEUE=($(for id in $QUEUE; do echo "${UNTIL[$id]:-0} $id"; done | sort -s -n -k1,1 | awk '{print $2}'))
+  fi
+  id=${QUEUE[1]}; shift QUEUE
+  if (( round > 1 )); then
+    s=$(pause ${UNTIL[$id]:-0} $(date +%s) $last)
+    [[ $s == <-> ]] && (( s )) && { echo "  waiting $(( (s + 59) / 60 )) min for $id"; sleep $s; }
+  fi
   have=$(worth_)
   [[ -n $have ]] || { echo "✗ stopped: what the account holds was not read"; fail=1; break; }
   past $START $have $MOST && { echo "– stopped before $id: \$$MOST has left the public balance, the most one run may move"; break; }
@@ -270,14 +308,20 @@ for id in $TODO; do
   fi
   from=$(( $(wc -l < "$SHOTS/said.log") + 1 )); said() { tail -n "+$from" "$SHOTS/said.log"; }
   echo "$id $to" > "$NEXT"
-  held=0 seen=0 broke=0 why="" t0=$SECONDS ready=${RUN_READY:-240}
+  held=0 seen=0 broke=0 why="" t0=$SECONDS ready=${RUN_READY:-240} stuck=0
   # These read the whole Tacit account first, over Tor.
-  case $id in tide-out|tacit-claim|tacit-leave) ready=${RUN_READY:-720} ;; esac
+  # Railgun reads its own again when its hour is up.
+  case $id in tide-out|tacit-claim|tacit-leave) ready=${RUN_READY:-720} ;; rail-send|rail-swap|rail-back) ready=${RUN_READY:-420} ;; esac
   while (( SECONDS - t0 < (held ? held + wait : ready) )); do
     sleep 2
     why=$(said | grep -oE "forkRun\| $id missing: .*" | tail -1 | sed 's/.*missing: //'); [[ -n $why ]] && break
     (( held )) || { said | grep -q "forkRun| hold .*| held |" && { held=$(( SECONDS - t0 )); wrote; }; }
-    (( held )) || continue
+    if (( ! held )); then
+      stands=$(cat "$D/tmp/fork-stands.txt" 2>/dev/null)
+      # Only this row's own page: the last one's words stand until it opens.
+      if [[ $stands == "Try again" ]] && said | grep -q "forkRun| $id opened"; then (( stuck )) || stuck=$SECONDS; settled "$stands" $(( SECONDS - stuck )) && break; else stuck=0; fi
+      continue
+    fi
     line=$(said | grep -oE "phoneTests\| $id \| failed \| .*" | tail -1); [[ -n $line ]] && { broke=1 why=${line##*| }; break; }
     if [[ $check == app ]]; then said | grep -qF "phoneTests| $id | opened | page finished" && seen=1
     else after=$(now_ "$check"); [[ $after == <-> ]] && moved "$before" "$after" "$way" "$least" && seen=1; fi
@@ -292,7 +336,8 @@ for id in $TODO; do
   fi
   case $(verdict $held $seen $broke) in
     passed) echo "✓ $id ($(( SECONDS - t0 ))s$([[ $check == app ]] && echo ', as the app says'))"; (( ++COUNT[passed] )); [[ -n $PRETEND ]] || keep $id passed ;;
-    waiting) echo "– $id: not ready, $why"; (( ++COUNT[left] )) ;;
+    waiting) echo "– $id: not ready, $why"; (( ++COUNT[left] )); AGAIN+=($id)
+      UNTIL[$id]=$(said | grep -oE "forkRun\| $id until: [0-9]+" | tail -1 | grep -oE "[0-9]+$"); : ${UNTIL[$id]:=0} ;;
     failed) echo "✗ $id: $why"; fail=1 ;;
     unseen) echo "✗ $id: held, and its end was not seen"; fail=1 ;;
   esac
