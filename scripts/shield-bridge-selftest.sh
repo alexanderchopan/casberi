@@ -156,13 +156,14 @@ grep -q 'sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, ke
   && grep -q 'guard case .ready = await ShieldBridge.state(of: exit) else { continue }' Casberi/Casberi/Model/Aztec/AztecArrivals.swift \
   || { echo "✗ pay many's gas or the ready-to-finish notice is gone"; exit 1; }
 # Aztec accounts by name: the book keys and takes them, Send
-# lists them first, and a send offers to save who it paid.
+# lists them first under Aztec's own mark (so an Ethereum Ana is never taken
+# for an Aztec one), and a send offers to save who it paid.
 grep -q 'AztecAddressText.isAztec(token) || RailgunSwap.isPrivateAddress(token)' Casberi/Casberi/Model/AddressBook.swift \
   && grep -q 'ENS.isHexAddress(canonical) || AztecAddressText.isAztec(canonical) ? canonical.lowercased()' Casberi/Casberi/Model/AddressBook.swift \
-  && grep -q 'var out: \[Suggestion\] = AddressBook.shared.aztecAccounts' "$MOVE" \
+  && grep -qF 'var out: [SendToList.Row] = AddressBook.shared.aztecAccounts.filter(matches).map { e in' "$MOVE" \
   && grep -q 'AddressBook.shared.setName(savingName, for: address, networks: \["aztec"\])' "$MOVE" \
   && grep -q 'out.append(MoveDeckStep(id: "name", word: String(localized: "Name"), value: String(localized: "Save"), glyph: "person.crop.circle.badge.plus") {' "$MOVE" \
-  && grep -q 'line: "Ethereum · " + AddressTail.short(e.address)' "$MOVE" \
+  && grep -qF 'face: .image("brand-aztec"), said: "Aztec") { take(e.address) }' "$MOVE" \
   && grep -q 'AddressBook.shared.entry(for: to).map { "\\(\$0.name) · \\(AddressTail.short(to))" }' "$MOVE" \
   || { echo "✗ an Aztec account can no longer be saved, or Send no longer offers the saved ones"; exit 1; }
 grep -q 'static let wrapSelector = "0xd0e30db0"' "$APP" \
