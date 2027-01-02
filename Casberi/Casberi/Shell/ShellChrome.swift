@@ -731,7 +731,7 @@ final class ShellChrome {
         // A sheet over Home, raised by the token's id.
         case .watchedToken: break
         // The month's card stands on every account together, never on one pick.
-        case .places, .subscriptions, .fees: walletScope = nil
+        case .places, .fees: walletScope = nil
         }
         land(door.lands, line: door)
     }
@@ -906,8 +906,8 @@ final class ShellChrome {
     /// The Work room's standing tile, All or Coming up; cleared
     /// on every source change like `notesScope`.
     var workScope: WorkScope = .all
-    /// The Media room's picked tile: All, Play, Read or
-    /// Subscriptions. Reading's own tile went with the room it folded into.
+    /// The Media room's picked tile: All, Play or Read.
+    /// Reading's own tile went with the room it folded into.
     var mediaScope: MediaScope = .all
     /// Media's tile waiting for its room to arrive: a door that
     /// still names Reading (a widget, a link) lands on Read.
@@ -1201,58 +1201,8 @@ final class ShellChrome {
         }
     }
 
-    /// The room a CONNECT just landed in — set by
-    /// `AccountPage` beside its `sourceRequest`, never by a tap on the
-    /// Activity row. A room that has a next step after connecting (GitHub's
-    /// watch tray) reads it once and clears it, so the step is offered on
-    /// the arrival a connect made and on no visit after.
-    var connectLanding: String?
-
-    /// **A door from one of a service's pages to another** (`ServiceLinks`):
-    /// a paid plan's sheet lives in the Wallet, and a screen holds one
-    /// `.sheet`, so a row that opens the OTHER page cannot raise it where it
-    /// stands. It asks here; the request lands in the Wallet's Subscriptions, and that room raises the sheet
-    /// once it is the active page and its reading holds the id
-    /// (`FeedScreen.landServiceDoor`), then clears this.
-    ///
-    /// Stamped, because a request for a room that is not there (every Wallet
-    /// app disconnected since the reading) would otherwise wait and fire on
-    /// some later visit: a door answers in `serviceDoorLife` or not at all.
-    struct ServiceDoor: Equatable {
-        enum Target: Equatable {
-            case plan(String)
-        }
-        let target: Target
-        let at: Date
-    }
-    var serviceDoor: ServiceDoor?
     /// The tray's search found something Settings holds: Settings lands on it, then clears this.
     var settingsLanding: SettingsLanding?
-    static let serviceDoorLife: TimeInterval = 8
-
-    /// Take a service door: the caller has already closed its own sheet, so
-    /// this waits out that dismissal, then lands in the room and its tile,
-    /// on All (a pick made earlier would hide the row the sheet stands on).
-    ///
-    /// **AN APP SHEET STEPS DOWN FIRST.** A door taken from an
-    /// app risen over the Feed (X's "What you pay") landed the Wallet BEHIND
-    /// that sheet, and the Wallet raised the plan's sheet over it: a sheet
-    /// owned by a page under another sheet. Its "Open X" then asked for the
-    /// app still standing beneath, and the shell trapped on a missing
-    /// environment object (build 839, twice). The same wait covers both
-    /// dismissals.
-    func open(_ target: ServiceDoor.Target) {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(450))
-            serviceDoor = ServiceDoor(target: target, at: .now)
-            switch target {
-            case .plan:
-                walletScope = nil
-                landWallet(at: .subscriptions)
-                sourceRequest = CategoryFold.walletRoom
-            }
-        }
-    }
 
     /// The face on the phone: the Feed from anywhere, the tray
     /// closed if it was up; on the Feed itself, back to its top.

@@ -69,7 +69,6 @@ struct ContactsPage: View {
         VStack(alignment: .leading, spacing: DSRoomChassis.leadGap) {
             importRow
             AddressesSection(query: typed,
-                             openPlan: { id in sheet = .plan(id) },
                              onNew: { sheet = .newContact },
                              opens: named,
                              // Nobody of that name: the word is a search.
@@ -162,8 +161,6 @@ struct ContactsPage: View {
                     kept = nil
                     added?(person.name, person.reach)
                 }
-            // A biller's plan opens the Wallet's sheet for it.
-            case .plan(let id): SubscriptionSheet(id: id).dsRaisedStack()
             }
         }
         .environment(chrome)
@@ -200,12 +197,10 @@ struct ContactsPage: View {
 
 enum ContactsSheet: Identifiable, Hashable {
     case newContact
-    case plan(String)
 
     var id: String {
         switch self {
         case .newContact: "new"
-        case .plan(let id): "plan:\(id)"
         }
     }
 }

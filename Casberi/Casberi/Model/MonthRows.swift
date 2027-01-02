@@ -1,6 +1,6 @@
 import Observation
 
-/// Which line of the month's card has its list out: Places, Subscriptions
+/// Which line of the month's card has its list out: Places
 /// or Fees, one at a time. It lives off the page, so a door elsewhere (an
 /// ask on Home, a link) can land on the month with its line already open.
 @MainActor @Observable

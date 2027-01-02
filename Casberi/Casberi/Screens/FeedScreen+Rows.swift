@@ -446,7 +446,7 @@ extension FeedScreen {
                           // number we made (the no-total refusal, on the row
                           // this time).
                           line: DSFeed.line(thing.summary)) {
-                    if let mark = SubscriptionFace.mark(for: merchant) {
+                    if let mark = MerchantFace.mark(for: merchant) {
                         BridgeIcon(name: mark, size: DS.Face.rowCircle, circular: true)
                     } else {
                         WalletMarkView(mark: CardPointers.initials(card: thing.authorHandle).isEmpty

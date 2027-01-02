@@ -43,11 +43,11 @@ grep -qF 'for t in account.transactions where !t.pending' "$BRIDGE" \
 # The Access URL never syncs to another device's quota.
 grep -qE 'localTokenBridges: Set<TokenBridge> = \[.*\.simplefin' Casberi/Casberi/Model/TokenVault.swift \
   || { echo "✗ the Access URL syncs through iCloud — two devices would spend one quota"; exit 1; }
-# Spending and Subscriptions read shop charges only.
+# Spending and the price rises read shop charges only.
 grep -qF 'guard SimpleFINShape.isShopCharge(tags: thing.tags),' Casberi/Casberi/Model/SpendingSource.swift \
   || { echo "✗ Spending counts SimpleFIN rows that name no shop"; exit 1; }
-grep -qF 'guard SimpleFINShape.isShopCharge(tags: thing.tags) else { return nil }' Casberi/Casberi/Model/SubscriptionsSource.swift \
-  || { echo "✗ Subscriptions reads SimpleFIN rows that name no shop"; exit 1; }
+grep -qF 'guard SimpleFINShape.isShopCharge(tags: thing.tags) else { return nil }' Casberi/Casberi/Model/SpendingSource.swift \
+  || { echo "✗ a payer is read off SimpleFIN rows that name no shop"; exit 1; }
 # The host family is disclosed, and the credential arg is redacted.
 grep -qF 'hosts: ["simplefin.org", "beta-bridge.simplefin.org", "bridge.simplefin.org"]' Casberi/Casberi/Model/NetworkReach.swift \
   || { echo "✗ simplefin.org is not in NetworkReach"; exit 1; }

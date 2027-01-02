@@ -143,9 +143,6 @@ struct ThingSheetView: View {
         /// comment goes out of its way to avoid — caught by
         /// `money-receipt-selftest`'s own guard when one was first added.
         case remind(ordinal: Int, text: String)
-        /// Track a subscription, filled in from a charge that repeats
-        /// — a case here for the reason `remind` is one.
-        case track(SubscriptionAddTray.Pick)
 
         var id: String {
             switch self {
@@ -153,7 +150,6 @@ struct ThingSheetView: View {
             case .contact(let contact): return "contact:\(contact.id)"
             case .addTo(let address): return "addTo:\(address)"
             case .remind(let ordinal, _): return "remind:\(ordinal)"
-            case .track(let pick): return "track:\(pick.name)"
             }
         }
     }
@@ -188,10 +184,6 @@ struct ThingSheetView: View {
     @State private var poisonRealTransfers: [Thing] = []
     /// This year with this party: sent and received, in dollars
     /// and counts, this transfer included.
-    /// The same price charged again at least 25 days apart.
-    @State private var moneyRecurs = false
-    /// The nearest charge at the same price is about a year away.
-    @State private var moneyRecursYearly = false
     /// What this month's visits to a card spend's shop come to, this one
     /// included.
     @State private var moneyMonthTotal: String?
@@ -1363,13 +1355,6 @@ struct ThingSheetView: View {
                     .environment(chrome)
             case .remind(_, let text):
                 NoteRemindTray(note: thing, item: text)
-            case .track(let pick):
-                SubscriptionAddTray(prefill: pick)
-                    // A Catalyst sheet does not inherit the presenter's
-                    // environment.
-                    .environment(chrome)
-                    .environment(bridges)
-                    .environment(\.modelContext, modelContext)
             }
         }
         // Walking a vault's own wikilink graph (2026-07-28) — a plain
@@ -3021,20 +3006,7 @@ struct ThingSheetView: View {
                              tone: added ? .success : .failure)
             }
         }
-        // Only what looks like a subscription: the same price at
-        // least 25 days apart, the Wallet's own test (`Subscriptions.believes`)
-        // — three grocery runs at three prices are not a plan to track.
-        // A bill recurs by what it is: Track it.
-        guard thing.source != "Wallet", moneyRecurs || MoneyReceipt.isBill(source: thing.source),
-              bridges != nil, let receipt = moneyReceipt else { return nil }
-        // The form is in dollars, so only a dollar charge fills its price.
-        let dollars = (thing.priceCurrency ?? "USD") == "USD" ? thing.priceValue.map(abs) : nil
-        let pick = SubscriptionAddTray.Pick(name: moneyPartyName(receipt), site: nil,
-                                            price: dollars.flatMap { $0 > 0 ? $0 : nil },
-                                            yearly: moneyRecursYearly)
-        return VerbDial.Keep(label: String(localized: "Track"), glyph: SubscriptionWords.planGlyph) {
-            faceTarget = .track(pick)
-        }
+        return nil
     }
 
     /// The last three with this party, and how many in all: a Wallet transfer
@@ -3085,16 +3057,6 @@ struct ThingSheetView: View {
                 sortBy: [SortDescriptor(\Thing.capturedAt, order: .reverse)])
             others = ((try? modelContext.fetch(d)) ?? []).filter { $0.isLive && $0.id != id }
         }
-        let price = thing.priceValue
-        let nearest = price.flatMap { p in
-            others.compactMap { other -> Double? in
-                guard let q = other.priceValue, abs(abs(q) - abs(p)) < 0.005 else { return nil }
-                let days = abs(other.capturedAt.timeIntervalSince(thing.capturedAt)) / 86_400
-                return days >= 25 ? days : nil
-            }.min()
-        }
-        moneyRecurs = nearest != nil
-        moneyRecursYearly = nearest.map { $0 >= Double(Subscriptions.yearlyFromDays) } ?? false
         moneyHistory = Array(others.prefix(3))
         moneyHistoryCount = others.count + 1
         let cal = Calendar.current

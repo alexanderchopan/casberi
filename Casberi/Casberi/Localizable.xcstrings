@@ -2631,34 +2631,6 @@
         }
       }
     },
-    "%@ a month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ al mes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "月額%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "월 %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每月 %@"
-          }
-        }
-      }
-    },
     "%@ a note to move it here." : {
       "localizations" : {
         "es" : {
@@ -5431,34 +5403,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%2$@已扣 %1$@"
-          }
-        }
-      }
-    },
-    "%@ charges you %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ te cobra %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@の請求 %2$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 청구 %2$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 向你收取 %2$@"
           }
         }
       }
@@ -15983,34 +15927,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ 将在 %lld 天后续期"
-          }
-        }
-      }
-    },
-    "%@ renews on %@, %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ se renueva el %2$@, %3$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@は%2$@に更新、%3$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@ 갱신, %3$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 于%2$@续订，%3$@"
           }
         }
       }
@@ -55229,34 +55145,6 @@
         }
       }
     },
-    "A subscription" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Una suscripción"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "サブスクリプション"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "구독"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "订阅"
-          }
-        }
-      }
-    },
     "A subscription needs you" : {
       "localizations" : {
         "es" : {
@@ -59861,34 +59749,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "请先添加签名者：要求两把密钥时，转账会等待它"
-          }
-        }
-      }
-    },
-    "Add a subscription" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Añadir una suscripción"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "サブスクリプションを追加"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "구독 추가"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "添加订阅"
           }
         }
       }
@@ -67828,34 +67688,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "任意代理进行链下操作。Bankr 进行链上操作。"
-          }
-        }
-      }
-    },
-    "Any name" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cualquier nombre"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意名称"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意の名前"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아무 이름"
           }
         }
       }
@@ -77164,90 +76996,6 @@
         }
       }
     },
-    "Billing" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Facturación"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "請求"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "결제"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "计费"
-          }
-        }
-      }
-    },
-    "Bills" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Facturas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "請求"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "청구서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "账单"
-          }
-        }
-      }
-    },
-    "Bills, unlocks and grants with a date still to come, and the subscriptions that renew." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Facturas, desbloqueos y subvenciones con fecha por llegar, y las suscripciones que se renuevan."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "これから日付が来る請求、ロック解除、付与、そして更新されるサブスクリプション。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "날짜가 다가오는 청구서, 잠금 해제, 지급, 그리고 갱신되는 구독."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "尚未到期的账单、解锁和发放，以及会续订的订阅。"
-          }
-        }
-      }
-    },
     "Binance didn't say what this key can do." : {
       "localizations" : {
         "es" : {
@@ -84696,34 +84444,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改"
-          }
-        }
-      }
-    },
-    "Change name" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cambiar nombre"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "名前を変更"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이름 변경"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "更改名称"
           }
         }
       }
@@ -111438,34 +111158,6 @@
         }
       }
     },
-    "Every" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "周期"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "주기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每"
-          }
-        }
-      }
-    },
     "Every %@" : {
       "localizations" : {
         "es" : {
@@ -111490,34 +111182,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每 %@"
-          }
-        }
-      }
-    },
-    "Every %@ days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cada %@ días"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 日ごと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@일마다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每 %@ 天"
           }
         }
       }
@@ -111602,34 +111266,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每 %@ 年"
-          }
-        }
-      }
-    },
-    "Every %lld days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cada %lld días"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld 日ごと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld일마다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每 %lld 天"
           }
         }
       }
@@ -114981,34 +114617,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "展开"
-          }
-        }
-      }
-    },
-    "Expected" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Previsto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "予定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "예정"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "预计"
           }
         }
       }
@@ -123424,34 +123032,6 @@
         }
       }
     },
-    "Free or paid" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gratis o de pago"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "無料または有料"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "무료 또는 유료"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "免费或付费"
-          }
-        }
-      }
-    },
     "Free to move in" : {
       "localizations" : {
         "es" : {
@@ -131477,34 +131057,6 @@
         }
       }
     },
-    "How much is it?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Cuánto cuesta?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いくらですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "얼마인가요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "多少钱？"
-          }
-        }
-      }
-    },
     "How notes come in" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -133765,34 +133317,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 Tacit 农场中"
-          }
-        }
-      }
-    },
-    "In Wallet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En Cartera"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウォレット内"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지갑에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在钱包中"
           }
         }
       }
@@ -147006,34 +146530,6 @@
         }
       }
     },
-    "Make an event, a reminder or an email, or track a subscription" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Crea un evento, un recordatorio o un correo, o sigue una suscripción"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "予定、リマインダー、メールを作成、またはサブスクリプションを記録"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "일정, 미리 알림 또는 이메일을 만들거나 구독을 추적"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "创建日程、提醒或邮件，或追踪订阅"
-          }
-        }
-      }
-    },
     "Make another account on this phone" : {
       "localizations" : {
         "en" : {
@@ -147728,34 +147224,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "管理账户"
-          }
-        }
-      }
-    },
-    "Manage on %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gestionar en %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@で管理"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@에서 관리"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在 %@ 管理"
           }
         }
       }
@@ -150209,34 +149677,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "月"
-          }
-        }
-      }
-    },
-    "Monthly" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mensual"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "毎月"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "매월"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每月"
           }
         }
       }
@@ -157477,34 +156917,6 @@
         }
       }
     },
-    "Next charge" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Próximo cargo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "次回の請求"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "다음 결제"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "下次扣费"
-          }
-        }
-      }
-    },
     "Next charge %@" : {
       "localizations" : {
         "es" : {
@@ -157669,34 +157081,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "下个月"
-          }
-        }
-      }
-    },
-    "Next renewal" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Próxima renovación"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "次回の更新"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "다음 갱신"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "下次续订"
           }
         }
       }
@@ -162633,34 +162017,6 @@
         }
       }
     },
-    "No subscriptions" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No hay suscripciones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "サブスクリプションなし"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "구독 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "没有订阅"
-          }
-        }
-      }
-    },
     "No such account on GitHub — a username, or a link to a profile." : {
       "localizations" : {
         "es" : {
@@ -164113,34 +163469,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "개인 키가 아닙니다. Apple의 AuthKey_….p8을 선택하세요."
-          }
-        }
-      }
-    },
-    "Not a subscription" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No es una suscripción"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "サブスクリプションではありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "구독이 아님"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "不是订阅"
           }
         }
       }
@@ -166805,34 +166133,6 @@
         }
       }
     },
-    "Not set" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sin definir"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "未設定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "설정 안 됨"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "未设置"
-          }
-        }
-      }
-    },
     "Not set up" : {
       "localizations" : {
         "es" : {
@@ -168627,34 +167927,6 @@
         }
       }
     },
-    "Nothing dated in the next five weeks" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nada con fecha en las próximas cinco semanas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "今後5週間に予定はありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "앞으로 5주 동안 날짜가 정해진 항목 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "未来五周没有已定日期的事项"
-          }
-        }
-      }
-    },
     "Nothing deployed" : {
       "localizations" : {
         "es" : {
@@ -169749,34 +169021,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "无审核中项目"
-          }
-        }
-      }
-    },
-    "Nothing in the last five weeks" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nada en las últimas cinco semanas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "過去5週間は何もありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지난 5주 동안 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "过去五周没有内容"
           }
         }
       }
@@ -186292,34 +185536,6 @@
         }
       }
     },
-    "Paid so far" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pagado hasta ahora"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "これまでの支払額"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지금까지 결제한 금액"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "至今已付"
-          }
-        }
-      }
-    },
     "Paid their fee" : {
       "localizations" : {
         "es" : {
@@ -189849,34 +189065,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "支付的少于交易所报价"
-          }
-        }
-      }
-    },
-    "Pays with" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Se paga con"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "支払い方法"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "결제 수단"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "支付方式"
           }
         }
       }
@@ -211714,62 +210902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "续期只是为该名称付费，并不会转移它 — 它仍归当前所有者。"
-          }
-        }
-      }
-    },
-    "Renews" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Se renueva"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "更新日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "갱신일"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "续订"
-          }
-        }
-      }
-    },
-    "Renews %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Se renueva el %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@に更新"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 갱신"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 续订"
           }
         }
       }
@@ -235970,34 +235102,6 @@
         }
       }
     },
-    "Since" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Desde"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "開始"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "시작"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "开始于"
-          }
-        }
-      }
-    },
     "Since %@" : {
       "localizations" : {
         "es" : {
@@ -241927,62 +241031,6 @@
         }
       }
     },
-    "Stop tracking" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dejar de controlar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "追跡をやめる"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "추적 중지"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "停止跟踪"
-          }
-        }
-      }
-    },
-    "Stop tracking %@?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "¿Dejar de controlar %@?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@の追跡をやめますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 추적을 중지할까요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "停止跟踪 %@？"
-          }
-        }
-      }
-    },
     "Stop watching %@" : {
       "localizations" : {
         "es" : {
@@ -242315,34 +241363,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已于 %@ 停止支付"
-          }
-        }
-      }
-    },
-    "Stopped tracking" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dejaste de registrar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已停止跟踪"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "追跡を停止しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "추적 중지됨"
           }
         }
       }
@@ -243019,34 +242039,6 @@
         }
       }
     },
-    "Subscribe" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suscribirse"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登録"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구독"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "订阅"
-          }
-        }
-      }
-    },
     "Subscribe by link" : {
       "localizations" : {
         "es" : {
@@ -243243,34 +242235,6 @@
         }
       }
     },
-    "Subscription in Wallet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Suscripción en Cartera"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウォレットのサブスクリプション"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지갑의 구독"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "钱包中的订阅"
-          }
-        }
-      }
-    },
     "Subscriptions" : {
       "localizations" : {
         "es" : {
@@ -243295,62 +242259,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "订阅"
-          }
-        }
-      }
-    },
-    "Subscriptions a month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Suscripciones al mes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "月額サブスクリプション"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "월 구독료"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每月订阅"
-          }
-        }
-      }
-    },
-    "Subscriptions charged" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suscripciones cobradas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請求されたサブスクリプション"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "청구된 구독"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已扣款的订阅"
           }
         }
       }
@@ -270799,62 +269707,6 @@
         }
       }
     },
-    "Track" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Seguir"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "追跡"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "추적"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "跟踪"
-          }
-        }
-      }
-    },
-    "Track %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Seguir %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ を追跡"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 추적"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "跟踪 %@"
-          }
-        }
-      }
-    },
     "Track a mail list" : {
       "localizations" : {
         "es" : {
@@ -270907,62 +269759,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "跟踪邮件列表"
-          }
-        }
-      }
-    },
-    "Track a subscription" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Seguir una suscripción"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "サブスクリプションを追跡"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "구독 추적"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "跟踪订阅"
-          }
-        }
-      }
-    },
-    "Track a subscription and it lands here." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sigue una suscripción y aparecerá aquí."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サブスクリプションを追跡するとここに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구독을 추적하면 여기에 표시됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跟踪订阅后会显示在这里。"
           }
         }
       }
@@ -271021,34 +269817,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追踪任意钱包的活动"
-          }
-        }
-      }
-    },
-    "Track it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seguirla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記録する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "추적하기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跟踪"
           }
         }
       }
@@ -271161,34 +269929,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "跟踪中"
-          }
-        }
-      }
-    },
-    "Tracking %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Siguiendo %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ を追跡中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 추적 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正在跟踪 %@"
           }
         }
       }
@@ -275541,34 +274281,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日上涨 2.1%"
-          }
-        }
-      }
-    },
-    "Up from %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Antes %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "以前は%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이전 %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "原价 %@"
           }
         }
       }
@@ -280365,34 +279077,6 @@
         }
       }
     },
-    "Wallet · Subscription" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cartera · Suscripción"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウォレット · サブスクリプション"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "지갑 · 구독"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "钱包 · 订阅"
-          }
-        }
-      }
-    },
     "WalletConnect code" : {
       "localizations" : {
         "es" : {
@@ -281493,34 +280177,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "警告：此转账为垃圾信息，并非你发送"
-          }
-        }
-      }
-    },
-    "Was %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Antes %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "以前は%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이전 %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "原价 %@"
           }
         }
       }
@@ -284313,34 +282969,6 @@
         }
       }
     },
-    "Website, for the billing page" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sitio web, para la página de facturación"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Web サイト（請求ページ用）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "웹사이트(결제 페이지용)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "网站（用于账单页面）"
-          }
-        }
-      }
-    },
     "Website, for the billing page (optional)" : {
       "localizations" : {
         "es" : {
@@ -284813,34 +283441,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "未完成的项目"
-          }
-        }
-      }
-    },
-    "What do you pay for?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué pagas?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "何に支払っていますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "무엇을 구독하나요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你在为什么付费？"
           }
         }
       }
@@ -286969,34 +285569,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你反复回到的内容"
-          }
-        }
-      }
-    },
-    "What you pay" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lo que pagas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "支払い額"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "결제 금액"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你支付的费用"
           }
         }
       }
@@ -292725,62 +291297,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本周经验值 · %@"
-          }
-        }
-      }
-    },
-    "Year" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Año"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "年"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "년"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "年"
-          }
-        }
-      }
-    },
-    "Yearly" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Anual"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "毎年"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "매년"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每年"
           }
         }
       }
@@ -307927,34 +306443,6 @@
         }
       }
     },
-    "Your subscriptions cost %@ a month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tus suscripciones cuestan %@ al mes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "サブスクリプションは月%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "구독료 월 %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的订阅每月 %@"
-          }
-        }
-      }
-    },
     "Your tags" : {
       "localizations" : {
         "es" : {
@@ -310174,34 +308662,6 @@
         }
       }
     },
-    "a month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "al mes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/月"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/월"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/月"
-          }
-        }
-      }
-    },
     "a month ago" : {
       "localizations" : {
         "es" : {
@@ -311016,62 +309476,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你已有的钱包。"
-          }
-        }
-      }
-    },
-    "a week" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "a la semana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/週"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/주"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/周"
-          }
-        }
-      }
-    },
-    "a year" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "al año"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/年"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/년"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "/年"
           }
         }
       }
@@ -316838,34 +315242,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每"
-          }
-        }
-      }
-    },
-    "every %lld days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "cada %lld días"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld日ごと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld일마다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每 %lld 天"
           }
         }
       }

@@ -22,7 +22,7 @@ struct NymisReadingSheet: View {
         ScrollView {
             if let reading { content(reading) }
         }
-        .subscriptionSheet()
+        .pageFitSheet()
     }
 
     private func content(_ reading: NymisScan.Reading) -> some View {

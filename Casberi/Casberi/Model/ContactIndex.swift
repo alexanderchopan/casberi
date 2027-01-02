@@ -26,9 +26,6 @@ struct Identity: Hashable, Codable {
         /// A zk.money tag (2026-10-11): a public name for a PRIVATE wallet.
         case zkMoney
         case bluesky, worldApp, feed
-        /// A merchant that charges you on a schedule — LAST, so a
-        /// biller never leads a contact a card or an address also names.
-        case biller
 
         var precedence: Int { Self.allCases.firstIndex(of: self) ?? .max }
 
@@ -50,7 +47,6 @@ struct Identity: Hashable, Codable {
             case .bluesky:   return "bsky:"
             case .worldApp:  return "world:"
             case .feed:      return "feed:"
-            case .biller:    return "biller:"
             case .wallet, .ens, .basename, .linea, .lens, .zkMoney: return ""
             }
         }
@@ -79,13 +75,6 @@ struct Identity: Hashable, Codable {
         if body.hasPrefix(kind.prefix), !kind.prefix.isEmpty { body.removeFirst(kind.prefix.count) }
         if body.hasPrefix("@") { body.removeFirst() }
         body = body.lowercased()
-        // A biller is keyed as `Subscriptions.key` merges ("Netflix.com" and
-        // "Netflix" are one, 2026-12-05): a web suffix is dropped. Spelled
-        // here because this file compiles without Subscriptions.
-        if kind == .biller, let dot = body.lastIndex(of: "."), dot > body.startIndex {
-            let suffix = body[body.index(after: dot)...]
-            if (2...4).contains(suffix.count), suffix.allSatisfy(\.isLetter) { body = String(body[..<dot]) }
-        }
         return kind.prefix + body
     }
 
@@ -121,7 +110,7 @@ struct Identity: Hashable, Codable {
         case .wallet:                    return AddressTail.short(body, wholeUpTo: 4)
         case .bluesky:                   return "@" + body
         case .email, .github, .contact,
-             .worldApp, .feed, .biller,
+             .worldApp, .feed,
              .ens, .basename, .linea, .lens, .zkMoney: return body
         }
     }
@@ -406,16 +395,8 @@ enum ContactIndex {
     static func keys(source: String, kind: String, sourceRef: String?,
                      authorHandle: String?, walletAddress: String?,
                      counterpartyAddress: String?, authorEmail: String?,
-                     isNotification: Bool, merchant: String? = nil) -> [String] {
+                     isNotification: Bool) -> [String] {
         var out: [String] = []
-        // The merchant a card charge or a bill names. The caller
-        // passes it only for a billing seat's row, so a wallet transfer's
-        // counterparty NAME never becomes a biller. `Identity.key` trims and
-        // lowercases, as `AppleWalletRoom.merchantKey` does, so this
-        // key is the subscriptions' merge key behind the prefix.
-        if let m = merchant, !m.trimmingCharacters(in: .whitespaces).isEmpty {
-            out.append(Identity.key(.biller, m))
-        }
         if kind == "contact", let ref = sourceRef, ref.hasPrefix("contact:") {
             out.append(Identity.key(.contact, ref))
         }

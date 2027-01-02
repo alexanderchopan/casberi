@@ -242,7 +242,7 @@ swipe right does the same, and nothing on the screen said so). A toast is glass
 (owner, 2026-12-21: "Make it glass") that comes up from the foot: one word, its
 detail small under it.
 - **What it lists, in this order:** Contacts, Followed wallets, Linked accounts,
-  Subscriptions, Watchlist, Round-ups, Co-signer, Tacit, each only until it stands in Home's list, each with what it is in
+  Watchlist, Round-ups, Co-signer, Tacit, each only until it stands in Home's list, each with what it is in
   grey. One that cannot be answered yet is not offered: Round-ups waits until
   you have an account, Co-signer stands while you have none, and Tacit takes its
   place until yours is added.
@@ -253,7 +253,7 @@ detail small under it.
 - **Each is the app's own page, in the chat** (owner, 2026-12-21: "we have
   contacts today … that should be embedded here"), never questions made up for
   it: Contacts whole, with New contact its own tray; Follow; the Linked list;
-  Track a subscription with its form; Watch; Round-ups.
+  Watch; Round-ups.
 - **Contacts opens from Home's book.** It is not a row of Link an account:
   it is not an account, and that row was a second way in. A door that names
   one person still opens that person.
@@ -278,10 +278,10 @@ detail small under it.
 - **A Tron address is refused by name** (2026-12-22): Casberi reads no Tron,
   so Follow a wallet and Send say so instead of keeping an account that stays
   empty.
-- **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
-  $15". Never "Done". Under it, Add another. What has a page opens it from
+- **It ends on the thing itself,** with its own face: "Watching
+  SOL". Never "Done". Under it, Add another. What has a page opens it from
   that bubble, which wears Home's >: the wallet, the app, the token,
-  Subscriptions, the note, the contact (2026-12-21).
+  the contact (2026-12-21).
 - **Link an account** is Linked's own list (`LinkList`), less Contacts, and
   the only list of the apps you can link: every door that asks for them opens it. Only
   an app's own key or sign-in page rises over the thread, and it comes back to
@@ -952,9 +952,9 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   (2026-12-09: most days held one send, so a day heading stood over
   every row). Change set aside before the list began (it
   started 2026-12-07) is one coin, the oldest, and one row under Earlier.
-- **The 2026-12-07 batch:** Places, Fees and Subscriptions lead with a typed
+- **The 2026-12-07 batch:** Places and Fees lead with a typed
   head (caption, figure, one line) and no chart; Fees with no sends says so
-  and draws its empty list; Subscriptions' verb ended its list (it leads since 2026-12-18). Round-ups stamps "Saved"
+  and draws its empty list. Round-ups stamps "Saved"
   the first time its page opens after it moved into your private balance. A
   Watchlist price that moves while you look turns only its changed digits.
   A followed wallet you have read glides from New to Quiet. Money that
@@ -966,10 +966,9 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
 - **The month:** what you spent and every transaction in it, on one page named
   for the month. It was two, Transactions and Statement, and each added the
   month up its own way: one said $870 went out where the other said $1,770.
-  Now the page and Home's row say one figure, places, subscriptions and fees
+  Now the page and Home's row say one figure, places and fees
   added up. Its card holds up to six months as bars, each with its sum, then
-  Places, Subscriptions and Fees (only when there are some), each a door to its
-  page, then what came in, a paycheck into a bank as much as a payment to a
+  Places and Fees (only when there are some), then what came in, a paycheck into a bank as much as a payment to a
   wallet. A bar turns the whole page to its month, and so does
   the row at the foot, which names the month before ("December") and goes on
   past the last bar, skipping a month with nothing of yours. There was a second
@@ -1022,12 +1021,11 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   began says "since Dec 26", and a rise too large for the rate is a deposit.
   The Tide Pool's fees, Uniswap's and Aztec staking rewards say no figure and
   are left out.
-- **Places, Subscriptions and Fees are lines of the month, never pages.** A
+- **Places and Fees are lines of the month, never pages.** A
   tap on a line brings what it is made of out under it, and a second tap
   puts it back; one is out at a time. Each had a page, and each page said
   the month again a tap away from it: Places listed the month's own charges
-  a second time, and Subscriptions gave a second monthly figure beside the
-  month's. Every door that named one of them lands on the month with its
+  a second time. Every door that named one of them lands on the month with its
   line open. Places sets every place's name on the type ramp at the size of
   what it cost, largest first, flowing like a sentence on shared baselines,
   its whole dollars beside it in grey, a place under a twentieth grey; a tap
@@ -1040,21 +1038,15 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   starts on the first screen), and where it came from, no section name, the
   sends that rounded up grouped by day, a day's sum only over two or more,
   kept on the phone until the pot moves private.
-- **Subscriptions:** what you pay for repeatedly, found from your cards and
-  added by hand. The verb is Track. The month's Subscriptions line brings
-  them out under it: a face, a name and a price, in the order they next
-  charge, each saying the day it renews, since no calendar stands over the
-  list; a price that rose says "Was $10.00" first. What the month's figure
-  cannot count (no price or no cadence) comes last, in grey. Four show,
-  then "N more" in place. Track a subscription is the key under the list.
-  A row opens its sheet: the date, the yearly price and the card that pays.
-  A charge your card made twice at one
-  price, the dearest two, is also an ask in Home's Needs you, last: "Netflix
-  charges you $15 a month". Track it adds it; the bubble's long press says "Not
-  a subscription", and it is never asked again (`SubscriptionAsks`).
-  Track on a charge opens with its price filled in, on Year when the last one
-  was a year ago: you already have the figure in front of you. The form is in
-  dollars, so a charge in another currency leaves the price to you.
+- **No subscriptions.** Casberi does not track what you pay for repeatedly,
+  by a card or by hand. None of it is paid from Casberi, so it was a second
+  app's job inside a wallet, and a plan typed by hand counted as money spent
+  with no charge behind it. A charge that repeats on a linked card is a place
+  in Activity like any other. What stays is the warning: a plan whose price
+  went up says so once ("$13 to $15 a month"), from any linked card or bank
+  that names the shop (`PriceRises`).
+  Rocket Money's bills still to come are no row of Activity, since nothing has
+  moved: its own page lists them under Coming up, each with the day it is due.
 - **The icon's long press:** Move, Needs you (its count, "7 new",
   as Home's list says it), Activity and Hide balances (Show balances
   while hidden, switched before the first frame). Require Face ID under them
@@ -1540,8 +1532,8 @@ shortcut that saves, and takes nothing dropped onto it.
 **A note on a thing (owner, 2026-12-23).** A transaction, a contact and an app
 each take one note, written in place on its own sheet or page: one line, "Add
 a note" until you write it. It is a field on the thing, kept on this device,
-never sent and never on the chain; it is not a memo. A token, your own account
-and a subscription follow the same way. While Notes has its page, it lists them
+never sent and never on the chain; it is not a memo. A token and your own account
+follow the same way. While Notes has its page, it lists them
 under one pick, On things (it was Transactions, People and Apps until later that
 day: six picks made the bar scroll, and it holds four at most), a
 bubble of yours with the thing's name under it, opening the thing. It stands

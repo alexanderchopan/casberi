@@ -5,8 +5,7 @@ import SwiftData
 /// The Wallet Home's Spending section's READING: landed rows turned into
 /// `Spending.Charge`s, converted to dollars at `WalletCash`'s rates.
 ///
-/// Its own fetch, from a `.task`, for `SubscriptionsReading`'s
-/// reason: the room's query is bounded, and a busy wallet's transfers would
+/// Its own fetch, from a `.task`: the room's query is bounded, and a busy wallet's transfers would
 /// push a month of card charges past the bound.
 @Observable
 @MainActor
@@ -17,8 +16,7 @@ final class SpendingReading {
     /// True once a read has finished, so the section can tell "none" from "not yet".
     private(set) var read = false
     /// **THE TILE'S READING:** the same charges over the picked
-    /// window, with the recurring half told apart. Home keeps `reading`, the
-    /// month with nothing split, as it was first drawn.
+    /// window. Home keeps `reading`, the month.
     private(set) var page = Spending.Reading(total: 0, earlier: nil, places: [])
     /// The window the tile stands on; Month until picked.
     private(set) var window: Spending.Window = .month
@@ -44,18 +42,9 @@ final class SpendingReading {
     private(set) var roundUpsMonth: Double = 0
     /// Read at least once: before that a zero is not an answer.
     private(set) var isRead = false
-    /// **A PLAN TRACKED BY HAND COUNTS ON ITS RENEWAL DAY:**
-    /// one charge per renewal at its price, for an item only you added —
-    /// nothing a card charged, which is already in `charges`. The tile's
-    /// alone: Home's list is what left your accounts.
-    private var tracked: [Spending.Charge] = []
-    /// The merchants the Subscriptions tile believes, as `Subscriptions.key`
-    /// spells them, as of the last fetch (subscriptions only; a
-    /// bill whose price moves is a place).
-    private var recurringKeys: Set<String> = []
     /// Whether anything could feed the tile: a card, Wise or wallet row in
-    /// the last two months, or a plan tracked by hand. Empty and unfed, the
-    /// tile offers its ways in; empty and fed, it says so.
+    /// the last six months. Empty and unfed, the tile offers its ways in;
+    /// empty and fed, it says so.
     private(set) var fed = false
     /// Home's Cards: each card's month, what it owes and its
     /// offers, in the order `WalletCardRoll` draws them.
@@ -102,12 +91,7 @@ final class SpendingReading {
         // as its sample rows left. Past the wait only values are used.
         let moves = SpendingSource.walletMoves(things)
         let any = !things.isEmpty
-        // The day each was tracked or last changed (`Manual.at`).
-        let since = Dictionary(SubscriptionStore.shared.all.map { ($0.id, $0.at) },
-                               uniquingKeysWith: { a, _ in a })
-        let plans = SpendingSource.tracked(SubscriptionsReading.shared.items, since: since,
-                                           from: floor, to: now, calendar: calendar)
-        let codes = Set(raw.map(\.currency) + plans.map(\.currency)).subtracting(["USD"])
+        let codes = Set(raw.map(\.currency)).subtracting(["USD"])
         let rates = codes.isEmpty ? [:] : await WalletCash.cachedRates(for: codes)
         let charges = raw.compactMap { c in
             WalletCash.usd(c.amount, c.currency, rates: rates)
@@ -115,11 +99,7 @@ final class SpendingReading {
                                        app: c.app.isEmpty ? nil : c.app, wallet: c.wallet,
                                        address: c.address) }
         }
-        tracked = plans.compactMap { c in
-            WalletCash.usd(c.amount, c.currency, rates: rates)
-                .map { Spending.Charge(place: c.place, usd: $0, at: c.at, via: Subscriptions.byYou) }
-        }
-        fed = any || !tracked.isEmpty
+        fed = any
         let next = Spending.read(charges, now: now, calendar: calendar)
         if next != reading { reading = next }
         self.charges = charges
@@ -131,7 +111,6 @@ final class SpendingReading {
         roundUpsWaiting = RoundUpsPot.dollars(RoundUpsPot.shown)
         readRoundUpsMonth(now: now, calendar: calendar)
         if !isRead { isRead = true }
-        recurringKeys = Self.recurring()
         readPage(now: now, calendar: calendar)
         let roll = WalletCardRoll.compose(
             spends: raw.compactMap { c in
@@ -163,7 +142,7 @@ final class SpendingReading {
         guard let (start, _, _) = Spending.bounds(asked == nil ? window : .month, now: now, calendar: calendar) else { return [] }
         let key = place.lowercased()
         let scope = self.scope
-        return (charges + tracked)
+        return charges
             .filter { $0.place.lowercased() == key && $0.at >= start && $0.at <= now
                 && scope.holds(app: $0.app, wallet: $0.wallet) }
             .sorted { $0.at > $1.at }
@@ -172,13 +151,12 @@ final class SpendingReading {
     /// **PLACES' HISTORY (owner, 2026-12-10: "most money, most transactions,
     /// and then history of transactions"):** every charge at the page's
     /// places, newest first, in the window and the account the page reads.
-    /// A plan Subscriptions believes recurs is not a place, so not here.
     func placeCharges(now real: Date = .now, calendar: Calendar = .current) -> [Spending.Charge] {
         let now = Self.clock(month: month, now: real, calendar: calendar)
         guard let (start, _, _) = Spending.bounds(window, now: now, calendar: calendar) else { return [] }
         let names = Set(page.places.map { $0.name.lowercased() })
         let scope = self.scope
-        return (charges + tracked)
+        return charges
             .filter { names.contains($0.place.lowercased()) && $0.at >= start && $0.at <= now
                 && scope.holds(app: $0.app, wallet: $0.wallet) }
             .sorted { $0.at > $1.at }
@@ -275,14 +253,12 @@ final class SpendingReading {
 
     private func read(month: Date?, window: Spending.Window, now real: Date, calendar: Calendar) -> Statement {
         let now = Self.clock(month: month, now: real, calendar: calendar)
-        let keys = recurringKeys
         let scope = self.scope
         func holds(_ app: String?, _ wallet: String?) -> Bool { scope.holds(app: app, wallet: wallet) }
         // The change waiting is your account's: All's, or your account's page.
         let yours = YourAccountDemo.shownAddress.map { scope.holds(app: nil, wallet: $0) } ?? false
-        var next = Spending.read((charges + tracked).filter { holds($0.app, $0.wallet) },
+        var next = Spending.read(charges.filter { holds($0.app, $0.wallet) },
                                  now: now, calendar: calendar, window: window,
-                                 isRecurring: { keys.contains(Subscriptions.key($0)) },
                                  fees: fees.filter { holds(SpendingReading.walletSource, $0.wallet) },
                                  unpricedSends: scope == .all ? unpricedSends : [],
                                  roundUps: roundUps.filter { holds(SpendingReading.walletSource, $0.wallet) },
@@ -303,19 +279,10 @@ final class SpendingReading {
             }
         }
         #endif
-        let months = Spending.months((charges + tracked).filter { holds($0.app, $0.wallet) },
+        let months = Spending.months(charges.filter { holds($0.app, $0.wallet) },
                                      fees: fees.filter { holds(SpendingReading.walletSource, $0.wallet) },
                                      now: real, calendar: calendar)
         return Statement(page: next, months: months)
-    }
-
-    /// What the Subscriptions tile believes: every item on it,
-    /// by merchant key. A snapshot of the reading the tile's `.task` runs
-    /// first; Home never needs it.
-    private static func recurring() -> Set<String> {
-        var keys = Set(SubscriptionsReading.shared.items.map { Subscriptions.key($0.name) })
-        keys.remove("")
-        return keys
     }
 
     /// What each Apple Wallet credit account owes and when, as FinanceKit
@@ -345,42 +312,36 @@ final class SpendingReading {
 
 enum SpendingSource {
 
-    /// **EACH RENEWAL OF A PLAN ONLY YOU TRACKED**, from its next
-    /// renewal stepped back by its cadence — a month, a year, else its days —
-    /// to `from` or the day you tracked it (`since`, by the item's
-    /// `manualID`), whichever is later, none after `to`. Never before that
-    /// day: a plan tracked today claims no September payment you never
-    /// stated (seen on the simulator: "about the same as September"). Not
-    /// the renewal date you gave either: the tray stores the NEXT renewal, a
-    /// month ahead, so that floor dropped this month's charge too.
-    /// An item a card or a bill also found is left out: its charges are real
-    /// rows already. No price, no cadence or no next date, no charge.
-    static func tracked(_ items: [Subscriptions.Item], since: [String: Date] = [:],
-                        from: Date, to: Date, calendar: Calendar = .current) -> [Raw] {
-        var out: [Raw] = []
-        for item in items {
-            guard !item.foundIn.isEmpty, item.foundIn.allSatisfy({ $0 == Subscriptions.byYou }),
-                  let amount = item.amount, amount > 0,
-                  let days = item.cadenceDays, days > 0, var at = item.next else { continue }
-            let tracked = item.manualID.flatMap { since[$0] }.map { calendar.startOfDay(for: $0) }
-            let floor = max(from, tracked ?? from)
-            var steps = 0
-            while at >= floor, steps < 400 {
-                if at <= to { out.append(Raw(place: item.name, amount: amount, currency: item.currency, at: at)) }
-                let back: Date?
-                if Subscriptions.monthlyDays.contains(days) {
-                    back = calendar.date(byAdding: .month, value: -1, to: at)
-                } else if days >= Subscriptions.yearlyFromDays {
-                    back = calendar.date(byAdding: .year, value: -1, to: at)
-                } else {
-                    back = calendar.date(byAdding: .day, value: -days, to: at)
-                }
-                guard let back else { break }
-                at = back
-                steps += 1
-            }
+    /// What paid a charge, as the person knows it: Apple Wallet's account
+    /// name ("Apple Card", off "Apple Card, ending 4821"), or the seat.
+    @MainActor
+    static func payer(of thing: Thing) -> String? {
+        switch thing.source {
+        case AppleWalletBridge.sourceName:
+            // A card paid off and a deposit are no shop's charge.
+            guard !AppleWalletBridge.isMoved(thing) else { return nil }
+            let account = thing.authorHandle?
+                .split(separator: ",").first
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+            return (account?.isEmpty == false ? account : nil) ?? AppleWalletBridge.sourceName
+        case WalletCards.privacySource:
+            guard thing.sourceRef?.hasPrefix("privacy:txn:") ?? false else { return nil }
+            return "Privacy.com"
+        // A bank account's shop charges only, named as the bank
+        // names the account.
+        case SimpleFINShape.source:
+            guard SimpleFINShape.isShopCharge(tags: thing.tags) else { return nil }
+            return thing.authorHandle.flatMap { $0.isEmpty ? nil : $0 } ?? SimpleFINShape.source
+        default:
+            return nil
         }
-        return out
+    }
+
+    /// A Rocket Money record dated ahead: a bill still to come, which is not
+    /// money that moved.
+    @MainActor
+    static func isBill(_ thing: Thing, now: Date = .now) -> Bool {
+        thing.source == RocketMoneyLive.source && (thing.dueAt.map { $0 > now } ?? false)
     }
 
     struct Raw {
@@ -409,14 +370,14 @@ enum SpendingSource {
             guard thing.kind == .transaction else { return nil }
             switch thing.source {
             case AppleWalletBridge.sourceName, WalletCards.privacySource:
-                guard SubscriptionsSource.payer(of: thing) != nil,
+                guard payer(of: thing) != nil,
                       !thing.tags.contains("Pending"),
                       let amount = thing.priceValue, let currency = thing.priceCurrency,
                       let merchant = thing.transferCounterparty, !merchant.isEmpty else { return nil }
                 let refund = thing.tags.contains("Refund")
                 return Raw(place: merchant, amount: refund ? -abs(amount) : abs(amount),
                            currency: currency, at: thing.capturedAt,
-                           card: SubscriptionsSource.payer(of: thing), app: thing.source)
+                           card: payer(of: thing), app: thing.source)
             case MetaMaskCardBridge.source, EtherFiCash.source, PlasmaOneCard.source:
                 // The chain names no merchant for any of the three cards, so
                 // the card is the place. Plasma One's row is a day's total,

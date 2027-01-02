@@ -63,7 +63,7 @@ extension FeedScreen {
             }
         }
         guard !name.isEmpty else { return nil }
-        let marked = SubscriptionFace.mark(for: name) != nil
+        let marked = MerchantFace.mark(for: name) != nil
         return HomeDayFace(name: name, mark: .shop(name), pictured: marked)
     }
 }
@@ -102,7 +102,7 @@ struct HomeDayFaces: View {
     private func face(_ face: HomeDayFace) -> some View {
         let size = DS.Face.row
         switch face.mark {
-        case .shop(let name): SubscriptionFace(name: name, size: size)
+        case .shop(let name): MerchantFace(name: name, size: size)
         case .place(let name): AssetMark(name: name, size: size)
         case .person(let address, let initials):
             WalletFace(address: address, size: size, circular: true, monogram: initials)

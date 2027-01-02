@@ -113,7 +113,7 @@ enum WidgetPublish {
         var faces: [String: HomeDayFace] = [:]
         var items: [WidgetFeed.Row] = []
         for (thing, entry) in zip(things, FeedScreen.walletActivityEntries(things)) {
-            guard entry.received != nil, !second.contains(thing.id), !SubscriptionsSource.isBill(thing),
+            guard entry.received != nil, !second.contains(thing.id), !SpendingSource.isBill(thing),
                   let face = FeedScreen.homeDayFace(thing) else { continue }
             // Whole dollars, as every figure on Home; the name gets the room.
             let dollars = entry.usd.flatMap { $0 < 0.005 ? nil : MoneyFormat.wholeUSD($0) }

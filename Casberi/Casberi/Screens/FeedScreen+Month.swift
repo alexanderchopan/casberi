@@ -43,12 +43,10 @@ extension FeedScreen {
         let charted = walletMonthCharted
         let cameIn = walletMonthCameIn
         let open = MonthRows.shared.open
-        // Tracked by hand and not yet charged: still yours to see and stop.
-        let tracked = walletMonthTracked
         Group {
             if !reading.read {
                 WalletScopeEmptyFigure(section: .activity, reading: true)
-            } else if charted || spent || tracked || cameIn > 0 {
+            } else if charted || spent || cameIn > 0 {
                 DSOpening(wide: charted) {
                     // A bar wears its month's sum; with no bars the figure is said.
                     if !charted {
@@ -63,17 +61,11 @@ extension FeedScreen {
                     VStack(spacing: 0) {
                         if spent {
                             walletMonthLine(WalletDoor.places.label,
-                                            mask ?? Self.statementMoney(page.rest), page.places.isEmpty ? nil : .places)
+                                            mask ?? Self.statementMoney(page.total), page.places.isEmpty ? nil : .places)
                             if open == .places, !page.places.isEmpty {
-                                PlaceWords(places: page.places, total: page.rest, mask: mask) { feedSheet = .spendingPlace($0) }
+                                PlaceWords(places: page.places, total: page.total, mask: mask) { feedSheet = .spendingPlace($0) }
                                     .padding(.bottom, DS.Space.s3)
                                     .transition(.opacity)
-                            }
-                        }
-                        if spent || tracked {
-                            walletMonthLine(WalletDoor.subscriptions.label, mask ?? Self.statementMoney(page.recurring), .subscriptions)
-                            if open == .subscriptions {
-                                walletMonthSubscriptions.padding(.bottom, DS.Space.s3).transition(.opacity)
                             }
                         }
                         if spent {
@@ -102,7 +94,7 @@ extension FeedScreen {
                 }
             } else if !reading.fed, wallet.addresses.isEmpty {
                 // Nothing could feed it yet: the ways in, a row each.
-                StartWaysIn(ways: [.card, .subscription, .wallet], rowHeight: DS.Hit.min + DS.Space.s3, inset: 0) {
+                StartWaysIn(ways: [.card, .wallet], rowHeight: DS.Hit.min + DS.Space.s3, inset: 0) {
                     startWay($0)
                 }
             }
@@ -131,32 +123,6 @@ extension FeedScreen {
                     } })
     }
 
-    /// What you pay for, the next to charge first, then the ones the
-    /// month's figure cannot count (no price, or no cadence) in grey.
-    private var walletMonthSubscriptions: some View {
-        let all = SubscriptionsReading.shared.items(in: walletSubscriptionSources)
-        let counted = Self.subscriptionsByDate(all.filter { $0.monthly != nil || $0.amount == 0 })
-        let left = Self.subscriptionsByDate(all.filter { $0.monthly == nil && $0.amount != 0 })
-        return VStack(alignment: .leading, spacing: DS.Space.s3) {
-            HomeChatMore(items: counted + left) { item in
-                Button {
-                    DSHaptic.selection()
-                    feedSheet = .subscription(item.id)
-                } label: {
-                    WalletSubscriptionRow(item: item, renews: true)
-                        .contentShape(Rectangle())
-                        .arrivalWash(SubscriptionStore.shared.justTracked(item.id), hue: DS.brand)
-                }
-                .buttonStyle(RowPress())
-                .contextMenu { stopTrackingMenu(item) }
-            }
-            DSVerbKeys(keys: [.init(id: "track", word: SubscriptionWords.track) {
-                chrome.homeAdding = homeAdding(at: .subscription)
-            }], across: 1)
-        }
-        .padding(.top, DS.Space.s1)
-    }
-
     /// Each network's fees, largest first.
     private func walletMonthFees(_ page: Spending.Reading, mask: String?) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
@@ -164,7 +130,7 @@ extension FeedScreen {
                 statementFeeRow(network, of: page.feesTotal, mask: mask)
             }
             if let from = page.feesFrom {
-                Text("Counted from \(WalletSubscriptionRow.day(from))")
+                Text("Counted from \(FeedScreen.shortDay(from))")
                     .dsText(.label15).foregroundStyle(DS.textSecondary)
             }
         }
@@ -172,10 +138,8 @@ extension FeedScreen {
     }
 
     private func walletMonthSpent(_ page: Spending.Reading) -> Bool {
-        !(page.places.isEmpty && page.subscriptions.isEmpty && page.fees.isEmpty)
+        !(page.places.isEmpty && page.fees.isEmpty)
     }
-
-    private var walletMonthTracked: Bool { !SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty }
 
     private var walletMonthCharted: Bool { SpendingReading.shared.months.count > 1 && !typeSize.isAccessibilitySize }
 
@@ -189,7 +153,7 @@ extension FeedScreen {
         let reading = SpendingReading.shared
         let page = reading.monthly.page
         return ":\(reading.read)\(reading.fed)\(walletMonthSpent(page))\(page.feesTotal > 0 || !page.fees.isEmpty)"
-            + "\(walletMonthCharted)\(walletMonthCameIn > 0)\(MonthRows.shared.open?.rawValue ?? "")\(walletMonthTracked)"
+            + "\(walletMonthCharted)\(walletMonthCameIn > 0)\(MonthRows.shared.open?.rawValue ?? "")"
     }
 
     private func walletPickMonth(_ start: Date) {
@@ -241,7 +205,7 @@ extension FeedScreen {
         before.fetchLimit = 200
         while let page = try? modelContext.fetch(before), !page.isEmpty {
             // A bill is not listed, so a month of only bills would open empty.
-            if let newest = Self.walletMoves(Self.yourMoney(page)).first(where: { !SubscriptionsSource.isBill($0) }) {
+            if let newest = Self.walletMoves(Self.yourMoney(page)).first(where: { !SpendingSource.isBill($0) }) {
                 return Calendar.current.dateInterval(of: .month, for: newest.capturedAt)?.start
             }
             before.fetchOffset = (before.fetchOffset ?? 0) + page.count
@@ -279,7 +243,7 @@ extension FeedScreen {
         let month = FetchDescriptor<Thing>(
             predicate: #Predicate { sources.contains($0.source) && $0.capturedAt >= first && $0.capturedAt < last },
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        let near = Self.yourMoney((try? modelContext.fetch(month)) ?? []).filter { !SubscriptionsSource.isBill($0) }
+        let near = Self.yourMoney((try? modelContext.fetch(month)) ?? []).filter { !SpendingSource.isBill($0) }
         let mine = near.filter { $0.capturedAt >= from && $0.capturedAt < to }
         walletMonthRead = WalletMonthRead(
             start: from, things: mine, cameIn: Self.walletMonthCameIn(Self.walletMoves(near), from: from, to: to),

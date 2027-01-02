@@ -57,8 +57,6 @@ FOLD = f"{APP}/Model/CategoryFold.swift"
 ALIASES = {
     # (The Wallet's verb was Follow wearing Watch's eye until a later ruling named
     # it Watch; it wears its own name now, so its alias is gone.)
-    # (Reading's Follow wore Watch's eye until a later ruling made it the first
-    # row of its Subscriptions tile, which wears its own name.)
     # A wallet you follow is a page behind Following: the same
     # people glyph, never a meaning of its own.
     ("WalletSection", "followedWallet"): "accounts",

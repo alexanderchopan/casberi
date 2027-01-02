@@ -58,21 +58,6 @@
   ]
  },
  {
-  "id": "subscriptions",
-  "launch": [
-   "demo",
-   "-openRoom",
-   "Wallet",
-   "-openSection",
-   "subscriptions"
-  ],
-  "wait": 8,
-  "skip": [
-   "Exit demo",
-   "Move"
-  ]
- },
- {
   "id": "places",
   "launch": [
    "demo",

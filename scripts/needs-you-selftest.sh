@@ -42,10 +42,9 @@ GLYPHS="Casberi/Casberi/Screens/ScopeTileGlyphs.swift"
 CHROME="Casberi/Casberi/Shell/ShellChrome.swift"
 RSHELL="Casberi/Casberi/Shell/RootShell.swift"
 SURFACE="Casberi/Casberi/Shell/MainSurface.swift"
-CAL="Casberi/Casberi/Screens/WalletCalendar.swift"
 HOME_SCOPE="Casberi/Casberi/Model/HomeScope.swift"
 for f in "$WALLET" "$ROOM" "$WROOM" "$WHOME" "$WPAGES" "$TABS" "$RAIL" "$INFEED" "$FEED" \
-         "$SECTIONS" "$SCROLL" "$SHAPED" "$GLYPHS" "$CHROME" "$RSHELL" "$SURFACE" "$CAL" "$HOME_SCOPE"; do
+         "$SECTIONS" "$SCROLL" "$SHAPED" "$GLYPHS" "$CHROME" "$RSHELL" "$SURFACE" "$HOME_SCOPE"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -67,7 +66,7 @@ DELETED_FILES=(
   "Casberi/Casberi/Screens/FeedScreen+DayNeeds.swift"
   "Casberi/Casberi/Screens/DayCalendarFigure.swift"
 )
-WATCHED=("$ROOM" "$INFEED" "$FEED" "$SECTIONS" "$SCROLL" "$SHAPED" "$GLYPHS" "$CHROME" "$RSHELL" "$SURFACE" "$CAL")
+WATCHED=("$ROOM" "$INFEED" "$FEED" "$SECTIONS" "$SCROLL" "$SHAPED" "$GLYPHS" "$CHROME" "$RSHELL" "$SURFACE")
 GONE='DayScope|dayScope|dayComingUp|ComingUpWeek|DayDated|dayDatedRow|DayCalendarFigure|dayAheadRow|dayNeedsSection|DayMakeDialog|dayMakeOpen|dayHasApp|func pickDay[(]|DayNeeds|dayNeeds|dayNeedsRows|dayNeedsKey|loadDayNeeds|dayCalendarOpen|daySelected|pickFeedDay|dayPickedSection|dayCalendarMarks|dayFeedCalendarRow|dayFeedWeekEnd|shownWeeks|dotCell|onDay|Back to today'
 day_page_gone() { # $1 a root holding the paths above; prints the breach and fails
   local root="$1" f
@@ -322,7 +321,7 @@ guard_mutate "Day's section gathers Needs you again" \
 guard_mutate "the strip's picked day comes back" \
   'echo "    @State var daySelected: Date? = nil" >> Casberi/Casberi/Screens/FeedScreen.swift' || mfail=1
 guard_mutate "the calendar takes a tap again" \
-  'echo "    var onDay: ((Date) -> Void)? = nil" >> Casberi/Casberi/Screens/WalletCalendar.swift' || mfail=1
+  'echo "    var onDay: ((Date) -> Void)? = nil" >> Casberi/Casberi/Screens/FeedScreen.swift' || mfail=1
 
 # The Feed's Wallet section stays deleted, over its own copy.
 wallet_root() {

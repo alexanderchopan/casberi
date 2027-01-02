@@ -26,8 +26,8 @@ struct WalletSpendingFigure: View {
                     .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
-            // **THE THREE ROWS ARE DOORS NOW:**
-            // Subscriptions, Places and Fees stand under the tiles, each
+            // **THE TWO ROWS ARE DOORS NOW:**
+            // Places and Fees stand under the tiles, each
             // opening its page, so the box says the window and its total.
             //
             // **THE RUNNING LINE:** what the window had

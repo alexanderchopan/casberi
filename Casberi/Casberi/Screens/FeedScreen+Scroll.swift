@@ -1035,7 +1035,7 @@ extension FeedScreen {
     /// "in most places its just waste of space"): `heroShown` is the rooms'
     /// own word for "the box is taken", so their covers stand down and the
     /// newest thing stays a row. A box that says more than the newest thing
-    /// stays — Day's timeline, a Subscriptions or Coming up figure.
+    /// stays — Day's timeline, a Coming up figure.
     @ViewBuilder
     private func categorySections(_ category: String, _ things: [Thing], nextEventID: UUID?) -> some View {
         switch category {
@@ -1667,7 +1667,7 @@ extension FeedScreen {
     /// verbs (Social's Follow stays on Social's own screen).
     func sectionChoices(_ category: String) -> [SectionChoice] {
         switch category {
-        // Life's one other choice was Subscriptions: its header
+        // No choice for Life: its header
         // is the name alone. Nor Following, nor Work's Coming up or Social's To you
         // (user: "that way all the categories would be simpler"):
         // every row a section holds comes from what you follow, and the
@@ -1698,14 +1698,6 @@ extension FeedScreen {
         // too"): X, Instagram and TikTok follow nobody by name, so the first
         // row is Sources' Social card, where they connect; Bluesky and
         // Telegram stand under it.
-        // THE WALLET'S SUBSCRIPTIONS ADDS FROM ITS HEADER: the
-        // "+ Track a subscription" row that led its list is deleted; a list
-        // with a head adds from its head.
-        if shape == .wallet, category == Self.subscriptionsName {
-            adds = [SectionAdd(label: SubscriptionWords.track, glyph: SubscriptionWords.planGlyph) {
-                homeAdd(.subscription)
-            }]
-        }
         // **THE WALLET'S ACCOUNTS LIST ADDS FROM ITS HEADER:**
         // Follow a wallet, Connect an app. The Feed's Wallet section that
         // shared the menu is deleted.

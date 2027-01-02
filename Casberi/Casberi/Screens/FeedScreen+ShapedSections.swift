@@ -60,10 +60,10 @@ extension FeedScreen {
                 // Promoted rows leave the stream, or the same deadline would be
                 // read twice on one screen — once as what's coming and once as
                 // whenever it happened to land.
-                // A bill that repeats lives on Subscriptions, so it
-                // leaves the stream the same way.
+                // A bill still to come is not money that moved, so it is no
+                // row of Activity; the app that read it lists it.
                 let promoted = Set(upcoming.map(\.id))
-                    .union(visible.filter { SubscriptionsSource.isBill($0) }.map(\.id))
+                    .union(selectedSeat == nil ? visible.filter { SpendingSource.isBill($0) }.map(\.id) : [])
                 // **HOME IS EVERYTHING THAT HAPPENED, ACROSS EVERY APP THE WALLET
                 // FOLDED IN (step 4).** The history screen behind its
                 // door reads the same sources (`RoomAccounts.roomSources`), so its
@@ -186,8 +186,8 @@ extension FeedScreen {
                     // them.
                     //
                     // **WHAT'S AHEAD LEADS IT (user: "coming up moved to
-                    // activity", "'needs you' becomes a section in home").** Coming
-                    // up became Subscriptions, so Needs you and the dated rows
+                    // activity", "'needs you' becomes a section in home").**
+                    // Needs you and the dated rows
                     // stand at the head of Home, above what happened.
                     //
                     // **FOUR SHORT LISTS (user, 2026-10-08):** Needs you, Coming

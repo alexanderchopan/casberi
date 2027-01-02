@@ -112,7 +112,7 @@ enum AddToContact {
         let key = Identity.key(.wallet, address)
         return contacts
             .filter { c in
-                !c.isUnnamed && !c.has(key) && c.lead.kind != .biller
+                !c.isUnnamed && !c.has(key)
                     && (c.kind == .person || c.kind == .organization)
             }
             .sorted { ($0.lastActedAt ?? .distantPast, $1.name) > ($1.lastActedAt ?? .distantPast, $0.name) }

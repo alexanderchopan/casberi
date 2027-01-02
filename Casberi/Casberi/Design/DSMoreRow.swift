@@ -6,8 +6,7 @@ import SwiftUI
 /// whether it adds rows in place ("More from Notes"), opens the whole list
 /// ("See all 11") or folds it back ("Show fewer", no chevron: it goes
 /// nowhere). Never centred, never on a disc, never in the tint: a door is a
-/// place to go, not a thing that is on. `DSMoreLink` stays for
-/// the small count-link beside a label; a row under a list is this.
+/// place to go, not a thing that is on.
 struct DSMoreRow: View {
     let title: Text
     var opens = true

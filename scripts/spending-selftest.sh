@@ -87,7 +87,7 @@ check(spent([send("m", 1_200, at: 0, machinery: true)]).isEmpty, "a send to a kn
 check(spent([send("n", 0, at: 0)]).isEmpty, "an unpriced send")
 check(spent([send("p", 12, at: 0, place: nil)]).isEmpty, "a send with no place to name")
 
-// ── The tile's reading: a window, the recurring half, each
+// ── The tile's reading: a window, each
 // place against the last window. ──────────────────────────────────────────
 var cal = Calendar(identifier: .gregorian)
 cal.timeZone = TimeZone(identifier: "UTC")!
@@ -110,31 +110,21 @@ let charges = [
     C(place: "Uber", usd: 10, at: day(8)),      // Oct 14: last week
     C(place: "Amazon", usd: 5, at: day(6.5)),   // Oct 16 00:00: last week, after this point
 ]
-let isPlan: (String) -> Bool = { $0.lowercased() == "spotify" }
 
-let month = Spending.read(charges, now: now, calendar: cal, window: .month, isRecurring: isPlan)
+let month = Spending.read(charges, now: now, calendar: cal, window: .month)
 // This month: Uber 48 + 30 + 10, Spotify 12, Amazon 100 + 5.
 check(month.total == 205, "the month's total is every place (\(month.total))")
-check(month.recurring == 12, "the recurring half is what the caller believes recurs (\(month.recurring))")
-check(month.rest == 193, "the rest is the remainder (\(month.rest))")
 // Last month to this day (Sep 1–22 12:00): Uber 20 + Spotify 12 + Amazon 10 = 42; Whole Foods on Sep 27 is after it.
 check(month.earlier == 42, "last month to the same day, not last month whole (\(String(describing: month.earlier)))")
-check(month.earlierRecurring == 12, "the recurring half is told apart last month too")
-check(month.earlierRest == 30, "the rest last month")
 check(month.places.first?.name == "Amazon", "largest first")
 let uber = month.places.first { $0.name == "Uber" }
 check(uber?.earlier == 20, "a place carries its own last-month figure (\(String(describing: uber?.earlier)))")
-check(uber?.recurring == false, "a shop is not recurring")
-// **TWO GROUPS:** a plan stands in Subscriptions, never in
-// Places, and each box row is its group's sum.
-check(month.subscriptions.map(\.name) == ["Spotify"], "a plan stands in the Subscriptions group")
-check(month.places.first { $0.name == "Spotify" } == nil, "a plan is never also a place")
-check(month.recurring == month.subscriptions.reduce(0) { $0 + $1.usd }, "Recurring is the Subscriptions group's sum")
-check(month.rest == month.places.reduce(0) { $0 + $1.usd }, "The rest is the Places group's sum")
-check(month.total == month.recurring + month.rest, "the total is both groups")
+// **ONE LIST:** a charge that repeats is a place like any other.
+check(month.places.first { $0.name == "Spotify" }?.usd == 12, "a charge that repeats is a place")
+check(month.total == month.places.reduce(0) { $0 + $1.usd }, "the total is the places' sum")
 check(month.places.first { $0.name == "Amazon" }?.earlier == 10, "Amazon's Sep 12 charge is in last month to this day")
 
-let week = Spending.read(charges, now: now, calendar: cal, window: .week, isRecurring: isPlan)
+let week = Spending.read(charges, now: now, calendar: cal, window: .week)
 // This week from Mon Oct 19: Uber 48 + 30, Spotify 12 (Oct 19 12:00).
 check(week.total == 90, "the week runs from the calendar's week start (\(week.total))")
 // Last week to this point (Mon Oct 12 → Thu Oct 15 12:00): Uber 10 only;
@@ -171,17 +161,16 @@ let firstMonth = Spending.read([C(place: "Uber", usd: 48, at: day(1))], now: now
 check(firstMonth.lastWhole == nil && firstMonth.lastRunning.isEmpty,
       "a first month has nothing to match, and draws no pace")
 
-// A subscription says its newest charge and what paid it.
+// A place says its newest charge and what paid it.
 let paid = Spending.read([C(place: "Netflix", usd: 13, at: day(8), via: "Apple Card"),
                           C(place: "Netflix", usd: 13, at: day(1), via: "Apple Card"),
                           C(place: "iCloud+", usd: 3, at: day(2), via: "You")],
-                         now: now, calendar: cal, window: .month, isRecurring: { _ in true })
-check(paid.subscriptions.first?.name == "Netflix" && paid.subscriptions.first?.lastAt == day(1),
-      "subscriptions are newest charge first, carrying its day")
-check(paid.subscriptions.first?.via == "Apple Card", "a subscription carries what paid it")
+                         now: now, calendar: cal, window: .month)
+check(paid.places.first?.name == "Netflix" && paid.places.first?.lastAt == day(1),
+      "a place carries its newest charge's day")
+check(paid.places.first?.via == "Apple Card", "a place carries what paid it")
 
 let plain = Spending.read(charges, now: now, calendar: cal)
-check(plain.recurring == 0 && plain.places.allSatisfy { !$0.recurring }, "Home's reading believes nothing recurs")
 check(plain.total == month.total && plain.earlier == month.earlier, "Home's reading is the month, unchanged")
 
 // ── Fees: gas on what your wallets sent, one per transaction. ──
@@ -302,7 +291,7 @@ do {
 }
 
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
-print("  ok   swaps, trades, deposits, round trips, unfollowed wallets, own moves, the window, the recurring half, the pace, fees, round-ups, months and came in")
+print("  ok   swaps, trades, deposits, round trips, unfollowed wallets, own moves, the window, the pace, fees, round-ups, months and came in")
 SWIFT
 
 xcrun swiftc -O "$SRC" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || true
@@ -329,13 +318,12 @@ mutate "a round trip counts"              's/arrivals\.remove\(at: i\)\n        
 mutate "an unfollowed wallet counts"      's/guard own\.contains\(send\.wallet\) else \{ continue \}//'
 mutate "own moves count"                  's/if let to = send\.counterparty, own\.contains\(to\) \{ continue \}//'
 mutate "one arrival answers every send"   's/arrivals\.remove\(at: i\)//'
-mutate "the recurring half never told apart"   's/p\.recurring = isRecurring\(place\.name\)/p.recurring = false/'
 mutate "a week reads as a month"              's/case \.week:\n            guard let week = calendar\.dateInterval\(of: \.weekOfYear, for: now\)/case .week:\n            guard let week = calendar.dateInterval(of: .month, for: now)/'
 mutate "last window whole, not to this point" 's/let lastEnd = calendar\.date\(byAdding: \.month, value: -1, to: now\) \?\? month\.start/let lastEnd = month.start.addingTimeInterval(-1)/'
 mutate "the running line forgets earlier days"  's/var sum: Double = 0\n        reading\.running = perDay\.map \{ sum \+= \$0; return sum \}/reading.running = perDay/'
 mutate "a place forgets its last-window figure" 's/p\.earlier = earlierUSD\.map \{ max\(0, \$0\) \}/p.earlier = nil/'
-mutate "a plan also stands in Places"          's/if p\.recurring \{ subscriptions\.append\(p\) \} else \{ places\.append\(p\) \}/places.append(p); if p.recurring { subscriptions.append(p) }/'
-mutate "a subscription names its oldest charge" 's/charge\.at > \(place\.lastAt \?\? \.distantPast\)/charge.at < (place.lastAt ?? .distantFuture)/'
+mutate "a place left out of the month"         's/places\.append\(p\)/if p.name != "Spotify" { places.append(p) }/'
+mutate "a place names its oldest charge" 's/charge\.at > \(place\.lastAt \?\? \.distantPast\)/charge.at < (place.lastAt ?? .distantFuture)/'
 mutate "a transaction's gas counted once per leg"   's/seen\.insert\(m\.tx\)//'
 mutate "an unfollowed wallet's gas counts"           's/for m in moves where own\.contains\(m\.wallet\) \{/for m in moves {/'
 mutate "a round-up's buy counts as spending"         's/if send\.roundUp != nil \{ continue \}//'

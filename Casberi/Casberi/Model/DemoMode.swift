@@ -434,7 +434,7 @@ enum DemoMode {
 }
 
 /// **THE POUR LANDED, AS A FACT A VIEW CAN SEE (#297, #220, #626).** A
-/// reading keyed on `chrome.refreshPulse` (Spending, Subscriptions) read the
+/// reading keyed on `chrome.refreshPulse` (Spending) read the
 /// store at mount, while the pour was still writing, and the pour bumps no
 /// pulse on purpose (it is furniture, not a landing): Statement
 /// and Places then said "Nothing spent" over a demo that spends. A key that

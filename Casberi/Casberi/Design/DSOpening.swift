@@ -154,7 +154,7 @@ struct DSReplyActs: View {
 /// **WHERE YOU CAN GO ANSWERS ON YOUR SIDE (owner, 2026-12-15).** The pages a
 /// page leads to, in one reply bubble, as Home's five places answer the
 /// balance: the name, what stands there in grey, a chevron. Statement's
-/// Places, Subscriptions and Fees; Holdings' Linked, Positions and NFTs. Only
+/// Places and Fees; Holdings' Linked, Positions and NFTs. Only
 /// a warning takes a colour.
 struct DSReplyDoors: View {
     struct Door: Identifiable {

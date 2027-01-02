@@ -66,9 +66,9 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         if let due = card.due {
             if let owed = card.owed {
-                return String(localized: "\(mask ?? CardSpendRoom.money(owed, code: card.owedCurrency)) due \(WalletSubscriptionRow.day(due))")
+                return String(localized: "\(mask ?? CardSpendRoom.money(owed, code: card.owedCurrency)) due \(FeedScreen.shortDay(due))")
             }
-            return String(localized: "Due \(WalletSubscriptionRow.day(due))")
+            return String(localized: "Due \(FeedScreen.shortDay(due))")
         }
         return nil
     }

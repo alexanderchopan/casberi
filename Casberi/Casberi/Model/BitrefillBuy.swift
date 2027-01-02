@@ -272,8 +272,8 @@ enum BitrefillBuy {
 
     // MARK: - Where you spend
 
-    /// **CASBERI'S OWN LIST, FIRST.** Spending's places,
-    /// Subscriptions and what was bought before, matched by name to the
+    /// **CASBERI'S OWN LIST, FIRST.** Spending's places
+    /// and what was bought before, matched by name to the
     /// products found — "Amazon" against "Amazon.com USA", "Uber Eats"
     /// against "Uber Eats USA". The web suffix and a trailing country are
     /// not names.

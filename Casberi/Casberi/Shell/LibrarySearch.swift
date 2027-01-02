@@ -545,16 +545,6 @@ struct LibrarySearch: View {
             hits.append(Hit(id: "person:" + contact.id, group: TraySearch.contacts, name: contact.name,
                             mark: .face(.person(contact))) { landInSettings(.contacts(contact.name)) })
         }
-        for item in SubscriptionsReading.shared.items where WalletHere.isOn {
-            let figure = item.amount.map {
-                BalancePrivacy.shared.value(CardSpendRoom.money($0, code: item.currency))
-            }
-            hits.append(Hit(id: "plan:" + item.id, group: CategoryFold.walletRoom, name: item.name,
-                            aliases: Self.maker(item.name), tier: .money,
-                            line: item.next.map { String(localized: "Renews \($0.formatted(.dateTime.month(.abbreviated).day()))") },
-                            trailing: figure.map(Trailing.money),
-                            mark: .icon(item.name, symbol: nil)) { DSHaptic.selection(); close(); chrome.open(.plan(item.id)) })
-        }
         hits += addHits
         return hits
     }
@@ -976,7 +966,6 @@ struct LibrarySearch: View {
         // People are found from the index's snapshot, which only Settings
         // and the book built; build it here so a person is found first time.
         _ = ContactIndexSources.rebuild(context: context)
-        await SubscriptionsReading.shared.refresh(context)
         let kept = NoteSheetSource.keptSource
         var recent = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.source != kept },
                                             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])

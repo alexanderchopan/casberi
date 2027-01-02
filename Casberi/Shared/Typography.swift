@@ -337,18 +337,6 @@ extension DSTextStyle {
     /// Monospaced line — an address or a code under a row's title.
     static let mono15 = DSTextStyle(size: 15, weight: .regular, tracking: 0, lineHeight: 20, relative: .subheadline, monospaced: true)
 
-    /// The dock tile's caption — the ONE rung under the 12pt caption tier
-    /// (2026-09-09), and it is sized by the tile, not the reader.
-    /// A category chip is a fixed 56pt tile with a glyph over its word, the
-    /// way a tab bar item is, and "Shopping" at 12pt medium is 56pt wide — the
-    /// tile itself. At 10pt it is 47. The tier was consolidated at 12 so a row
-    /// never draws two caption sizes side by side; this rung is never drawn
-    /// beside `label12` — every word in the strip wears it, "All" excepted,
-    /// which keeps its circle and its 12 as the strip's anchor. Same
-    /// reasoning as the widget block below: a fixed tile sizes its text.
-    /// `caption2`-relative so it still grows with the text setting; the tile
-    /// bounds it with a floor (`SourceChips.categoryTile`).
-    static let dockCaption10 = DSTextStyle(size: 10, weight: .semibold, tracking: 0, lineHeight: 12, relative: .caption2)
     /// A token's fallback avatar initial when no logo art exists (GenRenderer).
     static let badgeInitial12 = DSTextStyle(size: 12, weight: .bold, tracking: 0, lineHeight: 16, relative: .caption1)
 

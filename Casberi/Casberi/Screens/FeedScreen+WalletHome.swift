@@ -5,7 +5,7 @@ import SwiftUI
 ///
 /// **HOME'S FIVE SHORT LISTS ARE DELETED:**
 /// Home is the overview, five doors (`FeedScreen+WalletPages.swift`); the
-/// transactions are Activity's, Subscriptions and the places Spending's,
+/// transactions are Activity's, the places Spending's,
 /// Cards' asks Needs you's, and the accounts Following's.
 extension FeedScreen {
 
@@ -27,7 +27,7 @@ extension FeedScreen {
 
     /// Home's lists in order, for the pill.
     static var walletHomeNames: [String] {
-        [overviewName, accountsName, needsYouGroup, subscriptionsName, spendingName, cardsName, transactionsName]
+        [overviewName, accountsName, needsYouGroup, spendingName, cardsName, transactionsName]
     }
 
     static func walletHomeGlyph(_ name: String) -> String {
@@ -37,7 +37,6 @@ extension FeedScreen {
         case overviewName: return ScopeTileGlyph.home
         case accountsName: return ScopeTileGlyph.accounts
         case needsYouGroup: return ScopeTileGlyph.alerts
-        case subscriptionsName: return ScopeTileGlyph.subscriptions
         case spendingName: return ScopeTileGlyph.spending
         case cardsName: return ScopeTileGlyph.cards
         default: return ScopeTileGlyph.activity
@@ -45,7 +44,6 @@ extension FeedScreen {
     }
 
     static var accountsName: String { String(localized: "Accounts") }
-    static var subscriptionsName: String { String(localized: "Subscriptions") }
     static var spendingName: String { String(localized: "Spending") }
     static var cardsName: String { String(localized: "Cards") }
     static var transactionsName: String { WalletSection.activity.label }
@@ -105,7 +103,6 @@ extension FeedScreen {
     }
 
     static var overviewName: String { String(localized: "Overview") }
-    // MARK: - Subscriptions
 
     // MARK: - Cards
 
@@ -119,16 +116,16 @@ extension FeedScreen {
         var parts: [String] = []
         if let due = card.due {
             if let owed = card.owed {
-                parts.append(String(localized: "\(mask ?? CardSpendRoom.money(owed, code: card.owedCurrency)) due \(WalletSubscriptionRow.day(due))"))
+                parts.append(String(localized: "\(mask ?? CardSpendRoom.money(owed, code: card.owedCurrency)) due \(FeedScreen.shortDay(due))"))
             } else {
-                parts.append(String(localized: "Due \(WalletSubscriptionRow.day(due))"))
+                parts.append(String(localized: "Due \(FeedScreen.shortDay(due))"))
             }
         } else if let owed = card.owed {
             parts.append(String(localized: "\(mask ?? CardSpendRoom.money(owed, code: card.owedCurrency)) owed"))
         }
         if card.offers > 0 {
             if let ends = card.offerEnds {
-                parts.append(String(localized: "\(cardOffersWords(card.offers)), first ends \(WalletSubscriptionRow.day(ends))"))
+                parts.append(String(localized: "\(cardOffersWords(card.offers)), first ends \(FeedScreen.shortDay(ends))"))
             } else {
                 parts.append(cardOffersWords(card.offers))
             }
@@ -169,8 +166,8 @@ extension FeedScreen {
     // MARK: - Spending
 
     /// Re-read when the room's rows change, the demo flips, or its pour
-    /// lands (`walletSubscriptionsKey` carries `DemoPoured`).
-    var walletSpendingKey: String { "\(DemoMode.isActive)|\(walletSubscriptionsKey)" }
+    /// lands (`DemoPoured`: a pour bumps no pulse).
+    var walletSpendingKey: String { "\(DemoMode.isActive)|\(chrome.refreshPulse):\(DemoPoured.shared.landed)" }
 
     /// "$3,410 in October" / "$612 this week".
     static func spendingTotal(_ reading: Spending.Reading, window: Spending.Window = .month,
