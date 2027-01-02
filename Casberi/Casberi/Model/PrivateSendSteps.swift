@@ -245,6 +245,9 @@ final class PrivateSendSteps {
     /// Whether the sheet's run may be `source`'s: it is, or never said whose.
     private func inSheet(_ source: Source) -> Bool { run?.from == nil || run?.from == source }
 
+    /// Whether the capsule is saying how `source`'s own send failed.
+    func saysFailure(of source: Source) -> Bool { awayFrom == source && away?.reason != nil }
+
     /// The caller of `finishAway` or `failAway` has said how it ended.
     private func toldAway() {
         guard let awayFrom, sentAway[awayFrom]?.told == nil else { return }

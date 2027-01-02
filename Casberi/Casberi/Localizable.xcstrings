@@ -116779,6 +116779,34 @@
         }
       }
     },
+    "Fee is over half of it · at least %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La comisión supera la mitad · al menos %@ %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "手数料が半分を超えます · 最低 %@ %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "수수료가 절반을 넘습니다 · 최소 %@ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "费用超过一半 · 至少 %@ %@"
+          }
+        }
+      }
+    },
     "Fee on %@" : {
       "localizations" : {
         "es" : {
@@ -216352,6 +216380,62 @@
         }
       }
     },
+    "Shield ties this iPhone to another Aztec account. Use a co-signer with a score." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield vincula este iPhone a otra cuenta de Aztec. Usa un cofirmante con puntuación."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ShieldではこのiPhoneが別のAztecアカウントに紐づいています。スコアのある共同署名者を使ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield에서 이 iPhone이 다른 Aztec 계정에 연결되어 있습니다. 점수가 있는 공동 서명자를 사용하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield 已将此 iPhone 绑定到另一个 Aztec 账户。请使用有分数的共同签名人。"
+          }
+        }
+      }
+    },
+    "Shield ties your co-signer to another Aztec account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield vincula tu cofirmante a otra cuenta de Aztec"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shieldでは共同署名者が別のAztecアカウントに紐づいています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield에서 공동 서명자가 다른 Aztec 계정에 연결되어 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield 已将你的共同签名人绑定到另一个 Aztec 账户"
+          }
+        }
+      }
+    },
     "SNS" : {
       "localizations" : {
         "es" : {
@@ -244698,6 +244782,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TAC, 체인 수수료의 일부"
+          }
+        }
+      }
+    },
+    "The sending fee is over half of the amount. Nothing sent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La comisión de envío supera la mitad del importe. No se envió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "送金手数料が金額の半分を超えています。何も送金されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "전송 수수료가 금액의 절반을 넘습니다. 아무것도 보내지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送费用超过金额的一半。未发送任何内容。"
+          }
+        }
+      }
+    },
+    "This is taking too long. Nothing was sent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Está tardando demasiado. No se envió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "時間がかかりすぎています。何も送金されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "너무 오래 걸립니다. 아무것도 보내지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "耗时过长。未发送任何内容。"
           }
         }
       }

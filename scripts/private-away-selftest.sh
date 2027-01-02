@@ -70,6 +70,13 @@ check(old.pays("0xb", on: 8453) && !old.pays("0xb", on: 4663) && !old.pays("0xc"
 check(!P.forgets(until: t, now: t + 1, weth: nil, usdc: "0"), "a sender nobody could read is forgotten")
 check(!P.forgets(until: t, now: t + 1, weth: "0", usdc: "9"), "a sender holding a refund is forgotten")
 check(P.forgets(until: t, now: t + 1, weth: "0", usdc: "0") && !P.forgets(until: t + 9, now: t, weth: "0", usdc: "0"), "an empty sender is forgotten early, or never")
+// What the page says before the hold is what the send is held to.
+for (amount, fee) in [(7e14, 3e14), (7e14, 3.5e14), (7e14, 3.6e14), (7e14, 9e14)] {
+    let said = Decimal(amount) < RelayFeeRule.least(fee: Decimal(fee))
+    check(said == !RelayFeeRule.holds(fee: fee, first: fee, amount: amount, tokenDecimals: 18, shareDecimals: 18), "the page and the send disagree on a fee over half")
+    check(said == RelayFeeRule.overHalf(fee: fee, amount: amount, tokenDecimals: 18, shareDecimals: 18), "a fee over half is refused by another name")
+}
+check(!RelayFeeRule.overHalf(fee: 1e18, amount: 100e6, tokenDecimals: 6, shareDecimals: 18) && RelayFeeRule.overHalf(fee: 60e18, amount: 100e6, tokenDecimals: 6, shareDecimals: 18), "a dollar fee over half is read in the wrong places")
 exit(bad == 0 ? 0 : 1)
 SWIFT
 swiftc -Onone -o "$TMP/run" "$RULES" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ did not compile"; exit 1; }
@@ -78,6 +85,8 @@ use "$POOLS" 'RelayFeeRule.holds(fee: fee, first: first, amount: Self.units(hex)
 use "Casberi/Casberi/Model/PrivateMove.swift" 'to: destination, payee: to, feeShown: feeShown)' "a send to Base is not held to the fee on the page"
 use "Casberi/Casberi/Model/PrivateMove.swift" 'feeShown: tag == nil && balanceToBalance == true ? nil : feeShown,' "the fee on the page is not the one a send is held to"
 use "$POOLS" 'gasLeg.map({ RelayFeeRule.holdsGas(fee: fee, first: first, quoted: $0.quoted, maxFee: $0.maxFee) })' "a move's gas is no longer held by its own rule"
+use "Casberi/Casberi/Screens/MovePrivate.swift" 'if let floor = move.feeLeast {' "a send whose fee is over half is not said before the hold"
+use "Casberi/Casberi/Model/PrivateMove.swift" '>= (Decimal(string: least) ?? 1) && feeLeast == nil' "a send whose fee is over half can be held"
 use "$POOLS" 'RelayFeeRule.pays(out: Self.units($0), amount: Self.units(hex)) }) == true else {' "what a send pays out is no longer held to what was asked for"
 use "$POOLS" 'guard balanceToBalance || upTo' "Max, or a transfer inside the pool, is refused for paying out less than it holds"
 use "$POOLS" 'Double(PrivateRPC.fees(network).maxFee)' "a gas fee is no longer held to the node's own price"
@@ -110,6 +119,7 @@ mutate "a decimal fee read as hex" 'if amount.lowercased().hasPrefix("0x") {
             let digits = amount.dropFirst(2)' 'if true {
             let digits = amount.lowercased().replacingOccurrences(of: "0x", with: "")' 7
 mutate "cheap gas without the relayer's tip" '(maxFee + relayTip)' 'maxFee' 8
+mutate "the page warns only past the whole amount" 'Decimal { fee * 2 }' 'Decimal { fee }' 13
 mutate "any payout" 'out.isFinite && out + 1 >= amount * 0.999' 'out.isFinite' 9
 mutate "a payout nobody can read" 'out.isFinite && out + 1' 'out + 1' 10
 mutate "a payout held to the unit" 'out + 1 >= amount * 0.999' 'out >= amount' 11

@@ -34,6 +34,15 @@ enum RelayFeeRule {
         return fee <= amount * scale / 2 && fee <= first * 1.5 && shown.map { fee <= $0 * scale * 3 } != false
     }
 
+    /// Whether the fee is over half of the amount: the part of `holds` the page
+    /// can say before the hold, and the refusal says by its own name.
+    static func overHalf(fee: Double, amount: Double, tokenDecimals: Int, shareDecimals: Int) -> Bool {
+        fee * 2 > amount * pow(10, Double(shareDecimals - tokenDecimals))
+    }
+
+    /// The least a send may be at `fee`, both in the token's base units.
+    static func least(fee: Decimal) -> Decimal { fee * 2 }
+
     /// Whether a send that is not Max pays out what was asked for. `out` is the
     /// router's own quote for the recipient, in the token as `amount` is. The
     /// two come from two reads of a rate that only rises, and a node a few
