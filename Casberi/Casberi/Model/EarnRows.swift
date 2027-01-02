@@ -22,6 +22,15 @@ enum EarnRows {
         }
     }
 
+    /// What Back undoes on the page: the last thing done, a side opened or a
+    /// key put down, and then the page itself.
+    enum Back: Equatable { case shut, letGo, leave }
+
+    static func back(open: Bool, asks: Bool, askedInside: Bool) -> Back {
+        if open, !(asks && askedInside) { return .shut }
+        return asks ? .letGo : .leave
+    }
+
     /// Withdrawing, what you have nothing in dims. Otherwise, held for a
     /// token on Home, what cannot take that token does.
     static func dims(held: Bool, name: String, asks: Ask?, wanted: String?) -> Bool {
@@ -41,6 +50,9 @@ enum EarnRows {
     static func leads(_ a: (held: Bool, worth: Double), _ b: (held: Bool, worth: Double)) -> Bool {
         a.held != b.held ? a.held : a.worth > b.worth
     }
+
+    /// A side with no more rows than this fits the page, and folds nothing.
+    static let fits = 8
 
     /// How many of a place's rows stand before "N more", given which of them
     /// you have money in (held first, as `leads` orders them): your biggest

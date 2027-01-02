@@ -45,12 +45,18 @@ struct SendToMark: View {
 ///
 /// It is Receive's page seen from the other side, so the cards are Receive's:
 /// the same height, in the place From's and Home's stand.
-struct SendToCards: View {
+struct MoveChoiceCards: View {
     struct Choice: Identifiable {
         let id: String
         let name: String
         /// What its key says comes next.
         let word: String
+        /// What you have behind it, said in the key's place.
+        var figure: String? = nil
+        /// Nothing behind it answers what is being asked.
+        var dim = false
+        /// Money is landing on it: it gives.
+        var gives = false
         let faces: [SendToFace]
         /// What a tap does, said aloud.
         let hint: String
@@ -59,6 +65,7 @@ struct SendToCards: View {
 
     let choices: [Choice]
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
+    @Environment(\.accessibilityReduceMotion) private var still
 
     /// How tall one stands, at a text size.
     static func height(_ pitch: CGFloat) -> CGFloat {
@@ -69,7 +76,8 @@ struct SendToCards: View {
         let height = Self.height(pitch)
         VStack(spacing: DSChoiceCard<EmptyView>.gap) {
             ForEach(choices) { choice in
-                DSChoiceCard(height: height, name: Text(verbatim: choice.name), hint: Text(verbatim: choice.hint)) {
+                DSChoiceCard(height: height, name: Text(verbatim: choice.name),
+                             says: choice.figure.map { String(localized: "You have \($0)") } ?? "", hint: Text(verbatim: choice.hint)) {
                     DSHaptic.tap()
                     choice.act()
                 } content: {
@@ -80,14 +88,28 @@ struct SendToCards: View {
                             .foregroundStyle(DS.textPrimary)
                             .lineLimit(1).minimumScaleFactor(0.6)
                         Spacer(minLength: DS.Space.s2)
-                        DSCardKey(word: choice.word)
+                        if let figure = choice.figure {
+                            Text(verbatim: figure)
+                                .dsText(.heading20).fontWeight(.medium).monospacedDigit()
+                                .foregroundStyle(DS.textPrimary)
+                                .lineLimit(1).fixedSize()
+                                .contentTransition(still ? .opacity : .numericText())
+                                .padding(.trailing, DS.Space.s1)
+                        } else {
+                            DSCardKey(word: choice.word)
+                        }
                     }
+                    .opacity(choice.dim ? 0.4 : 1)
                     .padding(.leading, DS.Space.s4).padding(.trailing, DS.Space.s3)
                     .frame(height: height)
                     // The card takes the tap; its key goes down with it.
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 }
+                .disabled(choice.dim)
+                // Home's cards turn into these, and back (`CardTravel`).
+                .background { TravelMark(kind: .card) }
+                .offset(y: choice.gives ? HomeCardGives.dip : 0)
             }
         }
     }
@@ -136,7 +158,7 @@ struct SendToList: View {
                         }
                     }
                     .padding(.horizontal, DS.Space.s4)
-                    .frame(minHeight: DS.Hit.min)
+                    .frame(minHeight: HomeHoldingPitch.line)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPress())
@@ -176,10 +198,10 @@ struct PrivateSendTo<Entry: View>: View {
                     if !rows.isEmpty { SendToList(rows: rows) }
                 }
                 .padding(.top, MoveGroupWord.height)
-                .transition(.sendToOpens(from: cards.firstIndex { $0.id == "address" } ?? 0,
-                                         height: SendToCards.height(pitch), still: reduceMotion))
+                .transition(.cardOpens(from: cards.firstIndex { $0.id == "address" } ?? 0,
+                                         height: MoveChoiceCards.height(pitch), still: reduceMotion))
             } else {
-                SendToCards(choices: cards)
+                MoveChoiceCards(choices: cards)
                     .padding(.top, MoveGroupWord.height)
                     .transition(.opacity.animation(DS.Motion.handOver))
             }
@@ -189,16 +211,16 @@ struct PrivateSendTo<Entry: View>: View {
         .onAppear { listing = publicly == nil && link == nil }
     }
 
-    private var choices: [SendToCards.Choice] {
-        var out: [SendToCards.Choice] = []
-        if let publicly { out.append(SendToCards.publicly(publicly)) }
-        out.append(SendToCards.address(rows) { withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.glide) { listing = true } })
-        if let link { out.append(SendToCards.link(link)) }
+    private var choices: [MoveChoiceCards.Choice] {
+        var out: [MoveChoiceCards.Choice] = []
+        if let publicly { out.append(MoveChoiceCards.publicly(publicly)) }
+        out.append(MoveChoiceCards.address(rows) { withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.glide) { listing = true } })
+        if let link { out.append(MoveChoiceCards.link(link)) }
         return out
     }
 }
 
-extension SendToCards {
+extension MoveChoiceCards {
     /// Your public account, for money that is private already.
     static func publicly(_ act: @escaping () -> Void) -> Choice {
         .init(id: "public", name: String(localized: "Yours, public"), word: String(localized: "Choose"), faces: [.image("brand-safe")],
@@ -225,7 +247,7 @@ extension SendToCards {
 /// as its card and where its card stood, then rises to the cards' place as it
 /// opens to its whole length; Back shuts it into the card again. Under Reduce
 /// Motion the two change with a fade.
-private struct SendToOpening: ViewModifier, Animatable {
+private struct CardOpening: ViewModifier, Animatable {
     /// 0 is the shut card, 1 is open.
     var open: CGFloat
     /// How far under the cards' place its card stood.
@@ -264,11 +286,11 @@ private struct SendToOpening: ViewModifier, Animatable {
 extension AnyTransition {
     /// Opening from the card at `index` of Send's To. `over` is how far its
     /// own heads rise over its top.
-    static func sendToOpens(from index: Int, height: CGFloat, over: CGFloat = 0, still: Bool) -> AnyTransition {
+    static func cardOpens(from index: Int, height: CGFloat, over: CGFloat = 0, still: Bool) -> AnyTransition {
         let lead = MoveGroupWord.height
         guard !still else { return .opacity }
         let top = (height + DSChoiceCard<EmptyView>.gap) * CGFloat(index)
-        return .modifier(active: SendToOpening(open: 0, from: top, height: height, lead: lead, over: over),
-                         identity: SendToOpening(open: 1, from: top, height: height, lead: lead, over: over))
+        return .modifier(active: CardOpening(open: 0, from: top, height: height, lead: lead, over: over),
+                         identity: CardOpening(open: 1, from: top, height: height, lead: lead, over: over))
     }
 }

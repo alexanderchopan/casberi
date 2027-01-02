@@ -22,8 +22,12 @@ struct EarnTableRow: Identifiable {
     var was: String? = nil
     /// What it has earned you.
     var earned: String? = nil
-    /// What it is worth, to order a place's rows and the places.
+    /// What it is worth, to order a place's rows and the places, and what it
+    /// was worth before a deposit not shown landing yet.
     var worth: Double = 0
+    var wasWorth: Double? = nil
+    /// You have money in it, and no price to say how much.
+    var unread = false
     /// You have money in it.
     var held = false
     /// Nothing to move here now: said, and it does not answer.
@@ -31,14 +35,48 @@ struct EarnTableRow: Identifiable {
     var act: (() -> Void)? = nil
 }
 
-/// **EARN IS ONE TABLE.** A row is one thing earning, under Private or Public,
-/// and three facts stand in the same columns on every row: what it earns, what
+/// Where money earns: in the open, or privately.
+enum EarnSide: String, CaseIterable, Identifiable {
+    case privately = "private", publicly = "public"
+
+    var id: String { rawValue }
+    var name: String { self == .privately ? String(localized: "Private") : String(localized: "Public") }
+    func has(_ row: EarnTableRow) -> Bool { ["tacit", "pools"].contains(row.place) == (self == .privately) }
+
+    /// Its card, before its table: whose places these are, and what you have
+    /// in them. No rate: two places' rates add up to nothing, and a range
+    /// ("12–202%") compares with nothing.
+    func card(_ rows: [EarnTableRow], mask: String?, gives: String?, act: @escaping () -> Void) -> MoveChoiceCards.Choice {
+        let here = rows.filter(has)
+        var places: [String] = []
+        for r in here.sorted(by: { $0.worth > $1.worth }) where !places.contains(r.place) { places.append(r.place) }
+        let have = here.reduce(0) { $0 + ($1.wasWorth ?? $1.worth) }
+        return .init(id: id, name: name, word: String(localized: "Choose"),
+                     // Short by what has no price yet, a sum would be wrong: a dash.
+                     figure: here.contains(where: \.unread) ? mask ?? "–" : have > 0 ? mask ?? MoveSentence.money(have, whole: true) : nil,
+                     dim: here.allSatisfy(\.dim), gives: gives.map { id in here.contains { $0.id == id } } ?? false,
+                     faces: places.map { .image(EarnTable.mark($0)) }, hint: String(localized: "Shows what earns"), act: act)
+    }
+}
+
+/// A row as tall as its card's share of Home's height, as every card's is.
+private struct EarnRowTall: ViewModifier {
+    @Environment(\.homeHoldingTall) private var tall
+    @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
+
+    func body(content: Content) -> some View { content.frame(minHeight: pitch * tall) }
+}
+
+/// **ONE SIDE OF EARN, AS A TABLE.** A row is one thing earning, and three
+/// facts stand in the same columns on every row: what it earns, what
 /// you have in it and what it has earned. A place is its mark and not its
 /// name, because a name beside the token left no room for a column of rates,
 /// and a place with several pools could then only say a range ("12–202%"),
 /// which compares with nothing. Every row stands open for the same reason: a
 /// rate is the one figure that cannot be summed for a row that is shut.
 struct EarnTable: View {
+    let side: EarnSide
+    /// This side's rows.
     let rows: [EarnTableRow]
     /// Hide balances: the rates stand, the money does not.
     var mask: String? = nil
@@ -55,38 +93,21 @@ struct EarnTable: View {
     /// one letter): each row says its figures under its name instead.
     private var stacked: Bool { typeSize >= .xLarge }
 
-    static let privately: Set<String> = ["tacit", "pools"]
     var body: some View {
-        let groups = [(String(localized: "Private"), shown(rows.filter { Self.privately.contains($0.place) })),
-                      (String(localized: "Public"), shown(rows.filter { !Self.privately.contains($0.place) }))]
-            .filter { !$0.1.isEmpty }
+        let lines = shown(rows)
         VStack(spacing: 0) {
-            ForEach(Array(groups.enumerated()), id: \.offset) { g, group in
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    MoveGroupWord(group.0)
-                    // The columns are named once, over the first group.
-                    if g == 0, !stacked { heads }
-                }
-                .padding(.top, g == 0 ? 0 : DS.Space.s4)
-                VStack(spacing: 0) {
-                    ForEach(Array(group.1.enumerated()), id: \.element.id) { n, line in
-                        card(line, n: n, of: group.1.count)
-                            .offset(y: gives(line.id, after: n > 0 ? group.1[n - 1].id : nil))
-                    }
-                }
-                // The first group shares Home's height, as Send's does.
-                .environment(\.homeStack, g == 0 ? HomeStack(cards: group.1.count, lines: HomeHeadShape.lines) : HomeStack())
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                MoveGroupWord(side.name)
+                if !stacked { heads }
             }
-        }
-        .task(id: rows.filter(\.rises).map(\.id)) {
-            let risen = rows.filter(\.rises).map(\.id)
-            guard !risen.isEmpty else { return }
-            // The page is in and still first.
-            try? await Task.sleep(for: .seconds(DS.Motion.duration + 0.25))
-            guard !Task.isCancelled else { return }
-            // On its own: each row shown changes what this waits on, which
-            // would cut the next one's landing short.
-            Task { await EarnLanding.shared.land(risen, still: still) }
+            VStack(spacing: 0) {
+                ForEach(Array(lines.enumerated()), id: \.element.id) { n, line in
+                    card(line, n: n, of: lines.count)
+                        .offset(y: gives(line.id, after: n > 0 ? lines[n - 1].id : nil))
+                }
+            }
+            // They share Home's height, as Send's do.
+            .environment(\.homeStack, HomeStack(cards: lines.count, lines: HomeHeadShape.lines))
         }
     }
 
@@ -118,7 +139,7 @@ struct EarnTable: View {
         }
     }
 
-    /// A group's rows: its places by what is in them, each place's rows
+    /// Its rows: its places by what is in them, each place's rows
     /// together, and a long place folded behind one row (`EarnRows.fold`).
     private func shown(_ rows: [EarnTableRow]) -> [Line] {
         var order: [String] = []
@@ -126,7 +147,7 @@ struct EarnTable: View {
         let sum = { (place: String) in rows.filter { $0.place == place }.reduce(0) { $0 + $1.worth } }
         return order.sorted { sum($0) > sum($1) }.flatMap { place -> [Line] in
             let here = rows.filter { $0.place == place }
-            let fold = EarnRows.fold(held: here.map(\.held), whole: whole.contains(place))
+            let fold = EarnRows.fold(held: here.map(\.held), whole: whole.contains(place) || rows.count <= EarnRows.fits)
             return here.prefix(fold.shown).map(Line.row) + (fold.more > 0 ? [.more(place: place, count: fold.more)] : [])
         }
     }
@@ -151,7 +172,7 @@ struct EarnTable: View {
 
     @ViewBuilder private func row(_ r: EarnTableRow) -> some View {
         let said = [r.placeName, r.name, r.note, r.earns.map { String(localized: "Earns \($0)") },
-                    (mask ?? have(r)).map { String(localized: "You have \($0)") },
+                    have(r).map { mask ?? $0 }.map { String(localized: "You have \($0)") },
                     (r.earned.map { mask ?? $0 }).map { String(localized: "Earned \($0)") }].compactMap { $0 }.joined(separator: ". ")
         let line = HStack(spacing: HomeHoldingLine<Color>.gap) {
             DSPlaceMark(mark: Self.mark(r.place)).frame(width: DS.Mark.row, height: DS.Mark.row)
@@ -160,7 +181,7 @@ struct EarnTable: View {
                     name(r)
                     // No room for columns at this size: each figure says its own word.
                     cell(r.earns.map { String(localized: "Earns \($0)") })
-                    cell((mask ?? have(r)).map { String(localized: "You have \($0)") })
+                    cell(have(r).map { mask ?? $0 }.map { String(localized: "You have \($0)") })
                     cell(r.earned.map { String(localized: "Earned \(mask ?? $0)") })
                 }
                 .padding(.vertical, DS.Space.s1)
@@ -170,19 +191,20 @@ struct EarnTable: View {
                 // A rate in words (points a day) takes what the name leaves.
                 HStack(spacing: 0) {
                     cell(r.earns).frame(minWidth: earnsWide, alignment: .trailing)
-                    cell(mask ?? have(r)).frame(width: haveWide, alignment: .trailing)
+                    cell(have(r).map { mask ?? $0 }).frame(width: haveWide, alignment: .trailing)
                     cell(r.earned.map { mask ?? $0 }).frame(width: earnedWide, alignment: .trailing)
                 }
                 .layoutPriority(1)
             }
         }
-        .frame(minHeight: HomeHoldingPitch.line)
+        .modifier(EarnRowTall())
         .contentShape(Rectangle())
         .opacity(r.dim ? 0.4 : 1)
         if let act = r.act, !r.dim {
             Button { DSHaptic.selection(); act() } label: { line }
                 .buttonStyle(RowPress())
                 .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(Text(verbatim: said))
         } else {
             line.accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: said))

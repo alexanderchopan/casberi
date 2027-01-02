@@ -51,6 +51,12 @@ struct MoveLendSentence<Head: View>: View {
     /// Deposit or Withdraw, asked on Earn's own page: its key stays down and
     /// the rows answer for it.
     @State private var asking: LendMove.Mode?
+    /// The side whose table is open; nil with the two cards up.
+    @State private var side: EarnSide?
+    /// A key went down over that table, so Back lets go of the key first.
+    @State private var askedInside = false
+    @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
+    @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The cost's list stands in the rows' place.
     @Environment(\.openURL) private var openURL
@@ -733,15 +739,20 @@ struct MoveLendSentence<Head: View>: View {
 
     // MARK: - Earn's home
 
-    /// **EARN OPENS AS MOVE DOES.** What is earning stands where Move's
-    /// money does, each place in it a card in its own colour, opening on
-    /// its tokens and their rates; a token is a door to its Withdraw. Under
-    /// them two keys, as Home's, then what a year comes to. Where more could earn is
-    /// Deposit's own list, so this page is your money alone.
+    /// **EARN ASKS ONE THING FIRST, AS RECEIVE AND SEND DO.** Private or
+    /// Public, where Home's cards stand, each with what you have there; a tap
+    /// opens that side's table. Under them what each month earned, what a
+    /// year comes to, and your positions.
     private var homeDeck: some View {
         MoveReceiptDeck(title: title, inTray: inTray, back: {
-            // A key held down is let go first: the page is still Earn.
-            withAnimation(DS.Motion.standard) { if asking != nil { ask(nil) } else { back?() } }
+            // What was opened last shuts first: the page is still Earn.
+            switch EarnRows.back(open: side != nil, asks: asking != nil, askedInside: askedInside) {
+            case .shut:
+                DSHaptic.selection()
+                open(side: nil)
+            case .letGo: withAnimation(DS.Motion.standard) { ask(nil) }
+            case .leave: withAnimation(DS.Motion.standard) { back?() }
+            }
         }, header: AnyView(EmptyView()), bleed: Self.cardOut, lift: MoveReceipt.gap, lines: {
             EmptyView()
         }, content: {
@@ -749,7 +760,8 @@ struct MoveLendSentence<Head: View>: View {
                 MoveDeckScroll {
                     VStack(spacing: HomeThread.gap) {
                         moneyCard
-                        if move.readFor != nil {
+                        // A side's table stands alone, as Send's does.
+                        if side == nil, move.readFor != nil, !(BalancePrivacy.shared.withheld && paceSaysMoney) {
                             // From the leading edge, under the card's own
                             // words: centred, it was the one line on a Move
                             // page that began somewhere else.
@@ -762,9 +774,11 @@ struct MoveLendSentence<Head: View>: View {
                         }
                         // What your own account holds that the table does
                         // not list (a loan, a perp, a pool), last.
-                        EarnPositions(live: chrome.ownPositions)
-                            .padding(.horizontal, HomePlaceBand.inset)
-                            .id(Self.positionsPlate)
+                        if side == nil {
+                            EarnPositions(live: chrome.ownPositions)
+                                .padding(.horizontal, HomePlaceBand.inset)
+                                .id(Self.positionsPlate)
+                        }
                     }
                     .padding(.top, Self.cardTop)
                 }
@@ -783,8 +797,13 @@ struct MoveLendSentence<Head: View>: View {
             }
         }, word: { EmptyView() })
         #if DEBUG
+        // `-earnSide private|public`: that side's table open.
         // `-earnAsk lend|takeBack`: Earn's page with that key down.
         .task {
+            if let side = UserDefaults.standard.string(forKey: "earnSide").flatMap(EarnSide.init) {
+                try? await Task.sleep(for: .seconds(2))
+                open(side: side)
+            }
             guard let raw = UserDefaults.standard.string(forKey: "earnAsk") else { return }
             try? await Task.sleep(for: .seconds(2))
             withAnimation(DS.Motion.standard) { asking = raw == "takeBack" ? .takeBack : .lend }
@@ -794,9 +813,15 @@ struct MoveLendSentence<Head: View>: View {
 
     private func ask(_ mode: LendMove.Mode?) {
         asking = mode
+        askedInside = mode != nil && side != nil
         // Let go, the token it was held for goes with it.
         if mode == nil { move.wanted = nil }
         DSHaptic.selection()
+    }
+
+    /// A card opens into its table, and shuts into the card again.
+    private func open(side now: EarnSide?) {
+        withAnimation(still ? DS.Motion.swap : DS.Motion.glide) { side = now }
     }
 
     private static var positionsPlate: String { "earnPositions" }
@@ -807,11 +832,15 @@ struct MoveLendSentence<Head: View>: View {
     /// first card. Measured on screen against Home and Send.
     private static var cardTop: CGFloat { -(DS.Space.s1 * 6) }
 
-    /// What earns, as one table: the balance, a row for each pool, the two
-    /// keys, and the months under them.
+    /// What earns: the two keys, then Private and Public as cards, each
+    /// opening on its own table, and the months under them.
     private var moneyCard: some View {
         let rows = tableRows
-        let months = Earned.shared.months()
+        let sides = EarnSide.allCases.filter { s in rows.contains(where: s.has) }
+        // One side is no choice: its table is the page.
+        let table = side.flatMap { sides.contains($0) ? $0 : nil } ?? (sides.count == 1 ? sides[0] : nil)
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        let months = side == nil ? Earned.shared.months() : []
         return VStack(alignment: .leading, spacing: 0) {
             // Deposit and Withdraw stand where Send's From and To do, and the
             // one pressed turns into its own From and To in the same place,
@@ -825,17 +854,30 @@ struct MoveLendSentence<Head: View>: View {
                 if let asking { askedHead(asking).transition(.opacity) }
             }
             if !rows.isEmpty {
-                EarnTable(rows: rows)
-                    .homePlaceCards()
-                    .padding(.top, DS.Space.s1 * 2)
+                ZStack(alignment: .top) {
+                    if let table {
+                        EarnTable(side: table, rows: rows.filter(table.has), mask: mask)
+                            .transition(.cardOpens(from: sides.firstIndex(of: table) ?? 0, height: MoveChoiceCards.height(pitch), still: still))
+                    } else {
+                        MoveChoiceCards(choices: sides.map { s in
+                            s.card(rows, mask: mask, gives: EarnLanding.shared.gives) { open(side: s) }
+                        })
+                        // The table stands under its heads, and these stand where it does.
+                        .padding(.top, MoveGroupWord.height)
+                        .transition(.opacity.animation(DS.Motion.handOver))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .top)
+                .homePlaceCards()
+                .padding(.top, DS.Space.s1 * 2)
             }
             // What each month earned, under the keys: the page that says
             // where money earns also says what it came to.
             if months.count > 1, !typeSize.isAccessibilitySize {
-                StatementMonthBars(months: months, onOpen: nil, said: Text("Earned each month"))
+                StatementMonthBars(months: months, mask: mask, onOpen: nil, said: Text("Earned each month"))
                     .frame(height: StatementMonthBars.height)
                     .homePlaceCards()
-                    .padding(.top, rows.isEmpty ? DS.Space.s3 : HomeStack.air)
+                    .padding(.top, DS.Space.s3)
             }
         }
         .padding(.horizontal, DS.Space.s4)
@@ -843,6 +885,17 @@ struct MoveLendSentence<Head: View>: View {
         .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
+        // A deposit lands on whichever is up, its card or its row.
+        .task(id: rows.filter(\.rises).map(\.id)) {
+            let risen = rows.filter(\.rises).map(\.id)
+            guard !risen.isEmpty else { return }
+            // The page is in and still first.
+            try? await Task.sleep(for: .seconds(DS.Motion.duration + 0.25))
+            guard !Task.isCancelled else { return }
+            // On its own: each one shown changes what this waits on, which
+            // would cut the next one's landing short.
+            Task { await EarnLanding.shared.land(risen, still: still) }
+        }
     }
 
     /// The page's two acts, at rest: each a key in From and To's own shape.
@@ -902,7 +955,7 @@ struct MoveLendSentence<Head: View>: View {
                                     have: has ? usd.map { MoveSentence.money($0, whole: true) } : nil,
                                     rises: was != nil, was: was.flatMap { $0 > 0 ? MoveSentence.money($0, whole: true) : nil },
                                     earned: earned.flatMap { $0 >= 0.005 ? LendMove.usd($0) : nil },
-                                    worth: has ? usd ?? 0 : 0, held: has, dim: off, act: act))
+                                    worth: has ? usd ?? 0 : 0, wasWorth: was, unread: has && usd == nil, held: has, dim: off, act: act))
         }
         // Aave's and Olla's markets, in the open.
         for m in AaveLend.markets where !move.refused.contains(LendMove.key(m)) {
@@ -1017,6 +1070,9 @@ struct MoveLendSentence<Head: View>: View {
             open = .amount
         }
     }
+
+    /// The line under the cards says a figure, which hidden balances keep back.
+    private var paceSaysMoney: Bool { earningRows.contains { ($0.year ?? 0) > 0 || ($0.earned ?? 0) >= 0.005 } }
 
     /// What a year of it comes to at today's rates, and what it has earned.
     private var pace: String {

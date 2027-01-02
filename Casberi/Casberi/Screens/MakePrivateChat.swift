@@ -172,7 +172,7 @@ struct MakePrivateChat: View {
         // one bubble over the cards, so it is never under the foot and the
         // cards never move for it.
         told(plan.gets.isEmpty ? String(localized: "Where should it go?")
-             : plan.stays > 0 ? String(localized: "\(routeFigure(plan.stays, token)) stays in public.")
+             : plan.stays > 0 ? String(localized: "\(routeFigure(plan.stays, token, of: whole)) stays in public.")
              : String(localized: "Nothing stays in public."))
             .padding(.top, DS.Space.s1)
         routeMatrix(token, places, plan, whole: whole).padding(.top, DS.Space.s2)
@@ -186,9 +186,13 @@ struct MakePrivateChat: View {
     }
 
     /// A part of the token as the page says it: its dollars, or its amount
-    /// where there is no price.
-    private func routeFigure(_ amount: Double, _ token: Token) -> String {
-        routeDollars(amount, token).map { MoveSentence.money($0, whole: true) } ?? "\(RoutePlan.plain(amount, min(token.decimals, 4))) \(token.symbol)"
+    /// where there is no price. Balances hidden, its share of the whole: a
+    /// split has to say how it is divided.
+    private func routeFigure(_ amount: Double, _ token: Token, of whole: Double) -> String {
+        if BalancePrivacy.shared.withheld, whole > 0 {
+            return (amount / whole).formatted(.percent.precision(.fractionLength(0)))
+        }
+        return routeDollars(amount, token).map { MoveSentence.money($0, whole: true) } ?? "\(RoutePlan.plain(amount, min(token.decimals, 4))) \(token.symbol)"
     }
 
     /// Make private's matrix, Gets first. Nothing leads a column here: you
@@ -204,7 +208,7 @@ struct MakePrivateChat: View {
                 // A fee is a share of what the place gets; before it gets
                 // anything, of the whole.
                 let fee: Double? = own.flatMap { routeDollars($0, token) } ?? token.usd
-                let gets: String = own.map { routeFigure($0, token) } ?? ""
+                let gets: String = own.map { routeFigure($0, token, of: whole) } ?? ""
                 let getsSaid: String? = sent ? String(localized: "Sent") : own == nil ? String(localized: "Nothing yet") : nil
                 let name = Self.said(place, twin: places.contains(.tacit))
                 PrivatePlaceCard(name: name, mark: place.mark,

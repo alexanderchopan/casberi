@@ -440,7 +440,7 @@ On for the App Store and TestFlight (user: "we want it on for app store and test
 ## Lend on Aave (every build)
 
 - `-tacitFarmsEnded YES` — with the demo, Tacit's farms ended ten days ago: Deposit offers none, Withdraw and Needs you say the day.
-- `-moveLend home` opens Earn's first page, the table. `-moveLend lend|takeBack` raises Move on Lend, as Holdings' Lent head and a lent row do; NSLogs `moveLend: raised <mode>` and, once read, `moveLend| <mode> | <figure> | <network> | <rate>`.
+- `-moveLend home` opens Earn's first page, the Private and Public cards; `-earnSide private|public` opens that side's table two seconds after. `-moveLend lend|takeBack` raises Move on Lend, as Holdings' Lent head and a lent row do; NSLogs `moveLend: raised <mode>` and, once read, `moveLend| <mode> | <figure> | <network> | <rate>`.
 - The calls are `AaveLend.lend`/`takeBack`, held by `AaveLend.checked`, signed through `YourAccountChain.lendCalls` (private money's simulated path). `AaveLend.on` is the off switch.
 - The demo's Lend reads 150 USDC lent on Base; its act refuses with `YourAccountDemo.actsLater`.
 

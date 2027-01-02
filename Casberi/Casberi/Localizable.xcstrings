@@ -336975,6 +336975,34 @@
         }
       }
     },
+    "Shows what earns" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra lo que rinde"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利回りのあるものを表示します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수익이 나는 곳을 보여 줍니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示哪些有收益"
+          }
+        }
+      }
+    },
     "Shows your places" : {
       "localizations" : {
         "es" : {

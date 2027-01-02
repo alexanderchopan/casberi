@@ -581,42 +581,40 @@ pages.
   reads on Ethereum, no new host). A name and an ID only: the ID also names
   the key's Bitcoin side, which Casberi neither holds nor shows.
 - **Earn:** lending and staking you can enter and leave from the phone.
-  It is one table. Deposit and Withdraw stand at its head, where Send's From
-  and To do, and the one pressed turns into its own From and To in the same
-  place. There is no figure over it: the You have column says what each row
-  holds and Home's Earned says what it made, and a figure pushed the rows
-  off the place Home's cards stand. So the first row is on Home's first
-  card, at rest and with a key down. At its foot, under Positions, is what
-  your own account holds that the table does not list: a loan, a perp, a
-  pool, AZTEC staked, an order. There is no Positions page: what your
-  account holds is here, and a followed wallet's is on its page. Positions
-  in All, and a loan of your own on Needs you, open Earn there. Then
-  a row for every pool that can earn, under Private and Public: the place's
-  mark, the token or pair, and three figures in the same columns on every
-  row, Earns, You have and Earned. A place is its mark and not its name,
-  because a name beside the token left no room for a column of rates, and a
-  place with several pools could then only say a range ("12–833%"), which
-  compares with nothing. For the same reason every row stands open: a rate
-  cannot be summed for a place that is shut. What you have leads its place,
-  most first; a pool you have nothing in shows its rate alone, so the page
-  that says what earns also says what could, without pressing anything. A
+  It asks one thing first, as Receive and Send do: **Private or Public**, two
+  cards at Home's first card, each with its places' marks and what you have in
+  them (Choose where you have nothing, a dash while a price is unread). A card says no rate: two places' rates
+  add up to nothing, and a range ("12–202%") compares with nothing. A tap
+  opens that side's table out of the card, alone on the page, and Back shuts
+  it again. Both tables at once were some forty figures before you had asked
+  for one. Where only one side has anything, its table is the page.
+  A row is a pool that can earn: the place's mark, the token or pair, and
+  Earns, You have and Earned in the same columns. A place is its mark and not
+  its name, because a name beside the token left no room for a column of
+  rates. What you have leads its place, most first; a pool you have nothing
+  in shows its rate, so the page that says what earns also says what could. A
   place shows your biggest three (or its first row where you have none) and
-  folds the rest behind "N more". A grey word stands by a name only where
+  folds the rest behind "N more", unless the whole side fits the page. A grey
+  word stands by a name only where
   the name is not enough: the network of a token Aave takes on two, the day
   a farm's rate ends. Earned is what the position has made since this phone
   first read it. **Points are a row of their own** under Privacy Pools'
   tokens: they come at their own rate, so many a dollar a day, and what they
-  have come to is a count, never dollars. Under the table, Deposit and
-  Withdraw as one bar of two keys, then a bar a month of what was earned, up
-  to six, then what a year comes to. **Deposit and Withdraw ask on the page
-  itself:** the key stays down, From and To take the balance's place, and
-  the rows hold still, since they are the answer. Deposit down, every row
-  deposits; Withdraw down, a row with nothing in it dims; at rest a row with
-  money in it opens its Withdraw and one with none its Deposit. Pressed
-  again, or Back, the key lets go. The amount is the next page, as before.
-  On the amount page, the place (To depositing, From withdrawing) goes
-  back to the table with that key down: the page had a list of places of
-  its own, the same pools told a second way.
+  have come to is a count, never dollars.
+  **Deposit and Withdraw** stand at the head, where Send's From and To do,
+  and the one pressed turns into its own From and To in the same place, so
+  nothing under them moves. There is no figure there: the cards say what you
+  have and Home's Earned says what it made. Deposit down, every row
+  deposits; Withdraw down, a row (or a side) with nothing in it dims; at rest
+  a row with money in it opens its Withdraw and one with none its Deposit.
+  Back undoes the last thing done, the side or the key. The amount is the
+  next page, and its place goes back to the table with that key down. Hiding
+  balances hides what you have and earned here, and leaves the rates.
+  Under the two cards: what a year comes to, a bar a month of what was
+  earned, up to six, and **Positions**, what your own account holds that the
+  tables do not list: a loan, a perp, a pool, AZTEC staked, an order. There
+  is no Positions page: a followed wallet's are on its own. Positions in All,
+  and a loan of your own on Needs you, open Earn there.
   Opened for a token (a card held on Home, a token's page, its long press),
   Deposit is already down with the token in From and the rows that cannot
   take it dimmed. That replaced a separate page that asked where a token

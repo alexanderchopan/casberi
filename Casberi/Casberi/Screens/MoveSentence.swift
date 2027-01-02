@@ -6804,7 +6804,7 @@ struct MoveSentence: View, Equatable {
         // Whole dollars from $1 (2026-11-27, user, of Earn's "$2.00" beside
         // "$39": "i'd rather not show the decimals"); cents only under $1.
         guard whole, usd >= 1 else { return money(usd) }
-        return usd.formatted(.currency(code: "USD").precision(.fractionLength(0)))
+        return BalancePrivacy.shared.value(usd.formatted(.currency(code: "USD").precision(.fractionLength(0))))
     }
 
     /// Dollars, with cents; under a cent, two significant figures.
@@ -7676,11 +7676,11 @@ struct MoveSentence: View, Equatable {
         askTo(movedIn || privateOnly ? .yours : nil)
     }
 
-    /// **TO IS THREE CARDS, THEN WHAT EACH HOLDS (`SendToCards`).** Typing
+    /// **TO IS THREE CARDS, THEN WHAT EACH HOLDS (`MoveChoiceCards`).** Typing
     /// looks through all of it at once, whichever card is open.
     private var toListAll: some View {
         let q = to.trimmingCharacters(in: .whitespaces).lowercased()
-        let height = SendToCards.height(homePitch)
+        let height = MoveChoiceCards.height(homePitch)
         let cards = toCards
         return Group {
             if q.isEmpty {
@@ -7688,14 +7688,14 @@ struct MoveSentence: View, Equatable {
                     switch toCard {
                     case .yours:
                         toYours("")
-                            .transition(.sendToOpens(from: 0, height: height, over: PrivateMatrix.headRise, still: reduceMotion))
+                            .transition(.cardOpens(from: 0, height: height, over: PrivateMatrix.headRise, still: reduceMotion))
                     case .address:
                         SendToList(rows: toRows(""))
                             .padding(.top, MoveGroupWord.height)
-                            .transition(.sendToOpens(from: cards.firstIndex { $0.id == "address" } ?? 0, height: height, still: reduceMotion))
+                            .transition(.cardOpens(from: cards.firstIndex { $0.id == "address" } ?? 0, height: height, still: reduceMotion))
                     case nil:
                         VStack(spacing: DS.Space.s4) {
-                            SendToCards(choices: cards)
+                            MoveChoiceCards(choices: cards)
                             // **THE PAYMENT APPS, ALWAYS IN SIGHT:** the way to
                             // pay someone with no address, where Home's keys
                             // stand under its cards.
@@ -7726,13 +7726,13 @@ struct MoveSentence: View, Equatable {
     }
 
     /// Who it can be for: you, an address, or whoever opens a link.
-    private var toCards: [SendToCards.Choice] {
-        var out: [SendToCards.Choice] = []
+    private var toCards: [MoveChoiceCards.Choice] {
+        var out: [MoveChoiceCards.Choice] = []
         let choose = String(localized: "Choose")
         func show(_ card: ToCard) { withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.glide) { toCard = card } }
         if privateFrom != nil {
             // Private already: what is yours to send it to is your public account.
-            out.append(SendToCards.publicly { takeBackToPublic() })
+            out.append(MoveChoiceCards.publicly { takeBackToPublic() })
         } else {
             let marks = (toPlaces.isEmpty ? PrivatePlaces.Place.allCases.filter { PrivatePlaces.offers($0, open: chatOpen) } : toPlaces).map(\.mark)
             let both = !toSafe.isEmpty
@@ -7744,8 +7744,8 @@ struct MoveSentence: View, Equatable {
         }
         let people = toRows("")
         // Nobody yet: the one way is to type them.
-        out.append(SendToCards.address(people) { if people.isEmpty { textFocus = .to } else { show(.address) } })
-        if linkShown { out.append(SendToCards.link { goPrivateLink() }) }
+        out.append(MoveChoiceCards.address(people) { if people.isEmpty { textFocus = .to } else { show(.address) } })
+        if linkShown { out.append(MoveChoiceCards.link { goPrivateLink() }) }
         return out
     }
 
@@ -7855,7 +7855,7 @@ struct MoveSentence: View, Equatable {
             .dsText(.label15)
             // On the column of the cards' marks, as Sweep's row stands.
             .padding(.leading, DS.Space.s4)
-            .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: HomeHoldingPitch.line, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())

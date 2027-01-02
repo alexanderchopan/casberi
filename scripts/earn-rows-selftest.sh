@@ -27,8 +27,14 @@ use "$PAGE" 'askedHead(.takeBack).hidden()' "Earn's head is no longer as tall as
 use "$PAGE" 'private static var cardTop: CGFloat { -(DS.Space.s1 * 6) }' "Earn's top moved: measure its first row against Home's first card before changing it"
 gone "$PAGE" 'earningHead' "Earn's figure is back over the table, pushing its rows off Home's cards"
 gone "$PAGE" 'proxy.scrollTo(Self.earnTop' "pressing a key on Earn scrolls the page again"
-use "$TABLE" 'g == 0 ? HomeStack(cards: group.1.count, lines: HomeHeadShape.lines) : HomeStack()' "Earn's first group no longer shares Home's height, as Send's does"
-use "$TABLE" 'EarnRows.fold(held: here.map(\.held), whole: whole.contains(place))' "the table folds its rows by another rule"
+use "$TABLE" 'HomeStack(cards: lines.count, lines: HomeHeadShape.lines)' "Earn's table no longer shares Home's height, as Send's does"
+# Private and Public first, as Receive and Send ask, and one side's table alone.
+use "$PAGE" 'EarnTable(side: table, rows: rows.filter(table.has), mask: mask)' "Earn's table shows both sides again, or shows its figures while balances are hidden"
+use "$PAGE" 'switch EarnRows.back(open: side != nil, asks: asking != nil, askedInside: askedInside)' "Back on Earn is no longer decided by the rules checked here"
+use "$PAGE" '.transition(.cardOpens(from: sides.firstIndex(of: table) ?? 0' "a side of Earn no longer opens out of its card"
+use "$TABLE" 'here.contains(where: \.unread) ? mask ?? "–"' "a side's card adds up money it has no price for as nothing"
+use "$TABLE" 'mask ?? MoveSentence.money(have, whole: true)' "a side's card says what you have while balances are hidden"
+use "$TABLE" 'EarnRows.fold(held: here.map(\.held), whole: whole.contains(place) || rows.count <= EarnRows.fits)' "the table folds its rows by another rule"
 use "$TABLE" 'if let act = r.act, !r.dim {' "a dimmed row still takes a tap"
 # A deposit goes into Earn: its bar into the key, never the month's "spent", and its row says the old figure until it gives.
 STEPS="Casberi/Casberi/Screens/PrivateStepRows.swift"
@@ -53,6 +59,11 @@ check(R.door(held: false, asks: nil) == .put, "at rest, a row with none opens it
 check(R.door(held: true, asks: .deposit) == .put && R.door(held: false, asks: .deposit) == .put, "Deposit down, every row deposits")
 check(R.door(held: true, asks: .withdraw) == .take, "Withdraw down, a row with money in it withdraws")
 check(R.door(held: false, asks: .withdraw) == .none, "Withdraw down, a row with nothing in it opens nothing")
+check(R.back(open: false, asks: false, askedInside: false) == .leave, "with nothing open, Back leaves")
+check(R.back(open: true, asks: false, askedInside: false) == .shut, "a side open, Back shuts it")
+check(R.back(open: false, asks: true, askedInside: false) == .letGo, "a key down, Back lets it go")
+check(R.back(open: true, asks: true, askedInside: true) == .letGo, "a key put down inside a side goes first")
+check(R.back(open: true, asks: true, askedInside: false) == .shut, "a side opened under a key shuts first")
 check(R.dims(held: false, name: "ETH", asks: .withdraw, wanted: nil), "withdrawing, a row with nothing in it dims")
 check(!R.dims(held: true, name: "ETH", asks: .withdraw, wanted: "USDC"), "withdrawing, what you have never dims for a token held on Home")
 check(!R.dims(held: false, name: "ETH", asks: nil, wanted: nil), "at rest nothing dims")
@@ -98,6 +109,8 @@ mutate "Withdraw opening a deposit where nothing is held" "case .withdraw: held 
 mutate "Deposit down, a held row still withdrawing" "case .deposit: .put" "case .deposit: held ? .take : .put"
 mutate "at rest, a held row depositing" "case nil: held ? .take : .put" "case nil: .put"
 mutate "withdrawing, empty rows left lit" "if asks == .withdraw { return !held }" ""
+mutate "Back shutting a side before the key put down in it" "if open, !(asks && askedInside) { return .shut }" "if open { return .shut }"
+mutate "Back leaving with a key down" "return asks ? .letGo : .leave" "return .leave"
 mutate "a held token dimming nothing" "return !takes(name, wanted)" "return false"
 mutate "a token taken by part of its name" '$0.uppercased() == want || $0.uppercased() == "C" + want' '$0.uppercased().contains(want)'
 mutate "cETH not taken for ETH" ' || $0.uppercased() == "C" + want' ""
