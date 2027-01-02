@@ -13,15 +13,14 @@ reasonable until it is drawn.
 defined once, in `docs/product.md` "Principles"; the brand adds none of its own.
 
 **The narrative:** Your money is scattered across apps and your crypto moves in
-public. Casberi Wallet shows you all of it and moves it privately.
+public. Casberi Wallet links accounts, shows activity and moves money privately.
 
 **The tagline:** Keep it moving, privately.
 
 Use these words as they stand. There is no long version.
 
-One exception (2026-12-21): the line under the headline on casberi.app, because
-the film beside it already speaks the narrative. It reads: Casberi Wallet links
-accounts, shows activity and moves money privately.
+The line under the headline on casberi.app is the second sentence alone, because
+the film beside it already speaks the first.
 
 (Until 2026-12-09 this section held three pillars, Simple · Connected ·
 Organized, from when Casberi gathered every kind of app. Retired; the reasoning
