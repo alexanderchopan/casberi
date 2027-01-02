@@ -1645,6 +1645,7 @@ use "Casberi/Casberi/Model/ReceiveWords.swift" 'if let asked, ["USDC", "USDG"].c
 use "Casberi/Casberi/Model/ReceiveWords.swift" '? String(localized: "USDC on Base and USDG need ETH sent too")' "Privacy Pools' gas line is hidden again by private ETH, which pays it on Ethereum alone"
 ! grep -q 'value: String(localized: "In about an hour")' Casberi/Casberi/Model/ReceiveWords.swift || { echo "✗ Receive gives Railgun's address the hour of a move in from a public account"; exit 1; }
 use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .aztec: String(localized: "From Aztec only")' "the Aztec address lost its rule on Receive"
+use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .starfish: from(.starfish)' "Starfish's line in Tacit's card no longer says who can pay it, and says what it takes twice"
 # Every card says who can pay it under its name (owner, 2026-12-24).
 use "Casberi/Casberi/Model/ReceiveWords.swift" 'case .pools: String(localized: "From any wallet or exchange")' "Privacy Pools' card no longer says who can pay it under its name"
 # the Aztec account's own page is deleted; Receive holds its address and rule.

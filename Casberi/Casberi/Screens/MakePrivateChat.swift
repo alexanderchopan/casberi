@@ -321,10 +321,6 @@ struct PrivatePlaceTable: View {
     var held: [PrivatePlaces.Place: String] = [:]
     /// The places read and found empty. One in neither is not known: a dash.
     var empty: Set<PrivatePlaces.Place> = []
-    /// No token is in From yet, or none these places quote: what you have
-    /// and how soon, and no more. Cost and Earns are a token's, so they
-    /// come with one; the same cards stand either way.
-    var brief = false
     /// The rates are still being asked for.
     var ratesReading = false
     /// Dealt one after another, the last one felt: the answer to a question
@@ -339,12 +335,12 @@ struct PrivatePlaceTable: View {
         let lead = { (q: PrivatePlaces.Question?) in PrivatePlaces.best(q, among: places, symbol: symbol, read: read)?.place }
         let soonest = lead(.soon), cheapest = lead(.cost), most = lead(nil)
         return VStack(spacing: 0) {
-            PrivateMatrixHead(words: Array(PrivateMatrix.sendWords.prefix(brief ? 2 : 4)), title: String(localized: "Make private"))
+            PrivateMatrixHead(words: PrivateMatrix.sendWords, title: String(localized: "Make private"))
                 // As a group's word over From's cards, so both lists' cards
                 // start in one place.
                 .padding(.bottom, DS.Space.s1)
             ForEach(Array(places.enumerated()), id: \.element) { i, place in
-                let all: [PrivateMatrix.Cell] = [
+                let cells: [PrivateMatrix.Cell] = [
                     .init(word: PrivateMatrix.have, figure: have(place),
                           quiet: held[place] == nil,
                           said: BalancePrivacy.shared.hidden ? String(localized: "Hidden") : nil),
@@ -357,7 +353,7 @@ struct PrivatePlaceTable: View {
                 ]
                 PrivatePlaceCard(name: place.name, said: place == .tacit ? "Tacit V1" : place.name, mark: place.mark,
                                  band: MakePrivateChat.band(place, twin: places.contains(.tacit)),
-                                 cells: Array(all.prefix(brief ? 2 : 4)), leadWidth: PrivateMatrix.titleWidth,
+                                 cells: cells, leadWidth: PrivateMatrix.titleWidth,
                                  unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
                                  held: nil, also: PrivatePlaces.answer(.hides, place, symbol: symbol, read: read),
                                  first: i == 0, last: i == places.count - 1,
@@ -486,7 +482,7 @@ enum PrivateMatrix {
     /// Send's first column: what is in the place already.
     static var have: String { String(localized: "You have") }
     static var sendWords: [String] { [have, ready, cost, earns] }
-    static let widths: [CGFloat] = [74, 78, 62, 52]
+    static let widths: [CGFloat] = [74, 72, 68, 52]
     /// The marks' column under the table's name, kept at every phone's width:
     /// as wide as a mark alone, "private" ran into "You have".
     static let titleWidth: CGFloat = 50

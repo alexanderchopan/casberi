@@ -70,6 +70,8 @@ Move money
 • Trying to send more than you can now says why.
 • ETH going into Privacy Pools is no longer held to USDC's minimum.
 • A move into Aztec can be approved by your co-signer when this iPhone can't approve it.
+• Send's Make private table shows what each place costs and earns before you pick a token.
+• On Receive, each of Tacit's addresses says who can pay it.
 
 ### iOS What's New (5.0.16, build 1280)
 

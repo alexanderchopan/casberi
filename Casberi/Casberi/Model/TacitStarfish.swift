@@ -2114,7 +2114,9 @@ final class TacitStarfish {
         shows = true
         TacitTide.shared.sample(coSigner: coSigner)
         kept = Reading(coSigner: coSigner, held: [Coin(symbol: "ETH", amount: 0.05, earned: 0.0003), Coin(symbol: "TAC", amount: 12.5),
-                                                 Coin(symbol: "DAI", amount: 40, earned: 0.12)], asOf: .now)
+                                                 Coin(symbol: "DAI", amount: 40, earned: 0.12)], asOf: .now,
+                       // No one's address: it puts Starfish's line on Receive's card.
+                       address: "tacit2:" + String(repeating: "ab", count: 32))
         // `-starfishSent "in:0.05,out:ETH:0.02,refused:0.01,box:120"`: the
         // rows a move draws, nothing sent.
         var list: [Move] = []
