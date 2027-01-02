@@ -316,6 +316,8 @@ extension FeedScreen {
             walletNFTListSection
         case .followedWallet:
             walletFollowedPage(all: all)
+        case .tacit:
+            tacitPortfolioPage
         default:
             EmptyView()
         }

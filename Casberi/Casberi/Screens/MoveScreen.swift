@@ -84,7 +84,7 @@ struct MoveTrayPresenter: ViewModifier {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
                           }
-                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; PrivateCompare.shared.starfish = false; PrivateCompare.shared.back = nil; chrome.moveStarfishMove = false; chrome.moveStarfishReceive = nil; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveStarfishSwap = nil; chrome.moveTideIn = nil; chrome.moveTideOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
+                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; PrivateCompare.shared.starfish = false; PrivateCompare.shared.back = nil; chrome.moveStarfishMove = false; chrome.moveStarfishReceive = nil; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveStarfishSwap = nil; chrome.moveTideIn = nil; chrome.moveTideOut = nil; chrome.moveTacitFarm = nil; chrome.moveTacitClaim = false; chrome.earnOnly = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
             MoveTray()
                 .environment(chrome)
                 .environment(route)

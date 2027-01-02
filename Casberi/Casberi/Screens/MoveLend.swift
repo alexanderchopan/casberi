@@ -53,6 +53,9 @@ struct MoveLendSentence<Head: View>: View {
     @State private var asking: LendMove.Mode?
     /// The side whose table is open; nil with the two cards up.
     @State private var side: EarnSide?
+    /// The one place it was opened for, by its rows' ids: its table alone, to
+    /// deposit into, and Back leaves as it came.
+    @State private var only: String?
     /// A key went down over that table, so Back lets go of the key first.
     @State private var askedInside = false
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
@@ -291,6 +294,8 @@ struct MoveLendSentence<Head: View>: View {
             open = nil
             placeAsked = false
             asking = move.mode
+            // Opened to deposit in one place; withdrawing is from any.
+            if move.mode == .takeBack { only = nil }
             move.home = true
         }
         DSHaptic.selection()
@@ -746,6 +751,7 @@ struct MoveLendSentence<Head: View>: View {
     /// year comes to, and your positions.
     private var homeDeck: some View {
         MoveReceiptDeck(title: title, inTray: inTray, back: {
+            if only != nil { withAnimation(DS.Motion.standard) { back?() }; return }
             // What was opened last shuts first: the page is still Earn.
             switch EarnRows.back(open: side != nil, asks: asking != nil, askedInside: askedInside) {
             case .shut:
@@ -790,6 +796,12 @@ struct MoveLendSentence<Head: View>: View {
                     // `-earnToPositions YES`: as the door in All opens it.
                     if UserDefaults.standard.bool(forKey: "earnToPositions") { chrome.earnToPositions = true }
                     #endif
+                    if let wanted = chrome.earnOnly {
+                        chrome.earnOnly = nil
+                        only = wanted
+                        side = .privately
+                        asking = .lend
+                    }
                     guard chrome.earnToPositions else { return }
                     chrome.earnToPositions = false
                     try? await Task.sleep(for: .milliseconds(450))
@@ -836,7 +848,7 @@ struct MoveLendSentence<Head: View>: View {
     /// What earns: the two keys, then Private and Public as cards, each
     /// opening on its own table, and the months under them.
     private var moneyCard: some View {
-        let rows = tableRows
+        let rows = only.map { id in tableRows.filter { $0.id.hasPrefix(id) } } ?? tableRows
         let sides = EarnSide.allCases.filter { s in rows.contains(where: s.has) }
         // One side is no choice: its table is the page.
         let table = side.flatMap { sides.contains($0) ? $0 : nil } ?? (sides.count == 1 ? sides[0] : nil)

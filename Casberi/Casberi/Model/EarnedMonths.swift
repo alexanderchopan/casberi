@@ -31,6 +31,8 @@ enum EarnedMonths {
         var claimed = false
         /// When the figure started counting, where the place says.
         var since: Date? = nil
+        /// Which part of the place it is, where the place has several ("farm").
+        var part: String? = nil
         /// The most it could earn in a year, in the token; nil where the
         /// place's own figure cannot mistake a deposit for interest.
         var yearly: Double? = nil
@@ -47,6 +49,9 @@ enum EarnedMonths {
         var marks: [String: Mark] = [:]
         /// Dollars by month ("2026-12"), by place.
         var months: [String: [String: Double]] = [:]
+        /// The same dollars by month and by part. Optional: a book kept before
+        /// there were parts must still open.
+        var parts: [String: [String: Double]]? = nil
     }
 
     /// The book with today's figures in it.
@@ -78,10 +83,26 @@ enum EarnedMonths {
         while start < s.at {
             let end = min(calendar.dateInterval(of: .month, for: start)?.end ?? s.at, s.at)
             guard end > start else { return }
-            book.months[key(start, calendar), default: [:]][s.place, default: 0]
-                += rise * s.price * end.timeIntervalSince(start) / span
+            let usd = rise * s.price * end.timeIntervalSince(start) / span
+            book.months[key(start, calendar), default: [:]][s.place, default: 0] += usd
+            if let part = s.part { book.parts = adding(usd, to: part, in: key(start, calendar), of: book.parts ?? [:]) }
             start = end
         }
+    }
+
+    private static func adding(_ usd: Double, to part: String, in month: String, of parts: [String: [String: Double]]) -> [String: [String: Double]] {
+        var out = parts
+        out[month, default: [:]][part, default: 0] += usd
+        return out
+    }
+
+    /// What each of a place's parts earned in a month. Empty unless they come
+    /// to what the place did: a month begun before the parts were kept would
+    /// say less than it earned.
+    static func parts(_ book: Book, of place: String, month: Date, calendar: Calendar = .current) -> [String: Double] {
+        let key = key(month, calendar)
+        let parts = book.parts?[key] ?? [:], whole = book.months[key]?[place] ?? 0
+        return abs(parts.values.reduce(0, +) - whole) < 0.005 ? parts : [:]
     }
 
     static func key(_ date: Date, _ calendar: Calendar = .current) -> String {

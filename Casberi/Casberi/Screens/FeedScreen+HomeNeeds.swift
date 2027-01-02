@@ -182,7 +182,7 @@ extension FeedScreen {
     /// Starfish did not take, a withdrawal nobody delivered, money that
     /// arrived and waits to be added. Its row in Tacit's list was the only
     /// place that said so. The button is that row's own act.
-    private func homeTacitAsks() -> [HomeAsk] {
+    func homeTacitAsks() -> [HomeAsk] {
         let tide = TacitTide.shared, starfish = TacitStarfish.shared
         let hides = BalancePrivacy.shared.withheld
         let tacit = HomeAsk.Lead.app(TacitAccount.name)

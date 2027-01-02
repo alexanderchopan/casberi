@@ -200,8 +200,27 @@ One scroll and the only root.
   only show what you have, with no add of their own. Watch a token is the
   exception: once you watch one it stands at the foot of the open
   Watchlist, since three adds made the plate, and the book beside it, a row
-  too tall; with nothing watched it is a third row here, the only way in). As three plain plates they read as any app's lists. What needs you is a
-  bubble over it, the only one there, so a Home with no bubble needs nothing.
+  too tall; with nothing watched it is a third row here, the only way in). As three plain plates they read as any app's lists. The board is
+  titled "Watching", as the leaf is titled "January": without a name its rows
+  read as what was left over from the month. What needs you is a
+  bubble over the list with a button on it, so a Home with no button in a
+  bubble needs nothing.
+- **Tacit's portfolio:** a bubble in Tacit's own face, under what needs you
+  and over the month, with a chevron and no button, for anyone whose Tacit
+  account is their own here (one you only follow has none). It says what is
+  new since you last opened it: what you earned, or a farm that stops paying
+  and the day. With nothing new it says "Tacit portfolio", so it never depends
+  on earning. Its page says what you have in Starfish, the Tide Pool and the
+  farms, your private TAC and your other private tokens, and what they earned
+  this month, all under the figure Home gives Tacit; your account's public TAC
+  stands last with Make private, outside that figure. It is a page to read: no
+  keys of Home's, only the one act each part has (Claim, Move, Make private,
+  Choose), and each leaves through the page that already does it and comes back
+  here. An empty part says what it is for and offers Choose, so the page is
+  also how someone starts. Tacit alone has one because it alone is several
+  places for one account's money, where every other network is one card. Points
+  are left out: reading them means giving Tacit's server your co-signer's
+  address.
   Notes stands with what you keep only while you still have notes written
   before Casberi stopped taking them.
   The month goes by its name and says what happened in it and what you spent, "December", then "Activity" with what you spent as a bare figure, as every row there has: Spent alone hid what came in, was swapped or moved.
@@ -659,7 +678,7 @@ pages.
   yours is, so its rewards are earned only through an address tied to your
   co-signer (Starfish, below).
 - **Starfish:** Tacit's second chain (2026-12-16). Read Starfish, the last
-  row of Tacit's list on Home (Tacit has no page), asks your co-signer for
+  row of Tacit's list on Home, asks your co-signer for
   Starfish's own signature, and its ETH, TAC, DAI and wstETH stand under
   Tacit named "Starfish", each with what it earned from Starfish's rate
   (Tacit's own `view`).

@@ -24,6 +24,11 @@ final class Earned {
     private var shown: EarnedMonths.Book { DemoMode.isActive ? Self.demo() : book }
 
     func places(month: Date = .now) -> [(name: String, usd: Double)] { EarnedMonths.places(shown, month: month) }
+    /// What one place earned in a month, and what each part of Tacit did.
+    func usd(at place: String, month: Date = .now) -> Double { places(month: month).first { $0.name == place }?.usd ?? 0 }
+    func tacitParts(month: Date = .now) -> [String: Double] {
+        EarnedMonths.parts(shown, of: TacitAccount.name, month: month)
+    }
     func usd(month: Date = .now) -> Double { places(month: month).reduce(0) { $0 + $1.usd } }
     func months(now: Date = .now) -> [Spending.Month] {
         EarnedMonths.months(shown, now: now).map { Spending.Month(start: $0.start, usd: $0.usd) }
@@ -82,13 +87,13 @@ final class Earned {
         let me = r.coSigner.lowercased()
         var out: [EarnedMonths.Source] = []
         if let since = r.earnedSince, let at = r.chainAsOf {
-            out.append(.init(id: "tacit|\(me)", place: TacitAccount.name, total: r.earnedTAC ?? 0, price: price, at: at, since: since))
+            out.append(.init(id: "tacit|\(me)", place: TacitAccount.name, total: r.earnedTAC ?? 0, price: price, at: at, since: since, part: "tac"))
         }
         // A share in no farm has earned nothing, and its zero under the same
         // farm's name would read as a claim.
         for farm in (r.farmed ?? []).filter({ $0.loose != true }) {
             out.append(.init(id: "farm|\(me)|\(farm.lpAsset)", place: TacitAccount.name, total: farm.pendingTAC, price: price,
-                             at: r.asOf, claimed: true))
+                             at: r.asOf, claimed: true, part: "farm"))
         }
         return out
     }
@@ -97,7 +102,7 @@ final class Earned {
         guard let r = TacitStarfish.shared.reading else { return [] }
         return r.held.compactMap { coin in
             guard let earned = coin.earned, let price = TacitStarfish.price(coin.symbol) else { return nil }
-            return .init(id: "starfish|\(r.coSigner)|\(coin.symbol)", place: TacitAccount.name, total: earned, price: price, at: r.asOf)
+            return .init(id: "starfish|\(r.coSigner)|\(coin.symbol)", place: TacitAccount.name, total: earned, price: price, at: r.asOf, part: "starfish")
         }
     }
 
@@ -119,6 +124,7 @@ final class Earned {
         book.months = [EarnedMonths.key(month(2)): [pools: 0.61, "Aave": 0.07],
                        EarnedMonths.key(month(1)): [TacitAccount.name: 0.45, pools: 0.97, "Aave": 0.49],
                        EarnedMonths.key(now): [TacitAccount.name: 3.86, pools: 1.82, "Aave": 0.64]]
+        book.parts = [EarnedMonths.key(now): ["farm": 2.70, "starfish": 0, "tac": 1.16]]
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "earnedSample") {
         case "none": book.months = [:]

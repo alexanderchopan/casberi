@@ -47,6 +47,9 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// you looked, what it holds, its activity. Read through the Wallet's
     /// pick (`walletScope` is its address); never your money.
     case followedWallet
+    /// What you have with Tacit, everywhere it is, and what it earned. Its
+    /// door is a bubble on Home that says what is new there.
+    case tacit
 
     // ── Your account's doors ─────────────────────────────────────────────────
     /// The monthly recovery check.
@@ -121,6 +124,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .needsYou:        return String(localized: "Needs you")
         // The title names the wallet itself (`FeedScreen+RoomTitle`).
         case .followedWallet:  return String(localized: "Account")
+        // The title says it whole (`FeedScreen+RoomTitle`).
+        case .tacit:           return "Tacit"
         case .nfts:            return String(localized: "NFTs")
         case .recoveryKey:     return String(localized: "Recovery key")
         }
@@ -134,6 +139,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .yourAccount:     return String(localized: "Your account's keys and round-ups")
         case .needsYou:        return String(localized: "What waits on you, what to look at, and what you have allowed")
         case .followedWallet:  return String(localized: "A wallet you follow")
+        case .tacit:           return String(localized: "What you have with Tacit, and what it earned")
         case .nfts:            return String(localized: "Your collections")
         case .recoveryKey:     return String(localized: "Whether your recovery key still works")
         }
@@ -155,6 +161,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .yourAccount:     return String(localized: "No account yet")
         case .needsYou:        return String(localized: "Nothing waiting")
         case .followedWallet:  return String(localized: "Nothing read yet")
+        case .tacit:           return String(localized: "Nothing in Tacit yet")
         case .nfts:            return String(localized: "No collections")
         case .recoveryKey:     return String(localized: "Not checked yet")
         }
@@ -177,6 +184,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Lookalike addresses, fake tokens, fake transfers.")
         case .followedWallet:
             return String(localized: "What it did since you looked, what it holds, and its moves.")
+        case .tacit:
+            return String(localized: "Starfish, the Tide Pool and your farms, and what each has earned.")
         case .nfts:
             return String(localized: "The collections you chose to show.")
         case .recoveryKey:

@@ -247,7 +247,12 @@ final class TacitAccount {
     static let demoTacPrice = 0.78
 
     var phase: Phase { DemoMode.isActive ? .open : livePhase }
-    var reading: Reading? { DemoMode.isActive ? Self.demoReading : liveReading }
+    var reading: Reading? {
+        #if DEBUG
+        if DemoMode.isActive, sampleIsEmpty { return Self.emptyReading }
+        #endif
+        return DemoMode.isActive ? Self.demoReading : liveReading
+    }
     /// **ONE RULE FOR "YOU HAVE TACIT":** a reading, and a
     /// co-signer to open it. Every Move list asks this, never its own.
     var connected: Bool { reading != nil && (!YourAccountFacts.coSigners.isEmpty || DemoMode.isActive) }
@@ -981,6 +986,12 @@ final class TacitAccount {
     /// A sample reading counts as yours on a simulator with no co-signer.
     @ObservationIgnored private var sampleIsMine = false
 
+    /// `-tacitSample empty`: the demo's account, opened and with nothing in it.
+    private var sampleIsEmpty = false
+    private static let emptyReading = Reading(coSigner: demoReading.coSigner, address: demoReading.address, receive: demoReading.receive,
+                                              held: [], asOf: .now, publicTAC: 0, privateTAC: 0, accountTAC: 0, defiTAC: 0,
+                                              receiveNetwork: "Ethereum", farmed: [])
+
     /// `-tacitSample dated|stale|missed|paid`: the TAC-only
     /// sample read 2 or 5 days ago, with the chain and DeFi pool unread, or
     /// a chain reading whose shares rose by 25 TAC an hour after the last.
@@ -1022,6 +1033,7 @@ final class TacitAccount {
     /// Nothing is read and nothing is kept past `clear`.
     func sample(_ raw: String) {
         guard raw != "clear" else { forget(); return }
+        if raw == "empty" { sampleIsEmpty = true; return }
         if raw == "starfish" {
             sample("tac")
             sampleIsMine = true

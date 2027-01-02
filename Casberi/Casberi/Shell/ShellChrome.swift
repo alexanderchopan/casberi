@@ -284,6 +284,8 @@ final class ShellChrome {
     /// LP-share asset id: a farm row in Holdings, or its capsule. Cleared
     /// when the tray leaves.
     var moveTacitFarm: String?
+    /// That page opens on what the farm earned alone: Claim, and stay in.
+    var moveTacitClaim = false
     /// Move raised onto Tacit's Make private: a failed one's capsule.
     /// Cleared when the tray leaves.
     var moveTacitIn = false
@@ -884,6 +886,9 @@ final class ShellChrome {
     /// Earn opens on its Positions plate, once: the door in All and the loan
     /// ask on Home both lead there.
     var earnToPositions = false
+    /// Earn opens on one place's rows alone, once, to deposit into: what an
+    /// empty card of the Tacit portfolio leads to. Their ids' beginning.
+    var earnOnly: String?
 
     /// Which of the Notes room's tiles is standing — Text,
     /// Folders or Voice; never New or Search, which are verbs. Here rather than

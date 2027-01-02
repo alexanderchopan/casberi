@@ -200,7 +200,7 @@ extension FeedScreen {
                 case .activity:
                     walletActivitySections(all, nextEventID: nextEventID)
                 case .yourAccount, .needsYou,
-                     .nfts, .recoveryKey, .followedWallet:
+                     .nfts, .recoveryKey, .followedWallet, .tacit:
                     walletPageSections(section, all: all, upcoming: upcoming,
                                        nextEventID: nextEventID)
                 }

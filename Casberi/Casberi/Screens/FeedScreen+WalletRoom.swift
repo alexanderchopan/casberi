@@ -22,7 +22,7 @@ extension FeedScreen {
     /// A page with no box: its first row is its head, or its list.
     func walletHeadBoxless(_ section: WalletSection) -> Bool {
         switch section {
-        case .followedWallet, .recoveryKey, .needsYou: true
+        case .followedWallet, .recoveryKey, .needsYou, .tacit: true
         // NFTs' list is the page: no box.
         case .nfts: walletNFTCount == nil
         // A linked account's page draws nothing in the box: it stood empty
@@ -117,7 +117,7 @@ extension FeedScreen {
         case .recoveryKey:
             walletPageFigure(section, upcoming: upcoming)
         // A wallet you follow draws its money in its first rows.
-        case .followedWallet:
+        case .followedWallet, .tacit:
             EmptyView()
         // **NFTS DRAW NO MAP OF YOUR TOKENS (user, 2026-12-03:
         // "when i click nfts i am taken to a treemap of my tokens").** The

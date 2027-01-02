@@ -163,6 +163,7 @@ extension FeedScreen {
                     homeAskPrivateRow
                 }
                 homeNeedsCard(asks, standing: standing)
+                if !adding { homeTacitBubble }
                 homeList(adding: adding)
             }
             .modifier(HomeThreadSteps())

@@ -877,6 +877,7 @@ struct AccountDetailSheet: View {
         // Recently Deleted's archive is the store's too.
         NoteTrash.shared.eraseAll()
         Earned.shared.forget()
+        TacitPortfolioSeen.shared.forget()
         PrivatePaid.forget()
         ThemeStore.shared.backgroundPhoto = nil
         ProfileStore.shared.avatar = nil

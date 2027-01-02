@@ -58,6 +58,16 @@ check(usd(run([src(0, day(12, 5), yearly: 100), src(500, day(12, 6), yearly: 100
 check(near(usd(run([src(0, day(12, 5), yearly: 100), src(500, day(12, 6), yearly: 100), src(500.2, day(12, 7), yearly: 100)]), 12), 0.4), "and interest counts on after it")
 check(usd(run([src(500, day(12, 6), since: day(12, 5), yearly: 100)]), 12) == 0, "a deposit first seen is not interest either")
 check(usd(run([src(1, day(12, 5)), src(9, day(12, 6), price: 0)]), 12) == 0, "no price, no dollars")
+func part(_ total: Double, _ at: Date, _ name: String?) -> E.Source {
+    .init(id: "p" + (name ?? ""), place: "Tacit", total: total, price: 2, at: at, part: name)
+}
+let split = run([part(1, day(12, 5), "farm"), part(1, day(12, 5), "starfish"), part(3, day(12, 6), "farm"), part(2, day(12, 6), "starfish")])
+let parts = E.parts(split, of: "Tacit", month: day(12, 9), calendar: cal)
+check(near(parts["farm"] ?? 0, 4) && near(parts["starfish"] ?? 0, 2), "each part says what it earned")
+let mixed = run([part(1, day(12, 5), nil), part(1, day(12, 5), "farm"), part(3, day(12, 6), nil), part(2, day(12, 6), "farm")])
+check(E.parts(mixed, of: "Tacit", month: day(12, 9), calendar: cal).isEmpty, "parts short of the whole say nothing")
+let old = try! JSONDecoder().decode(E.Book.self, from: Data(#"{"start":0,"marks":{},"months":{"2026-12":{"Tacit":3}}}"#.utf8))
+check(near(usd(old, 12), 3), "a book kept before there were parts still opens")
 check(near(usd(run([src(1, day(12, 5)), src(9, day(12, 6), price: 0), src(9, day(12, 7))]), 12), 16), "and it is counted once there is one")
 check(run([src(-1, day(12, 5)), src(.nan, day(12, 5))]).marks.isEmpty, "a figure that is no figure is not kept")
 var b = E.Book(start: day(1, 1))
@@ -88,5 +98,6 @@ mutate "a fall counted as a claim" "s.claimed && s.total < mark.total / 2 ? s.to
 mutate "a dip counted as a claim" " && s.total < mark.total / 2" ""
 mutate "an older reading let in" "guard s.at > mark.at else { continue }" ""
 mutate "a rise all put in its last month" "var start = from" "var start = max(from, calendar.dateInterval(of: .month, for: s.at)!.start)"
-mutate "tokens said as dollars" "+= rise * s.price *" "+= rise *"
+mutate "tokens said as dollars" "let usd = rise * s.price *" "let usd = rise *"
+mutate "a part short of its month said as all of it" "< 0.005 ? parts : [:]" "< 5000 ? parts : [:]"
 echo "✓ earned-months self-test passed ($n mutations caught)"

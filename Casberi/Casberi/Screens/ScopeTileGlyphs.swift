@@ -34,6 +34,9 @@ enum ScopeTileGlyph {
     /// One watched token's page: its price line.
     static let watchedToken = "chart.xyaxis.line"
     static let nfts        = "photo.on.rectangle.angled"
+    /// The Tacit portfolio: its page is known by Tacit's logo, and this
+    /// stands only where a symbol is all there is room for.
+    static let tacit       = "square.stack.3d.up"
     /// Spending's Places door.
     static let places      = "mappin.and.ellipse"
     /// Spending's Fees door: gas.
@@ -175,6 +178,7 @@ extension WalletSection: DSTileScope {
         case .yourAccount:     return ScopeTileGlyph.yourAccount
         case .needsYou:        return ScopeTileGlyph.alerts
         case .followedWallet:  return ScopeTileGlyph.accounts
+        case .tacit:           return ScopeTileGlyph.tacit
         case .nfts:            return ScopeTileGlyph.nfts
         case .recoveryKey:     return ScopeTileGlyph.recoveryKey
         }

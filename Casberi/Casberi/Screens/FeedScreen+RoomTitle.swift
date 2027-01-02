@@ -347,6 +347,7 @@ extension FeedScreen {
             }
             // Your transactions are the month's, and it is named for it.
             if section == .activity, walletMonthOn { return SpendingReading.shared.monthName }
+            if section == .tacit { return TacitPortfolioSeen.title }
             return section.label
         }
         return nil

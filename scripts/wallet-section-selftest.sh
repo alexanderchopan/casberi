@@ -78,8 +78,9 @@ check(WalletSection.activity.label == "Activity", "the money's stream reads Acti
 // case, each once, so a new page cannot be silently unlisted.
 // A wallet you follow is a page behind Following.
 let watchlistPages: [WalletSection] = [.followedWallet]
-// No app has a page of its own: Tacit's went to Holdings, Move and Receive.
-let appPages: [WalletSection] = []
+// Tacit alone of the private places has a page: it is several places with
+// rates and rewards of their own, and its page tells where the rest moves.
+let appPages: [WalletSection] = [.tacit]
 let doors = WalletSection.homeDoors + WalletSection.holdingsDoors
     + WalletSection.yourAccountDoors + watchlistPages + appPages
 check(Set(WalletSection.order).union(homePages).union(doors) == Set(WalletSection.allCases)
@@ -111,6 +112,7 @@ for s in WalletSection.homeDoors { check(s.parent == .home, "\(s.rawValue) goes 
 for s in WalletSection.holdingsDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
 for s in WalletSection.yourAccountDoors { check(s.parent == .yourAccount, "\(s.rawValue) goes back to Your account") }
 check(WalletDoor.following.label == "Following", "what you follow reads Following, never Accounts")
+check(WalletSection.tacit.parent == .home, "the Tacit portfolio goes back to Home, where its bubble is")
 check(WalletSection.followedWallet.parent == .home, "a wallet you follow goes back to Home, where Following is a row")
 
 check(WalletSection.order.first == .home, "home leads")

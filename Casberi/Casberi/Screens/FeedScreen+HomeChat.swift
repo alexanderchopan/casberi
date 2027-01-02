@@ -56,8 +56,13 @@ extension FeedScreen {
                     ? HomeLeafPiece(head: row == .month, last: n == rows.count - 1 || rows[n + 1].plate != row.plate,
                                     hangs: !rows[..<n].contains { $0 == chat.openRow },
                                     id: HomeLeafShape.piece(row.id)) : nil
+                // The board says what it is, as the month does over its rows.
+                let titled = leads && row.plate == .watched
                 VStack(spacing: 0) {
-                    homeListRow(row, open: open)
+                    VStack(spacing: 0) {
+                        if titled { HomeWatchingTitle() }
+                        homeListRow(row, open: open)
+                    }
                         .padding(.horizontal, HomeThread.lead)
                         .bubbleArrives(n, from: DSBubble.dealt, returns: true)
                         .background { HomeTurnPlace(id: row.id) }
@@ -772,6 +777,19 @@ struct HomeMonthLine: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: [month, WalletSection.activity.label, said ?? figure.map { String(localized: "\($0) spent") }].compactMap { $0 }.joined(separator: ". ")))
+    }
+}
+
+/// What the board of Needs you, Watchlist, Following and Linked is called. The
+/// month over it had a name and the board had none, so its rows read as what
+/// was left over. One word, set as the month's is, and no part of any row.
+struct HomeWatchingTitle: View {
+    var body: some View {
+        Text("Watching").dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+            .frame(maxWidth: .infinity)
+            .padding(.top, DS.Space.s2)
+            .padding(.bottom, DS.Space.s1)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

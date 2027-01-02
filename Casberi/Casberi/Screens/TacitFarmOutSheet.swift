@@ -20,6 +20,8 @@ struct TacitFarmOutSheet: View {
     @Environment(ShellChrome.self) private var chrome
     /// Only what it earned, the position staying in; and Amount's list open.
     @State private var earned = false
+    /// The portfolio's Claim opened it, and it goes back there.
+    @State private var fromPortfolio = false
     @State private var picking = false
     /// What it has earned, where that is worth a claim.
     private var canClaim: Double? {
@@ -40,6 +42,7 @@ struct TacitFarmOutSheet: View {
     var body: some View {
         MoveReceiptDeck(title: claims ? String(localized: "Claim") : String(localized: "Withdraw"), inTray: true, backDisabled: out.inFlight, paper: true,
                         stamp: working && out.step == .done ? (out.earnedOnly ? String(localized: "Claimed") : String(localized: "Withdrawn")) : nil, back: {
+            guard !fromPortfolio else { chrome.moveTray = false; return }
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
@@ -63,6 +66,15 @@ struct TacitFarmOutSheet: View {
         // In Move's tray the steps go behind it.
         .onAppear { out.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil }
         .onAppear { if !out.inFlight, out.lpAsset != lpAsset { out.finish() } }
+        // Its Claim is a new one: the last run's receipt, or a withdrawal that
+        // failed here, is not what was pressed.
+        .onAppear {
+            guard chrome.moveTacitClaim else { return }
+            chrome.moveTacitClaim = false
+            fromPortfolio = true
+            earned = true
+            out.finish()
+        }
         #if DEBUG || TESTS
         .onAppear { if UserDefaults.standard.string(forKey: "phoneTestFarm") == "earned" { earned = true } }
         #endif
@@ -274,8 +286,13 @@ struct TacitFarmOutSheet: View {
         case .releasing, .takingOut:
             MoveFootWord(word: String(localized: "Withdrawing…"), ink: DS.textSecondary)
         case .done where out.lpAsset == lpAsset:
-            MoveFootWord(word: String(localized: "Done")) { out.finish(); leave() }
-        case .failed where out.lpAsset == lpAsset:
+            MoveFootWord(word: String(localized: "Done")) {
+                out.finish()
+                if fromPortfolio { chrome.moveTray = false } else { leave() }
+            }
+        // Only what the page says is tried again: a withdrawal that failed is
+        // never one tap away under the word Claim.
+        case .failed where out.lpAsset == lpAsset && out.earnedOnly == claims:
             MoveFootWord(word: String(localized: "Try again")) { Task { if out.earnedOnly { await out.claim(lpAsset) } else { await out.leave(lpAsset) } } }
         default:
             if DemoMode.isActive {
