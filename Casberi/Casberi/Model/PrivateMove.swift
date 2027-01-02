@@ -1705,6 +1705,8 @@ enum RelayerRefusal: Equatable {
     case staleRoot
     /// It simulated the send and Ethereum would revert it (`PoolVault_…`).
     case wouldRevert(String?)
+    /// The amount is under its own fee: a swap's is near three sends' worth.
+    case underFee
     /// No relayer answered the quote.
     case unreachable
 
@@ -1728,6 +1730,8 @@ enum RelayerRefusal: Equatable {
                 .map { String(message[$0].dropFirst("PoolVault_".count)) }
             return .wouldRevert(name)
         }
+        // Before no answer: this is one, and a retry draws it again.
+        if has(#"relay fee \(\d+\) exceeds withdrawal amount"#) { return .underFee }
         if has(#"failed to quote|relayers failed"#) { return .unreachable }
         return nil
     }
@@ -1737,12 +1741,13 @@ enum RelayerRefusal: Equatable {
     var answersACopy: Bool {
         switch self {
         case .inFlight, .wouldRevert: true
-        case .busy, .budgetShort, .staleFee, .outOfGas, .staleRoot, .unreachable: false
+        case .busy, .budgetShort, .staleFee, .outOfGas, .staleRoot, .underFee, .unreachable: false
         }
     }
 
     static func words(_ kind: RelayerRefusal) -> String {
         switch kind {
+        case .underFee: String(localized: "The sending fee is over half of the amount. Nothing sent.")
         case .busy: String(localized: "Privacy Pools is busy. Nothing sent. Retry in a minute.")
         case .budgetShort: String(localized: "Gas is above what Privacy Pools pays. Nothing sent. Try later.")
         case .staleFee: String(localized: "Gas rose past the fee quoted. Nothing sent. Retry.")

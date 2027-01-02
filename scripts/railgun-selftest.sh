@@ -425,6 +425,7 @@ app_also=$(grep -o "static let maxAlso = [0-9]*" Casberi/Casberi/Model/RailgunPo
 eng_also=$(grep -o "^const MAX_ALSO = [0-9]*" tools/railgun-engine/src/engine.js | grep -o "[0-9]*$")
 [[ -n "$app_also" && "$app_also" == "$eng_also" ]] && echo "  ✓ the app pays as many people a send as the engine proves ($app_also more)" || { echo "  ✗ the app's maxAlso ($app_also) is not the engine's MAX_ALSO ($eng_also)"; fail=1; }
 use "Casberi/Casberi/Model/RailgunPocket.swift" "if !more.isEmpty { wire.also = more }" "the people a send pays reach the engine"
+use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" 'else if move.mode != .deposit, let waiting = RailgunHoldings.shared.waiting' "money in Railgun's hour is said to be nothing"
 use "Casberi/Casberi/Screens/MoveDeck.swift" 'return [from] + kept + [to]' "several people stay bubbles in the well"
 if (( fail )); then echo "railgun-selftest: FAILED"; exit 1; fi
 echo "railgun-selftest: ok"

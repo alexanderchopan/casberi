@@ -24,7 +24,7 @@ final class PhoneTestLeast {
     private(set) var poolsFromBase = 0.005
     private(set) var poolsLink = 0.0035
     private(set) var poolsOut = 0.0011
-    private(set) var poolsSwap = 0.0007
+    private(set) var poolsSwap = 0.0023
     private(set) var poolsAway = 0.0015
     /// The Tide Pool's two fees, and ten of its relay's tip, which may be a
     /// tenth of what comes out at most. Each follows gas.
@@ -107,7 +107,7 @@ final class PhoneTestLeast {
             // A send is refused when its fee is over half of it
             // (`RelayFeeRule.holds`), and gas moves while it proves.
             poolsOut = Self.up(fee * 2.4, 4)
-            poolsSwap = Self.up(fee * 1.4, 4)
+            poolsSwap = Self.up(fee * 4.2, 4)
             // The withdrawal's fee, the deposit's gas, and the least Across carries.
             if let gas { poolsAway = Self.up(max(fee * 2.4, fee * 1.25 + gas * 200_000 * 1.5 + 0.00035), 4) }
         }
@@ -159,7 +159,7 @@ final class PhoneTestLeast {
     func refusal(_ id: String) -> String? {
         let most: [String: (now: Double, most: Double)] = [
             "swap-across": (across, 0.002), "pools-eth": (pools, 0.005), "pools-base": (poolsFromBase, 0.007),
-            "pools-send": (poolsOut, 0.002), "pools-swap": (poolsSwap, 0.002), "pools-away": (poolsAway, 0.003), "rail-in": (railgun, 6), "tide-in": (tide, 0.006),
+            "pools-send": (poolsOut, 0.002), "pools-swap": (poolsSwap, 0.004), "pools-away": (poolsAway, 0.003), "rail-in": (railgun, 6), "tide-in": (tide, 0.006),
         ]
         guard let m = most[id] else { return nil }
         if Self.pretend { return nil }

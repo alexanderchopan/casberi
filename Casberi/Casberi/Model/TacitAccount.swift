@@ -676,7 +676,15 @@ final class TacitAccount {
 
     /// Tacit's farms, read for anyone; kept as they answer.
     func readFarms() async {
-        guard !DemoMode.isActive, let farms = await TacitPocket.farms() else { return }
+        guard !DemoMode.isActive else { return }
+        // One read its node dropped left Earn with no farms until it was
+        // opened again: asked three times, a few seconds apart.
+        var read = await TacitPocket.farms()
+        for wait in [2, 6] where read == nil {
+            try? await Task.sleep(for: .seconds(wait))
+            read = await TacitPocket.farms()
+        }
+        guard let farms = read else { return }
         liveFarms = farms
         if let data = try? JSONEncoder().encode(farms) { DefaultsWrite.set(data, forKey: Self.farmsKey) }
     }

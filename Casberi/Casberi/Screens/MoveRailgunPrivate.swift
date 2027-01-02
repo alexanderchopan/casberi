@@ -1345,6 +1345,10 @@ struct MoveRailgunSentence<Head: View>: View {
                 // Your real number, said once.
                 MovePhrase(String(localized: "Moving in starts at \(RailgunMove.floorText)."), ink: DS.textSecondary)
                 MovePhrase(String(localized: "Your \(short.symbol) is \(RailgunMove.usd(short.usd))."), ink: DS.textSecondary)
+            } else if move.mode != .deposit, let waiting = RailgunHoldings.shared.waiting {
+                // Money that is there and waiting is never "nothing".
+                if let symbol = waiting.symbol { MovePhrase(String(localized: "Your \(symbol) is in Railgun") + ".", ink: DS.textSecondary) }
+                MovePhrase(waiting.words + ".", ink: DS.textSecondary)
             } else {
                 MovePhrase(move.mode == .deposit
                            ? String(localized: "Nothing on Ethereum to move in yet.")

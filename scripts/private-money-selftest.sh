@@ -1743,8 +1743,10 @@ is_(#"PoolVault transact failed: The contract function "transact" reverted. (Poo
 is_(#"PoolVault transact failed: The contract function "transact" reverted. (PoolVault_InvalidASPRoot)"#, .staleRoot, "a moved approved set is its own case (0xBow #125)")
 is_("execution reverted: 0xbc158616", .staleRoot, "a moved approved set by its selector")
 is_("All configured relayers failed to quote: Fast Relay: timeout", .unreachable, "no relayer answered")
+is_(#"HTTP 400: : {"message":"Relay fee (1539626277195903) exceeds withdrawal amount (797265942385579). Increase the withdrawal amount.","error":"Bad Request","statusCode":400}"#, .underFee, "an amount under its own fee is not silence")
+is_(#"All configured relayers failed to quote: Fast Relay: Relay fee (2) exceeds withdrawal amount (1)."#, .underFee, "the same, behind the SDK's own words")
 is_("something else entirely", nil, "an unknown answer keeps its own words")
-let all: [RelayerRefusal] = [.busy, .budgetShort, .staleFee, .inFlight, .outOfGas, .staleRoot, .wouldRevert("X"), .wouldRevert(nil), .unreachable]
+let all: [RelayerRefusal] = [.busy, .budgetShort, .staleFee, .inFlight, .outOfGas, .staleRoot, .wouldRevert("X"), .wouldRevert(nil), .underFee, .unreachable]
 // A refusal before anything went says so. An answer a second copy draws never
 // does: the first copy may have gone, and its words say to wait.
 for k in all {
@@ -1770,6 +1772,6 @@ use "Casberi/Casberi/Model/YourAccountChain.swift" 'let fit = await fitted(op, o
 use "Casberi/Casberi/Model/YourAccountChain.swift" 'let slow = price["slow"] as? [String: Any],' "the fee's floor is no longer the bundler's own slow quote"
 use "Casberi/Casberi/Model/YourAccountChain+Preview.swift" 'let op = await fitted(built, on: net, ethOut: sentETH, held: paying)' "the preview no longer fits its fee before the hash is asked"
 use "$SENT" 'if let p, maxLeavesFee(p) { return }' "Max on ETH no longer keeps the fee back"
-echo "  ok   0xBow's relayer: every refusal sorted and said (busy, budget, stale fee, in flight, out of gas, would revert, unreachable)"
+echo "  ok   0xBow's relayer: every refusal sorted and said (busy, budget, stale fee, in flight, out of gas, would revert, under its fee, unreachable)"
 echo "  ok   simplified: the whole menu A–Z, a sentence that takes no touch, a row for every choice, private doors in view, Aztec in its own ink, Pay the gas, Home's places, On its way step by step, the public address's networks"
 echo "  ok   84 mutations"

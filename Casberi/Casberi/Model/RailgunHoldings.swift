@@ -136,6 +136,17 @@ final class RailgunHoldings {
         waitsOnShield(h) ? OnItsWay.railgunWait(by: privateBy(h), now: now) : String(localized: "Being checked")
     }
 
+    /// What moved in and is not usable yet, for a page with nothing to spend:
+    /// "Private by 9:41 PM", and its symbol once a reading has seen it.
+    /// Nil when nothing waits.
+    var waiting: (symbol: String?, words: String)? {
+        guard shows else { return nil }
+        if let h = pendingShown.first(where: { waitingUnits($0) != "0" }) { return (h.symbol, pendingWords(h)) }
+        // Moved in since the last reading: its hour is known, its token not read.
+        guard !DemoMode.isActive, let since = pendingSince.values.max(), since > (readAt ?? .distantPast) else { return nil }
+        return (nil, OnItsWay.railgunWait(by: since.addingTimeInterval(3600)))
+    }
+
     nonisolated static func sum(_ units: [String]) -> String {
         NSDecimalNumber(decimal: units.compactMap { Decimal(string: $0) }.reduce(0, +)).stringValue
     }
