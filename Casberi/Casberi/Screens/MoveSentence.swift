@@ -7727,7 +7727,15 @@ struct MoveSentence: View, Equatable {
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
+        #if DEBUG || TESTS
+        // No foot stands under To, so a walk of the tests reads its ask here.
+        .onAppear { PhoneTests.footNow = (Self.toAsk, missingWords(.to)) }
+        .onDisappear { if PhoneTests.footNow?.id == Self.toAsk { PhoneTests.footNow = nil } }
+        #endif
     }
+    #if DEBUG || TESTS
+    private static let toAsk = UUID()
+    #endif
 
     /// Who it can be for: you, an address, or whoever opens a link.
     private var toCards: [MoveChoiceCards.Choice] {
@@ -13009,7 +13017,10 @@ struct MoveSentence: View, Equatable {
 
     /// Whether the token a draft names is held, waiting out a slow read.
     private func arrives(_ symbol: String?) async -> Bool {
-        for _ in 0..<300 where !holds(symbol) { try? await Task.sleep(for: .milliseconds(100)) }
+        // Pretend money can be paid in with the page already open, and Send
+        // reads again every 15 s for two minutes: the draft waits as long.
+        let tries = Op.pretending ? 1300 : 300
+        for _ in 0..<tries where !holds(symbol) { try? await Task.sleep(for: .milliseconds(100)) }
         if !holds(symbol) { NSLog("moveDraft: %@ is not held, so nothing is filled", symbol ?? "-") }
         return holds(symbol)
     }
