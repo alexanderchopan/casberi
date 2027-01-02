@@ -1388,6 +1388,10 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - A Privacy Pools fee quote names no address, yours or the payee's
   (2026-12-08, ETHBEAT's finding): the relayer's fee is the same for any.
   The payee is named once, by the quote the send itself commits to.
+- A send from Privacy Pools whose sending fee is over half of the amount is
+  not offered: the foot says "Fee is over half of it" where the hold would
+  be, and the field adds the least that goes. Refused only after the proof,
+  it cost minutes and blamed the quote.
 - Aztec apps do not connect to your Aztec account (2026-12-06): an Aztec
   app's link opens as any link does, and nothing stands in Linked for one.
   Authorizations given to an app before stay in Risks, with Revoke, until used.

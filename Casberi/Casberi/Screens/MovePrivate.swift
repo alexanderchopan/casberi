@@ -966,6 +966,10 @@ struct MovePrivateSentence<Head: View>: View {
                 let least = PrivateMoney.number(move.least, decimals: move.decimals, places: tokenPlaces) ?? move.least
                 return (String(localized: "At least \(least) \(sym)"), DS.attentionInk)
             }
+            if let floor = move.feeLeast {
+                let least = PrivateMoney.numberUp(floor, decimals: move.decimals, places: tokenPlaces) ?? floor
+                return (String(localized: "Fee is over half of it · at least \(least) \(sym)"), DS.attentionInk)
+            }
         }
         let parts = [inDollars ? other : (other.map { "≈ \($0)" }), top.map { String(localized: "up to \($0) \(sym)") }].compactMap { $0 }
         return (parts.isEmpty ? typedFigure : MoveSentence.lineCase(parts.joined(separator: " · ")), DS.textSecondary)
@@ -1388,7 +1392,9 @@ enum MovePrivateToast {
             land(hash, move: m, chrome: chrome, context: context)
         case .failed(let words):
             m.watcher = nil
-            chrome.flash(words, tone: .failure, mark: "Privacy Pools", seconds: 8)
+            // Where the capsule stands it says them itself, and the toast
+            // landed on top of it with the same sentence.
+            if !PrivateSendSteps.shared.saysFailure(of: .privacyPools) { chrome.flash(words, tone: .failure, mark: "Privacy Pools", seconds: 8) }
         default: break
         }
     }

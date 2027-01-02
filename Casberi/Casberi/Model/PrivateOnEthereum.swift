@@ -447,6 +447,12 @@ enum PrivateOnEthereum {
     /// An amount of base units, as a Double: for bounds, never for sums.
     static func units(_ amount: String) -> Double { RelayFeeRule.units(amount) }
 
+    /// The fee grew past half of the amount while it proved; before the hold
+    /// the page says so itself (`PrivateMove.feeLeast`).
+    private static var feeOverHalf: YourAccountChain.Failure {
+        .init(message: String(localized: "The sending fee is over half of the amount. Nothing sent."))
+    }
+
     /// A fee the send is not made at: too high, or not the one that was signed.
     private static var feeRefused: YourAccountChain.Failure {
         .init(message: String(localized: "Sending fee far above the one quoted. Nothing sent. Try later."))
@@ -518,6 +524,10 @@ enum PrivateOnEthereum {
                       gasLeg.map({ RelayFeeRule.holdsGas(fee: fee, first: first, quoted: $0.quoted, maxFee: $0.maxFee) })
                         ?? RelayFeeRule.holds(fee: fee, first: first, amount: Self.units(hex), shown: feeShown.map(Self.units),
                                               tokenDecimals: pool.underlyingDecimals, shareDecimals: pool.shareDecimals) else {
+                    if gasLeg == nil, let pool = network.yieldPool(for: token),
+                       RelayFeeRule.overHalf(fee: fee, amount: Self.units(hex), tokenDecimals: pool.underlyingDecimals, shareDecimals: pool.shareDecimals) {
+                        throw feeOverHalf
+                    }
                     throw feeRefused
                 }
                 // And what is paid out is what was asked for: the fee comes on

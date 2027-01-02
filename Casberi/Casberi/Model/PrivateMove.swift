@@ -662,7 +662,17 @@ final class PrivateMove {
         guard let units = PrivateMoney.baseUnits(amount, decimals: decimals).flatMap({ Decimal(string: $0) }), units > 0,
               let top = most.flatMap({ Decimal(string: $0) }) else { return false }
         // Over one note, only Max: it alone sends a note per send.
-        return units <= top && units >= (Decimal(string: least) ?? 1)
+        return units <= top && units >= (Decimal(string: least) ?? 1) && feeLeast == nil
+    }
+
+    /// The least this send may be at today's fee, base units, when the amount
+    /// is under it; nil when it goes, or the fee is not read. Said before the
+    /// hold: refused after the proof, it cost minutes and blamed the quote.
+    var feeLeast: String? {
+        guard mode == .send, onEthereum, finishing == nil, let fee = feeShown.flatMap({ Decimal(string: $0) }),
+              let units = PrivateMoney.baseUnits(amount, decimals: decimals).flatMap({ Decimal(string: $0) }), units > 0 else { return nil }
+        let least = RelayFeeRule.least(fee: fee)
+        return units < least ? PrivateMoney.plain(least) : nil
     }
 
     /// Picks `step` of `token` (the glass box's row).
