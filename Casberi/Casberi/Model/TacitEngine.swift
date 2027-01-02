@@ -920,10 +920,20 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
     /// times, before it is an answer.
     @MainActor
     private static func send(_ request: URLRequest) async -> (Data, HTTPURLResponse)? {
-        for attempt in 0..<5 {
-            guard let (data, http) = await IngestSupport.sendRequest(
-                request, service: request.url.map(TacitEngine.service(for:)) ?? TacitEngine.service) else {
-                NSLog("tacitEngine| no answer | %@", request.url?.host ?? "?")
+        // A node that drops a request is left in seconds, as Privacy Pools'
+        // reads leave it, and a log window asked again: one lost failed the
+        // whole read, and each was waited on for a minute or two.
+        let sent = request.httpBody.map { String(decoding: $0, as: UTF8.self) }
+        let logs = PrivacyEngineWire.readsLogs(sent)
+        let small = RailgunTrouble.wait(methods: PrivacyEngineWire.rpcMethods(sent))
+        var unanswered = 0
+        for attempt in 0..<6 {
+            let wait = logs ? PrivacyEngineWire.logWait(unanswered: unanswered) : small ?? IngestSupport.torWait
+            let service = request.url.map(TacitEngine.service(for:)) ?? TacitEngine.service
+            guard let (data, http) = await IngestSupport.$torWait.withValue(wait, operation: { await IngestSupport.sendRequest(request, service: service) }) else {
+                unanswered += 1
+                NSLog("tacitEngine| no answer | %@ | try %d", request.url?.host ?? "?", unanswered)
+                if PrivacyEngineWire.asksAgain(unanswered: unanswered, relayer: false, body: sent) { continue }
                 return nil
             }
             let text = String(decoding: data.prefix(2048), as: UTF8.self)

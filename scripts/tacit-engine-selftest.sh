@@ -232,7 +232,7 @@ has "$ENGINE" '"connect-src \(scheme):",' "the page's Content-Security-Policy le
 has "$ENGINE" '"default-src '"'"'none'"'"'",' "the page's Content-Security-Policy no longer starts from nothing"
 has "$ENGINE" "config.websiteDataStore = .nonPersistent()" "the page keeps data on disk"
 allows=$(grep -n "PrivacyEngineWire.allows(url, declared: declared)" "$ENGINE" | head -1 | cut -d: -f1)
-sends=$(grep -n "guard let (data, http) = await IngestSupport.sendRequest(" "$ENGINE" | head -1 | cut -d: -f1)
+sends=$(grep -n "await IngestSupport.sendRequest(request, service: service)" "$ENGINE" | head -1 | cut -d: -f1)
 [[ -n "$allows" && -n "$sends" && "$allows" -lt "$sends" ]] || fail "a request is sent before its host is checked"
 has "$ENGINE" 'IngestSupport.$torIsolation.withValue(route ?? IngestSupport.torIsolation, operation: { await Self.send(request) })' "a request to Tacit does not take the Tor route it is given"
 has "$ENGINE" 'case .receipt(let id): return sendRoutes[id] ?? "tacit-receipt:" + id' "a receipt is asked on another route than its send"
@@ -465,6 +465,8 @@ if command -v node >/dev/null; then
 fi
 if [[ -d tools/tacit-engine/node_modules/esbuild ]]; then
   (cd tools/tacit-engine && node test/scan-store.mjs) || fail "the Starfish blocks already read are not kept, or not sealed, so every fee waits on the whole chain again"
+  grep -qF 'let wait = logs ? PrivacyEngineWire.logWait(unanswered: unanswered) : small ?? IngestSupport.torWait' Casberi/Casberi/Model/TacitEngine.swift || fail "a log window its node dropped is waited on for a minute"
+  (cd tools/tacit-engine && node test/log-limit.mjs) || fail "a node's log limit is not read, so an account's read is refused three times for every answer"
   (cd tools/tacit-engine && node test/receive.mjs) || fail "an address given out is not found again, or a paid one is given twice"
   (cd tools/tacit-engine && node test/not-lost.mjs) || fail "a send Tacit has, or a farm share in no farm, is lost sight of"
   (cd tools/tacit-engine && node test/fee-held.mjs) || fail "the Tacit chain's leader takes more than the fee you were shown"

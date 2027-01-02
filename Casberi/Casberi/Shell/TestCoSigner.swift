@@ -30,13 +30,27 @@ enum TestCoSigner {
         func say(_ what: String) { NSLog("forkRun| co-signer | %@ after %ds", what, Int(Date().timeIntervalSince(began))) }
         if id == "tacit-join" { await TacitAccount.shared.readFarms(); say("\(TacitAccount.shared.farms?.pools.count ?? 0) farms") }
         guard ["tide-out", "tacit-claim", "tacit-leave"].contains(id) else { return say("on") }
-        await TacitAccount.shared.open(coSigner: address)
-        say(TacitAccount.shared.isMine ? "Tacit read" : "Tacit not read")
-        if id == "tide-out" {
+        // Given up on when the run asks for something else, or after eleven
+        // minutes: one read that never ended held up every row behind it.
+        // What a scan found by then is kept, so the next one goes on from it.
+        let work = Task { @MainActor in
+            // The pool's shares are Starfish's: the account opens, unread.
+            await TacitAccount.shared.open(coSigner: address, forMove: id == "tide-out")
+            say(TacitAccount.shared.isMine ? "Tacit read" : "Tacit not read")
+            guard id == "tide-out" else { return }
             await TacitStarfish.shared.read(coSigner: address)
             say("\(TacitTide.shared.held.count) pool shares")
         }
+        let over = Flag()
+        Task { @MainActor in await work.value; over.on = true }
+        let file = URL.temporaryDirectory.appending(path: "fork-next.txt")
+        while !over.on {
+            if Date().timeIntervalSince(began) > 660 || FileManager.default.fileExists(atPath: file.path) { work.cancel(); return say("given up on") }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
     }
+
+    private final class Flag { var on = false }
 
     private static var kept: String?
     /// Its address, or nil when this is no run of the tests.

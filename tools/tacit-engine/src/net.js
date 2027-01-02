@@ -25,6 +25,14 @@ async function bodyText(body) {
   return String(body);
 }
 
+// MEV Blocker takes 10,000 blocks of logs at once and says so as "range 44999
+// exceeds limit of 10000", which Tacit's reader does not take for a number: it
+// halved its way down from 45,000 again for every window, three refusals to an
+// answer. Said the way other nodes say it, the reader keeps the limit.
+export function plainLimit(text) {
+  return text.replace(/(range \d+ exceeds limit of )(\d+)/, (_, words, most) => `${words}${most}, maximum ${most}`);
+}
+
 async function engineFetch(input, init = {}) {
   const request = input instanceof Request ? input : null;
   const url = request ? request.url : String(input);
@@ -42,7 +50,8 @@ async function engineFetch(input, init = {}) {
     throw new TypeError(`Failed to fetch (${String(refusal?.message ?? refusal)})`);
   }
   const nullBody = [101, 204, 205, 304].includes(reply.status);
-  const bytes = nullBody ? null : Uint8Array.from(atob(reply.body64 ?? ''), (c) => c.charCodeAt(0));
+  let bytes = nullBody ? null : Uint8Array.from(atob(reply.body64 ?? ''), (c) => c.charCodeAt(0));
+  if (bytes && bytes.length < 400 && body?.includes('eth_getLogs')) bytes = new TextEncoder().encode(plainLimit(new TextDecoder().decode(bytes)));
   return new Response(bytes, { status: reply.status, headers: reply.headers ?? {} });
 }
 
