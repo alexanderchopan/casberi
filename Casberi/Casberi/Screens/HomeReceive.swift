@@ -2,14 +2,14 @@ import SwiftUI
 
 /// **MOVE STANDS ON HOME.** A button that opened a menu of verbs cost a tap
 /// before anything moved, so the verbs are keys under the cards. Receive is the
-/// one that opens no page: held down, it turns the cards over in place, from
-/// what you have to where you can be paid: two cards, Private and Public
-/// (`ReceiveCards`). The cards' room and the keys hold still; what your money
-/// did steps aside.
+/// one that opens no page: it turns the cards over in place, from what you
+/// have to where you can be paid: two cards, Private and Public
+/// (`ReceiveCards`). The cards' room holds still; the keys, which are Home's
+/// alone, and what your money did step aside.
 @MainActor @Observable final class HomeReceive {
     static let shared = HomeReceive()
 
-    /// The key is down.
+    /// The cards are turned, or turning, to where you are paid.
     private(set) var on = false
     /// Receive is on with more than one address to tell apart: Token and
     /// Network stand over the cards, and Home's view keys step away.
@@ -26,8 +26,8 @@ import SwiftUI
     /// Which faces are up: your money, or where you are paid (`HomeCardTurn`).
     private(set) var over = false
     /// The cards you are paid at give the stack its height, and yours lie over
-    /// them taking none: the keys go to where they will stand while the cards
-    /// turn, instead of cutting there once the turn is over.
+    /// them taking none: the page has its new height while the cards turn,
+    /// instead of cutting to it once the turn is over.
     private(set) var seated = false
     /// The thread under the cards is taken off the page. It fades with the key
     /// (`HomeThreadSteps`) and leaves once the turn is over, and it comes back
@@ -45,7 +45,7 @@ import SwiftUI
     private(set) var frontView: HoldingsLens?
     private(set) var backView: HoldingsLens?
     /// What was asked of the cards (`ReceivePickers`): they give the address
-    /// that fits it. Nothing asked while the key is up.
+    /// that fits it. Nothing asked while Receive is off.
     var ask = ReceiveAsk()
     /// The picker whose list stands in the cards' place.
     enum Pick { case token, network }
@@ -298,8 +298,7 @@ import SwiftUI
     static func backStands(_ chrome: ShellChrome) -> Bool { shared.on && chrome.homeStanding }
 
     /// The back disc and the swipe right, as on every page off Home: the cards
-    /// turn back, as the key coming up turns them.
-    /// What is open on them shuts first.
+    /// turn back. What is open on them shuts first.
     func goBack() {
         if !withAnimation(DS.Motion.glide, { shut() }) { set(false, reduceMotion: UIAccessibility.isReduceMotionEnabled) }
     }
@@ -389,6 +388,7 @@ struct HomeTurnSeat: ViewModifier {
 
 /// The cards you are paid at, where the ones you hold stood.
 struct HomeReceiveCards: View {
+    static let place = "homeReceiveCards"
     @Environment(ShellChrome.self) private var chrome
     let account: String
     /// The rows Home's cards are tall, which these share.
@@ -408,6 +408,7 @@ struct HomeReceiveCards: View {
                          MoveGrow.shared.open(.send, chrome, draft: MoveSentence.gasDraft(to: address, eth: eth))
                      }, turns: true)
             .homePlaceCards()
+            .background { HomeTurnPlace(id: Self.place) }
             .task { reach = await YourAccountReach.usable(account) }
     }
 }
@@ -432,6 +433,9 @@ struct HomeMoveKeys: View {
             }
         }
         .background { HomeTurnPlace(id: Self.place) }
+        // Only Home has the keys: no Move page does, so they leave Receive too.
+        // Their room stays, so the thread comes back to where it stood.
+        .modifier(HomeReceiveHides())
         .onChange(of: HomeReceive.shared.alone) { _, alone in
             guard alone else { HomeTurnPlace.unslide(Self.place); return }
             Task { @MainActor in
@@ -461,14 +465,13 @@ struct HomeMoveKeys: View {
         }
     }
 
-    /// **THE BACK DISC NEVER STANDS ON A KEY.** At larger text Receive's
-    /// cards push the keys down to the foot, where the disc lay over Buy.
-    /// Home slides up until they are clear; where they already are, nothing
-    /// moves.
+    /// **THE BACK DISC NEVER STANDS ON A CARD.** At larger text Receive's
+    /// cards reach down to the foot. Home slides up until they are clear;
+    /// where they already are, nothing moves.
     @MainActor static func clearFoot(_ chrome: ShellChrome) {
         let seat = chrome.footSeat
         guard HomeReceive.shared.on, seat.height > 0 else { return }
-        HomeTurnPlace.clear(place, above: seat.minY - DS.Space.s3, most: slideInList, least: DS.Space.s3)
+        HomeTurnPlace.clear(HomeReceiveCards.place, above: seat.minY - DS.Space.s3, most: slideInList, least: DS.Space.s3)
     }
 
     private static let place = "homeKeys"
@@ -485,7 +488,7 @@ struct HomeMoveKeys: View {
                 let takes = pick.start(verb) != nil
                 MoveBarKey(word: verb.label, glyph: verb.glyph, ink: takes ? pick.ink : nil,
                         // A deposit's bar goes into it, and it goes down.
-                        on: receives && HomeReceive.shared.on || verb == .earn && EarnLanding.shared.keyDown,
+                        on: verb == .earn && EarnLanding.shared.keyDown,
                         first: verb == verbs.first, last: verb == verbs.last) {
                     // A fresh one: Move drops a draft five minutes old.
                     let start = pick.start(verb)
@@ -549,17 +552,34 @@ struct HomeReceiveHook: ViewModifier {
 }
 #endif
 
-/// **TOKEN AND NETWORK, WHERE THE BALANCE STANDS,** while Receive is down:
-/// the question over the cards that answer it, in the place From and To hold
-/// on Send, so the cards do not move. Your balance is not what you came for
-/// while you are being paid; it is back as the key comes up. Only where there
-/// is more than one card to tell apart.
+/// What is Home's alone, All, Private and Public and the five keys, steps away
+/// while the cards say where you are paid. Its room stays, so nothing under or
+/// over it moves. Gone before what comes in its place, and back after that has
+/// left.
+struct HomeReceiveHides: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let on = HomeReceive.shared.on
+        content
+            .opacity(on ? 0 : 1)
+            .allowsHitTesting(!on)
+            .accessibilityHidden(on)
+            .animation(reduceMotion ? nil : on ? DS.Motion.swap.speed(2) : DS.Motion.swap.delay(0.1), value: on)
+    }
+}
+
+/// **TOKEN AND NETWORK, WHERE THE BALANCE STANDS,** while Receive is on: the
+/// question over the cards that answer it, in the place From and To hold on
+/// Send, so the cards do not move. Your balance is not what you came for while
+/// you are being paid; it is back as Receive goes. Only where there is more
+/// than one card to tell apart.
 struct HomeReceivePicks: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// How far the pickers stand above the balance's room, where From and To
-    /// stand on Send: a group's word there, and its air.
-    static let lift = MoveGroupWord.height + DS.Space.s1
+    /// How far the pickers stand above the middle of the balance's room, which
+    /// puts each where From and To stand on Send, to the point.
+    static let lift: CGFloat = 39
 
     func body(content: Content) -> some View {
         let receive = HomeReceive.shared

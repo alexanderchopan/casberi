@@ -8806,7 +8806,8 @@ struct MoveSentence: View, Equatable {
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }
-                .padding(.top, cardsOpen || cardsInTo ? MoveDeck.cardsGap : MoveReceipt.gap)
+                // Receive has no lines over it to keep air from.
+                .padding(.top, receivePlacesUp ? 0 : cardsOpen || cardsInTo ? MoveDeck.cardsGap : MoveReceipt.gap)
                 .deckUnderFoot(above: cardsInTo ? PrivateMatrix.headRise : 0)
                 // The receipt's lines go up with its paper; the foot stays.
                 .movePaperHeld(paperHeld, in: Self.paperSpace)

@@ -131,12 +131,7 @@ extension FeedScreen {
                 // three keys had nothing left to do there but hide the card
                 // someone came for. Their room stays, so the cards do not
                 // move, and the pickers stand in it.
-                .opacity(HomeReceive.shared.on ? 0 : 1)
-                .allowsHitTesting(!HomeReceive.shared.on)
-                .accessibilityHidden(HomeReceive.shared.on)
-                // Gone before the pickers come, and back after they have left.
-                .animation(reduceMotion ? nil : HomeReceive.shared.on ? DS.Motion.swap.speed(2) : DS.Motion.swap.delay(0.1),
-                           value: HomeReceive.shared.on)
+                .modifier(HomeReceiveHides())
             }
             homeMoneyStack
                 // Receive's Token and Network stand in its place.
@@ -164,12 +159,9 @@ extension FeedScreen {
         // The cards fill one height in every view (`HomeStack`), so the keys
         // stand right under them and never move.
         .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : HomeStack.air)
-        // The keys step away while a list is picked from.
-        if !(HomeReceive.shared.on && HomeReceive.shared.picking != nil) {
         HomeMoveKeys().homePlaceCards()
-            // One bar: Receive's own light had it follow the others late.
+            // One bar, whatever lights on it.
             .geometryGroup()
-        }
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, lensOn ? 0 : WalletCardFace.headAir)

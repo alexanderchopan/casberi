@@ -301,20 +301,24 @@ Five keys on Home, under the cards: **Buy, Earn, Receive, Send, Swap**. They
 stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
 is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
-contact). **Receive** turns the cards you are looking at into the two ways you
-can be paid: **Private and Public**. That is the one thing someone being paid
-has to decide. Which place, which network, how soon and who can pay it took an
-expert to answer, and with a card for each place the page asked all of it at
-once. It is the same page whichever view it was pressed in, in exactly the
-room the cards took, and the view you came from is the one you go back to.
+contact). **The keys are on Home only.** No Move page has them, Receive
+included, and none has All, Private and Public: they moved what the page asks
+and made each page work differently. **Receive** turns the cards you are looking
+at into the two ways you can be paid: **Private and Public**. That is the one
+thing someone being paid has to decide. Which place, which network, how soon and
+who can pay it took an expert to answer, and with a card for each place the page
+asked all of it at once. It is the same page whichever view it was pressed in,
+in exactly the room the cards took, and the view you came from is the one you go
+back to.
 **Token and Network stand where the balance does,** in the bubbles Send asks
-From and To with. Both are optional: they read "Any token" and "Any network",
-because someone who knows what they want should not be walked through
-questions, and someone told "USDC on Base" should be able to say so. Each opens
-a list, a mark and a name to a row, with the tokens you hold first and a field
-at the end for one it does not name, since Railgun and your public account take
-any. The rows carry no logos of the places that take them: dozens on a page
-were a table to work out. **Railgun, Tacit and Aztec are in the Network list as
+From and To with and on the same points. Both are optional: they read "Any
+token" and "Any network", because someone who knows what they want should not be
+walked through questions, and someone told "USDC on Base" should be able to say
+so. Each opens a list, a mark and a name to a row, with the tokens you hold
+first and a field at the end for one it does not name, since Railgun and your
+public account take any. The rows carry no logos of the places that take them:
+dozens on a page were a table to work out.
+**Railgun, Tacit and Aztec are in the Network list as
 themselves,** because an address only their own accounts can pay is money lost
 to an ordinary wallet on Ethereum, so picking Ethereum never gives one.
 **The Private card wears its places' logos** and gives the address that fits
@@ -370,7 +374,7 @@ reach the money already there.
 paid the same way again and again, and the next payment is then one tap on
 Copy. No place is picked by it, and a pick no address here answers any more is
 dropped. Nothing is ranked. The back disc or a swipe right shuts what is open,
-then turns the cards back; so does the key. A few doors off Home open Receive
+then turns the cards back. A few doors off Home open Receive
 as a page, the same cards in the same place. With no account yet it is the
 Private card alone, which gives Privacy Pools' address.
 Private and Public are two groups on Send, Swap and Earn as well,

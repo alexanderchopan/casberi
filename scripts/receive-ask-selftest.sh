@@ -363,5 +363,9 @@ use "$HOME" 'withAnimation(DS.Motion.standard) { alone = false; hushed = false }
 use Casberi/Casberi/Screens/FeedScreen+HomeHead.swift 'if !homeBare, merged, !HomeReceive.shared.alone {' "the thread's rows leave as the cards turn, and the page rises and drops"
 use "$HOME" 'fold.turn(to: .all)' "Receive pressed in Private or Public stays in that view"
 use "$HOLD" 'stamp: HomeReceive.shared.asks ? nil : homeLipStamp' "the balance's stamp shows behind Receive's pickers"
-use "$HOLD" '.allowsHitTesting(!HomeReceive.shared.on)' "the view keys can be pressed on Receive"
+# All, Private and Public and the five keys are Home's alone: no Move page has them.
+use "$HOLD" '.modifier(HomeReceiveHides())' "All, Private and Public stand on Receive"
+grep -A4 'background { HomeTurnPlace(id: Self.place) }' "$HOME" | grep -qF '.modifier(HomeReceiveHides())' || fail "the five keys stand on Receive"
+grep -A12 'struct HomeReceiveHides' "$HOME" | grep -qF '.opacity(on ? 0 : 1)' || fail "what is Home's alone shows on Receive"
+grep -A12 'struct HomeReceiveHides' "$HOME" | grep -qF '.allowsHitTesting(!on)' || fail "what is Home's alone can be pressed on Receive"
 print "  ok   the cards, the keys and the lists ask this model"

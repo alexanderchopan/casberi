@@ -9,7 +9,7 @@ import SwiftUI
 enum ReceivePlaces {
     /// The air over Receive's own page, so its first card stands where Home's
     /// and Move's do (measured against Home).
-    static let seat: CGFloat = 159
+    static let seat: CGFloat = 170
 
     typealias Place = (id: String, doors: [ReceiveAsk.Door])
 

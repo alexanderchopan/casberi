@@ -981,8 +981,8 @@ struct ReceivePage: View {
                     }
                 }
             }
-            // The bubbles and the first card stand where Home's do.
-            .padding(.top, DS.Space.hair + DS.Space.s1)
+            // The bubbles stand where From and To do on Send, and the first
+            // card where Home's does.
             .frame(height: ReceivePlaces.seat, alignment: .topLeading)
             Group {
                 if asks, let pick = receive.picking {

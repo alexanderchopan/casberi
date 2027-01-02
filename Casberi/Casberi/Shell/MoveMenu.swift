@@ -53,14 +53,14 @@ enum MoveMenu {
         chrome.moveTray = true
     }
 
-    /// Receive's key: down it turns the cards, and up it turns them back.
+    /// Receive's key turns the cards; the back disc or a swipe turns them back.
     @MainActor static func receive(_ chrome: ShellChrome, reduceMotion: Bool) {
         guard ready else { pick(.receive, chrome); return }
         DSHaptic.key()
-        let on = !HomeReceive.shared.on
+        MoveWarm.start()
         // One thing at a time under the cards.
-        if on { MoveWarm.start(); HomeChat.shared.end() }
-        HomeReceive.shared.set(on, reduceMotion: reduceMotion)
+        HomeChat.shared.end()
+        HomeReceive.shared.set(true, reduceMotion: reduceMotion)
     }
 
     /// Move asked for with no verb: Home, where the verbs are.
