@@ -107,6 +107,7 @@ struct MoveLendSentence<Head: View>: View {
                 // over TAC an unread reading missed (user, 2026-11-27).
                 Task { await TacitAccount.shared.readPublic() }
             }
+            if move.home, privately != nil, PrivateMove.available { Task { await readPoolsRates() } }
             await move.read(account: account)
             #if DEBUG
             NSLog("[Casberi] moveLend| %@ | %@ | %@ | %@", move.mode == .lend ? "lend" : "takeBack", move.figure,
@@ -934,6 +935,18 @@ struct MoveLendSentence<Head: View>: View {
 
     private static func some(_ units: String?) -> Bool { (units.flatMap { Decimal(string: $0) } ?? 0) > 0 }
 
+    /// Privacy Pools' rates, asked for here: Home reads them last of all it
+    /// reads, so a page opened soon after launch had none to show. One call
+    /// missed leaves a rate out, so it asks again.
+    private func readPoolsRates() async {
+        let store = PrivateMoneyStore.shared
+        for wait in [0, 3, 10] {
+            try? await Task.sleep(for: .seconds(wait))
+            await store.readYield(including: .ethereum)
+            if store.yieldRate(symbol: "ETH") != nil, store.yieldRate(symbol: "USDC") != nil { return }
+        }
+    }
+
     /// **EVERY POOL THAT CAN EARN, A ROW EACH.** What you have in one leads
     /// its place; the rest follow with their rate alone, so the page that
     /// says what earns also says what could. A row is a door: with money in
@@ -943,7 +956,7 @@ struct MoveLendSentence<Head: View>: View {
         let asks: EarnRows.Ask? = asking.map { $0 == .lend ? .deposit : .withdraw }, wanted = move.wanted
         var out: [EarnTableRow] = []
         func add(_ id: String, _ place: String, _ placeName: String, _ name: String, note: String? = nil, earns: String?,
-                 usd: Double?, earned: Double? = nil, has: Bool, put: (() -> Void)?, take: (() -> Void)?) {
+                 usd: Double?, earned: Double? = nil, has: Bool, read: Bool = true, put: (() -> Void)?, take: (() -> Void)?) {
             let act: (() -> Void)? = switch EarnRows.door(held: has, asks: asks) {
             case .put: put
             case .take: take
@@ -951,10 +964,11 @@ struct MoveLendSentence<Head: View>: View {
             }
             let off = EarnRows.dims(held: has, name: name, asks: asks, wanted: wanted)
             let was = has ? EarnLanding.shared.before(id, now: usd) : nil
+            let have = EarnRows.have(held: has, read: read, usd: usd)
             out.append(EarnTableRow(id: id, place: place, placeName: placeName, name: name, note: note, earns: earns,
-                                    have: has ? usd.map { MoveSentence.money($0, whole: true) } : nil,
-                                    rises: was != nil, was: was.flatMap { $0 > 0 ? MoveSentence.money($0, whole: true) : nil },
-                                    earned: earned.flatMap { $0 >= 0.005 ? LendMove.usd($0) : nil },
+                                    have: have.map { has && $0 == 0 ? "<1¢" : MoveSentence.money($0, whole: true) },
+                                    rises: was != nil, was: was.map { MoveSentence.money($0, whole: true) },
+                                    earned: has ? earned.map { $0 >= 0.01 ? LendMove.usd($0) : MoveSentence.money($0, whole: true) } : nil,
                                     worth: has ? usd ?? 0 : 0, wasWorth: was, unread: has && usd == nil, held: has, dim: off, act: act))
         }
         // Aave's and Olla's markets, in the open.
@@ -965,20 +979,24 @@ struct MoveLendSentence<Head: View>: View {
             let put: (() -> Void)? = Self.some(move.held[key]) ? { deposit(m) }
                 : swapFor.map { buy in { buy(token(m), m.chainId) } }
             add(LendMove.row(m), m.place == .olla ? "olla" : "aave", m.placeName, m.symbol, note: m.place == .olla ? nil : net,
-                earns: AaveLend.rateOnly(move.rates[key]), usd: move.lent[key].flatMap { move.dollars($0, in: m) },
-                earned: move.earned(m).flatMap { move.dollars($0.units, in: m) }, has: has, put: put, take: { withdraw(m) })
+                earns: AaveLend.rateOnly(move.rates[key]), usd: move.there(m).flatMap { move.dollars($0, in: m) },
+                earned: move.made(m).flatMap { move.dollars($0, in: m) }, has: has, read: move.emptyIsKnown(m),
+                put: put, take: { withdraw(m) })
         }
         // Privacy Pools: what is private there sits on Aave inside the pool.
-        var poolsUSD = 0.0
+        var poolsUSD = 0.0, poolsPriced = true
         if let privately, PrivateMove.available {
             let store = PrivateMoneyStore.shared
             var seen: Set<String> = []
             for row in store.rows where row.kind == .held {
-                guard let network = PrivacyNetwork.forChain(row.chainId),
-                      network.yield.contains(where: { $0.symbol == row.symbol }),
-                      let usd = PrivateMoney.rowUSD(row, prices: store.shownPrices), usd > 0 else { continue }
+                // A test network's money has no worth, and no row.
+                guard !PrivateMoney.testnets.contains(row.chainId), let network = PrivacyNetwork.forChain(row.chainId),
+                      network.yield.contains(where: { $0.symbol == row.symbol }) else { continue }
+                // Held with no price yet is still held: never a "$0" row.
+                let usd = PrivateMoney.rowUSD(row, prices: store.shownPrices)
+                guard usd != 0 else { continue }
                 seen.insert(row.symbol)
-                poolsUSD += usd
+                if let usd { poolsUSD += usd } else { poolsPriced = false }
                 add("earn|pools|\(row.chainId)|\(row.symbol)", "pools", Self.poolsName, row.symbol,
                     earns: AaveLend.rateOnly(store.heldAPY(row)), usd: usd,
                     earned: store.earnedAmount(row).flatMap { a in store.shownPrices[row.symbol.lowercased()].map { a * $0 } },
@@ -986,12 +1004,14 @@ struct MoveLendSentence<Head: View>: View {
             }
             let rates = ReceiveWords.Pools.current
             for (symbol, rate) in [("ETH", rates.ethRate), ("USDC", rates.usdcRate)] where !seen.contains(symbol) {
-                guard let rate, rate > 0 else { continue }
                 add("earn|pools|\(symbol)", "pools", Self.poolsName, symbol, earns: AaveLend.rateOnly(rate), usd: nil,
                     has: false, put: { privately(.lend) }, take: nil)
             }
         }
         // Tacit: private TAC, Starfish's wstETH, the Tide Pool's pairs, the farms.
+        // What earns by what others pay publishes no rate, as Make private's
+        // table says of the same places.
+        let varies = String(localized: "Varies")
         let account = TacitAccount.shared
         if let tacit, account.connected {
             if let r = account.reading {
@@ -1000,7 +1020,7 @@ struct MoveLendSentence<Head: View>: View {
                 let put: (() -> Void)? = !TacitFirstPool.takesDeposits ? nil : loose > 0 ? { tacit(.lend) }
                     : swapFor.flatMap { buy in YourAccountTokens.appTokens[1]?.first.map { tac in { buy(tac.token, 1) } } }
                 if held > 0 || put != nil {
-                    add("earn|tacit", "tacit", "Tacit", "TAC", earns: AaveLend.rateOnly(account.earnRate(r)),
+                    add("earn|tacit", "tacit", "Tacit", "TAC", earns: AaveLend.rateOnly(account.earnRate(r)) ?? varies,
                         usd: price.map { held * $0 }, earned: r.earnedTAC.flatMap { e in price.map { e * $0 } },
                         has: held > 0, put: put, take: { tacit(.takeBack) })
                 }
@@ -1008,16 +1028,16 @@ struct MoveLendSentence<Head: View>: View {
             let starfish = TacitStarfish.shared
             if YourAccountKey.address != nil || starfish.shows {
                 let held = starfish.held("wstETH")
-                add("earn|starfish|wstETH", "tacit", "Tacit", "wstETH", earns: starfish.rateWords("wstETH"),
-                    usd: starfish.usd(TacitStarfish.Coin(symbol: "wstETH", amount: held)), has: held > 0,
+                add("earn|starfish|wstETH", "tacit", "Tacit", "wstETH", earns: starfish.rateWords("wstETH") ?? varies,
+                    usd: starfish.usd(TacitStarfish.Coin(symbol: "wstETH", amount: held)), has: held > 0, read: starfish.isCurrent,
                     put: { chrome.moveStarfish = "wstETH" }, take: { chrome.moveStarfishOut = "wstETH" })
             }
             let tide = TacitTide.shared
             if YourAccountKey.address != nil || tide.shows {
                 for p in TacitTide.pools {
                     let share = tide.held.first { $0.slot == p.slot }
-                    add("earn|tide|\(p.slot)", "tacit", "Tacit", p.name, earns: nil, usd: share.flatMap { tide.usd($0) },
-                        has: share != nil, put: { chrome.moveTideIn = p.slot }, take: { chrome.moveTideOut = p.slot })
+                    add("earn|tide|\(p.slot)", "tacit", "Tacit", p.name, earns: varies, usd: share.flatMap { tide.usd($0) },
+                        has: share != nil, read: tide.isCurrent, put: { chrome.moveTideIn = p.slot }, take: { chrome.moveTideOut = p.slot })
                 }
             }
             if let farms = account.farms {
@@ -1031,9 +1051,10 @@ struct MoveLendSentence<Head: View>: View {
                     let joins = p.pair.contains("cETH") && (!DemoMode.isActive || TacitWalk.on)
                     let put: () -> Void = { if joins, let farmJoin { farmJoin(p.lpAsset, name) } else { farmPage = true } }
                     add(TacitFarmJoin.row(p.lpAsset), "tacit", "Tacit", name, note: TacitFarms.dayLine(p),
-                        earns: TacitFarms.rateWords(rate), usd: position.flatMap { account.farmUSD($0) },
+                        // Ended, it pays nothing, which is known.
+                        earns: p.pays(at: .now) ? TacitFarms.rateWords(rate) : "0%", usd: position.flatMap { account.farmUSD($0) },
                         earned: position.flatMap { held in account.tacPrice.map { held.pendingTAC * $0 } },
-                        has: position != nil, put: paying.contains { $0.lpAsset == p.lpAsset } ? put : nil,
+                        has: position != nil, read: account.isCurrent, put: paying.contains { $0.lpAsset == p.lpAsset } ? put : nil,
                         take: { if let farm { farm(p.lpAsset) } else { farmPage = true } })
                 }
             }
@@ -1045,7 +1066,7 @@ struct MoveLendSentence<Head: View>: View {
         // to is a count, never dollars. Under Privacy Pools' tokens.
         if let total = PoolPoints.shared.total, let last = out.lastIndex(where: { $0.place == "pools" }) {
             let perDay = PoolPoints.shared.byAccount.values.map(\.perDay).reduce(0, +)
-            let each = EarnRows.pointsADollar(perDay: perDay, usd: poolsUSD)
+            let each = EarnRows.pointsADollar(perDay: perDay, usd: poolsPriced ? poolsUSD : 0)
             // With nothing held there they lead the place, as what you have does.
             let after = out.lastIndex { $0.place == "pools" && $0.held }
                 ?? (out.firstIndex { $0.place == "pools" } ?? last) - 1

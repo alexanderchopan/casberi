@@ -18,7 +18,7 @@ use() { grep -qF -- "$2" "$1" || { echo "✗ $3"; exit 1; } }
 gone() { ! grep -rqF -- "$2" ${=1} || { echo "✗ $3"; exit 1; } }
 use "$PAGE" 'switch EarnRows.door(held: has, asks: asks)' "a row's tap is no longer decided by the rules checked here"
 use "$PAGE" 'EarnRows.dims(held: has, name: name, asks: asks, wanted: wanted)' "a row's dimming is no longer decided by the rules checked here"
-use "$PAGE" 'EarnRows.pointsADollar(perDay: perDay, usd: poolsUSD)' "the points rate is no longer the one checked here"
+use "$PAGE" 'EarnRows.pointsADollar(perDay: perDay, usd: poolsPriced ? poolsUSD : 0)' "the points rate is no longer the one checked here"
 use "$PAGE" 'dim: asks != nil), at: after + 1)' "the points row would take a tap under Deposit or Withdraw, and it moves nothing"
 # The cards hold still: Deposit and Withdraw stand where Send's From and To do,
 # the first row lands on Home's first card, and pressing a key moves nothing.
@@ -36,6 +36,21 @@ use "$TABLE" 'here.contains(where: \.unread) ? mask ?? "–"' "a side's card add
 use "$TABLE" 'mask ?? MoveSentence.money(have, whole: true)' "a side's card says what you have while balances are hidden"
 use "$TABLE" 'EarnRows.fold(held: here.map(\.held), whole: whole.contains(place) || rows.count <= EarnRows.fits)' "the table folds its rows by another rule"
 use "$TABLE" 'if let act = r.act, !r.dim {' "a dimmed row still takes a tap"
+# Every cell says something a column can hold. A real account holds dust, waits on rates and has AZTEC on its way back,
+# and the demo none of them: "$0.000022" ran over the rate beside it, a rate not read left a hole, and AZTEC asked back said "$0.00".
+SEND="Casberi/Casberi/Screens/MoveSentence.swift"
+use "$SEND" 'if usd > 0, usd < 0.01 { return BalancePrivacy.shared.value("<1¢") }' "dust is written out to its last digit again, over the column beside it"
+use "$PAGE" 'EarnRows.have(held: has, read: read, usd: usd)' "what You have says is no longer decided by the rules checked here"
+use "$PAGE" 'usd: move.there(m).flatMap' "AZTEC on its way back from Olla is counted as nothing again"
+use "$PAGE" 'read: move.emptyIsKnown(m)' "AZTEC says nothing is there when Olla's requests were not heard"
+use "$PAGE" '!PrivateMoney.testnets.contains(row.chainId), let network' "a test network's money takes the real token's row"
+use "$PAGE" 'read: starfish.isCurrent,' "an old reading of Tacit says nothing is there"
+use "$PAGE" 'read: tide.isCurrent,' "an old reading of the Tide Pool says nothing is there"
+use "$PAGE" 'was: was.map { MoveSentence.money($0, whole: true) }' "a first deposit's row starts at a dash, not at nothing"
+use "$PAGE" 'Task { await readPoolsRates() }' "Earn waits for Home to ask for Privacy Pools' rates, and has none when opened first"
+use "$TABLE" 'cell(r.earns ?? "–")' "a rate not known leaves a hole in the table"
+use "$TABLE" '?? (r.held && !r.unread ? nil : "–"), quiet: !r.held)' "what you have, not known, leaves a hole in the table"
+gone "$TABLE" 'ViewThatFits' "a network stands beside one token and under the next"
 # A deposit goes into Earn: its bar into the key, never the month's "spent", and its row says the old figure until it gives.
 STEPS="Casberi/Casberi/Screens/PrivateStepRows.swift"
 LAND="Casberi/Casberi/Shell/EarnLanding.swift"
@@ -73,6 +88,9 @@ check(!R.dims(held: false, name: "USDC", asks: .deposit, wanted: "USDC"), "held 
 check(R.takes("TAC/ETH", "ETH") && R.takes("TAC/ETH", "TAC"), "a pool takes either side")
 check(R.takes("ETH/cETH", "eth") && R.takes("cETH/TAC", "ETH"), "Tacit's cETH is ETH")
 check(!R.takes("wstETH", "ETH") && !R.takes("USDC", "USD") && !R.takes("TAC/ETH", "USDC"), "a token is not taken for another by part of its name")
+check(R.have(held: true, read: true, usd: 12) == 12 && R.have(held: true, read: true, usd: nil) == nil, "held with no price is not known, never nothing")
+check(R.have(held: false, read: true, usd: nil) == 0, "read and empty is nothing")
+check(R.have(held: false, read: false, usd: nil) == nil, "not read is not known, never nothing")
 check(R.leads((true, 1), (false, 0)) && !R.leads((false, 0), (true, 1)), "what you have leads what you do not")
 check(R.leads((true, 0), (false, 0)) && !R.leads((false, 0), (true, 0)), "and leads it with no price to its name")
 check(R.leads((true, 9), (true, 1)) && !R.leads((true, 1), (true, 9)), "more leads less")
@@ -114,6 +132,8 @@ mutate "Back leaving with a key down" "return asks ? .letGo : .leave" "return .l
 mutate "a held token dimming nothing" "return !takes(name, wanted)" "return false"
 mutate "a token taken by part of its name" '$0.uppercased() == want || $0.uppercased() == "C" + want' '$0.uppercased().contains(want)'
 mutate "cETH not taken for ETH" ' || $0.uppercased() == "C" + want' ""
+mutate "an unread place said to be empty" "held ? usd : read ? 0 : nil" "held ? usd : 0"
+mutate "money with no price said to be nothing" "held ? usd : read ? 0 : nil" "held ? usd ?? 0 : read ? 0 : nil"
 mutate "what you have not leading" "a.held != b.held ? a.held : a.worth > b.worth" "a.worth > b.worth"
 mutate "a place you have nothing in shown whole" "mine == 0 ? min(1, held.count) : min(3, mine)" "mine == 0 ? held.count : min(3, mine)"
 mutate "more than three of yours standing" "min(3, mine)" "mine"

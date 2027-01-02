@@ -273,7 +273,11 @@ final class PrivateMoneyStore {
 
     /// The demo reads nothing: its rates are Lend's demo rates on Ethereum.
     private func heldAPY(_ symbol: String, pool: PrivacyNetwork.YieldPool) -> Double? {
-        DemoMode.isActive ? (symbol == "ETH" ? 0.0145 : 0.0379) : apys[pool.share.lowercased()]
+        #if DEBUG
+        // `-earnSample dust`: the rates not read yet.
+        if DemoMode.isActive, UserDefaults.standard.string(forKey: "earnSample") == "dust" { return nil }
+        #endif
+        return DemoMode.isActive ? (symbol == "ETH" ? 0.0145 : 0.0379) : apys[pool.share.lowercased()]
     }
 
     /// Ethereum's ETH rate, for Move's line: "1.0% on Aave", or nil.

@@ -6803,7 +6803,11 @@ struct MoveSentence: View, Equatable {
     static func money(_ usd: Double, whole: Bool) -> String {
         // Whole dollars from $1 (2026-11-27, user, of Earn's "$2.00" beside
         // "$39": "i'd rather not show the decimals"); cents only under $1.
-        guard whole, usd >= 1 else { return money(usd) }
+        // Dust is under a cent, never every digit of it: "$0.000022" ran
+        // over the column beside it.
+        guard whole else { return money(usd) }
+        if usd > 0, usd < 0.01 { return BalancePrivacy.shared.value("<1¢") }
+        guard usd >= 1 || usd == 0 else { return money(usd) }
         return BalancePrivacy.shared.value(usd.formatted(.currency(code: "USD").precision(.fractionLength(0))))
     }
 

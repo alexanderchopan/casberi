@@ -46,6 +46,12 @@ enum EarnRows {
         return name.split(separator: "/").contains { $0.uppercased() == want || $0.uppercased() == "C" + want }
     }
 
+    /// What You have says, in dollars: nothing is said to be nothing only
+    /// where it was read. Nil is not known, which the table draws as a dash.
+    static func have(held: Bool, read: Bool, usd: Double?) -> Double? {
+        held ? usd : read ? 0 : nil
+    }
+
     /// What you have leads its place, most first; the rest keep their order.
     static func leads(_ a: (held: Bool, worth: Double), _ b: (held: Bool, worth: Double)) -> Bool {
         a.held != b.held ? a.held : a.worth > b.worth

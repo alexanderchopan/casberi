@@ -594,8 +594,12 @@ pages.
   rates. What you have leads its place, most first; a pool you have nothing
   in shows its rate, so the page that says what earns also says what could. A
   place shows your biggest three (or its first row where you have none) and
-  folds the rest behind "N more", unless the whole side fits the page. A grey
-  word stands by a name only where
+  folds the rest behind "N more", unless the whole side fits the page. A
+  figure a column cannot hold is not written: under a cent is "<1¢". Nothing
+  is "$0" in grey once it was read, what is not known is a dash, and a place
+  that publishes no rate says "Varies", as Make private's table does. Only
+  Earned is blank, where nothing is in the row. AZTEC on its way back from
+  Olla is still what you have. A grey word stands under a name only where
   the name is not enough: the network of a token Aave takes on two, the day
   a farm's rate ends. Earned is what the position has made since this phone
   first read it. **Points are a row of their own** under Privacy Pools'

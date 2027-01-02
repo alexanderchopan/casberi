@@ -154,14 +154,34 @@ final class LendMove {
     func lentUSD() -> Double? {
         var usd = RoundUpsPot.dollars(roundUps)
         for m in AaveLend.markets {
-            // What Olla owes back counts with what it stakes: it is yours.
-            let back = m.place == .olla ? (Decimal(string: ollaBack(ready: true)) ?? 0) + (Decimal(string: ollaBack(ready: false)) ?? 0) : 0
-            guard let units = Decimal(string: lent[Self.key(m)] ?? "0").map({ $0 + back }), units > 0 else { continue }
+            let units = (Decimal(string: lent[Self.key(m)] ?? "0") ?? 0) + (m.place == .olla ? ollaOwes : 0)
+            guard units > 0 else { continue }
             guard let price = prices[m.symbol.lowercased()] else { return nil }
             usd += NSDecimalNumber(decimal: units / pow(10, m.decimals)).doubleValue * price
         }
         return usd
     }
+
+    /// What Olla owes back, ready or not, base units: yours, as the stake is.
+    private var ollaOwes: Decimal {
+        [ollaBack(ready: true), ollaBack(ready: false)].compactMap { Decimal(string: $0) }.reduce(0, +)
+    }
+
+    /// What you have in a market, base units; nil unread. What Olla owes
+    /// back counts with what it stakes: a row that said only the stake said
+    /// "$0.00" over AZTEC on its way back. The stake unread, the part coming
+    /// back is never said as all of it.
+    func there(_ m: Market) -> String? {
+        guard let stays = lent[Self.key(m)], let units = Decimal(string: stays) else { return nil }
+        return m.place == .olla && !ollaRequests.isEmpty ? Self.digits(units + ollaOwes) : stays
+    }
+
+    /// Whether nothing in a market is a fact: at Olla the requests were
+    /// heard too, or AZTEC on its way back would read as none.
+    func emptyIsKnown(_ m: Market) -> Bool { there(m) != nil && (m.place != .olla || ollaHeard) }
+
+    /// Olla's stake and its requests were both heard.
+    private(set) var ollaHeard = false
 
     /// Whether the last read heard every market's aToken balance: only then
     /// is an empty market "nothing lent" rather than "not reached".
@@ -449,6 +469,7 @@ final class LendMove {
         ollaRate = other.ollaRate
         ollaRequests = other.ollaRequests
         lentAnswered = other.lentAnswered
+        ollaHeard = other.ollaHeard
         basesKept = other.basesKept
         readFor = other.readFor
     }
@@ -511,7 +532,16 @@ final class LendMove {
         }
         roundUps = RoundUpsPot.demoPot
         readOllaDemo()
-        lentAnswered = true
+        #if DEBUG
+        // `-earnSample dust`: what a real account holds and the demo never
+        // did, dust in Aave and AZTEC that is all on its way back.
+        if UserDefaults.standard.string(forKey: "earnSample") == "dust", let olla = AaveLend.olla {
+            lent["8453|USDC"] = "22"
+            (ollaShares, lent[Self.key(olla)]) = ("0", "0")
+            ollaRequests = [OllaStake.Request(id: "17", ready: false, shares: "1000000000000000000000", assets: "1091078987799669200000")]
+        }
+        #endif
+        (lentAnswered, ollaHeard) = (true, true)
         rates = ["8453|USDC": 0.0508, "8453|ETH": 0.0143, "1|USDC": 0.0379, "1|ETH": 0.0145, "1|AZTEC": 0.31]
         reserve = [8453: "100000000000000", 1: "1000000000000000"]
         gasPriceWei = [8453: 6_000_000, 1: 400_000_000]
@@ -540,6 +570,7 @@ final class LendMove {
     /// One Aave read and Olla's answer into the deck: what is lent, held,
     /// refused and earning, and whether every market answered.
     private func apply(_ found: [Read], ollaAnswered: Bool, account: String) {
+        ollaHeard = ollaAnswered
         // Every market's aToken balance heard, or the reading is partial.
         lentAnswered = found.count == AaveLend.markets.filter({ $0.place == .aave }).count && found.allSatisfy { $0.lent != nil }
             && ollaAnswered
@@ -991,7 +1022,7 @@ final class LendMove {
         let have = all[id].flatMap { Decimal(string: $0.units) } ?? 0, u = Decimal(string: units) ?? 0
         // Earn's row shows it land the next time it is seen.
         if mode == .lend {
-            EarnLanding.shared.paid(into: Self.row(m), before: dollars(lent[Self.key(m)] ?? "0", in: m) ?? 0, added: dollars(units, in: m) ?? 0)
+            EarnLanding.shared.paid(into: Self.row(m), before: dollars(there(m) ?? "0", in: m) ?? 0, added: dollars(units, in: m) ?? 0)
         } else { EarnLanding.shared.left(Self.row(m)) }
         switch mode {
         case .lend:
@@ -1025,6 +1056,15 @@ final class LendMove {
         guard let b = basesKept[Self.basisID(account, m)], let u = Decimal(string: b.units),
               let held = Decimal(string: lent[Self.key(m)] ?? "0"), held > u else { return nil }
         return (Self.digits(held - u), b.since)
+    }
+
+    /// What it earned for a column of figures: "0" where it is counted and
+    /// has made nothing yet, nil where nothing is counted.
+    func made(_ m: Market) -> String? {
+        if let e = earned(m) { return e.units }
+        guard !pot, let account = readFor, !YourAccountDemo.isDemo(account), lent[Self.key(m)] != nil,
+              basesKept[Self.basisID(account, m)] != nil else { return nil }
+        return "0"
     }
 
     /// About what an amount earns in a year at the market's rate today, in
