@@ -50,6 +50,9 @@ use "$PAGE" 'was: was.map { MoveSentence.money($0, whole: true) }' "a first depo
 use "$PAGE" 'Task { await readPoolsRates() }' "Earn waits for Home to ask for Privacy Pools' rates, and has none when opened first"
 use "$TABLE" 'cell(r.earns ?? "–")' "a rate not known leaves a hole in the table"
 use "$TABLE" '?? (r.held && !r.unread ? nil : "–"), quiet: !r.held)' "what you have, not known, leaves a hole in the table"
+use "$TABLE" '.dsText(stacked ? .heading20 : .label15)' "a pair's name shrinks beside a token's that does not"
+use "$TABLE" 'noted: noted, folds: true)' "N more is drawn by another row, a size larger than the names over it"
+use "$TABLE" '.padding(.leading, DS.Space.s1).frame(minWidth: earnedWide, alignment: .trailing)' "a six-figure sum runs over the figure beside it"
 gone "$TABLE" 'ViewThatFits' "a network stands beside one token and under the next"
 # A deposit goes into Earn: its bar into the key, never the month's "spent", and its row says the old figure until it gives.
 STEPS="Casberi/Casberi/Screens/PrivateStepRows.swift"

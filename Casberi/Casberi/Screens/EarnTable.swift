@@ -86,9 +86,11 @@ struct EarnTable: View {
     @State private var whole: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var still
-    @ScaledMetric(relativeTo: .subheadline) private var earnsWide: CGFloat = 48
-    @ScaledMetric(relativeTo: .subheadline) private var haveWide: CGFloat = 74
-    @ScaledMetric(relativeTo: .subheadline) private var earnedWide: CGFloat = 62
+    /// As wide as their words and no wider: on a 375pt iPhone that is what
+    /// leaves room for "ETH/cUSD" at its full size.
+    @ScaledMetric(relativeTo: .subheadline) private var earnsWide: CGFloat = 42
+    @ScaledMetric(relativeTo: .subheadline) private var haveWide: CGFloat = 70
+    @ScaledMetric(relativeTo: .subheadline) private var earnedWide: CGFloat = 57
 
     /// Three columns leave a name no room from here up ("US…", and Points
     /// one letter): each row says its figures under its name instead.
@@ -159,10 +161,8 @@ struct EarnTable: View {
                 switch line {
                 case .row(let row): self.row(row, noted: noted)
                 case .more(let place, let count):
-                    HomeHoldingLine(name: String(localized: "\(count) more"), nameInk: DS.textSecondary, quiet: true,
-                                    act: { withAnimation(DS.Motion.standard) { _ = whole.insert(place) } }) {
-                        DSPlaceMark(mark: Self.mark(place)).opacity(0.5)
-                    }
+                    self.row(EarnTableRow(id: line.id, place: place, placeName: "", name: String(localized: "\(count) more"),
+                                          act: { withAnimation(DS.Motion.standard) { _ = whole.insert(place) } }), noted: noted, folds: true)
                 }
             } rows: { EmptyView() }
             // There from the first frame: Home's cards turn into them
@@ -171,13 +171,16 @@ struct EarnTable: View {
         }
     }
 
-    @ViewBuilder private func row(_ r: EarnTableRow, noted: Bool) -> some View {
-        let said = [r.placeName, r.name, r.note, r.earns.map { String(localized: "Earns \($0)") },
+    /// `folds`: the grey row the rest of a place stands behind, which has no figures.
+    @ViewBuilder private func row(_ r: EarnTableRow, noted: Bool, folds: Bool = false) -> some View {
+        let said = [r.placeName.isEmpty ? nil : r.placeName, r.name, r.note, r.earns.map { String(localized: "Earns \($0)") },
                     have(r).map { mask ?? $0 }.map { String(localized: "You have \($0)") },
                     (r.earned.map { mask ?? $0 }).map { String(localized: "Earned \($0)") }].compactMap { $0 }.joined(separator: ". ")
         let line = HStack(spacing: HomeHoldingLine<Color>.gap) {
-            DSPlaceMark(mark: Self.mark(r.place)).frame(width: DS.Mark.row, height: DS.Mark.row)
-            if stacked {
+            DSPlaceMark(mark: Self.mark(r.place)).opacity(folds ? 0.5 : 1).frame(width: DS.Mark.row, height: DS.Mark.row)
+            if folds {
+                name(r, ink: DS.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
+            } else if stacked {
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     name(r)
                     // No room for columns at this size: each figure says its own word.
@@ -188,22 +191,27 @@ struct EarnTable: View {
                 .padding(.vertical, DS.Space.s1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                // Where one row says its network or its day, every row is as
-                // tall, so a table never steps from one height to another.
-                ZStack(alignment: .leading) {
-                    if noted { name("A", note: " ").hidden().accessibilityHidden(true) }
-                    name(r)
+                HStack(spacing: DS.Space.s1) {
+                    // Where one row says its network or its day, every row is as
+                    // tall, so a table never steps from one height to another.
+                    ZStack(alignment: .leading) {
+                        if noted { name("A", note: " ").hidden().accessibilityHidden(true) }
+                        name(r)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // A rate in words (points a day) takes what the name leaves.
+                    // What is not known is a dash, as in Make private's table: a
+                    // blank read as a table that had not loaded. Six figures
+                    // are wider than their column: they push, never cover.
+                    HStack(spacing: 0) {
+                        cell(r.earns ?? "–").frame(minWidth: earnsWide, alignment: .trailing)
+                        cell(have(r).map { mask ?? $0 } ?? (r.held && !r.unread ? nil : "–"), quiet: !r.held)
+                            .padding(.leading, DS.Space.s1).frame(minWidth: haveWide, alignment: .trailing)
+                        cell(r.earned.map { mask ?? $0 } ?? (r.held ? "–" : nil))
+                            .padding(.leading, DS.Space.s1).frame(minWidth: earnedWide, alignment: .trailing)
+                    }
+                    .layoutPriority(1)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // A rate in words (points a day) takes what the name leaves.
-                // What is not known is a dash, as in Make private's table: a
-                // blank read as a table that had not loaded.
-                HStack(spacing: 0) {
-                    cell(r.earns ?? "–").frame(minWidth: earnsWide, alignment: .trailing)
-                    cell(have(r).map { mask ?? $0 } ?? (r.held && !r.unread ? nil : "–"), quiet: !r.held).frame(width: haveWide, alignment: .trailing)
-                    cell(r.earned.map { mask ?? $0 } ?? (r.held ? "–" : nil)).frame(width: earnedWide, alignment: .trailing)
-                }
-                .layoutPriority(1)
             }
         }
         .modifier(EarnRowTall())
@@ -220,13 +228,15 @@ struct EarnTable: View {
         }
     }
 
-    private func name(_ r: EarnTableRow) -> some View { name(r.name, note: r.note) }
+    private func name(_ r: EarnTableRow, ink: Color = DS.textPrimary) -> some View { name(r.name, note: r.note, ink: ink) }
 
     /// The name, and its grey word under it. Never beside it where it fits:
     /// "Base" did and "Ethereum" did not, and one place's rows stood two ways.
-    private func name(_ words: String, note: String?) -> some View {
+    /// Beside the columns it is the figures' size: a step larger, a pair
+    /// shrank to fit and the token above it did not.
+    private func name(_ words: String, note: String?, ink: Color = DS.textPrimary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: words).dsText(.heading20).fontWeight(.medium).cardInked(DS.textPrimary)
+            Text(verbatim: words).dsText(stacked ? .heading20 : .label15).fontWeight(.medium).cardInked(ink)
                 .lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
             if let note { Text(verbatim: note).dsText(.label15).cardInked(DS.textSecondary).lineLimit(1).minimumScaleFactor(0.7) }
         }
