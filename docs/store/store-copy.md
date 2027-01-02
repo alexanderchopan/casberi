@@ -28,12 +28,12 @@ description answers 409, so the live page keeps the 12-19 opening until the next
 **Written to 5.0.1 (WAITING_FOR_REVIEW) on 2026-12-22** and read back.
 
 Subtitle: Keep it moving, privately.
-Keywords: crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody
+Keywords: crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,wallet,self-custody
 
 ### iOS description
 
 Your money is scattered across apps and your crypto moves in public.
-Casberi Wallet shows you all of it and moves it privately.
+Casberi Wallet links accounts, shows activity and moves money privately.
 Keep it moving, privately.
 
 Home shows what you have: your balance, every token you hold, public and private, and the accounts you linked.
@@ -50,12 +50,26 @@ Private by design
 • Open source. Read the code at casberi.app/source.
 
 Your money accounts in one place
-• Link exchanges, cards and banks and see them counted in your total.
-• Track what you pay for and when it renews.
+• Link exchanges, cards and banks and see what they hold beside your balance.
+• See what came in and where your money went, month by month.
 
 ### Promotional text (168, written to live 5.0.13 on 2026-12-29 and read back; owner's words)
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
+
+### iOS What's New (5.0.17, build 1281)
+
+Activity
+• Subscriptions is gone. A charge that repeats is in Activity, under Places, and you still hear when its price goes up.
+• Rocket Money's page lists the bills coming up, each with the day it is due.
+
+Move money
+• A send into Privacy Pools asks for Face ID when you hold, then gets on with it while you use the app.
+• A Privacy Pools send gets ready sooner when the network is slow.
+• A send from Base waits for its fee, so you always see the cost before you hold.
+• Trying to send more than you can now says why.
+• ETH going into Privacy Pools is no longer held to USDC's minimum.
+• A move into Aztec can be approved by your co-signer when this iPhone can't approve it.
 
 ### iOS What's New (5.0.16, build 1280)
 
