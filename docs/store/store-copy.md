@@ -57,7 +57,14 @@ Your money accounts in one place
 
 New features: compare what private accounts hide, cost and earn. Swap, earn and send privately with Tacit. New design: dark tone, contacts, statements and transactions.
 
-### iOS What's New (5.0.17, build 1281)
+### iOS What's New (5.0.17, build 1282)
+
+Simpler pages
+• Receive is two cards, Private and Public. Pick a token and a network, and the card copies or shares the right address.
+• Send's To is three cards: your own private account, an address, or a link. Payment apps stand under them.
+• Make private opens one table: what you have in each place, what it costs, what it earns and how soon it's ready.
+• Earn is two cards, Private and Public, with what you have in each. Tap one for everything that earns there.
+• Hide balances covers your figures on Earn too.
 
 Activity
 • Subscriptions is gone. A charge that repeats is in Activity, under Places, and you still hear when its price goes up.
@@ -70,7 +77,6 @@ Move money
 • Trying to send more than you can now says why.
 • ETH going into Privacy Pools is no longer held to USDC's minimum.
 • A move into Aztec can be approved by your co-signer when this iPhone can't approve it.
-• Send's Make private table shows what each place costs and earns before you pick a token.
 • On Receive, each of Tacit's addresses says who can pay it.
 
 ### iOS What's New (5.0.16, build 1280)
