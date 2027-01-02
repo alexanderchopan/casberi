@@ -66,12 +66,19 @@ ROWS=(
   "rail-send|app|||900||me"
   "rail-swap|app|||900||"
   "rail-back|app|||900||"
+  # A co-signer opens these; the app is the test account's own there (`TestCoSigner`).
+  # What goes into the Tide Pool usually arrives within the hour.
+  "tide-in|eth:eth:me|down|3000000000000000|900|eth:eth:4200000000000000|"
+  "tide-out|app|||900||"
+  "tacit-join|eth:eth:me|down|70000000000000|900|eth:eth:900000000000000|"
+  "tacit-claim|app|||900||"
+  "tacit-leave|app|||900||"
   "pools-base|base:eth:me|down|4000000000000000|900|base:eth:4900000000000000|"
 )
 # Not here yet, each with why; the self-test holds this beside the app's list.
 LEFT="send-eth send-robinhood sweep olla olla-back olla-claim pools-usdc pools-link pools-tag rail-pay aztec-pay handle gift-card"
 LEFT+=" sf-usdc sf-tac sf-eth sf-buy sf-link sf-back sf-pay sf-name sf-out sf-out-as sf-out-to sf-in sf-swap sf-move sf-force"
-LEFT+=" tide-in tide-out tacit-in tacit-out tacit-pay tacit-swap tacit-join tacit-claim tacit-leave"
+LEFT+=" tacit-in tacit-out tacit-pay tacit-swap"
 
 row() { local r; for r in $ROWS; do [[ ${r%%|*} == "$1" ]] && { echo "$r"; return 0; }; done; return 1; }
 ids() { local r; for r in $ROWS; do echo "${r%%|*}"; done; }
@@ -85,6 +92,7 @@ code() {
     pools-*) ls Casberi/Casberi/Model/Priva*.swift Casberi/Casberi/Model/Pools*.swift Casberi/Casberi/Screens/MovePrivate.swift; echo tools/privacy-pools-engine/src ;;
     aztec-*) echo Casberi/Casberi/Model/Aztec Casberi/Casberi/Screens/MoveAztecPrivate.swift tools/aztec-engine/src ;;
     rail-*) ls Casberi/Casberi/Model/Railgun*.swift; echo Casberi/Casberi/Screens/MoveRailgunPrivate.swift tools/railgun-engine/src ;;
+    tide-*|tacit-*) ls Casberi/Casberi/Model/Tacit*.swift Casberi/Casberi/Screens/Tacit*.swift; echo tools/tacit-engine ;;
     lend*) echo Casberi/Casberi/Model/LendMove.swift Casberi/Casberi/Screens/MoveLend.swift ;;
     swap-across) echo Casberi/Casberi/Model/YourAccountAcross.swift Casberi/Casberi/Screens/MoveSentence.swift ;;
     *) ls Casberi/Casberi/Model/YourAccountChain*.swift; echo Casberi/Casberi/Screens/MoveSentence.swift ;;
@@ -99,7 +107,8 @@ due() {
   [[ ${k[2]:-} == held ]] && { echo held; return; }
   [[ ${k[2]:-} == passed ]] || { echo run; return; }
   c=(${=$(code "$1")})
-  git diff --quiet "${k[3]}" -- $c 2>/dev/null && echo passed || echo run
+  # A line that only opens a page for these tests moves no money: it is no change.
+  [[ -z $(git diff -I PhoneTests "${k[3]}" -- $c 2>/dev/null || echo unknown) ]] && echo passed || echo run
 }
 # past <dollars at the start> <now> <the most>: whether the run has moved all it may.
 past() { python3 -c 'import sys; s,n,m=map(float,sys.argv[1:]); sys.exit(0 if s-n>=m else 1)' "$@"; }
@@ -117,7 +126,7 @@ if [[ "${1:-}" == --self-test ]]; then
   moved 9000000000000000000 4000000000000000000 down 5000000000000000000 || no "an amount too big for the shell was misread"
   enough 5 6 && no "too little money was called enough"
   row send-base >/dev/null || no "a row it runs was refused"
-  row tide-in >/dev/null && no "a row it can't run was let through"
+  row gift-card >/dev/null && no "a row it can't run was let through"
   row "" >/dev/null && no "an empty id was let through"
   past 20 5 15 || no "a run that had moved all it may went on"
   past 20 12 15 && no "a run inside its most was stopped"
@@ -262,6 +271,8 @@ for id in $TODO; do
   from=$(( $(wc -l < "$SHOTS/said.log") + 1 )); said() { tail -n "+$from" "$SHOTS/said.log"; }
   echo "$id $to" > "$NEXT"
   held=0 seen=0 broke=0 why="" t0=$SECONDS ready=${RUN_READY:-240}
+  # These read the whole Tacit account first, over Tor.
+  case $id in tide-out|tacit-claim|tacit-leave) ready=${RUN_READY:-720} ;; esac
   while (( SECONDS - t0 < (held ? held + wait : ready) )); do
     sleep 2
     why=$(said | grep -oE "forkRun\| $id missing: .*" | tail -1 | sed 's/.*missing: //'); [[ -n $why ]] && break

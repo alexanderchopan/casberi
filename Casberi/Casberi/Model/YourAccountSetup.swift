@@ -81,6 +81,9 @@ struct YourAccountFacts: Equatable {
     static var coSigners: [String] {
         if YourAccountDemo.isOn { return [YourAccountDemo.signer] }
         guard let address = YourAccountKey.address else { return [] }
+        #if DEBUG && targetEnvironment(simulator)
+        if Thread.isMainThread, let test = MainActor.assumeIsolated({ TestCoSigner.address }) { return [test] }
+        #endif
         let stored = UserDefaults.standard.stringArray(forKey: coSignersKey) ?? []
         if !stored.isEmpty { return stored }
         return YourAccountSetup.choice(for: address)?.signer.map { [$0] } ?? []

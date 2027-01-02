@@ -74,6 +74,10 @@ struct TacitFarmJoinSheet: View {
         #if DEBUG || TESTS
         .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; keys = false } }
         #endif
+        #if DEBUG && targetEnvironment(simulator)
+        // A run ticks what a person would: its amount is a few cents.
+        .onChange(of: quote?.ack != nil) { _, now in if now, PhoneTests.runs { ticked = true } }
+        #endif
         .task(id: amount) {
             ticked = false
             try? await Task.sleep(for: .milliseconds(500))

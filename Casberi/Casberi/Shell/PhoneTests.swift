@@ -212,8 +212,8 @@ final class PhoneTests {
              missing: { stuck == nil ? "Only when a take-out has been stuck for hours" : nil },
              open: { $0.moveStarfishForce = stuck }),
 
-        Test(id: "tide-in", section: "Tide Pool", name: "Put in 0.0034 ETH", note: "On less, its relay won't bring it back out: the tip may be a tenth of it at most. About 0.001 ETH goes in fees, the rest stays yours", place: "Tide Pool",
-             open: filled(Fill(amount: "0.0034")) { $0.moveTideIn = tidePool }),
+        Test(id: "tide-in", section: "Tide Pool", name: "Put in \(said(least.tide)) ETH", note: "On less, its relay won't bring it back out: the tip may be a tenth of it at most. About a third goes in fees, the rest stays yours", place: "Tide Pool",
+             open: filled(Fill(amount: said(least.tide))) { $0.moveTideIn = tidePool }),
         Test(id: "tide-out", section: "Tide Pool", name: "Take all of it back", place: "Tide Pool",
              missing: { TacitTide.shared.held.isEmpty ? "Put some in first" : nil },
              open: { $0.moveTideOut = TacitTide.shared.held.first?.slot }),
@@ -230,7 +230,7 @@ final class PhoneTests {
         Test(id: "tacit-join", section: "Tacit", name: "Join a farm with 0.00007 ETH", note: "If Earn opens, pick a farm under Tacit", place: TacitAccount.name,
              // Filled where you already farm; else Earn opens and the farm is picked there.
              open: { chrome in
-                 if TacitAccount.shared.reading?.farmed?.first != nil { shared.ask(["phoneTestTacit": "join"]) }
+                 if TacitAccount.shared.reading?.farmed?.first != nil || farm != nil { shared.ask(["phoneTestTacit": "join"]) }
                  shared.fill = Fill(amount: "0.00007")
                  chrome.moveAsk = "earn"
              }),
@@ -305,6 +305,15 @@ final class PhoneTests {
              open: { $0.moveAsk = "buy" }),
     ] }
 
+    /// The farm a run joins where none is held: a person picks their own in Earn.
+    static var farm: String? {
+        #if DEBUG && targetEnvironment(simulator)
+        guard runs else { return nil }
+        return TacitAccount.shared.reading?.farmed?.first?.lpAsset ?? TacitAccount.shared.farms?.pools.first { $0.pair.contains("ETH") }?.lpAsset
+        #else
+        return nil
+        #endif
+    }
     /// TAC/ETH, the Tide Pool's first pair.
     private static var tidePool: Int? { TacitTide.pools.first?.slot }
     private static var stuck: String? { TacitStarfish.shared.moves.first { TacitStarfish.shared.canForce($0) }?.id }
@@ -521,6 +530,9 @@ extension PhoneTests {
                 if Self.realRun { await PhoneTestLeast.shared.read() }
                 // `<id> <address>`: where this one sends.
                 if asked.count > 1, PrivateMoney.isAddress(asked[1]) { pasted = asked[1] }
+                await TestCoSigner.ready(for: id)
+                // Given up on while that was read: what was asked since comes first.
+                if FileManager.default.fileExists(atPath: file.path) { continue }
                 if let test = Self.tests.first(where: { $0.id == id }) {
                     let why = test.missing() ?? (Self.realRun ? PhoneTestLeast.shared.refusal(id) : nil)
                     NSLog("forkRun| %@ %@", id, why.map { "missing: " + $0 } ?? "opened")

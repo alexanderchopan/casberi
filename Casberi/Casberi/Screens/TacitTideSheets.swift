@@ -70,6 +70,10 @@ struct TacitTideJoinSheet: View {
         #if DEBUG || TESTS
         .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; keys = false } }
         #endif
+        #if DEBUG && targetEnvironment(simulator)
+        // A run ticks what a person would: its amount has a most already.
+        .onChange(of: asks) { _, now in if now, PhoneTests.runs { ticked = true } }
+        #endif
         #if DEBUG
         .task {
             guard DemoMode.isActive, let v = UserDefaults.standard.string(forKey: "tideAmount"), let n = Double(v) else { return }

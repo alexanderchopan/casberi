@@ -375,6 +375,7 @@ struct SignerRequestSheet: View {
     static func signs(_ title: String, method: String, params: [String], digest: [UInt8], signer: String) async throws -> [UInt8] {
         #if DEBUG && targetEnvironment(simulator)
         if MoneyRehearsal.isOn { return [UInt8](repeating: 0x5a, count: 64) + [27] }
+        if TestCoSigner.isOn { return try TestCoSigner.sign(digest, as: signer) }
         #endif
         return try await asking(signer: signer, title: title) { ask in
             await ask.offerSwitch()

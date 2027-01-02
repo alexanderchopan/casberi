@@ -12920,6 +12920,7 @@ struct MoveSentence: View, Equatable {
             if tacit == "swap" { verb = .swap; tacitSwapTo = "TAC" } else if tacit == "pay" {
                 tacitPayTo = AddressBook.shared.tacitAccounts.first?.address
                 tacitOutOpen = true
+            } else if let lp = PhoneTests.farm { verb = .lend; tacitFarmJoin = [lp, "TAC/ETH"]
             } else if let lp = TacitAccount.shared.reading?.farmed?.first?.lpAsset {
                 verb = .lend; tacitFarmJoin = [lp, "TAC/ETH"]
             }
