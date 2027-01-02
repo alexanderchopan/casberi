@@ -20,7 +20,7 @@
      "wait": 1
     },
     {
-     "tap": "button:^Contacts. "
+     "tap": "button:=Contacts"
     },
     {
      "tap": "button:=New contact"
@@ -49,7 +49,7 @@
      "wait": 1
     },
     {
-     "tap": "button:^Contacts. "
+     "tap": "button:=Contacts"
     },
     {
      "focus": "field:?Search"
